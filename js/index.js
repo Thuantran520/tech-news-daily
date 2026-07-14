@@ -202,72 +202,87 @@ function renderFeaturedList() {
   // Lọc các bài viết được đánh dấu is_hot = 1 hoặc true
   let hotArticles = allItems.filter(item => item.is_hot === 1 || item.is_hot === true);
   
-  // Sắp xếp theo số lượt xem giảm dần (nếu bằng nhau thì xếp theo ngày mới nhất)
+  // Sắp xếp theo số lượt xem giảm dần, sau đó theo ngày mới nhất
   hotArticles.sort((a, b) => (b.views || 0) - (a.views || 0) || new Date(b.published) - new Date(a.published));
   
-  // Dự phòng: Nếu không có bài is_hot, lấy bài đại diện của 5 chủ đề nóng hàng đầu
+  // Dự phòng: lấy trending nếu không có bài is_hot
   if (hotArticles.length === 0 && trendingItems) {
-    hotArticles = trendingItems.slice(0, 5).map(t => t.lead_article).filter(Boolean);
+    hotArticles = trendingItems.slice(0, 6).map(t => t.lead_article).filter(Boolean);
   }
 
-  // Loại bỏ trùng lặp tiêu đề và CHỈ hiển thị tối đa 1 tin hot nhất của mỗi nguồn
-  const seenTitles = new Set();
+  // Loại bỏ trùng nguồn: tối đa 1 bài nóng nhất mỗi nguồn
+  const seenTitles  = new Set();
   const seenSources = new Set();
   hotArticles = hotArticles.filter(a => {
     if (!a || !a.title || !a.source) return false;
-    
-    const titleKey = a.title.trim().toLowerCase();
-    if (seenTitles.has(titleKey)) return false;
-    
+    const titleKey  = a.title.trim().toLowerCase();
     const sourceKey = a.source.trim().toLowerCase();
-    if (seenSources.has(sourceKey)) return false;
-    
+    if (seenTitles.has(titleKey) || seenSources.has(sourceKey)) return false;
     seenTitles.add(titleKey);
     seenSources.add(sourceKey);
     return true;
   });
 
-  // Giới hạn hiển thị 6 tin nổi bật
   const itemsToShow = hotArticles.slice(0, 6);
 
   if (itemsToShow.length === 0) {
-    featuredListEl.innerHTML = '<div style="color:var(--text-muted); font-size:12px; padding:10px 0;">Không có tin nổi bật nào hôm nay</div>';
+    featuredListEl.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:10px 0;text-align:center;">Không có tin nổi bật nào hôm nay</div>';
     return;
   }
 
-  featuredListEl.innerHTML = itemsToShow.map(item => {
+  featuredListEl.innerHTML = itemsToShow.map((item, idx) => {
     let faviconUrl = '';
-    try {
-      faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(item.link).hostname}&sz=64`;
-    } catch (e) {}
+    try { faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(item.link).hostname}&sz=64`; } catch(e) {}
 
-    const viewBadgeHtml = item.views ? `
-      <span class="featured-views" style="margin-left:auto; display:inline-flex; align-items:center; gap:2px; color:var(--accent-emerald); font-weight:600; font-size:11px;">
-        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+    // Thumbnail ảnh từ content (nếu có)
+    let thumbHtml = '';
+    if (item.image) {
+      thumbHtml = `<img class="fi-thumb" src="${escapeHtml(item.image)}" alt="" onerror="this.closest('.fi-thumb-wrap').remove()"/>`;
+    }
+
+    // Tóm tắt ngắn (cắt 80 ký tự)
+    const summary = item.summary ? item.summary.replace(/<[^>]*>/g,'').trim().slice(0, 85) + (item.summary.length > 85 ? '…' : '') : '';
+
+    // Badge số thứ tự
+    const rankColor = idx === 0 ? 'var(--accent-emerald)' : idx === 1 ? 'var(--tag-intl)' : 'var(--text-muted)';
+    const rankBg    = idx === 0 ? 'rgba(16,185,129,0.15)' : idx === 1 ? 'rgba(99,102,241,0.12)' : 'rgba(255,255,255,0.06)';
+
+    const viewsHtml = item.views ? `
+      <span style="display:inline-flex;align-items:center;gap:3px;color:var(--accent-emerald);font-size:10.5px;font-weight:700;">
+        <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
         ${formatViews(item.views)}
-      </span>
-    ` : '';
+      </span>` : '';
+
+    const isYT = item.type === 'youtube';
+    const ytBadge = isYT ? `<span style="font-size:10px;background:rgba(255,0,0,0.15);color:#ff4444;padding:1px 5px;border-radius:4px;font-weight:700;">▶ YT</span>` : '';
 
     return `
-      <div class="featured-item" data-id="${item.id}">
-        <div class="featured-meta">
-          ${faviconUrl ? `<img class="src-favicon-mini" src="${faviconUrl}" alt="" onerror="this.style.display='none'"/>` : ''}
-          <span class="featured-source">${escapeHtml(item.source)}</span>
-          <span class="featured-time">• ${timeAgo(item.published)}</span>
-          ${viewBadgeHtml}
+      <div class="featured-card" data-id="${item.id}">
+        <div class="fc-rank" style="color:${rankColor};background:${rankBg};">${idx + 1}</div>
+        <div class="fc-body">
+          <div class="fc-meta">
+            ${faviconUrl ? `<img class="src-favicon-mini" src="${faviconUrl}" alt="" onerror="this.style.display='none'" style="width:13px;height:13px;"/>` : ''}
+            <span class="fc-source">${escapeHtml(item.source)}</span>
+            <span class="fc-dot">·</span>
+            <span class="fc-time">${timeAgo(item.published)}</span>
+            ${ytBadge}
+            ${viewsHtml}
+          </div>
+          ${thumbHtml ? `<div class="fi-thumb-wrap">${thumbHtml}</div>` : ''}
+          <h4 class="fc-title">${escapeHtml(item.title)}</h4>
+          ${summary ? `<p class="fc-summary">${escapeHtml(summary)}</p>` : ''}
         </div>
-        <h4 class="featured-title">${escapeHtml(item.title)}</h4>
-      </div>
-    `;
+      </div>`;
   }).join('');
 
   // Click handler
-  featuredListEl.querySelectorAll('.featured-item').forEach(el => {
+  featuredListEl.querySelectorAll('.featured-card').forEach(el => {
     el.addEventListener('click', () => {
       window.location.href = `article.html?id=${el.dataset.id}`;
     });
   });
 }
+
 
 // Render Sidebar Sources
 function getSourceIcon(s) {
