@@ -56,11 +56,11 @@
 
   /* Layout */
   .app-container {
-    max-width: 1280px;
+    max-width: 1360px;
     margin: 0 auto;
     padding: 40px 24px;
     display: grid;
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: 300px 1fr;
     gap: 40px;
   }
 
@@ -558,8 +558,27 @@
   }
 
   .source-side-item.active {
-    border-color: var(--accent-emerald);
-    background-color: rgba(16, 185, 129, 0.08);
+    border-color: var(--accent-emerald) !important;
+    background-color: rgba(16, 185, 129, 0.18) !important;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.15);
+  }
+
+  .source-side-item.active .source-name-text {
+    color: var(--accent-emerald);
+    font-weight: 700;
+  }
+
+  .source-group-title {
+    font-family: var(--font-title);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .source-info {

@@ -26,53 +26,7 @@
       </div>
     </header>
 
-    <!-- Column Left: Feed & Controls -->
-    <div class="main-content">
-      <!-- Toolbar Filters -->
-      <div class="toolbar">
-        <div class="tabs">
-          <button class="tab active" data-region="all">Tất cả</button>
-          <button class="tab" data-region="intl">Quốc tế</button>
-          <button class="tab" data-region="vn">Việt Nam</button>
-          <button class="tab" data-region="saved">🔖 Tin đã lưu</button>
-        </div>
-
-        <button class="action-btn" id="btn-refresh-feed" style="margin-left: auto; margin-right: 12px; background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;">
-          <svg width="14" height="14" style="vertical-align: middle; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-          Làm mới
-        </button>
-
-        <div class="search-box">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-          </svg>
-          <input type="text" id="search-input" placeholder="Tìm kiếm bài viết...">
-        </div>
-      </div>
-
-      <!-- Mobile sources horizontal scroll -->
-      <div class="mobile-sources-wrapper">
-        <div class="mobile-sources-list" id="mobile-sources-list">
-          <!-- Chips generated via JS -->
-        </div>
-      </div>
-
-      <!-- Clear filter banner -->
-      <div class="filter-banner" id="filter-banner">
-        <span>Đang lọc theo nguồn: <strong id="filter-source-name">Nguồn</strong></span>
-        <button class="clear-filter-btn" id="clear-filter-btn">Xem tất cả</button>
-      </div>
-
-      <!-- Feed list container -->
-      <div class="feed" id="feed-container">
-        <div class="loading-spinner">
-          <div class="spinner"></div>
-          <p>Đang đồng bộ dữ liệu tin tức mới nhất...</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Column Right: Sidebar Sources (Desktop only) -->
+    <!-- Column Left: Sidebar Sources (Desktop only) -->
     <div class="sidebar-column">
       <div class="sidebar-sticky">
         <!-- Dashboard Stats Widget -->
@@ -129,6 +83,52 @@
           <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.6;">
             Nhấn vào bất kỳ bài viết nào để mở trang đọc tin chuyên biệt. Ở đó bạn có thể sử dụng chức năng <strong>✨ Tóm tắt AI</strong> bằng khóa Gemini API miễn phí cực kỳ nhanh chóng.
           </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column Right: Feed & Controls -->
+    <div class="main-content">
+      <!-- Toolbar Filters -->
+      <div class="toolbar">
+        <div class="tabs">
+          <button class="tab active" data-region="all">Tất cả</button>
+          <button class="tab" data-region="intl">Quốc tế</button>
+          <button class="tab" data-region="vn">Việt Nam</button>
+          <button class="tab" data-region="saved">🔖 Tin đã lưu</button>
+        </div>
+
+        <button class="action-btn" id="btn-refresh-feed" style="margin-left: auto; margin-right: 12px; background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;">
+          <svg width="14" height="14" style="vertical-align: middle; margin-right: 4px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          Làm mới
+        </button>
+
+        <div class="search-box">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <input type="text" id="search-input" placeholder="Tìm kiếm bài viết...">
+        </div>
+      </div>
+
+      <!-- Mobile sources horizontal scroll -->
+      <div class="mobile-sources-wrapper">
+        <div class="mobile-sources-list" id="mobile-sources-list">
+          <!-- Chips generated via JS -->
+        </div>
+      </div>
+
+      <!-- Clear filter banner -->
+      <div class="filter-banner" id="filter-banner">
+        <span>Đang lọc theo nguồn: <strong id="filter-source-name">Nguồn</strong></span>
+        <button class="clear-filter-btn" id="clear-filter-btn">Xem tất cả</button>
+      </div>
+
+      <!-- Feed list container -->
+      <div class="feed" id="feed-container">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Đang đồng bộ dữ liệu tin tức mới nhất...</p>
         </div>
       </div>
     </div>

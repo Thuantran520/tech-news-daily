@@ -182,11 +182,64 @@ function renderApp() {
 }
 
 // Render Sidebar Sources
+function getSourceIcon(s) {
+  try {
+    const urlObj = new URL(s.url);
+    if (s.type === 'youtube') {
+      return `https://www.google.com/s2/favicons?domain=${urlObj.hostname}${urlObj.pathname}&sz=64`;
+    }
+    return `https://www.google.com/s2/favicons?domain=${urlObj.hostname}&sz=64`;
+  } catch (e) {
+    return '';
+  }
+}
+
 function renderSidebarSources() {
   // Sắp xếp nguồn theo tên
   baseSources.sort((a, b) => a.name.localeCompare(b.name));
 
+  const rssSources = baseSources.filter(s => s.type !== 'youtube');
+  const ytSources = baseSources.filter(s => s.type === 'youtube');
+
+  function renderList(list) {
+    return list.map(s => {
+      const count = getArticleCountForSource(s.name);
+      const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
+      const regText = s.region === 'vn' ? 'VN' : 'INTL';
+      const regBadgeClass = s.region;
+      const favicon = getSourceIcon(s);
+
+      return `
+        <div class="source-side-item ${isActive ? 'active' : ''}" data-source="${escapeHtml(s.name)}">
+          <div class="source-info">
+            ${favicon ? `<img class="src-favicon-mini" src="${favicon}" alt="" onerror="this.style.display='none'"/>` : '<span class="source-dot-indicator"></span>'}
+            <span class="source-name-text">${escapeHtml(s.name)}</span>
+            <span class="badge ${regBadgeClass}" style="font-size:8px; padding:1px 4px; border-radius:4px;">${regText}</span>
+          </div>
+          <span class="source-count">${count}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
   let sideHtml = '';
+  if (rssSources.length > 0) {
+    sideHtml += `
+      <div class="source-group-title">📰 Báo chí &amp; RSS</div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:18px;">
+        ${renderList(rssSources)}
+      </div>
+    `;
+  }
+  if (ytSources.length > 0) {
+    sideHtml += `
+      <div class="source-group-title">📺 Kênh YouTube</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        ${renderList(ytSources)}
+      </div>
+    `;
+  }
+
   let mobileHtml = `
     <div class="mobile-source-chip ${selectedSource === null ? 'active' : ''}" data-source="null">
       Tất cả nguồn
@@ -195,21 +248,7 @@ function renderSidebarSources() {
 
   baseSources.forEach(s => {
     const count = getArticleCountForSource(s.name);
-    const isActive = selectedSource === s.name;
-    const regText = s.region === 'vn' ? 'VN' : 'INTL';
-    const regBadgeClass = s.region;
-
-    sideHtml += `
-      <div class="source-side-item ${isActive ? 'active' : ''}" data-source="${escapeHtml(s.name)}">
-        <div class="source-info">
-          <span class="source-dot-indicator"></span>
-          <span class="source-name-text">${escapeHtml(s.name)}</span>
-          <span class="badge ${regBadgeClass}" style="font-size:8px; padding:1px 4px; border-radius:4px;">${regText}</span>
-        </div>
-        <span class="source-count">${count}</span>
-      </div>
-    `;
-
+    const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
     mobileHtml += `
       <div class="mobile-source-chip ${isActive ? 'active' : ''}" data-source="${escapeHtml(s.name)}">
         ${escapeHtml(s.name)} <span style="opacity: 0.6; font-size: 10px;">(${count})</span>
