@@ -736,6 +736,20 @@ body.theme-sepia .hi-text {
   line-height: 1.85;
   color: #D1D5DB;
   margin-top: 10px;
+  max-height: 400px; /* Limit to ~10-12 lines */
+  overflow: hidden;
+  position: relative;
+}
+
+.full-content-text::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 150px;
+  background: linear-gradient(to bottom, transparent, var(--surface));
+  pointer-events: none;
 }
 
 body.theme-light .full-content-text {
@@ -916,3 +930,8 @@ body.theme-sepia .ai-summary-box {
   background: linear-gradient(135deg, var(--accent), #6366F1) !important;
   box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
 }
+
+/* Language Toggle Logic */
+.lang-vi, .lang-en { display: block; }
+body:not(.lang-en-active) .lang-en { display: none !important; }
+body.lang-en-active .lang-vi { display: none !important; }
