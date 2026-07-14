@@ -922,3 +922,20 @@ body.theme-sepia .ai-summary-box {
 .lang-vi, .lang-en { display: block; }
 body:not(.lang-en-active) .lang-en { display: none !important; }
 body.lang-en-active .lang-vi { display: none !important; }
+
+/* Custom RSS Video Wrap */
+.rss-video-wrap {
+  width: 100%;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  border-radius: 0px;
+}
+.rss-video-wrap video, .rss-video-wrap iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+}

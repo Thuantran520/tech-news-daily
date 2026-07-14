@@ -232,9 +232,72 @@ function renderRSS(a) {
   document.getElementById('yt-card').style.display = 'none';
 
   // Banner
+  // Handle media/video banners
+  const mediaArea = document.getElementById('rss-media-area');
+  let hasVideoBanner = false;
+
+  if (mediaArea) {
+    mediaArea.style.display = 'none';
+    mediaArea.innerHTML = '';
+  }
+
+  // 1. Check if direct video link
+  const directVideoPatterns = ['.mp4', '.webm', '.ogg', '/video/'];
+  const isDirectVideo = a.link && directVideoPatterns.some(pat => a.link.includes(pat));
+  
+  if (isDirectVideo && mediaArea) {
+    hasVideoBanner = true;
+    mediaArea.style.display = 'block';
+    mediaArea.innerHTML = `
+      <div class="rss-video-wrap">
+        <video src="${esc(a.link)}" controls style="width:100%; aspect-ratio:16/9; background:#000;"></video>
+      </div>`;
+  } else if (a.content && mediaArea) {
+    // 2. Search for video or iframe elements inside content
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = a.content;
+    const videoEl = tempDiv.querySelector('video, iframe[src*="video"], iframe[src*="player"], iframe[src*="embed"]');
+    
+    if (videoEl) {
+      hasVideoBanner = true;
+      mediaArea.style.display = 'block';
+      
+      const wrap = document.createElement('div');
+      wrap.className = 'rss-video-wrap';
+      
+      if (videoEl.tagName.toLowerCase() === 'video') {
+        videoEl.setAttribute('controls', 'true');
+        videoEl.style.width = '100%';
+        videoEl.style.aspectRatio = '16/9';
+        videoEl.style.background = '#000';
+      } else if (videoEl.tagName.toLowerCase() === 'iframe') {
+        videoEl.style.width = '100%';
+        videoEl.style.aspectRatio = '16/9';
+        videoEl.style.border = 'none';
+      }
+      
+      wrap.appendChild(videoEl.cloneNode(true));
+      mediaArea.appendChild(wrap);
+      
+      // Clean duplicate elements
+      videoEl.parentNode.replaceChild(document.createComment('Video moved to banner'), videoEl);
+      if (currentLang === 'en' && a.original_content) {
+        const tempDivEn = document.createElement('div');
+        tempDivEn.innerHTML = a.original_content;
+        const videoElEn = tempDivEn.querySelector('video, iframe[src*="video"], iframe[src*="player"], iframe[src*="embed"]');
+        if (videoElEn) {
+          videoElEn.parentNode.removeChild(videoElEn);
+          a.original_content = tempDivEn.innerHTML;
+        }
+      }
+      a.content = tempDiv.innerHTML;
+    }
+  }
+
+  // Adjust thumbnail visibility if there is a video banner
   const bannerWrapper = document.getElementById('article-banner');
   const bannerImg = document.getElementById('article-banner-img');
-  if (a.thumbnail) {
+  if (a.thumbnail && !hasVideoBanner) {
     bannerImg.src = a.thumbnail;
     bannerWrapper.style.display = 'block';
   } else {
