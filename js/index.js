@@ -304,8 +304,10 @@ function renderFeed() {
 
     // Xử lý click mở bài viết (cho de-clustered)
     document.querySelectorAll('.item-card').forEach(card => {
-      card.addEventListener('click', () => {
-        window.open(`article.html?id=${card.dataset.id}`, '_blank');
+      card.addEventListener('click', (e) => {
+        if (e.target.tagName.toLowerCase() !== 'a' && e.target.closest('a') === null) {
+          window.location.href = `article.html?id=${card.dataset.id}`;
+        }
       });
     });
     return;
