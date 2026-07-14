@@ -282,91 +282,63 @@ function getSourceIcon(s) {
 }
 
 function renderSidebarSources() {
-  // Sắp xếp nguồn theo tên
   baseSources.sort((a, b) => a.name.localeCompare(b.name));
 
   const rssSources = baseSources.filter(s => s.type !== 'youtube');
   const ytSources  = baseSources.filter(s => s.type === 'youtube');
 
-  // Build a lookup map: index in baseSources -> source
-  // (after sorting) so we don't rely on encoded string for matching
-  function renderList(list) {
-    return list.map(s => {
-      const count = getArticleCountForSource(s.name);
-      const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
-      const regText = s.region === 'vn' ? 'VN' : 'INTL';
-      const favicon = getSourceIcon(s);
-      // Lưu tên nguồn trực tiếp vào data attribute (không dùng index nữa)
-      const safeName = encodeURIComponent(s.name);
-
-      return `
-        <div class="source-side-item ${isActive ? 'active' : ''}" data-source-name="${safeName}">
-          <div class="source-info">
-            ${favicon ? `<img class="src-favicon-mini" src="${favicon}" alt="" onerror="this.style.display='none'"/>` : '<span class="source-dot-indicator"></span>'}
-            <span class="source-name-text">${escapeHtml(s.name)}</span>
-            <span class="badge ${s.region}" style="font-size:8px; padding:1px 4px; border-radius:4px;">${regText}</span>
-          </div>
-          <span class="source-count">${count}</span>
+  function buildSourceItem(s) {
+    const count    = getArticleCountForSource(s.name);
+    const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
+    const regText  = s.region === 'vn' ? 'VN' : 'INTL';
+    const favicon  = getSourceIcon(s);
+    return `
+      <div class="source-side-item ${isActive ? 'active' : ''}">
+        <div class="source-info">
+          ${favicon ? `<img class="src-favicon-mini" src="${favicon}" alt="" onerror="this.style.display='none'"/>` : '<span class="source-dot-indicator"></span>'}
+          <span class="source-name-text">${escapeHtml(s.name)}</span>
+          <span class="badge ${s.region}" style="font-size:8px;padding:1px 4px;border-radius:4px;">${regText}</span>
         </div>
-      `;
-    }).join('');
+        <span class="source-count">${count}</span>
+      </div>`;
   }
 
   let sideHtml = '';
   if (rssSources.length > 0) {
-    sideHtml += `
-      <div class="source-group-title">📰 Báo chí &amp; RSS</div>
-      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:18px;">
-        ${renderList(rssSources)}
-      </div>
-    `;
+    sideHtml += `<div class="source-group-title">📰 Báo chí &amp; RSS</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+        ${rssSources.map(buildSourceItem).join('')}
+      </div>`;
   }
   if (ytSources.length > 0) {
-    sideHtml += `
-      <div class="source-group-title">📺 Kênh YouTube</div>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        ${renderList(ytSources)}
-      </div>
-    `;
+    sideHtml += `<div class="source-group-title">📺 Kênh YouTube</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${ytSources.map(buildSourceItem).join('')}
+      </div>`;
   }
 
-  let mobileHtml = `
-    <div class="mobile-source-chip ${!selectedSource ? 'active' : ''}" data-source-idx="-1">
-      Tất cả nguồn
-    </div>
-  `;
-  baseSources.forEach((s) => {
-    const count = getArticleCountForSource(s.name);
-    const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
-    const safeName = encodeURIComponent(s.name);
-    mobileHtml += `
-      <div class="mobile-source-chip ${isActive ? 'active' : ''}" data-source-name="${safeName}">
-        ${escapeHtml(s.name)} <span style="opacity:0.6;font-size:10px;">(${count})</span>
-      </div>
-    `;
+  sourcesSideList.innerHTML = sideHtml || '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">Không có nguồn nào</div>';
+
+  const allSorted = [...rssSources, ...ytSources];
+  sourcesSideList.querySelectorAll('.source-side-item').forEach((el, i) => {
+    const sourceName = allSorted[i]?.name || null;
+    el.addEventListener('click', () => selectSourceFilter(sourceName));
   });
 
-  sourcesSideList.innerHTML = sideHtml || '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">Không có nguồn nào</div>';
+  let mobileHtml = `<div class="mobile-source-chip ${!selectedSource ? 'active' : ''}">Tất cả nguồn</div>`;
+  baseSources.forEach(s => {
+    const count    = getArticleCountForSource(s.name);
+    const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
+    mobileHtml += `<div class="mobile-source-chip ${isActive ? 'active' : ''}">${escapeHtml(s.name)} <span style="opacity:0.6;font-size:10px;">(${count})</span></div>`;
+  });
   mobileSourcesList.innerHTML = mobileHtml;
+
+  const mobileChips = mobileSourcesList.querySelectorAll('.mobile-source-chip');
+  mobileChips[0]?.addEventListener('click', () => selectSourceFilter(null));
+  baseSources.forEach((s, i) => {
+    mobileChips[i + 1]?.addEventListener('click', () => selectSourceFilter(s.name));
+  });
 }
-
-// Event delegation: đọc tên nguồn trực tiếp từ data-source-name (encodeURIComponent để an toàn với tiếng Việt)
-sourcesSideList.addEventListener('click', (e) => {
-  const item = e.target.closest('.source-side-item');
-  if (!item) return;
-  const encoded = item.dataset.sourceName;
-  const source = encoded ? decodeURIComponent(encoded) : null;
-  selectSourceFilter(source);
-});
-
-mobileSourcesList.addEventListener('click', (e) => {
-  const chip = e.target.closest('.mobile-source-chip');
-  if (!chip) return;
-  const encoded = chip.dataset.sourceName;
-  // chip "Tất cả nguồn" không có data-source-name
-  const source = encoded ? decodeURIComponent(encoded) : null;
-  selectSourceFilter(source);
-});
 
 function selectSourceFilter(sourceName) {
   selectedSource = sourceName || null;
