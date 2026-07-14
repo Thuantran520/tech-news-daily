@@ -384,30 +384,44 @@ function renderFeed() {
 
   // Nếu có tìm kiếm hoặc chọn lọc nguồn cụ thể, hoặc đang xem Tin đã lưu -> Hiển thị dạng lưới từng tin riêng lẻ (de-clustered)
   if (selectedRegion === 'saved' || selectedSource || searchQuery.trim().length > 0) {
-    let items = allItems.filter(item => activeSourceNames.includes(item.source.toLowerCase()));
-
+    // Khi lọc theo nguồn cụ thể: KHÔNG dùng activeSourceNames pre-filter vì có thể thiếu bài
+    // Chỉ dùng pre-filter khi hiển thị tất cả (không có selectedSource)
+    let items;
     if (selectedRegion === 'saved') {
       try { items = JSON.parse(localStorage.getItem('saved_articles') || '[]'); } catch(e){ items = []; }
-    } else if (selectedRegion !== 'all') {
-      items = items.filter(item => item.region === selectedRegion);
+    } else if (selectedSource) {
+      // Lọc trực tiếp từ allItems theo tên nguồn đã chọn
+      items = allItems.filter(item => item.source.toLowerCase() === selectedSource.toLowerCase());
+      if (selectedRegion !== 'all') {
+        items = items.filter(item => item.region === selectedRegion);
+      }
+    } else {
+      // Không có selectedSource: dùng activeSourceNames filter bình thường
+      items = allItems.filter(item => activeSourceNames.includes(item.source.toLowerCase()));
+      if (selectedRegion !== 'all') {
+        items = items.filter(item => item.region === selectedRegion);
+      }
     }
-    if (selectedSource) {
-      items = items.filter(item => item.source.toLowerCase() === selectedSource.toLowerCase());
-    }
+
     if (searchQuery.trim().length > 0) {
       const query = searchQuery.toLowerCase().trim();
-      items = items.filter(item => 
-        item.title.toLowerCase().includes(query) || 
-        item.summary.toLowerCase().includes(query) || 
+      items = items.filter(item =>
+        item.title.toLowerCase().includes(query) ||
+        item.summary.toLowerCase().includes(query) ||
         (item.content && item.content.toLowerCase().includes(query))
       );
     }
 
     if (items.length === 0) {
+      const emptyMsg = selectedRegion === 'saved'
+        ? 'Bạn chưa lưu bài viết nào. Hãy bấm "Lưu lại" khi đang đọc tin nhé!'
+        : selectedSource
+          ? `Chưa có bài viết nào từ <strong>${escapeHtml(selectedSource)}</strong> trong khoảng thời gian gần đây.`
+          : 'Hãy thử thay đổi từ khóa tìm kiếm hoặc bộ lọc nguồn.';
       feedContainer.innerHTML = `
         <div class="empty-state">
           <h3>Không có bài viết nào</h3>
-          <p style="margin-top:8px;">${selectedRegion === 'saved' ? 'Bạn chưa lưu bài viết nào. Hãy bấm "Lưu lại" khi đang đọc tin nhé!' : 'Hãy thử thay đổi từ khóa tìm kiếm hoặc bộ lọc nguồn.'}</p>
+          <p style="margin-top:8px;">${emptyMsg}</p>
         </div>
       `;
       return;
