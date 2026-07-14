@@ -179,6 +179,63 @@ function updateDashboardStats(data) {
 function renderApp() {
   renderFeed();
   renderSidebarSources();
+  renderFeaturedList();
+}
+
+function renderFeaturedList() {
+  const featuredListEl = document.getElementById('featured-list');
+  if (!featuredListEl) return;
+
+  // Lọc các bài viết được đánh dấu is_hot = 1 hoặc true
+  let hotArticles = allItems.filter(item => item.is_hot === 1 || item.is_hot === true);
+  
+  // Dự phòng: Nếu không có bài is_hot, lấy bài đại diện của 5 chủ đề nóng hàng đầu
+  if (hotArticles.length === 0 && trendingItems) {
+    hotArticles = trendingItems.slice(0, 5).map(t => t.lead_article).filter(Boolean);
+  }
+
+  // Loại bỏ các tiêu đề trùng lặp
+  const seenTitles = new Set();
+  hotArticles = hotArticles.filter(a => {
+    if (!a || !a.title) return false;
+    const key = a.title.trim().toLowerCase();
+    if (seenTitles.has(key)) return false;
+    seenTitles.add(key);
+    return true;
+  });
+
+  // Giới hạn 6 tin
+  const itemsToShow = hotArticles.slice(0, 6);
+
+  if (itemsToShow.length === 0) {
+    featuredListEl.innerHTML = '<div style="color:var(--text-muted); font-size:12px; padding:10px 0;">Không có tin nổi bật nào hôm nay</div>';
+    return;
+  }
+
+  featuredListEl.innerHTML = itemsToShow.map(item => {
+    let faviconUrl = '';
+    try {
+      faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(item.link).hostname}&sz=64`;
+    } catch (e) {}
+
+    return `
+      <div class="featured-item" data-id="${item.id}">
+        <div class="featured-meta">
+          ${faviconUrl ? `<img class="src-favicon-mini" src="${faviconUrl}" alt="" onerror="this.style.display='none'"/>` : ''}
+          <span class="featured-source">${escapeHtml(item.source)}</span>
+          <span class="featured-time">• ${timeAgo(item.published)}</span>
+        </div>
+        <h4 class="featured-title">${escapeHtml(item.title)}</h4>
+      </div>
+    `;
+  }).join('');
+
+  // Click handler
+  featuredListEl.querySelectorAll('.featured-item').forEach(el => {
+    el.addEventListener('click', () => {
+      window.location.href = `article.html?id=${el.dataset.id}`;
+    });
+  });
 }
 
 // Render Sidebar Sources

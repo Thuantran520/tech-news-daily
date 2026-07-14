@@ -49,34 +49,49 @@ def load_sources():
     with open(sources_path, 'r', encoding='utf-8') as f:
         sources = json.load(f)
     
-    # Resolve YouTube URLs
-    for s in sources:
-        if s.get('type') == 'youtube' and not s['url'].startswith('https://www.youtube.com/feeds/'):
-            # Convert channel URL to RSS feed URL
+    def resolve_yt(url):
+        if not url.startswith('https://www.youtube.com/feeds/'):
             import re
-            m = re.search(r'youtube\.com/channel/(UC[\w-]+)', s['url'])
+            m = re.search(r'youtube\.com/channel/(UC[\w-]+)', url)
             if m:
-                s['url'] = f'https://www.youtube.com/feeds/videos.xml?channel_id={m.group(1)}'
+                return f'https://www.youtube.com/feeds/videos.xml?channel_id={m.group(1)}'
             else:
-                # Need to fetch page to get channel ID
                 try:
-                    r = requests.get(s['url'], timeout=10, headers={'User-Agent': 'Mozilla/5.0'})
+                    r = requests.get(url, timeout=10, headers={'User-Agent': 'Mozilla/5.0'})
                     m2 = re.search(r'channel_id=([^"&]+)', r.text)
                     if m2:
-                        s['url'] = f'https://www.youtube.com/feeds/videos.xml?channel_id={m2.group(1)}'
+                        return f'https://www.youtube.com/feeds/videos.xml?channel_id={m2.group(1)}'
                 except:
                     pass
+        return url
 
-    return [
-        {
+    feeds = []
+    for s in sources:
+        if s.get('type') == 'youtube':
+            s['url'] = resolve_yt(s['url'])
+        
+        feeds.append({
             'url': s['url'],
             'source': s['name'],
             'region': s['region'],
             'type': s.get('type', 'rss'),
-            'lang': 'en' if s['region'] == 'intl' else 'vi'
-        }
-        for s in sources
-    ]
+            'lang': 'en' if s['region'] == 'intl' else 'vi',
+            'is_hot': 0
+        })
+
+        if s.get('url_hot'):
+            url_hot = s['url_hot']
+            if s.get('type') == 'youtube':
+                url_hot = resolve_yt(url_hot)
+            feeds.append({
+                'url': url_hot,
+                'source': s['name'],
+                'region': s['region'],
+                'type': s.get('type', 'rss'),
+                'lang': 'en' if s['region'] == 'intl' else 'vi',
+                'is_hot': 1
+            })
+    return feeds
 
 RSS_FEEDS = load_sources()
 
@@ -154,11 +169,12 @@ def init_db():
             type TEXT DEFAULT 'rss',
             video_id TEXT,
             thumbnail TEXT,
+            is_hot INTEGER DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
     # Migrate: thêm cột mới nếu chưa có
-    for col, definition in [('type', "TEXT DEFAULT 'rss'"), ('video_id', 'TEXT'), ('thumbnail', 'TEXT'), ('original_title', 'TEXT'), ('original_summary', 'TEXT'), ('original_content', 'TEXT')]:
+    for col, definition in [('type', "TEXT DEFAULT 'rss'"), ('video_id', 'TEXT'), ('thumbnail', 'TEXT'), ('original_title', 'TEXT'), ('original_summary', 'TEXT'), ('original_content', 'TEXT'), ('is_hot', 'INTEGER DEFAULT 0')]:
         try:
             cursor.execute(f'ALTER TABLE articles ADD COLUMN {col} {definition}')
         except Exception:
@@ -411,6 +427,7 @@ def process_entry(entry, feed, existing_links, translator):
         'type': feed.get('type', 'rss'),
         'video_id': video_id,
         'thumbnail': thumbnail,
+        'is_hot': 1 if feed.get('is_hot') else 0,
     }
 
 # ============================================================
@@ -474,14 +491,15 @@ def fetch_and_process_feeds(conn):
             try:
                 cursor.execute('''
                     INSERT OR IGNORE INTO articles
-                    (id, title, link, summary, content, original_title, original_summary, original_content, published, source, region, type, video_id, thumbnail)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (id, title, link, summary, content, original_title, original_summary, original_content, published, source, region, type, video_id, thumbnail, is_hot)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ''', (
                     article['id'], article['title'], article['link'],
                     article['summary'], article['content'],
                     article.get('original_title'), article.get('original_summary'), article.get('original_content'),
                     article['published'], article['source'], article['region'],
-                    article.get('type', 'rss'), article.get('video_id'), article.get('thumbnail')
+                    article.get('type', 'rss'), article.get('video_id'), article.get('thumbnail'),
+                    article.get('is_hot', 0)
                 ))
                 saved += 1
             except Exception as e:
@@ -574,8 +592,8 @@ def group_articles_into_topics(articles):
         if content_articles:
             lead = content_articles[0]
             
-        # Một tin là Tin Nóng (is_hot) nếu được đăng bởi >= 2 nguồn khác nhau
-        is_hot = len(seen_sources) >= 2
+        # Một tin là Tin Nóng (is_hot) nếu được đăng bởi >= 2 nguồn khác nhau hoặc có bài viết thuộc luồng tin hot (is_hot = 1)
+        is_hot = len(seen_sources) >= 2 or any(a.get("is_hot", 0) == 1 for a in arts)
         
         trending_topics.append({
             "id": lead["id"],
@@ -606,7 +624,7 @@ def export_to_json(conn):
     if active_source_names:
         placeholders = ",".join("?" for _ in active_source_names)
         cursor.execute(f'''
-            SELECT id, title, link, summary, content, published, source, region, type, video_id, thumbnail, original_title, original_summary, original_content
+            SELECT id, title, link, summary, content, published, source, region, type, video_id, thumbnail, original_title, original_summary, original_content, is_hot
             FROM articles
             WHERE source IN ({placeholders})
             ORDER BY datetime(published) DESC
@@ -614,7 +632,7 @@ def export_to_json(conn):
         ''', active_source_names)
     else:
         cursor.execute('''
-            SELECT id, title, link, summary, content, published, source, region, type, video_id, thumbnail, original_title, original_summary, original_content
+            SELECT id, title, link, summary, content, published, source, region, type, video_id, thumbnail, original_title, original_summary, original_content, is_hot
             FROM articles
             ORDER BY datetime(published) DESC
             LIMIT 120
@@ -627,7 +645,8 @@ def export_to_json(conn):
             'summary': row[3], 'content': row[4] if row[4] else None,
             'published': row[5], 'source': row[6], 'region': row[7],
             'type': row[8] or 'rss', 'video_id': row[9], 'thumbnail': row[10],
-            'original_title': row[11], 'original_summary': row[12], 'original_content': row[13] if row[13] else None
+            'original_title': row[11], 'original_summary': row[12], 'original_content': row[13] if row[13] else None,
+            'is_hot': row[14] or 0
         })
 
     trending = group_articles_into_topics(articles)

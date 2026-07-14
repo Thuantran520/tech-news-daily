@@ -4,6 +4,7 @@ let baseSources = [];
 const listEl = document.getElementById('source-list');
 const nameEl = document.getElementById('new-name');
 const urlEl = document.getElementById('new-url');
+const urlHotEl = document.getElementById('new-url-hot');
 const regionEl = document.getElementById('new-region');
 const jsonEl = document.getElementById('sync-json');
 const btnAdd = document.getElementById('btn-add');
@@ -33,7 +34,7 @@ async function init() {
     baseSources = JSON.parse(stored);
     
     // Chuẩn hóa và so sánh dữ liệu để phát hiện sự khác biệt
-    const normalize = arr => arr.map(s => ({ name: s.name, url: s.url, region: s.region, type: s.type || 'rss' })).sort((a,b) => a.url.localeCompare(b.url));
+    const normalize = arr => arr.map(s => ({ name: s.name, url: s.url, url_hot: s.url_hot, region: s.region, type: s.type || 'rss' })).sort((a,b) => a.url.localeCompare(b.url));
     const storedStr = JSON.stringify(normalize(baseSources));
     const fileStr = JSON.stringify(normalize(fileSources));
 
@@ -73,7 +74,8 @@ function render() {
             <span class="badge ${s.type === 'youtube' ? 'yt' : s.region}">${s.type === 'youtube' ? '▶ YT' : (s.region === 'vn' ? 'VN' : 'INTL')}</span>
             <span class="source-name">${escapeHtml(s.name)}</span>
           </div>
-          <span class="source-url">${escapeHtml(s.url)}</span>
+          <span class="source-url">Chính: ${escapeHtml(s.url)}</span>
+          ${s.url_hot ? `<span class="source-url" style="color:var(--accent-emerald); font-weight:600;">Nổi bật: ${escapeHtml(s.url_hot)}</span>` : ''}
         </div>
         <button class="btn-remove" onclick="removeSource('${escapeHtml(s.url.replace(/'/g,"\\'"))}')">Xóa</button>
       </div>
@@ -92,6 +94,7 @@ window.removeSource = function(url) {
 btnAdd.addEventListener('click', () => {
   const name = nameEl.value.trim();
   const url = urlEl.value.trim();
+  const url_hot = urlHotEl.value.trim();
   const region = regionEl.value;
 
   if (!name || !url) { alert('Vui lòng nhập đầy đủ thông tin.'); return; }
@@ -103,11 +106,18 @@ btnAdd.addEventListener('click', () => {
   let type = 'rss';
   if (url.includes('youtube.com') || url.includes('youtu.be')) type = 'youtube';
 
-  baseSources.push({ name, url, region, type });
+  const sourceObj = { name, url, region, type };
+  if (url_hot) {
+    if (!url_hot.startsWith('http')) { alert('URL tin nổi bật không hợp lệ.'); return; }
+    sourceObj.url_hot = url_hot;
+  }
+
+  baseSources.push(sourceObj);
   localStorage.setItem(SOURCES_STORAGE_KEY, JSON.stringify(baseSources));
   
   nameEl.value = '';
   urlEl.value = '';
+  urlHotEl.value = '';
   render();
 });
 
