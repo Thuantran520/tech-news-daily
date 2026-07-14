@@ -86,7 +86,8 @@ function saveUnifiedSources() {
 }
 
 function getArticleCountForSource(sourceName) {
-  return allItems.filter(item => item.source.toLowerCase() === sourceName.toLowerCase()).length;
+  if (!sourceName) return 0;
+  return allItems.filter(item => item && item.source && item.source.toLowerCase() === sourceName.toLowerCase()).length;
 }
 
 // Filters State Management
@@ -285,22 +286,24 @@ function renderSidebarSources() {
   baseSources.sort((a, b) => a.name.localeCompare(b.name));
 
   const rssSources = baseSources.filter(s => s.type !== 'youtube');
-  const ytSources = baseSources.filter(s => s.type === 'youtube');
+  const ytSources  = baseSources.filter(s => s.type === 'youtube');
 
+  // Build a lookup map: index in baseSources -> source
+  // (after sorting) so we don't rely on encoded string for matching
   function renderList(list) {
     return list.map(s => {
+      const idx = baseSources.indexOf(s);
       const count = getArticleCountForSource(s.name);
       const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
       const regText = s.region === 'vn' ? 'VN' : 'INTL';
-      const regBadgeClass = s.region;
       const favicon = getSourceIcon(s);
 
       return `
-        <div class="source-side-item ${isActive ? 'active' : ''}" data-source="${escapeHtml(s.name)}">
+        <div class="source-side-item ${isActive ? 'active' : ''}" data-source-idx="${idx}">
           <div class="source-info">
             ${favicon ? `<img class="src-favicon-mini" src="${favicon}" alt="" onerror="this.style.display='none'"/>` : '<span class="source-dot-indicator"></span>'}
             <span class="source-name-text">${escapeHtml(s.name)}</span>
-            <span class="badge ${regBadgeClass}" style="font-size:8px; padding:1px 4px; border-radius:4px;">${regText}</span>
+            <span class="badge ${s.region}" style="font-size:8px; padding:1px 4px; border-radius:4px;">${regText}</span>
           </div>
           <span class="source-count">${count}</span>
         </div>
@@ -327,36 +330,45 @@ function renderSidebarSources() {
   }
 
   let mobileHtml = `
-    <div class="mobile-source-chip ${selectedSource === null ? 'active' : ''}" data-source="null">
+    <div class="mobile-source-chip ${!selectedSource ? 'active' : ''}" data-source-idx="-1">
       Tất cả nguồn
     </div>
   `;
-
-  baseSources.forEach(s => {
+  baseSources.forEach((s, idx) => {
     const count = getArticleCountForSource(s.name);
     const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
     mobileHtml += `
-      <div class="mobile-source-chip ${isActive ? 'active' : ''}" data-source="${escapeHtml(s.name)}">
-        ${escapeHtml(s.name)} <span style="opacity: 0.6; font-size: 10px;">(${count})</span>
+      <div class="mobile-source-chip ${isActive ? 'active' : ''}" data-source-idx="${idx}">
+        ${escapeHtml(s.name)} <span style="opacity:0.6;font-size:10px;">(${count})</span>
       </div>
     `;
   });
 
-  sourcesSideList.innerHTML = sideHtml || '<div style="color:var(--text-muted); font-size:13px; text-align:center; padding: 20px 0;">Không có nguồn nào</div>';
+  sourcesSideList.innerHTML = sideHtml || '<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px 0;">Không có nguồn nào</div>';
   mobileSourcesList.innerHTML = mobileHtml;
-
-  document.querySelectorAll('.source-side-item, .mobile-source-chip').forEach(el => {
-    el.addEventListener('click', () => {
-      const source = el.dataset.source === 'null' ? null : el.dataset.source;
-      selectSourceFilter(source);
-    });
-  });
 }
 
+// Event delegation: listen once on the containers, pick source by index
+sourcesSideList.addEventListener('click', (e) => {
+  const item = e.target.closest('.source-side-item');
+  if (!item) return;
+  const idx = parseInt(item.dataset.sourceIdx, 10);
+  const source = (isNaN(idx) || idx < 0) ? null : baseSources[idx]?.name || null;
+  selectSourceFilter(source);
+});
+
+mobileSourcesList.addEventListener('click', (e) => {
+  const chip = e.target.closest('.mobile-source-chip');
+  if (!chip) return;
+  const idx = parseInt(chip.dataset.sourceIdx, 10);
+  const source = (isNaN(idx) || idx < 0) ? null : baseSources[idx]?.name || null;
+  selectSourceFilter(source);
+});
+
 function selectSourceFilter(sourceName) {
-  selectedSource = sourceName;
-  if (sourceName) {
-    filterSourceName.textContent = sourceName;
+  selectedSource = sourceName || null;
+  if (selectedSource) {
+    filterSourceName.textContent = selectedSource;
     filterBanner.style.display = 'flex';
   } else {
     filterBanner.style.display = 'none';
