@@ -736,20 +736,6 @@ body.theme-sepia .hi-text {
   line-height: 1.85;
   color: #D1D5DB;
   margin-top: 10px;
-  max-height: 400px; /* Limit to ~10-12 lines */
-  overflow: hidden;
-  position: relative;
-}
-
-.full-content-text::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 150px;
-  background: linear-gradient(to bottom, transparent, var(--surface));
-  pointer-events: none;
 }
 
 body.theme-light .full-content-text {
