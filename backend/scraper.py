@@ -312,6 +312,17 @@ def process_entry(entry, feed, existing_links, translator):
             video_id = vid_match.group(1)
 
         if video_id:
+            # Bỏ qua YouTube Shorts bằng cách kiểm tra HTTP status code của đường dẫn /shorts/
+            try:
+                import requests
+                headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36'}
+                r_short = requests.head(f'https://www.youtube.com/shorts/{video_id}', headers=headers, allow_redirects=False, timeout=5)
+                if r_short.status_code == 200:
+                    print(f"  [Skip] Bỏ qua YouTube Short: {title[:60]}")
+                    return None
+            except Exception:
+                pass
+
             thumbnail = f'https://i.ytimg.com/vi/{video_id}/hqdefault.jpg'
             
             # Lấy nội dung video (transcript)
