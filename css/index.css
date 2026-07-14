@@ -56,12 +56,13 @@
 
   /* Layout */
   .app-container {
-    max-width: 1360px;
-    margin: 0 auto;
-    padding: 40px 24px;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 40px 48px;
     display: grid;
     grid-template-columns: 300px 1fr;
-    gap: 40px;
+    gap: 48px;
   }
 
   /* Header */
@@ -130,6 +131,9 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
   }
 
   /* Toolbar */
