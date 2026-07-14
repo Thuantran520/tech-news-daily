@@ -292,14 +292,15 @@ function renderSidebarSources() {
   // (after sorting) so we don't rely on encoded string for matching
   function renderList(list) {
     return list.map(s => {
-      const idx = baseSources.indexOf(s);
       const count = getArticleCountForSource(s.name);
       const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
       const regText = s.region === 'vn' ? 'VN' : 'INTL';
       const favicon = getSourceIcon(s);
+      // Lưu tên nguồn trực tiếp vào data attribute (không dùng index nữa)
+      const safeName = encodeURIComponent(s.name);
 
       return `
-        <div class="source-side-item ${isActive ? 'active' : ''}" data-source-idx="${idx}">
+        <div class="source-side-item ${isActive ? 'active' : ''}" data-source-name="${safeName}">
           <div class="source-info">
             ${favicon ? `<img class="src-favicon-mini" src="${favicon}" alt="" onerror="this.style.display='none'"/>` : '<span class="source-dot-indicator"></span>'}
             <span class="source-name-text">${escapeHtml(s.name)}</span>
@@ -334,11 +335,12 @@ function renderSidebarSources() {
       Tất cả nguồn
     </div>
   `;
-  baseSources.forEach((s, idx) => {
+  baseSources.forEach((s) => {
     const count = getArticleCountForSource(s.name);
     const isActive = selectedSource && selectedSource.toLowerCase() === s.name.toLowerCase();
+    const safeName = encodeURIComponent(s.name);
     mobileHtml += `
-      <div class="mobile-source-chip ${isActive ? 'active' : ''}" data-source-idx="${idx}">
+      <div class="mobile-source-chip ${isActive ? 'active' : ''}" data-source-name="${safeName}">
         ${escapeHtml(s.name)} <span style="opacity:0.6;font-size:10px;">(${count})</span>
       </div>
     `;
@@ -348,20 +350,21 @@ function renderSidebarSources() {
   mobileSourcesList.innerHTML = mobileHtml;
 }
 
-// Event delegation: listen once on the containers, pick source by index
+// Event delegation: đọc tên nguồn trực tiếp từ data-source-name (encodeURIComponent để an toàn với tiếng Việt)
 sourcesSideList.addEventListener('click', (e) => {
   const item = e.target.closest('.source-side-item');
   if (!item) return;
-  const idx = parseInt(item.dataset.sourceIdx, 10);
-  const source = (isNaN(idx) || idx < 0) ? null : baseSources[idx]?.name || null;
+  const encoded = item.dataset.sourceName;
+  const source = encoded ? decodeURIComponent(encoded) : null;
   selectSourceFilter(source);
 });
 
 mobileSourcesList.addEventListener('click', (e) => {
   const chip = e.target.closest('.mobile-source-chip');
   if (!chip) return;
-  const idx = parseInt(chip.dataset.sourceIdx, 10);
-  const source = (isNaN(idx) || idx < 0) ? null : baseSources[idx]?.name || null;
+  const encoded = chip.dataset.sourceName;
+  // chip "Tất cả nguồn" không có data-source-name
+  const source = encoded ? decodeURIComponent(encoded) : null;
   selectSourceFilter(source);
 });
 
