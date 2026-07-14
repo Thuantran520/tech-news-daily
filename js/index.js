@@ -1,4 +1,5 @@
-// State
+// State - v=fix3
+console.log('[TechNews] JS v=fix3 loaded at', new Date().toLocaleTimeString('vi-VN'));
 let allItems = [];
 let trendingItems = [];
 let baseSources = [];
@@ -341,10 +342,13 @@ function renderSidebarSources() {
 }
 
 function selectSourceFilter(sourceName) {
+  console.log('[Filter] selectSourceFilter called with:', sourceName, '| allItems.length:', allItems.length);
   selectedSource = sourceName || null;
   if (selectedSource) {
     filterSourceName.textContent = selectedSource;
     filterBanner.style.display = 'flex';
+    const matched = allItems.filter(i => i.source?.toLowerCase() === selectedSource.toLowerCase());
+    console.log('[Filter] Matched items for', selectedSource, ':', matched.length);
   } else {
     filterBanner.style.display = 'none';
   }
