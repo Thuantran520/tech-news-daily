@@ -61,7 +61,7 @@
     margin: 0;
     padding: 40px 48px;
     display: grid;
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: 360px 1fr;
     gap: 48px;
   }
 
@@ -534,14 +534,10 @@
     margin-top: 2px;
   }
 
-  /* Sources Side List */
   .sources-side-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 380px;
-    overflow-y: auto;
-    padding-right: 4px;
   }
 
   .source-side-item {
