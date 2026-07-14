@@ -1,0 +1,915 @@
+#!/usr/bin/env python3
+"""
+Fetch tin tức công nghệ từ nhiều nguồn RSS và YouTube (quốc tế + Việt Nam),
+scrape nội dung đầy đủ, tóm tắt thông minh (AI hoặc heuristics), dịch thuật,
+gộp nhóm tin tức cùng chủ đề (clustering), lưu vào SQLite và xuất ra data/news.json.
+"""
+
+import json
+import os
+import re
+import time
+import sqlite3
+import hashlib
+import concurrent.futures
+import urllib.request
+import urllib.parse
+from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
+import xml.etree.ElementTree as ET
+
+import feedparser
+import trafilatura
+from trafilatura.settings import use_config
+
+# Thử import deep-translator để dịch tin quốc tế khi không dùng AI
+try:
+    from deep_translator import GoogleTranslator
+    HAS_TRANSLATOR = True
+except ImportError:
+    HAS_TRANSLATOR = False
+
+SOURCES_PATH = "sources.json"
+DB_PATH = "data/news.db"
+OUTPUT_PATH = "data/news.json"
+
+MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
+MAX_SCRAPE_WORKERS = 8             # số luồng scrape song song
+EXPORT_WINDOW_DAYS = 3             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
+
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+
+# Cấu hình User-Agent giống Chrome để tăng tỷ lệ scrape thành công
+SCRAPE_CONFIG = use_config()
+SCRAPE_CONFIG.set(
+    "DEFAULT",
+    "USER_AGENTS",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+)
+
+
+def load_sources():
+    with open(SOURCES_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def init_db():
+    output_dir = os.path.dirname(DB_PATH)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+
+    conn = sqlite3.connect(DB_PATH)
+    
+    # Tạo bảng với đầy đủ các trường mới để hỗ trợ giao diện đọc tin nâng cao
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS articles (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            link TEXT NOT NULL,
+            summary TEXT,
+            content TEXT,
+            source TEXT NOT NULL,
+            region TEXT NOT NULL,
+            published_ts REAL NOT NULL,
+            published_is_estimated INTEGER NOT NULL DEFAULT 0,
+            first_seen_ts REAL NOT NULL,
+            original_title TEXT,
+            original_summary TEXT,
+            original_content TEXT,
+            video_id TEXT,
+            thumbnail TEXT,
+            highlights TEXT,
+            has_ai_summary INTEGER NOT NULL DEFAULT 0,
+            type TEXT DEFAULT 'rss'
+        )
+    """)
+
+    # Tự động nâng cấp cấu trúc bảng nếu database đã tồn tại từ trước
+    new_cols = [
+        ("original_title", "TEXT"),
+        ("original_summary", "TEXT"),
+        ("original_content", "TEXT"),
+        ("video_id", "TEXT"),
+        ("thumbnail", "TEXT"),
+        ("highlights", "TEXT"),
+        ("has_ai_summary", "INTEGER NOT NULL DEFAULT 0"),
+        ("type", "TEXT DEFAULT 'rss'")
+    ]
+    for col_name, col_type in new_cols:
+        try:
+            conn.execute(f"ALTER TABLE articles ADD COLUMN {col_name} {col_type}")
+        except sqlite3.OperationalError:
+            pass  # Cột đã tồn tại
+
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_published_ts ON articles(published_ts)")
+    conn.commit()
+    return conn
+
+
+def parse_entry_time(entry):
+    """Lấy thời gian đăng bài từ RSS."""
+    for field in ("published", "updated"):
+        raw = entry.get(field)
+        if raw:
+            try:
+                dt = parsedate_to_datetime(raw)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                return dt.astimezone(timezone.utc), False
+            except Exception:
+                pass
+    for field in ("published_parsed", "updated_parsed"):
+        raw = entry.get(field)
+        if raw:
+            try:
+                return datetime.fromtimestamp(time.mktime(raw), tz=timezone.utc), False
+            except Exception:
+                pass
+    return datetime.now(timezone.utc), True
+
+
+def make_id(link, title):
+    # Dùng SHA-256 từ link để có ID nhất quán, không đổi qua các lần chạy
+    return hashlib.sha256(link.encode("utf-8")).hexdigest()[:16]
+
+
+def clean_html(raw_html):
+    if not raw_html:
+        return ""
+    text = re.sub(r"<[^>]+>", " ", raw_html)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def translate_text(text, target_lang="vi"):
+    """Dịch văn bản bằng Google Translate thông qua deep-translator."""
+    if not text or not HAS_TRANSLATOR:
+        return text
+    try:
+        translator = GoogleTranslator(source='auto', target=target_lang)
+        return translator.translate(text)
+    except Exception as e:
+        print(f"  [Dịch lỗi] {e}")
+        return text
+
+
+def translate_content(xml_text, target_lang="vi"):
+    """Dịch nội dung XML (scraped từ trafilatura) sang Tiếng Việt bằng deep-translator."""
+    if not xml_text or not xml_text.strip() or not HAS_TRANSLATOR:
+        return xml_text
+    try:
+        xml_to_parse = xml_text.strip()
+        root = ET.fromstring(xml_to_parse)
+        translator = GoogleTranslator(source='auto', target=target_lang)
+        
+        def recursive_translate(element):
+            if element.text and element.text.strip():
+                text = element.text.strip()
+                if len(text) > 2 and any(c.isalpha() for c in text):
+                    try:
+                        translated = translator.translate(text)
+                        if translated:
+                            element.text = translated
+                    except Exception as ex:
+                        pass
+            
+            if element.tail and element.tail.strip():
+                tail = element.tail.strip()
+                if len(tail) > 2 and any(c.isalpha() for c in tail):
+                    try:
+                        translated = translator.translate(tail)
+                        if translated:
+                            element.tail = translated
+                    except Exception as ex:
+                        pass
+            
+            for child in element:
+                recursive_translate(child)
+                
+        recursive_translate(root)
+        return ET.tostring(root, encoding="utf-8").decode("utf-8")
+    except Exception as e:
+        print(f"  [Dịch XML lỗi]: {e}")
+        return xml_text
+
+
+def migrate_translate_existing_articles(conn):
+    """Quét database và dịch các bài viết tiếng Anh cũ chưa dịch sang tiếng Việt."""
+    print("Kiểm tra các bài viết cũ cần dịch trong database...")
+    cur = conn.execute("""
+        SELECT id, title, original_content 
+        FROM articles 
+        WHERE region = 'intl' 
+          AND original_content IS NOT NULL 
+          AND (content IS NULL OR content = original_content)
+    """)
+    rows = cur.fetchall()
+    if not rows:
+        print("Không phát hiện bài viết cũ nào cần dịch.")
+        return
+        
+    print(f"Phát hiện {len(rows)} bài viết cũ cần dịch...")
+    for aid, title, orig_content in rows:
+        print(f"  [Dịch bài viết cũ] Dịch nội dung cho: {title[:45]}...")
+        translated = translate_content(orig_content)
+        conn.execute("UPDATE articles SET content = ? WHERE id = ?", (translated, aid))
+    conn.commit()
+    print("Hoàn tất dịch bài viết cũ!")
+
+
+def fetch_source(source):
+    """Đọc RSS/YouTube feed và trả về danh sách bài viết sơ bộ."""
+    items = []
+    try:
+        feed = feedparser.parse(source["url"])
+    except Exception as e:
+        print(f"[LỖI] Không fetch được {source['name']}: {e}")
+        return items
+
+    source_type = source.get("type", "rss")
+
+    for entry in feed.entries[:MAX_ITEMS_PER_SOURCE]:
+        title = entry.get("title", "").strip()
+        link = entry.get("link", "").strip()
+        if not title or not link:
+            continue
+
+        published_dt, is_estimated = parse_entry_time(entry)
+
+        video_id = None
+        thumbnail = None
+        summary = ""
+
+        if source_type == "youtube":
+            # Lấy video_id của YouTube
+            video_id = entry.get("yt_videoid")
+            if not video_id:
+                m = re.search(r"(?:v=|youtu\.be/|/embed/|/shorts/|watch\?v=)([\w-]{11})", link)
+                if m:
+                    video_id = m.group(1)
+            if video_id:
+                thumbnail = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+            summary = clean_html(entry.get("summary", "") or entry.get("description", ""))
+            # Nâng cấp lấy ảnh đại diện (thumbnail/banner) từ nhiều nguồn RSS khác nhau
+            thumbnail = None
+            
+            # 1. Tìm trong media:content hoặc media:thumbnail
+            media_content = entry.get("media_content")
+            if media_content and isinstance(media_content, list):
+                for mc in media_content:
+                    if mc.get("url") and mc.get("medium") == "image":
+                        thumbnail = mc["url"]
+                        break
+                    elif mc.get("url") and any(ext in mc["url"].lower() for ext in (".jpg", ".jpeg", ".png", ".webp", ".gif")):
+                        thumbnail = mc["url"]
+                        break
+            
+            if not thumbnail:
+                media_thumbnail = entry.get("media_thumbnail")
+                if media_thumbnail and isinstance(media_thumbnail, list) and media_thumbnail[0].get("url"):
+                    thumbnail = media_thumbnail[0]["url"]
+                    
+            # 2. Tìm trong enclosures
+            if not thumbnail:
+                enclosures = entry.get("enclosures")
+                if enclosures and isinstance(enclosures, list):
+                    for enc in enclosures:
+                        if enc.get("url") and enc.get("type", "").startswith("image/"):
+                            thumbnail = enc["url"]
+                            break
+                        elif enc.get("url") and any(ext in enc["url"].lower() for ext in (".jpg", ".jpeg", ".png", ".webp", ".gif")):
+                            thumbnail = enc["url"]
+                            break
+
+            # 3. Tìm trong links (rel=enclosure)
+            if not thumbnail:
+                links = entry.get("links")
+                if links and isinstance(links, list):
+                    for l in links:
+                        if l.get("rel") == "enclosure" and l.get("type", "").startswith("image/"):
+                            thumbnail = l.get("href")
+                            break
+
+            # 4. Fallback tìm ảnh đại diện trong RSS summary HTML
+            if not thumbnail:
+                raw_summary = entry.get("summary", "") or entry.get("description", "")
+                img_match = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', raw_summary)
+                if img_match:
+                    thumbnail = img_match.group(1)
+
+        # Chuẩn bị thông tin dịch cho tin quốc tế (nếu không có AI)
+        original_title = title
+        original_summary = summary
+
+        if source["region"] == "intl" and not GEMINI_API_KEY and HAS_TRANSLATOR:
+            print(f"  [Dịch tiêu đề] {title[:40]}...")
+            title = translate_text(title)
+            if summary and len(summary) < 500:
+                summary = translate_text(summary)
+
+        items.append({
+            "id": make_id(link, title),
+            "title": title,
+            "link": link,
+            "summary": summary,
+            "content": None,
+            "source": source["name"],
+            "region": source["region"],
+            "published_ts": published_dt.timestamp(),
+            "published_is_estimated": is_estimated,
+            "original_title": original_title,
+            "original_summary": original_summary,
+            "original_content": None,
+            "video_id": video_id,
+            "thumbnail": thumbnail,
+            "highlights": None,
+            "has_ai_summary": 0,
+            "type": source_type
+        })
+    return items
+
+
+def clean_content_text(html_content):
+    """Lọc text sạch từ HTML bài viết để làm tóm tắt."""
+    if not html_content:
+        return ""
+    text = re.sub(r"<script.*?>.*?</script>", "", html_content, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r"<style.*?>.*?</style>", "", text, flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def summarize_with_gemini(title, content, api_key):
+    """Sử dụng Gemini API để tóm tắt bài báo và lấy Highlights bằng Tiếng Việt."""
+    if not api_key or not content or len(content.strip()) < 100:
+        return None, None
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    
+    # Giới hạn 6000 ký tự để tối ưu hóa việc tiêu thụ token AI
+    clean_text = clean_content_text(content)[:6000]
+    prompt = f"""
+Hãy tóm tắt bài báo công nghệ sau đây bằng Tiếng Việt.
+Tiêu đề: {title}
+Nội dung: {clean_text}
+
+Yêu cầu định dạng đầu ra: Chỉ trả về chuỗi JSON thuần túy, tuyệt đối không bao bọc trong block code ```json và ```. Định dạng JSON như sau:
+{{
+  "summary": "Tóm tắt ngắn gọn toàn bộ bài viết trong vòng 2-3 câu hoàn chỉnh, súc tích, văn phong chuyên nghiệp và trôi chảy. Tránh trường hợp bị cắt cụt.",
+  "highlights": [
+    "Ý chính đáng chú ý thứ nhất (có số liệu cụ thể nếu có)",
+    "Ý chính đáng chú ý thứ hai (vắn tắt thông tin quan trọng)",
+    "Ý chính đáng chú ý thứ ba (thông tin mới nhất hoặc kết luận)"
+  ]
+}}
+"""
+    data = {
+        "contents": [{
+            "parts": [{"text": prompt}]
+        }],
+        "generationConfig": {
+            "responseMimeType": "application/json"
+        }
+    }
+    
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(data).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+    
+    try:
+        with urllib.request.urlopen(req, timeout=20) as response:
+            res_data = json.loads(response.read().decode("utf-8"))
+            text_response = res_data['candidates'][0]['content']['parts'][0]['text']
+            parsed = json.loads(text_response.strip())
+            return parsed.get("summary"), parsed.get("highlights")
+    except Exception as e:
+        print(f"  [Gemini Lỗi] '{title[:40]}': {e}")
+        return None, None
+
+
+def summarize_without_ai(title, content, rss_summary):
+    """Tự động tóm tắt tin tức bằng Heuristics (extractive summarization) không cần AI."""
+    clean_text = clean_content_text(content or "")
+    if not clean_text or len(clean_text) < 100:
+        # Nếu không cào được nội dung bài viết đầy đủ, dùng chính RSS summary
+        clean_summary = clean_html(rss_summary or "")
+        # Tránh các chấm lửng cắt cụt do RSS feed tự cắt
+        if clean_summary.endswith("…") or clean_summary.endswith("..."):
+            # Lấy phần trước dấu chấm lửng
+            clean_summary = re.sub(r"\s*(\.\.\.|…)\s*$", "", clean_summary)
+            # Thêm dấu chấm nếu chưa có
+            if clean_summary and clean_summary[-1] not in (".", "!", "?"):
+                clean_summary += "."
+        return clean_summary, []
+
+    # Tách bài viết thành danh sách câu
+    sentences = re.split(r"(?<=[.!?])\s+", clean_text)
+    sentences = [s.strip() for s in sentences if len(s.strip()) > 15]
+
+    if not sentences:
+        return rss_summary, []
+
+    # Tóm tắt: Lấy 1-2 câu đầu tiên của bài viết (thường là Sapo đầy đủ)
+    summary = sentences[0]
+    if len(summary) < 100 and len(sentences) > 1:
+        summary += " " + sentences[1]
+
+    # Heuristics lấy Highlights: chấm điểm các câu trong bài viết
+    scored_sentences = []
+    keywords = [
+        "đầu tiên", "phát hiện", "công bố", "kết quả", "giá bán", "ra mắt", 
+        "thị phần", "kỷ lục", "triệu", "tỷ", "đô la", "tăng", "giảm", "nâng cấp", 
+        "hủy bỏ", "thông báo", "báo cáo", "nghiên cứu", "phát triển", "chính thức"
+    ]
+    
+    for idx, s in enumerate(sentences):
+        score = 0
+        s_lower = s.lower()
+        
+        words = s.split()
+        if len(words) < 8 or len(words) > 35:
+            continue
+            
+        # Cộng điểm từ khóa
+        for kw in keywords:
+            if kw in s_lower:
+                score += 2
+                
+        # Cộng điểm nếu có số liệu, phần trăm hoặc tiền tệ
+        if re.search(r"\d+%|\d+\s*(triệu|tỷ|nghìn|đọc|đồng|usd|euro|cải thiện)", s_lower):
+            score += 3
+            
+        # Cộng điểm trích dẫn
+        if '"' in s or "“" in s or "”" in s:
+            score += 1.5
+            
+        # Ưu tiên các câu ở đầu bài viết (nhưng bỏ qua câu 1 vì đã dùng làm tóm tắt)
+        if 0 < idx < 6:
+            score += 1.5
+            
+        scored_sentences.append((s, score))
+        
+    scored_sentences.sort(key=lambda x: x[1], reverse=True)
+    
+    highlights = []
+    seen = set()
+    for s, score in scored_sentences:
+        if len(highlights) >= 3:
+            break
+        s_trim = s[:30].lower()
+        if s_trim not in seen and s.lower() not in summary.lower():
+            seen.add(s_trim)
+            highlights.append(s)
+            
+    if not highlights:
+        # Fallback lấy các câu tiếp theo làm highlights
+        highlights = sentences[2:5]
+
+    return summary, highlights
+
+
+def scrape_and_process_item(item):
+    """Scrape nội dung đầy đủ và sinh Tóm tắt + Highlights."""
+    # Bỏ qua cào nội dung chi tiết đối với link GitHub, GitLab để tránh cào README rác
+    is_code_repo = any(domain in item["link"].lower() for domain in ("github.com", "gist.github.com", "gitlab.com"))
+    if is_code_repo:
+        sum_text, _ = summarize_without_ai(item["title"], None, item["summary"])
+        item["summary"] = sum_text
+        item["highlights"] = json.dumps([], ensure_ascii=False)
+        return item
+
+    if item["type"] == "youtube":
+        # YouTube không cần scrape web, nếu có AI thì dùng AI tóm tắt mô tả video
+        if GEMINI_API_KEY and item["summary"]:
+            ai_sum, ai_hi = summarize_with_gemini(item["title"], item["summary"], GEMINI_API_KEY)
+            if ai_sum:
+                item["summary"] = ai_sum
+                item["highlights"] = json.dumps(ai_hi, ensure_ascii=False)
+                item["has_ai_summary"] = 1
+        return item
+
+    try:
+        downloaded = trafilatura.fetch_url(
+            item["link"],
+            config=SCRAPE_CONFIG,
+        )
+        # Nâng cấp: cơ chế fallback dùng urllib.request với trình duyệt thật
+        # khi trafilatura bị các trang chặn bot (VnExpress, GenK, Tinh tế...)
+        if not downloaded:
+            try:
+                import requests
+                req_headers = {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+                    "Accept-Language": "vi,en-US;q=0.7,en;q=0.3",
+                    "Referer": "https://www.google.com/"
+                }
+                resp = requests.get(item["link"], headers=req_headers, timeout=12)
+                if resp.status_code == 200:
+                    downloaded = resp.text
+            except Exception:
+                pass
+
+        if downloaded:
+            extracted = trafilatura.extract(
+                downloaded,
+                include_comments=False,
+                include_tables=True,
+                favor_recall=True,
+                output_format="xml" # giữ cấu trúc tag tối thiểu để dễ hiển thị
+            )
+            if extracted and len(extracted.strip()) > 100:
+                item["original_content"] = extracted.strip()
+                if item["region"] == "intl":
+                    print(f"  [Dịch nội dung] Đang dịch sang Tiếng Việt: {item['title'][:40]}...")
+                    item["content"] = translate_content(extracted.strip())
+                else:
+                    item["content"] = extracted.strip()
+            
+            # Nâng cấp lấy ảnh đại diện từ Open Graph Meta tags của trang gốc nếu chưa có thumbnail
+            if not item.get("thumbnail") and downloaded:
+                og_img = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', downloaded)
+                if not og_img:
+                    og_img = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', downloaded)
+                if not og_img:
+                    og_img = re.search(r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']', downloaded)
+                
+                if og_img:
+                    item["thumbnail"] = og_img.group(1)
+                else:
+                    # Fallback thông minh: Quét các thẻ img trong HTML body, lọc các ảnh rác/logo/tracker
+                    img_urls = re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', downloaded)
+                    for img_url in img_urls:
+                        img_url_lower = img_url.lower()
+                        # Bỏ các logo, icon, avatar hoặc ảnh tracker nhỏ
+                        if any(x in img_url_lower for x in ("logo", "icon", "avatar", "pixel", "tracker", "sprite", "ad-", "banner-ad", "advertisement", "nav-", "footer-")):
+                            continue
+                        # Ưu tiên các ảnh nằm trong thư mục nội dung (uploads, photos, wp-content...)
+                        if any(x in img_url_lower for x in ("upload", "photo", "image", "picture", "cdn", "wp-content", "assets/")):
+                            # Kiểm tra đường dẫn tương đối để chuyển thành đường dẫn tuyệt đối
+                            if img_url.startswith("//"):
+                                item["thumbnail"] = "https:" + img_url
+                            elif img_url.startswith("/"):
+                                parsed_link = urllib.parse.urlparse(item["link"])
+                                item["thumbnail"] = f"{parsed_link.scheme}://{parsed_link.netloc}{img_url}"
+                            elif img_url.startswith("http"):
+                                item["thumbnail"] = img_url
+                            break
+    except Exception as e:
+        print(f"  [Scrape lỗi] {item['title'][:40]}: {e}")
+
+    # Xử lý sinh tóm tắt & highlights
+    if item["content"]:
+        if GEMINI_API_KEY:
+            print(f"  [Gemini AI] Đang tóm tắt: {item['title'][:40]}...")
+            ai_sum, ai_hi = summarize_with_gemini(item["title"], item["content"], GEMINI_API_KEY)
+            if ai_sum:
+                item["summary"] = ai_sum
+                item["highlights"] = json.dumps(ai_hi, ensure_ascii=False)
+                item["has_ai_summary"] = 1
+            else:
+                # Fallback heuristics
+                sum_text, hi_list = summarize_without_ai(item["title"], item["content"], item["summary"])
+                item["summary"] = sum_text
+                item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+        else:
+            # Dùng Heuristics không AI
+            sum_text, hi_list = summarize_without_ai(item["title"], item["content"], item["summary"])
+            item["summary"] = sum_text
+            item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+    else:
+        # Không cào được content, dọn dẹp RSS summary tránh lửng lơ
+        sum_text, _ = summarize_without_ai(item["title"], None, item["summary"])
+        item["summary"] = sum_text
+        item["highlights"] = json.dumps([], ensure_ascii=False)
+
+    return item
+
+
+def upsert_articles(conn, items):
+    """Ghi bài viết mới vào DB."""
+    now_ts = datetime.now(timezone.utc).timestamp()
+    new_count = 0
+    for item in items:
+        cur = conn.execute("SELECT 1 FROM articles WHERE id = ?", (item["id"],))
+        if cur.fetchone() is not None:
+            continue
+
+        conn.execute("""
+            INSERT INTO articles
+                (id, title, link, summary, content, source, region,
+                 published_ts, published_is_estimated, first_seen_ts,
+                 original_title, original_summary, original_content,
+                 video_id, thumbnail, highlights, has_ai_summary, type)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            item["id"], item["title"], item["link"], item["summary"], item["content"],
+            item["source"], item["region"],
+            item["published_ts"], int(item["published_is_estimated"]), now_ts,
+            item["original_title"], item["original_summary"], item["original_content"],
+            item["video_id"], item["thumbnail"], item["highlights"],
+            item["has_ai_summary"], item["type"]
+        ))
+        new_count += 1
+    conn.commit()
+    return new_count
+
+
+def get_words(title):
+    """Tách từ để so khớp tiêu đề."""
+    title = title.lower()
+    title = re.sub(r"[^\w\s]", " ", title)
+    words = set(title.split())
+    # Các từ dừng phổ biến cần loại bỏ để phân cụm chính xác hơn
+    stop_words = {
+        "và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được",
+        "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về",
+        "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các"
+    }
+    return {w for w in words if w not in stop_words and len(w) > 2}
+
+
+def title_similarity(words1, words2):
+    """Tính độ tương đồng Jaccard giữa hai tiêu đề."""
+    if not words1 or not words2:
+        return 0.0
+    intersection = words1.intersection(words2)
+    union = words1.union(words2)
+    return len(intersection) / len(union)
+
+
+def group_articles_into_topics(articles):
+    """Phân cụm các bài viết liên quan (Topic Clustering) cùng một sự kiện."""
+    clusters = []
+    
+    # Sắp xếp theo ngày mới nhất lên trước
+    sorted_articles = sorted(articles, key=lambda x: x.get("published_ts", 0), reverse=True)
+    
+    for art in sorted_articles:
+        art_words = get_words(art["title"])
+        best_cluster = None
+        best_sim = 0.0
+        
+        for cluster in clusters:
+            lead_art = cluster["lead"]
+            lead_words = get_words(lead_art["title"])
+            sim = title_similarity(art_words, lead_words)
+            if sim > best_sim:
+                best_sim = sim
+                best_cluster = cluster
+                
+        # Ngưỡng tương đồng tiêu đề (0.22 là khoảng 3-4 từ trùng nhau)
+        if best_sim >= 0.22:
+            best_cluster["articles"].append(art)
+        else:
+            clusters.append({
+                "id": art["id"],
+                "lead": art,
+                "articles": [art]
+            })
+            
+    trending_topics = []
+    for c in clusters:
+        arts = c["articles"]
+        
+        # Thống kê các nguồn đưa tin trong cụm này
+        sources = []
+        seen_sources = set()
+        for a in arts:
+            src_name = a["source"]
+            if src_name not in seen_sources:
+                seen_sources.add(src_name)
+                domain = urllib.parse.urlparse(a["link"]).netloc
+                favicon = f"https://www.google.com/s2/favicons?domain={domain}&sz=64"
+                sources.append({
+                    "name": src_name,
+                    "link": a["link"],
+                    "favicon": favicon
+                })
+        
+        # Chọn bài viết đại diện (Lead Article) là bài có content đầy đủ và mới nhất
+        lead = c["lead"]
+        content_articles = [a for a in arts if a.get("content")]
+        if content_articles:
+            lead = content_articles[0]
+            
+        # Một tin là Tin Nóng (is_hot) nếu được đăng bởi >= 2 nguồn khác nhau
+        is_hot = len(seen_sources) >= 2
+        
+        trending_topics.append({
+            "id": lead["id"],
+            "title": lead["title"],
+            "summary": lead["summary"],
+            "highlights": lead.get("highlights") or [],
+            "published": lead["published"],
+            "published_ts": lead["published_ts"],
+            "lead_article": lead,
+            "articles": arts,
+            "sources": sources,
+            "is_hot": is_hot
+        })
+        
+    # Sắp xếp tin nóng lên đầu, sau đó sắp xếp theo thời gian mới nhất
+    trending_topics.sort(key=lambda x: (x["is_hot"], x["published_ts"]), reverse=True)
+    return trending_topics
+
+
+def export_recent_to_json(conn, active_source_names=None):
+    """Xuất bài viết trong 3 ngày gần nhất ra JSON kèm theo thông tin Tin Nóng phân cụm."""
+    cutoff_ts = (datetime.now(timezone.utc) - timedelta(days=EXPORT_WINDOW_DAYS)).timestamp()
+
+    if active_source_names:
+        placeholders = ",".join("?" for _ in active_source_names)
+        query_params = [cutoff_ts] + active_source_names
+        rows = conn.execute(f"""
+            SELECT id, title, link, summary, content, source, region,
+                   published_ts, published_is_estimated,
+                   original_title, original_summary, original_content,
+                   video_id, thumbnail, highlights, has_ai_summary, type
+            FROM articles
+            WHERE published_ts >= ? AND source IN ({placeholders})
+            ORDER BY published_ts DESC
+        """, query_params).fetchall()
+    else:
+        rows = conn.execute("""
+            SELECT id, title, link, summary, content, source, region,
+                   published_ts, published_is_estimated,
+                   original_title, original_summary, original_content,
+                   video_id, thumbnail, highlights, has_ai_summary, type
+            FROM articles
+            WHERE published_ts >= ?
+            ORDER BY published_ts DESC
+        """, (cutoff_ts,)).fetchall()
+
+    articles = []
+    for row in rows:
+        (id_, title, link, summary, content, source, region,
+         published_ts, published_is_estimated,
+         original_title, original_summary, original_content,
+         video_id, thumbnail, highlights_json, has_ai_summary, source_type) = row
+         
+        published_dt = datetime.fromtimestamp(published_ts, tz=timezone.utc)
+        
+        highlights = []
+        if highlights_json:
+            try:
+                highlights = json.loads(highlights_json)
+            except Exception:
+                pass
+
+        articles.append({
+            "id": id_,
+            "title": title,
+            "link": link,
+            "summary": summary,
+            "content": content,
+            "source": source,
+            "region": region,
+            "published": published_dt.isoformat(),
+            "published_ts": published_ts,
+            "published_is_estimated": bool(published_is_estimated),
+            "original_title": original_title,
+            "original_summary": original_summary,
+            "original_content": original_content,
+            "video_id": video_id,
+            "thumbnail": thumbnail,
+            "highlights": highlights,
+            "has_ai_summary": bool(has_ai_summary),
+            "type": source_type or "rss"
+        })
+
+    # Thực hiện Topic Clustering
+    trending = group_articles_into_topics(articles)
+
+    scraped_count = sum(1 for item in articles if item.get("content"))
+    estimated_count = sum(1 for item in articles if item["published_is_estimated"])
+
+    output = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "total": len(articles),
+        "scraped_full": scraped_count,
+        "estimated_dates": estimated_count,
+        "items": articles,
+        "trending": trending
+    }
+
+    output_dir = os.path.dirname(OUTPUT_PATH)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        json.dump(output, f, ensure_ascii=False, indent=2)
+
+    return len(articles), scraped_count, estimated_count, len(trending)
+
+
+def prune_old_articles(conn, keep_days=90):
+    cutoff_ts = (datetime.now(timezone.utc) - timedelta(days=keep_days)).timestamp()
+    cur = conn.execute("DELETE FROM articles WHERE published_ts < ?", (cutoff_ts,))
+    conn.commit()
+    return cur.rowcount
+
+
+def main():
+    if GEMINI_API_KEY:
+        print("[INFO] Đã phát hiện GEMINI_API_KEY. Sẽ sử dụng Gemini AI để tóm tắt & phân tích bài viết.")
+    else:
+        print("[WARN] Không có GEMINI_API_KEY. Sẽ tự động tóm tắt bằng Heuristics (không AI).")
+        if not HAS_TRANSLATOR:
+            print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
+
+    sources = load_sources()
+    conn = init_db()
+
+    # Chạy di cư dịch bài viết cũ
+    if HAS_TRANSLATOR:
+        migrate_translate_existing_articles(conn)
+
+    all_items = []
+    seen_ids = set()
+
+    # Bước 1: Fetch các tin tức mới từ RSS và YouTube
+    for source in sources:
+        print(f"Đang fetch: {source['name']} ({source['url']})")
+        items = fetch_source(source)
+        for item in items:
+            if item["id"] not in seen_ids:
+                seen_ids.add(item["id"])
+                all_items.append(item)
+        print(f"  -> lấy được {len(items)} bài")
+
+    # Lưu tạm bài viết thô vào DB (trùng lặp sẽ bị bỏ qua)
+    new_count = upsert_articles(conn, all_items)
+    print(f"\nĐã ghi {new_count} bài viết MỚI vào database.")
+
+    # Bước 2: Chỉ lọc ra các bài viết thực sự mới của các nguồn đang hoạt động chưa được cào/tóm tắt
+    active_source_names = [s["name"] for s in sources]
+    placeholders = ",".join("?" for _ in active_source_names)
+    cutoff_ts = (datetime.now(timezone.utc) - timedelta(days=EXPORT_WINDOW_DAYS)).timestamp()
+    query_params = active_source_names + [cutoff_ts, cutoff_ts]
+
+    rows_needing_process = conn.execute(f"""
+        SELECT id, title, link, summary, source, region, published_ts, published_is_estimated,
+               original_title, original_summary, video_id, thumbnail, type
+        FROM articles
+        WHERE source IN ({placeholders}) AND (
+            (content IS NULL AND type = 'rss' AND published_ts >= ?)
+            OR (highlights IS NULL AND published_ts >= ?)
+        )
+        ORDER BY first_seen_ts DESC
+    """, query_params).fetchall()
+
+    if rows_needing_process:
+        print(f"\nBắt đầu scrape nội dung & tóm tắt cho {len(rows_needing_process)} bài viết...")
+        targets = []
+        for r in rows_needing_process:
+            targets.append({
+                "id": r[0], "title": r[1], "link": r[2], "summary": r[3] or "", "content": None,
+                "source": r[4], "region": r[5], "published_ts": r[6], "published_is_estimated": bool(r[7]),
+                "original_title": r[8], "original_summary": r[9], "original_content": None,
+                "video_id": r[10], "thumbnail": r[11], "highlights": None, "has_ai_summary": 0, "type": r[12]
+            })
+
+        # Chạy cào và tóm tắt song song bằng ThreadPool
+        with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_SCRAPE_WORKERS) as executor:
+            futures = [executor.submit(scrape_and_process_item, item) for item in targets]
+            for i, future in enumerate(concurrent.futures.as_completed(futures), 1):
+                result = future.result()
+                
+                # Cập nhật kết quả đầy đủ vào DB
+                conn.execute("""
+                    UPDATE articles 
+                    SET content = ?, original_content = ?, summary = ?, highlights = ?, has_ai_summary = ?
+                    WHERE id = ?
+                """, (
+                    result.get("content"), result.get("original_content"), result.get("summary"),
+                    result.get("highlights"), result.get("has_ai_summary"), result.get("id")
+                ))
+                
+                if i % 5 == 0 or i == len(targets):
+                    print(f"  đã scrape & tóm tắt {i}/{len(targets)}")
+        conn.commit()
+
+    # Bước 3: Xuất dữ liệu bản tin hoàn chỉnh ra JSON (chỉ bao gồm các nguồn đang hoạt động)
+    total, scraped, estimated, topics = export_recent_to_json(conn, active_source_names)
+
+    # Dọn dẹp dữ liệu quá cũ để tối ưu DB
+    pruned = prune_old_articles(conn, keep_days=90)
+    if pruned:
+        print(f"Đã dọn {pruned} bài cũ hơn 90 ngày khỏi database.")
+
+    conn.close()
+
+    print(f"\nHoàn tất xuất dữ liệu -> {OUTPUT_PATH}:")
+    print(f"  - {total} bài viết tổng cộng")
+    print(f"  - {scraped} bài viết cào được nội dung đầy đủ và tóm tắt")
+    print(f"  - {estimated} bài phải ước lượng ngày đăng do nguồn thiếu pubDate")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Ars Technica",
+    "url": "https://feeds.arstechnica.com/arstechnica/index",
+    "region": "intl",
+    "type": "rss"
+  },
+  {
+    "name": "Engadget",
+    "url": "https://www.engadget.com/rss.xml",
+    "region": "intl",
+    "type": "rss"
+  },
+  {
+    "name": "Genk",
+    "url": "https://genk.vn/rss/home.rss",
+    "region": "vn",
+    "type": "rss"
+  },
+  {
+    "name": "Linus Tech Tips",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCXuqSBlHAE6Xw-yeJA0Tunw",
+    "region": "intl",
+    "type": "youtube"
+  },
+  {
+    "name": "Marques Brownlee",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCBcRF18a7Qf58cCRy5xuWwQ",
+    "region": "intl",
+    "type": "youtube"
+  },
+  {
+    "name": "TechCrunch",
+    "url": "https://techcrunch.com/feed/",
+    "region": "intl",
+    "type": "rss"
+  },
+  {
+    "name": "Technical Guruji",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCOhHO2ICt0ti9KAh-QHvttQ",
+    "region": "intl",
+    "type": "youtube"
+  },
+  {
+    "name": "The hacker news",
+    "url": "https://feeds.feedburner.com/TheHackersNews",
+    "region": "intl",
+    "type": "rss"
+  },
+  {
+    "name": "The Verge",
+    "url": "https://www.theverge.com/rss/index.xml",
+    "region": "intl",
+    "type": "rss"
+  },
+  {
+    "name": "Tinh Tế",
+    "url": "https://tinhte.vn/rss",
+    "region": "vn",
+    "type": "rss"
+  },
+  {
+    "name": "VnExpress Số hóa",
+    "url": "https://vnexpress.net/rss/so-hoa.rss",
+    "region": "vn",
+    "type": "rss"
+  }
+]

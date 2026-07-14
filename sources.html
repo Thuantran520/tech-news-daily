@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý nguồn tin - Tech News Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sources.css">
+</head>
+<body>
+
+<header>
+  <div class="header-title">Tech News Daily</div>
+  <a href="index.html" class="back-btn">← Quay lại Bảng tin</a>
+</header>
+
+<div class="page-container">
+  
+  <div class="box">
+    <div class="box-title">Danh sách nguồn tin hiện tại</div>
+    <div id="sync-warning" style="display:none; margin-bottom:14px; padding:10px 14px; background:rgba(245, 158, 11, 0.1); border:1px solid rgba(245, 158, 11, 0.25); border-radius:8px; font-size:13px; color:#F59E0B; line-height:1.5; justify-content:space-between; align-items:center; gap:10px;">
+      <span>⚠️ Danh sách trên trình duyệt khác với file <code>sources.json</code> trên máy.</span>
+      <button id="btn-sync-file" style="background:#F59E0B; color:#000; border:none; padding:4px 10px; border-radius:4px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;">Đồng bộ từ file</button>
+    </div>
+    <div class="source-list" id="source-list">
+      <!-- Dữ liệu JS -->
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="box-title">Thêm nguồn mới</div>
+    <div class="form-group">
+      <label>Tên nguồn</label>
+      <input type="text" id="new-name" placeholder="Vd: The Verge">
+    </div>
+    <div class="form-group">
+      <label>URL (Link RSS hoặc Link kênh YouTube)</label>
+      <input type="text" id="new-url" placeholder="Vd: https://youtube.com/@TheVerge">
+    </div>
+    <div class="form-group" style="margin-bottom:20px;">
+      <label>Khu vực</label>
+      <select id="new-region">
+        <option value="intl">Quốc tế (INTL)</option>
+        <option value="vn">Việt Nam (VN)</option>
+      </select>
+    </div>
+    <div class="btn-row" style="display:flex; gap:12px; margin-top:20px;">
+      <button class="btn-submit" id="btn-add" style="flex:2;">Thêm nguồn mới</button>
+      <button class="btn-action btn-copy" id="btn-test" style="flex:1; padding: 14px; border-radius:10px; font-size:14px; font-weight:600;">🔍 Kiểm tra</button>
+    </div>
+    <div id="test-status" style="margin-top:14px; font-size:13px; font-weight:500; display:none; padding:10px 14px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); border-radius:8px; line-height:1.5;"></div>
+  </div>
+
+  <div class="box" style="background:var(--surface-light)">
+    <div class="box-title">Đồng bộ GitHub Actions ☁️</div>
+    <p class="sync-desc">Để máy chủ tự động cào tin từ các nguồn mới này mỗi ngày, hãy sao chép đoạn mã JSON bên dưới và cập nhật vào file <code>sources.json</code> trên GitHub của bạn.</p>
+    <textarea class="sync-code" id="sync-json" readonly></textarea>
+    <div class="btn-row" style="display:flex; gap:10px;">
+      <button class="btn-action btn-copy" id="btn-copy" style="flex:1;">📋 Copy JSON</button>
+      <button class="btn-action" id="btn-save-to-file" style="flex:1.5; background:var(--accent-emerald); color:#000; font-weight:700; border:none; padding:12px; border-radius:8px; cursor:pointer; font-size:13.5px; transition:var(--transition-smooth); display:inline-flex; align-items:center; justify-content:center; gap:6px;">💾 Lưu đè vào sources.json</button>
+      <button class="btn-action btn-reset" id="btn-reset" style="flex:1;">Khôi phục mặc định</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/sources.js"></script>
+</body>
+</html>

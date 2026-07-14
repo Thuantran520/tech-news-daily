@@ -1,0 +1,54 @@
+name: Cập nhật tin tức & deploy
+
+on:
+  schedule:
+    # Chạy lúc 23:00 UTC = 06:00 sáng giờ Việt Nam (UTC+7)
+    - cron: "0 23 * * *"
+  workflow_dispatch: {}   # Cho phép bấm chạy tay trên GitHub
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cài dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch tin tức mới nhất
+        run: python fetch_news.py
+
+      - name: Commit dữ liệu mới (nếu có thay đổi)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/news.json data/news.db
+          git diff --staged --quiet || git commit -m "Cập nhật tin tức tự động $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload toàn bộ site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy lên GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

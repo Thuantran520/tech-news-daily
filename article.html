@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đọc bài viết - Tech News Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/article.css">
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a class="back-btn" href="index.html">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+      Bản tin
+    </a>
+    <span class="badge" id="reader-badge">VN</span>
+    <span class="source-name" id="reader-source-name">Nguồn</span>
+  </div>
+  <div class="header-right">
+    <a class="btn-sm" id="header-origin-link" href="#" target="_blank" rel="noopener">🔗 Trang gốc</a>
+  </div>
+</header>
+
+<div class="page">
+  <div class="loading-panel" id="loading-panel">
+    <div class="spinner"></div>
+    <p>Đang tải bài viết...</p>
+  </div>
+  <div class="error-panel" id="error-panel">
+    <div style="font-size:52px">😕</div>
+    <h2 style="font-size:20px;font-weight:700">Không tìm thấy bài viết</h2>
+    <p style="color:var(--text-muted);font-size:14px">Bài viết không tồn tại hoặc đã bị xóa.</p>
+    <a href="index.html">← Trang chủ</a>
+  </div>
+
+  <div id="article-view" style="display:none">
+
+    <!-- AI Tools Box -->
+    <div class="ai-tools-box" style="margin-bottom:20px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:16px;">✨</span>
+          <span id="ai-title" style="font-weight:600; font-size:13.5px; color:var(--accent);">Tóm tắt tin tức bằng AI</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn-sm" id="btn-configure-api" onclick="toggleApiInput()" style="font-size:12px; padding:4px 10px;">🔑 Cài đặt API Key</button>
+          <button class="btn-sm" id="btn-run-ai" onclick="runClientAiSummary()" style="font-size:12px; padding:4px 10px; background:var(--accent); color:#fff; border-color:var(--accent);">⚡ Tóm tắt ngay</button>
+        </div>
+      </div>
+      <div id="api-key-input-wrap" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:12px; gap:8px; flex-direction:column;">
+        <label id="gemini-api-key-label" style="font-size:12px; color:var(--text-muted);">Nhập Gemini API Key của bạn (sẽ được lưu an toàn tại local trình duyệt):</label>
+        <div style="display:flex; gap:8px; align-items:center; width:100%;">
+          <div style="position:relative; flex:1; display:flex; align-items:center;">
+            <input type="password" id="gemini-api-key" placeholder="AIzaSy..." style="width:100%; background:var(--bg); border:1px solid var(--border2); color:#fff; padding:6px 36px 6px 12px; border-radius:6px; font-size:13px; outline:none;">
+            <span id="toggle-key-visibility" onclick="toggleKeyVisibility()" style="position:absolute; right:10px; cursor:pointer; font-size:14px; color:var(--text-dim); user-select:none;">👁️</span>
+          </div>
+          <button class="btn-sm" id="api-paste-btn" onclick="pasteFromClipboard()" style="padding:6px 12px; background:var(--surface2); color:#fff; font-size:12px; border:1px solid var(--border2);">📋 Dán</button>
+          <button class="btn-sm" id="api-save-btn" onclick="saveApiKey()" style="padding:6px 12px; background:var(--accent); color:#fff; border-color:var(--accent); font-size:12px;">Lưu</button>
+        </div>
+        <p id="api-note" style="font-size:11px; color:var(--text-dim); margin-top:2px;">Nhận API Key miễn phí từ Google AI Studio để tự động tóm tắt tin tức nhanh chóng.</p>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="article-hero">
+      <div class="article-meta-row">
+        <span class="meta-source" id="article-source"></span>
+        <span class="meta-sep">·</span>
+        <span class="meta-time" id="article-date"></span>
+        <span class="meta-sep" id="stat-sep" style="display:none">·</span>
+        <span class="meta-stat" id="article-stat" style="display:none"></span>
+        
+        <!-- Nút đổi ngôn ngữ -->
+        <div id="lang-toggle-wrap" style="display:none; margin-left:auto; gap:4px; background:var(--surface2); border:1px solid var(--border2); padding:3px; border-radius:8px;">
+          <button id="lang-btn-vn" class="lang-btn active" onclick="setLang('vn')">Tiếng Việt</button>
+          <button id="lang-btn-en" class="lang-btn" onclick="setLang('en')">English</button>
+        </div>
+      </div>
+      <h1 class="article-title" id="article-title"></h1>
+      <div class="article-banner" id="article-banner" style="display:none">
+        <img id="article-banner-img" src="" alt="Banner" onerror="this.parentNode.style.display='none'">
+      </div>
+    </div>
+
+    <!-- ═══ YOUTUBE CARD ═══ -->
+    <div class="card" id="yt-card" style="display:none">
+      <!-- Player -->
+      <div id="yt-player-area"></div>
+
+      <!-- Channel info bar -->
+      <div class="yt-info-bar">
+        <div class="yt-channel">
+          <div class="yt-avatar" id="yt-avatar">YT</div>
+          <div>
+            <div class="yt-channel-name" id="yt-channel-name">Kênh</div>
+            <div class="yt-channel-sub">YouTube</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mô tả video -->
+      <div class="card-section" id="yt-desc-section">
+        <div class="section-label" id="yt-desc-label"><div class="section-dot yt-dot"></div>Mô tả video</div>
+        <p class="summary-text" id="yt-description" style="font-size:14px;white-space:pre-line"></p>
+      </div>
+
+      <!-- Chapters từ timestamps -->
+      <div class="card-section" id="yt-chapters-section" style="display:none">
+        <div class="section-label" id="yt-chapters-label"><div class="section-dot yt-dot"></div>Nội dung đáng chú ý trong video</div>
+        <div class="chapters-list" id="chapters-list"></div>
+      </div>
+
+      <div class="actions-row">
+        <a class="btn-action yt" id="yt-open-btn" href="#" target="_blank" rel="noopener">
+          ▶ Xem trên YouTube
+        </a>
+      </div>
+    </div>
+
+    <!-- ═══ RSS ARTICLE CARD ═══ -->
+    <div class="card" id="rss-card" style="display:none">
+      <!-- AI Summary (Premium) -->
+      <div class="card-section" id="ai-summary-section" style="display:none">
+        <div class="section-label" id="ai-summary-label"><div class="section-dot ai-glow-dot"></div>✨ Tóm tắt thông minh bằng AI</div>
+        <div class="ai-summary-box">
+          <p class="summary-text" id="ai-article-summary"></p>
+        </div>
+      </div>
+
+      <!-- RSS Summary -->
+      <div class="card-section" id="summary-section">
+        <div class="section-label" id="summary-label"><div class="section-dot"></div>Mô tả tin tức (RSS)</div>
+        <p class="summary-text" id="article-summary"></p>
+      </div>
+
+      <!-- Nội dung đáng chú ý -->
+      <div class="card-section" id="highlights-section" style="display:none">
+        <div class="section-label" id="highlights-label"><div class="section-dot"></div>Nội dung đáng chú ý</div>
+        <div id="highlights-container"></div>
+      </div>
+
+      <!-- Phác thảo bài viết (outline) nếu có tiêu đề con -->
+      <div class="card-section" id="outline-section" style="display:none">
+        <div class="section-label" id="outline-label"><div class="section-dot"></div>Cấu trúc bài viết</div>
+        <div class="section-outline" id="outline-list"></div>
+      </div>
+
+      <!-- Đường chia bài viết (divider line) -->
+      <hr id="content-divider" style="display:none; border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--border2), transparent); margin: 24px 0;">
+
+      <!-- Nội dung đầy đủ -->
+      <div class="card-section" id="content-section" style="display:none">
+        <div class="section-label" id="content-label"><div class="section-dot"></div>Nội dung chi tiết</div>
+        <div class="full-content-text" id="article-content"></div>
+      </div>
+
+      <!-- Không có nội dung -->
+      <div class="no-content-note" id="no-content-note" style="display:none">
+        <p>Chưa có nội dung chi tiết được lưu trữ. Nhấn nút bên dưới để đọc bài viết đầy đủ trên trang gốc.</p>
+      </div>
+
+      <div class="actions-row">
+        <a class="btn-action primary" id="btn-open-tab" href="#" target="_blank" rel="noopener">
+          🚀 Đọc bài viết đầy đủ
+        </a>
+      </div>
+    </div>
+
+    <!-- ═══ PDF CARD ═══ -->
+    <div class="card" id="pdf-card" style="display:none">
+      <div class="pdf-card-inner">
+        <div class="pdf-icon">📄</div>
+        <h2 id="pdf-title">File PDF</h2>
+        <p>Bài viết này là tài liệu PDF. Nhấn nút bên dưới để mở trong trình xem PDF của trình duyệt.</p>
+        <a class="btn-action primary" id="pdf-btn" href="#" target="_blank" style="margin-top:4px">📄 Mở PDF trong Tab mới</a>
+        <a class="btn-action ghost" id="pdf-gdocs-btn" href="#" target="_blank" style="margin-top:4px">🌐 Google Docs Viewer</a>
+      </div>
+    </div>
+
+  </div><!-- #article-view -->
+</div>
+
+<div class="scroll-top" id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+</div>
+
+<script src="js/article.js"></script>
+</body>
+</html>
