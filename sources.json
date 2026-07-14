@@ -12,12 +12,6 @@
     "type": "youtube"
   },
   {
-    "name": "Genk (trà đá công nghệ)",
-    "url": "https://genk.vn/rss/tra-da-cong-nghe.rss",
-    "region": "vn",
-    "type": "rss"
-  },
-  {
     "name": "GenK AI",
     "url": "https://genk.vn/rss/ai.rss",
     "region": "vn",
