@@ -44,7 +44,7 @@
   {
     "name": "VietNamToday",
     "url": "https://vietnamtoday.vtv.vn/home.rss",
-    "region": "vn",
+    "region": "intl",
     "type": "rss"
   },
   {
