@@ -51,6 +51,8 @@
     "name": "VNExpress",
     "url": "https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss",
     "region": "vn",
-    "type": "rss"
+    "type": "rss",
+    "url_hot": "https://vnexpress.net/rss/tin-noi-bat.rss",
+    "url_hot_is_hot": true
   }
 ]
