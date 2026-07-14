@@ -24,9 +24,21 @@
     "type": "youtube"
   },
   {
+    "name": "Thanh niên",
+    "url": "https://thanhnien.vn/rss/cong-nghe.rss",
+    "region": "vn",
+    "type": "rss"
+  },
+  {
     "name": "The Hackers News",
     "url": "https://feeds.feedburner.com/TheHackersNews",
     "region": "intl",
+    "type": "rss"
+  },
+  {
+    "name": "Tuổi trẻ",
+    "url": "https://tuoitre.vn/nhip-song-so.rss",
+    "region": "vn",
     "type": "rss"
   },
   {
@@ -42,11 +54,27 @@
     "type": "rss"
   },
   {
+    "name": "Viettimes",
+    "url": "https://viettimes.vn/rss/khoa-hoc-cong-nghe-109.rss",
+    "region": "vn",
+    "type": "rss",
+    "url_hot": "https://viettimes.vn/rss/ai-169.rss",
+    "url_hot_is_hot": true
+  },
+  {
     "name": "VNExpress",
     "url": "https://vnexpress.net/rss/khoa-hoc-cong-nghe.rss",
     "region": "vn",
     "type": "rss",
     "url_hot": "https://vnexpress.net/rss/tin-noi-bat.rss",
+    "url_hot_is_hot": true
+  },
+  {
+    "name": "VTV",
+    "url": "https://vtv.vn/rss/vuon-minh-bang-ai.rss",
+    "region": "vn",
+    "type": "rss",
+    "url_hot": "https://vtv.vn/rss/van-de-hom-nay.rss",
     "url_hot_is_hot": true
   }
 ]
