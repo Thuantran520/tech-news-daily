@@ -170,11 +170,12 @@ def init_db():
             video_id TEXT,
             thumbnail TEXT,
             is_hot INTEGER DEFAULT 0,
+            views INTEGER DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
     # Migrate: thêm cột mới nếu chưa có
-    for col, definition in [('type', "TEXT DEFAULT 'rss'"), ('video_id', 'TEXT'), ('thumbnail', 'TEXT'), ('original_title', 'TEXT'), ('original_summary', 'TEXT'), ('original_content', 'TEXT'), ('is_hot', 'INTEGER DEFAULT 0')]:
+    for col, definition in [('type', "TEXT DEFAULT 'rss'"), ('video_id', 'TEXT'), ('thumbnail', 'TEXT'), ('original_title', 'TEXT'), ('original_summary', 'TEXT'), ('original_content', 'TEXT'), ('is_hot', 'INTEGER DEFAULT 0'), ('views', 'INTEGER DEFAULT 0')]:
         try:
             cursor.execute(f'ALTER TABLE articles ADD COLUMN {col} {definition}')
         except Exception:
@@ -311,6 +312,26 @@ def process_entry(entry, feed, existing_links, translator):
     video_id = None
     thumbnail = None
     content = ''
+    views = 0
+
+    # Lấy lượt xem từ RSS / YouTube
+    if feed.get('type') == 'youtube':
+        try:
+            views = int(entry.get('media_statistics', {}).get('views', 0) or 0)
+        except Exception:
+            pass
+    else:
+        for key in entry.keys():
+            if any(w in key.lower() for w in ['views', 'click', 'hit', 'counter']):
+                try:
+                    val = entry.get(key)
+                    if isinstance(val, (int, float)):
+                        views = int(val)
+                    elif isinstance(val, str) and val.isdigit():
+                        views = int(val)
+                    break
+                except Exception:
+                    pass
 
     if feed.get('type') == 'youtube':
         # Xử lý YouTube: lấy video_id và thumbnail
@@ -428,6 +449,7 @@ def process_entry(entry, feed, existing_links, translator):
         'video_id': video_id,
         'thumbnail': thumbnail,
         'is_hot': 1 if feed.get('is_hot') else 0,
+        'views': views,
     }
 
 # ============================================================
@@ -491,15 +513,15 @@ def fetch_and_process_feeds(conn):
             try:
                 cursor.execute('''
                     INSERT OR IGNORE INTO articles
-                    (id, title, link, summary, content, original_title, original_summary, original_content, published, source, region, type, video_id, thumbnail, is_hot)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (id, title, link, summary, content, original_title, original_summary, original_content, published, source, region, type, video_id, thumbnail, is_hot, views)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ''', (
                     article['id'], article['title'], article['link'],
                     article['summary'], article['content'],
                     article.get('original_title'), article.get('original_summary'), article.get('original_content'),
                     article['published'], article['source'], article['region'],
                     article.get('type', 'rss'), article.get('video_id'), article.get('thumbnail'),
-                    article.get('is_hot', 0)
+                    article.get('is_hot', 0), article.get('views', 0)
                 ))
                 saved += 1
             except Exception as e:
@@ -624,7 +646,7 @@ def export_to_json(conn):
     if active_source_names:
         placeholders = ",".join("?" for _ in active_source_names)
         cursor.execute(f'''
-            SELECT id, title, link, summary, content, published, source, region, type, video_id, thumbnail, original_title, original_summary, original_content, is_hot
+            SELECT id, title, link, summary, content, published, source, region, type, video_id, thumbnail, original_title, original_summary, original_content, is_hot, views
             FROM articles
             WHERE source IN ({placeholders})
             ORDER BY datetime(published) DESC
@@ -632,7 +654,7 @@ def export_to_json(conn):
         ''', active_source_names)
     else:
         cursor.execute('''
-            SELECT id, title, link, summary, content, published, source, region, type, video_id, thumbnail, original_title, original_summary, original_content, is_hot
+            SELECT id, title, link, summary, content, published, source, region, type, video_id, thumbnail, original_title, original_summary, original_content, is_hot, views
             FROM articles
             ORDER BY datetime(published) DESC
             LIMIT 120
@@ -646,7 +668,8 @@ def export_to_json(conn):
             'published': row[5], 'source': row[6], 'region': row[7],
             'type': row[8] or 'rss', 'video_id': row[9], 'thumbnail': row[10],
             'original_title': row[11], 'original_summary': row[12], 'original_content': row[13] if row[13] else None,
-            'is_hot': row[14] or 0
+            'is_hot': row[14] or 0,
+            'views': row[15] or 0
         })
 
     trending = group_articles_into_topics(articles)

@@ -50,6 +50,17 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+function formatViews(num) {
+  if (!num || num <= 0) return '';
+  if (num >= 1000000) {
+    return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  }
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  }
+  return num;
+}
+
 // Unified sources storage helpers
 async function loadUnifiedSources() {
   const stored = localStorage.getItem(SOURCES_STORAGE_KEY);
@@ -189,8 +200,8 @@ function renderFeaturedList() {
   // Lọc các bài viết được đánh dấu is_hot = 1 hoặc true
   let hotArticles = allItems.filter(item => item.is_hot === 1 || item.is_hot === true);
   
-  // Sắp xếp bài mới nhất lên trước
-  hotArticles.sort((a, b) => new Date(b.published) - new Date(a.published));
+  // Sắp xếp theo số lượt xem giảm dần (nếu bằng nhau thì xếp theo ngày mới nhất)
+  hotArticles.sort((a, b) => (b.views || 0) - (a.views || 0) || new Date(b.published) - new Date(a.published));
   
   // Dự phòng: Nếu không có bài is_hot, lấy bài đại diện của 5 chủ đề nóng hàng đầu
   if (hotArticles.length === 0 && trendingItems) {
@@ -228,12 +239,20 @@ function renderFeaturedList() {
       faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(item.link).hostname}&sz=64`;
     } catch (e) {}
 
+    const viewBadgeHtml = item.views ? `
+      <span class="featured-views" style="margin-left:auto; display:inline-flex; align-items:center; gap:2px; color:var(--accent-emerald); font-weight:600; font-size:11px;">
+        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        ${formatViews(item.views)}
+      </span>
+    ` : '';
+
     return `
       <div class="featured-item" data-id="${item.id}">
         <div class="featured-meta">
           ${faviconUrl ? `<img class="src-favicon-mini" src="${faviconUrl}" alt="" onerror="this.style.display='none'"/>` : ''}
           <span class="featured-source">${escapeHtml(item.source)}</span>
           <span class="featured-time">• ${timeAgo(item.published)}</span>
+          ${viewBadgeHtml}
         </div>
         <h4 class="featured-title">${escapeHtml(item.title)}</h4>
       </div>
@@ -401,6 +420,12 @@ function renderFeed() {
               • ${item.published_is_estimated ? '≈ ' : ''}${timeAgo(item.published)}
             </span>
             <span class="badge-mini ${item.region}">${regText}</span>
+            ${item.views ? `
+              <span class="card-views-badge" style="display:inline-flex; align-items:center; gap:3px; color:var(--text-muted); font-size:11.5px; margin-left:6px;" title="${item.views} lượt xem">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                ${formatViews(item.views)}
+              </span>
+            ` : ''}
           </div>
           <h2>${escapeHtml(item.title)}</h2>
           <p class="card-desc">${escapeHtml(item.summary)}</p>
@@ -587,6 +612,12 @@ function renderFeed() {
             • ${lead.published_is_estimated ? '≈ ' : ''}${timeAgo(lead.published)}
           </span>
           <span class="badge-mini ${lead.region}">${regText}</span>
+          ${lead.views ? `
+            <span class="card-views-badge" style="display:inline-flex; align-items:center; gap:3px; color:var(--text-muted); font-size:11.5px; margin-left:6px;" title="${lead.views} lượt xem">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:middle;"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              ${formatViews(lead.views)}
+            </span>
+          ` : ''}
         </div>
         <h2>${escapeHtml(topic.title)}</h2>
         <p class="card-desc">${escapeHtml(topic.summary)}</p>
