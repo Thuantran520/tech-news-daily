@@ -30,8 +30,8 @@
     </div>
   </div>
 
-  <div class="box">
-    <div class="box-title">Thêm nguồn mới</div>
+  <div class="box" id="form-box">
+    <div class="box-title" id="form-title">Thêm nguồn mới</div>
     <div class="form-group">
       <label>Tên nguồn</label>
       <input type="text" id="new-name" placeholder="Vd: The Verge">
@@ -39,10 +39,18 @@
     <div class="form-group">
       <label>URL (Link RSS hoặc Link kênh YouTube)</label>
       <input type="text" id="new-url" placeholder="Vd: https://youtube.com/@TheVerge">
+      <div style="margin-top: 6px; display: flex; align-items: center; gap: 6px;">
+        <input type="checkbox" id="url-is-hot" style="width: 14px; height: 14px; cursor: pointer; margin:0;">
+        <label for="url-is-hot" style="font-size: 12px; color: var(--text-secondary); cursor: pointer; margin:0;">Thiết lập đường dẫn này là nguồn Tin Nóng</label>
+      </div>
     </div>
     <div class="form-group">
       <label>URL Tin nổi bật / Tin nóng (Tùy chọn)</label>
       <input type="text" id="new-url-hot" placeholder="Vd: https://vnexpress.net/rss/tin-noi-bat.rss">
+      <div style="margin-top: 6px; display: flex; align-items: center; gap: 6px;">
+        <input type="checkbox" id="url-hot-is-hot" checked style="width: 14px; height: 14px; cursor: pointer; margin:0;">
+        <label for="url-hot-is-hot" style="font-size: 12px; color: var(--text-secondary); cursor: pointer; margin:0;">Thiết lập đường dẫn này là nguồn Tin Nóng</label>
+      </div>
     </div>
     <div class="form-group" style="margin-bottom:20px;">
       <label>Khu vực</label>
@@ -53,6 +61,7 @@
     </div>
     <div class="btn-row" style="display:flex; gap:12px; margin-top:20px;">
       <button class="btn-submit" id="btn-add" style="flex:2;">Thêm nguồn mới</button>
+      <button class="btn-action btn-reset" id="btn-cancel-edit" style="flex:1; display:none; background: #EF4444; color: #FFF; border: none; padding: 14px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;">Hủy</button>
       <button class="btn-action btn-copy" id="btn-test" style="flex:1; padding: 14px; border-radius:10px; font-size:14px; font-weight:600;">🔍 Kiểm tra</button>
     </div>
     <div id="test-status" style="margin-top:14px; font-size:13px; font-weight:500; display:none; padding:10px 14px; background:rgba(255,255,255,0.03); border:1px solid var(--border-color); border-radius:8px; line-height:1.5;"></div>

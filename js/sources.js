@@ -5,11 +5,17 @@ const listEl = document.getElementById('source-list');
 const nameEl = document.getElementById('new-name');
 const urlEl = document.getElementById('new-url');
 const urlHotEl = document.getElementById('new-url-hot');
+const urlIsHotEl = document.getElementById('url-is-hot');
+const urlHotIsHotEl = document.getElementById('url-hot-is-hot');
 const regionEl = document.getElementById('new-region');
 const jsonEl = document.getElementById('sync-json');
 const btnAdd = document.getElementById('btn-add');
 const btnCopy = document.getElementById('btn-copy');
 const btnReset = document.getElementById('btn-reset');
+const formTitleEl = document.getElementById('form-title');
+const btnCancelEdit = document.getElementById('btn-cancel-edit');
+
+let editingIndex = -1;
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -67,17 +73,20 @@ function render() {
   if (baseSources.length === 0) {
     listEl.innerHTML = '<p style="color:var(--text-secondary);font-size:14px;text-align:center;padding:20px 0;">Không có nguồn tin nào.</p>';
   } else {
-    listEl.innerHTML = baseSources.map(s => `
+    listEl.innerHTML = baseSources.map((s, idx) => `
       <div class="source-row">
         <div class="source-info">
           <div class="source-head">
             <span class="badge ${s.type === 'youtube' ? 'yt' : s.region}">${s.type === 'youtube' ? '▶ YT' : (s.region === 'vn' ? 'VN' : 'INTL')}</span>
             <span class="source-name">${escapeHtml(s.name)}</span>
           </div>
-          <span class="source-url">Chính: ${escapeHtml(s.url)}</span>
-          ${s.url_hot ? `<span class="source-url" style="color:var(--accent-emerald); font-weight:600;">Nổi bật: ${escapeHtml(s.url_hot)}</span>` : ''}
+          <span class="source-url">Chính: ${escapeHtml(s.url)} ${s.url_is_hot ? '<span style="background:var(--accent); color:#000; font-size:9px; padding:1px 4px; border-radius:3px; margin-left:4px; font-weight:700; display:inline-block; vertical-align:middle; line-height:1.2;">HOT</span>' : ''}</span>
+          ${s.url_hot ? `<span class="source-url" style="color:var(--accent-emerald); font-weight:600;">Nổi bật: ${escapeHtml(s.url_hot)} ${s.url_hot_is_hot !== false ? '<span style="background:var(--accent); color:#000; font-size:9px; padding:1px 4px; border-radius:3px; margin-left:4px; font-weight:700; display:inline-block; vertical-align:middle; line-height:1.2;">HOT</span>' : ''}</span>` : ''}
         </div>
-        <button class="btn-remove" onclick="removeSource('${escapeHtml(s.url.replace(/'/g,"\\'"))}')">Xóa</button>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-action" style="padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-primary);" onclick="editSource(${idx})">Sửa</button>
+          <button class="btn-remove" onclick="removeSource('${escapeHtml(s.url.replace(/'/g,"\\'"))}')">Xóa</button>
+        </div>
       </div>
     `).join('');
   }
@@ -91,33 +100,73 @@ window.removeSource = function(url) {
   render();
 };
 
+window.editSource = function(index) {
+  editingIndex = index;
+  const s = baseSources[index];
+  nameEl.value = s.name;
+  urlEl.value = s.url;
+  urlHotEl.value = s.url_hot || '';
+  urlIsHotEl.checked = !!s.url_is_hot;
+  urlHotIsHotEl.checked = s.url_hot_is_hot !== false;
+  regionEl.value = s.region;
+  
+  formTitleEl.textContent = 'Chỉnh sửa nguồn tin';
+  btnAdd.textContent = 'Lưu thay đổi';
+  btnCancelEdit.style.display = 'block';
+  
+  document.getElementById('form-box').scrollIntoView({ behavior: 'smooth' });
+};
+
+function resetForm() {
+  editingIndex = -1;
+  nameEl.value = '';
+  urlEl.value = '';
+  urlHotEl.value = '';
+  urlIsHotEl.checked = false;
+  urlHotIsHotEl.checked = true;
+  
+  formTitleEl.textContent = 'Thêm nguồn mới';
+  btnAdd.textContent = 'Thêm nguồn mới';
+  btnCancelEdit.style.display = 'none';
+}
+
+btnCancelEdit.addEventListener('click', resetForm);
+
 btnAdd.addEventListener('click', () => {
   const name = nameEl.value.trim();
   const url = urlEl.value.trim();
   const url_hot = urlHotEl.value.trim();
   const region = regionEl.value;
+  const url_is_hot = urlIsHotEl.checked;
+  const url_hot_is_hot = urlHotIsHotEl.checked;
 
   if (!name || !url) { alert('Vui lòng nhập đầy đủ thông tin.'); return; }
   if (!url.startsWith('http')) { alert('URL không hợp lệ.'); return; }
-  if (baseSources.some(s => s.url.toLowerCase() === url.toLowerCase())) {
-    alert('Nguồn này đã tồn tại!'); return;
+  
+  if (baseSources.some((s, idx) => idx !== editingIndex && s.url.toLowerCase() === url.toLowerCase())) {
+    alert('URL chính này đã được sử dụng bởi một nguồn khác!'); return;
   }
 
   let type = 'rss';
   if (url.includes('youtube.com') || url.includes('youtu.be')) type = 'youtube';
 
   const sourceObj = { name, url, region, type };
+  if (url_is_hot) sourceObj.url_is_hot = true;
+  
   if (url_hot) {
     if (!url_hot.startsWith('http')) { alert('URL tin nổi bật không hợp lệ.'); return; }
     sourceObj.url_hot = url_hot;
+    sourceObj.url_hot_is_hot = url_hot_is_hot;
   }
 
-  baseSources.push(sourceObj);
+  if (editingIndex === -1) {
+    baseSources.push(sourceObj);
+  } else {
+    baseSources[editingIndex] = sourceObj;
+  }
+
   localStorage.setItem(SOURCES_STORAGE_KEY, JSON.stringify(baseSources));
-  
-  nameEl.value = '';
-  urlEl.value = '';
-  urlHotEl.value = '';
+  resetForm();
   render();
 });
 

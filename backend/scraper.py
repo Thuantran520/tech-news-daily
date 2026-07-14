@@ -76,7 +76,7 @@ def load_sources():
             'region': s['region'],
             'type': s.get('type', 'rss'),
             'lang': 'en' if s['region'] == 'intl' else 'vi',
-            'is_hot': 0
+            'is_hot': 1 if s.get('url_is_hot') else 0
         })
 
         if s.get('url_hot'):
@@ -89,7 +89,7 @@ def load_sources():
                 'region': s['region'],
                 'type': s.get('type', 'rss'),
                 'lang': 'en' if s['region'] == 'intl' else 'vi',
-                'is_hot': 1
+                'is_hot': 1 if s.get('url_hot_is_hot', True) else 0
             })
     return feeds
 

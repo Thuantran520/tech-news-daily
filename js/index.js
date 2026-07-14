@@ -189,22 +189,32 @@ function renderFeaturedList() {
   // Lọc các bài viết được đánh dấu is_hot = 1 hoặc true
   let hotArticles = allItems.filter(item => item.is_hot === 1 || item.is_hot === true);
   
+  // Sắp xếp bài mới nhất lên trước
+  hotArticles.sort((a, b) => new Date(b.published) - new Date(a.published));
+  
   // Dự phòng: Nếu không có bài is_hot, lấy bài đại diện của 5 chủ đề nóng hàng đầu
   if (hotArticles.length === 0 && trendingItems) {
     hotArticles = trendingItems.slice(0, 5).map(t => t.lead_article).filter(Boolean);
   }
 
-  // Loại bỏ các tiêu đề trùng lặp
+  // Loại bỏ trùng lặp tiêu đề và CHỈ hiển thị tối đa 1 tin hot nhất của mỗi nguồn
   const seenTitles = new Set();
+  const seenSources = new Set();
   hotArticles = hotArticles.filter(a => {
-    if (!a || !a.title) return false;
-    const key = a.title.trim().toLowerCase();
-    if (seenTitles.has(key)) return false;
-    seenTitles.add(key);
+    if (!a || !a.title || !a.source) return false;
+    
+    const titleKey = a.title.trim().toLowerCase();
+    if (seenTitles.has(titleKey)) return false;
+    
+    const sourceKey = a.source.trim().toLowerCase();
+    if (seenSources.has(sourceKey)) return false;
+    
+    seenTitles.add(titleKey);
+    seenSources.add(sourceKey);
     return true;
   });
 
-  // Giới hạn 6 tin
+  // Giới hạn hiển thị 6 tin nổi bật
   const itemsToShow = hotArticles.slice(0, 6);
 
   if (itemsToShow.length === 0) {
