@@ -230,47 +230,6 @@ btnTest.addEventListener('click', async () => {
   }
 });
 
-// Nút ghi đè trực tiếp vào file sources.json trên máy tính
-const btnSaveToFile = document.getElementById('btn-save-to-file');
-if (btnSaveToFile) {
-  btnSaveToFile.addEventListener('click', async () => {
-    const jsonString = jsonEl.value; // Dữ liệu JSON hiển thị trong textarea
-    try {
-      const options = {
-        suggestedName: 'sources.json',
-        types: [{
-          description: 'JSON Files',
-          accept: {
-            'application/json': ['.json'],
-          },
-        }],
-      };
-      // Kiểm tra xem trình duyệt có hỗ trợ File System Access API (showSaveFilePicker) không
-      if ('showSaveFilePicker' in window) {
-        const fileHandle = await window.showSaveFilePicker(options);
-        const writable = await fileHandle.createWritable();
-        await writable.write(jsonString);
-        await writable.close();
-        alert('💾 Đã ghi đè trực tiếp vào file sources.json thành công!');
-        // Tự động load lại để đồng bộ hóa
-        await init();
-      } else {
-        // Hỗ trợ tải xuống file nếu là trình duyệt cũ/không hỗ trợ
-        const blob = new Blob([jsonString], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'sources.json';
-        a.click();
-        URL.revokeObjectURL(url);
-        alert('Trình duyệt của bạn chưa hỗ trợ ghi đè file trực tiếp. File sources.json đã được tải xuống thư mục Downloads, vui lòng di chuyển file này thay thế file cũ.');
-      }
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        alert('Lỗi ghi file: ' + err.message);
-      }
-    }
-  });
-}
+// Removed btnSaveToFile as it was replaced by a direct GitHub edit link
 
 init();
