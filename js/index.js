@@ -414,6 +414,11 @@ function renderFeed() {
         faviconUrl = '';
       }
 
+      const regText    = item.region === 'vn' ? 'VN' : 'INTL';
+      const isYT       = item.type === 'youtube';
+      const hasContent = !!item.content;
+      const hasAILocal = !!localStorage.getItem(`gemini_summary_${item.id}`);
+
       return `
         <div class="item-card ${item.region}" style="animation: slideUp 0.3s ease forwards; animation-delay: ${Math.min(idx * 20, 200)}ms" data-id="${item.id}">
           <div class="card-meta-top">
