@@ -167,6 +167,18 @@
     background-color: var(--accent-emerald);
   }
 
+  .tab[data-region="saved"] {
+    border-left: 1px solid var(--border-color);
+    margin-left: 4px;
+    padding-left: 12px;
+    font-weight: bold;
+    color: var(--accent-emerald);
+  }
+  .tab[data-region="saved"].active {
+    color: var(--bg-dark) !important;
+    background-color: var(--accent-emerald) !important;
+  }
+
   .tab:hover:not(.active) {
     color: var(--text-primary);
   }
@@ -273,6 +285,77 @@
     gap: 10px;
     font-size: 12px;
     margin-bottom: 12px;
+  }
+
+  .card-meta-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    width: 100%;
+  }
+
+  .source-info-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .src-favicon-mini {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    object-fit: contain;
+    background: transparent;
+  }
+
+  .sources-favicons-mini {
+    display: flex;
+    align-items: center;
+  }
+
+  .sources-favicons-mini .src-favicon {
+    width: 14px;
+    height: 14px;
+    margin-left: -4px;
+    border: 1px solid var(--bg-card);
+    border-radius: 50%;
+    background: var(--surface2);
+  }
+
+  .sources-favicons-mini .src-favicon:first-child {
+    margin-left: 0;
+  }
+
+  .card-time-ago {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .badge-mini {
+    font-family: var(--font-title);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    margin-left: auto;
+  }
+
+  .badge-mini.intl {
+    color: var(--tag-intl);
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+  }
+
+  .badge-mini.vn {
+    color: var(--tag-vn);
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.15);
   }
 
   .badge {
@@ -850,8 +933,8 @@
      ============================================================ */
 
   .hero-news-banner {
-    background: linear-gradient(135deg, rgba(16, 24, 48, 0.95) 0%, rgba(11, 16, 30, 0.98) 100%);
-    border: 1.5px solid rgba(16, 185, 129, 0.4);
+    background: linear-gradient(135deg, #059669 0%, #1D4ED8 100%);
+    border: none;
     border-radius: 16px;
     padding: 26px;
     margin-bottom: 18px;
@@ -862,7 +945,7 @@
     gap: 16px;
     transition: var(--transition-smooth);
     animation: slideUp 0.4s ease forwards;
-    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.08), 0 0 1px rgba(16, 185, 129, 0.2);
+    box-shadow: 0 10px 30px rgba(5, 150, 105, 0.3);
   }
 
   .hero-news-banner::before {
@@ -872,14 +955,13 @@
     right: 0;
     width: 300px;
     height: 300px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(245, 158, 11, 0.02) 50%, rgba(0,0,0,0) 80%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, rgba(255,255,255,0) 70%);
     pointer-events: none;
   }
 
   .hero-news-banner:hover {
     transform: translateY(-3px);
-    border-color: rgba(16, 185, 129, 0.7);
-    box-shadow: 0 16px 48px rgba(16, 185, 129, 0.18), 0 0 6px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 15px 40px rgba(5, 150, 105, 0.45);
   }
 
   .hot-badge {
@@ -923,13 +1005,13 @@
   }
 
   .hero-news-banner h2 a:hover {
-    color: var(--accent-emerald);
+    color: rgba(255, 255, 255, 0.85);
   }
 
   .hero-news-banner .banner-desc {
     font-size: 15px;
     line-height: 1.65;
-    color: var(--text-secondary);
+    color: rgba(255, 255, 255, 0.9);
     margin: 0;
   }
 
@@ -938,13 +1020,13 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    border-left: 2px solid var(--accent-emerald);
+    border-left: 2px solid rgba(255, 255, 255, 0.4);
     padding-left: 16px;
   }
 
   .banner-highlight-bullet {
     font-size: 13.5px;
-    color: var(--text-secondary);
+    color: rgba(255, 255, 255, 0.85);
     line-height: 1.5;
     display: flex;
     align-items: flex-start;
@@ -953,7 +1035,7 @@
 
   .banner-highlight-bullet::before {
     content: "✦";
-    color: var(--accent-emerald);
+    color: #FFF;
     font-weight: bold;
     flex-shrink: 0;
   }

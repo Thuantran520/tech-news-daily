@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tech News Daily - Bản tin công nghệ</title>
 <meta name="description" content="Kênh tổng hợp tin tức công nghệ từ các nguồn hàng đầu Việt Nam và Quốc tế. Tóm tắt AI, chế độ đọc tập trung.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📰</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -33,7 +34,7 @@
           <button class="tab active" data-region="all">Tất cả</button>
           <button class="tab" data-region="intl">Quốc tế</button>
           <button class="tab" data-region="vn">Việt Nam</button>
-          <button class="tab" data-region="saved" style="border-left: 1px solid var(--border-color); margin-left: 4px; padding-left: 12px; font-weight: bold; color: var(--accent-emerald);">🔖 Tin đã lưu</button>
+          <button class="tab" data-region="saved">🔖 Tin đã lưu</button>
         </div>
 
         <button class="action-btn" id="btn-refresh-feed" style="margin-left: auto; margin-right: 12px; background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;">
@@ -100,7 +101,7 @@
           </div>
           
           <!-- GitHub Actions Dispatch Panel -->
-          <div id="github-trigger-wrap" style="display:none; margin-top:14px; border-top:1px solid var(--border-color); padding-top:14px; display:flex; flex-direction:column; gap:8px;">
+          <div id="github-trigger-wrap" style="display:none; margin-top:14px; border-top:1px solid var(--border-color); padding-top:14px; flex-direction:column; gap:8px;">
             <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 2px;">Cấu hình để gửi lệnh cào tin mới trực tiếp từ web lên GitHub Actions:</p>
             <input type="text" id="gh-owner" placeholder="GitHub Username (Vd: minhthuan)" style="background: var(--bg-dark); border: 1px solid var(--border-color); color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 12px; outline: none;">
             <input type="text" id="gh-repo" placeholder="Tên Repo (Vd: tech-news-daily)" style="background: var(--bg-dark); border: 1px solid var(--border-color); color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 12px; outline: none;">

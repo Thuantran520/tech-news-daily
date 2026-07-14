@@ -277,19 +277,24 @@ function renderFeed() {
     }
 
     feedContainer.innerHTML = items.map((item, idx) => {
-      const hasContent = !!item.content;
-      const regText = item.region === 'vn' ? 'VN' : 'INTL';
-      const hasAILocal = !!localStorage.getItem(`gemini_summary_${item.id}`);
-      const isYT = item.type === 'youtube';
+      let faviconUrl = '';
+      try {
+        faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(item.link).hostname}&sz=64`;
+      } catch (e) {
+        faviconUrl = '';
+      }
 
       return `
         <div class="item-card ${item.region}" style="animation: slideUp 0.3s ease forwards; animation-delay: ${Math.min(idx * 20, 200)}ms" data-id="${item.id}">
-          <div class="card-meta">
-            <span class="badge ${item.region}">${regText}</span>
-            <span class="card-source">${escapeHtml(item.source)}</span>
-            <span class="card-time" ${item.published_is_estimated ? 'title="Thời gian ước lượng do nguồn thiếu ngày đăng"' : ''}>
-              ${item.published_is_estimated ? '≈ ' : ''}${timeAgo(item.published)}
+          <div class="card-meta-top">
+            <div class="source-info-header">
+              ${faviconUrl ? `<img class="src-favicon-mini" src="${faviconUrl}" alt="${escapeHtml(item.source)}" onerror="this.style.display='none'"/>` : ''}
+              <span class="card-source-name">${escapeHtml(item.source)}</span>
+            </div>
+            <span class="card-time-ago" ${item.published_is_estimated ? 'title="Thời gian ước lượng do nguồn thiếu ngày đăng"' : ''}>
+              • ${item.published_is_estimated ? '≈ ' : ''}${timeAgo(item.published)}
             </span>
+            <span class="badge-mini ${item.region}">${regText}</span>
           </div>
           <h2>${escapeHtml(item.title)}</h2>
           <p class="card-desc">${escapeHtml(item.summary)}</p>
@@ -444,27 +449,38 @@ function renderFeed() {
     const sourceAvatars = topic.sources.map(src => 
       `<img class="src-favicon" src="${src.favicon}" alt="${escapeHtml(src.name)}" title="${escapeHtml(src.name)}" onerror="this.style.display='none'"/>`
     ).join('');
-    const sourceNames = topic.sources.map(src => src.name).join(', ');
-
-    const sourcesFooterHtml = topic.sources.length > 1 ? `
-      <div class="card-sources-row">
-        <div class="sources-favicons">${sourceAvatars}</div>
-        <span class="sources-text">${topic.sources.length} nguồn đưa tin: ${escapeHtml(sourceNames)}</span>
-      </div>
-    ` : `
-      <div class="card-sources-row">
-        <img class="src-favicon" src="https://www.google.com/s2/favicons?domain=${new URL(lead.link).hostname}&sz=64" onerror="this.style.display='none'"/>
-        <span class="sources-text">${escapeHtml(lead.source)}</span>
-      </div>
-    `;
+    
+    let sourceHeaderHtml = '';
+    if (topic.sources.length > 1) {
+      sourceHeaderHtml = `
+        <div class="source-info-header">
+          <div class="sources-favicons-mini">${sourceAvatars}</div>
+          <span class="card-source-name">${topic.sources.length} nguồn đưa tin</span>
+        </div>
+      `;
+    } else {
+      let faviconUrl = '';
+      try {
+        faviconUrl = `https://www.google.com/s2/favicons?domain=${new URL(lead.link).hostname}&sz=64`;
+      } catch (e) {
+        faviconUrl = '';
+      }
+      sourceHeaderHtml = `
+        <div class="source-info-header">
+          ${faviconUrl ? `<img class="src-favicon-mini" src="${faviconUrl}" alt="${escapeHtml(lead.source)}" onerror="this.style.display='none'"/>` : ''}
+          <span class="card-source-name">${escapeHtml(lead.source)}</span>
+        </div>
+      `;
+    }
 
     return `
       <div class="item-card ${lead.region}" style="animation: slideUp 0.3s ease forwards; animation-delay: ${Math.min(idx * 20, 200)}ms" data-id="${lead.id}">
-        <div class="card-meta">
-          <span class="badge ${lead.region}">${regText}</span>
-          <span class="card-time" ${lead.published_is_estimated ? 'title="Thời gian ước lượng do nguồn thiếu ngày đăng"' : ''}>
-            ${lead.published_is_estimated ? '≈ ' : ''}${timeAgo(lead.published)}
+        <div class="card-meta-top">
+          ${sourceHeaderHtml}
+          <span class="card-time-ago" ${lead.published_is_estimated ? 'title="Thời gian ước lượng do nguồn thiếu ngày đăng"' : ''}>
+            • ${lead.published_is_estimated ? '≈ ' : ''}${timeAgo(lead.published)}
           </span>
+          <span class="badge-mini ${lead.region}">${regText}</span>
         </div>
         <h2>${escapeHtml(topic.title)}</h2>
         <p class="card-desc">${escapeHtml(topic.summary)}</p>
@@ -474,7 +490,6 @@ function renderFeed() {
           ${hasContent ? '<span class="feat-badge">⚡ Reader Sẵn Sàng</span>' : '<span class="feat-badge proxy-mode">🌐 Hỗ Trợ Nhúng &amp; Proxy</span>'}
           ${lead.has_ai_summary || hasAILocal ? '<span class="feat-badge" style="color:var(--text-primary); background-color:rgba(255,255,255,0.05); border-color:var(--border-color)">✨ Đã Tóm Tắt AI</span>' : ''}
         </div>
-        ${sourcesFooterHtml}
       </div>
     `;
   }).join('');
