@@ -796,6 +796,7 @@ body.theme-sepia .full-content-text {
   position: relative;
   max-height: 380px; /* Cut off size */
   overflow: hidden;
+  border-radius: 0 0 16px 16px;
   transition: max-height 0.4s ease;
 }
 
@@ -805,17 +806,17 @@ body.theme-sepia .full-content-text {
   left: 0;
   width: 100%;
   height: 180px;
-  background: linear-gradient(to bottom, rgba(17, 24, 39, 0) 0%, var(--bg) 95%);
+  background: linear-gradient(to bottom, rgba(17, 24, 39, 0) 0%, var(--surface) 95%);
   pointer-events: none;
   transition: background 0.3s ease;
 }
 
 body.theme-light .cliffhanger-overlay {
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, var(--bg) 95%);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, var(--surface) 95%);
 }
 
 body.theme-sepia .cliffhanger-overlay {
-  background: linear-gradient(to bottom, rgba(239, 230, 207, 0) 0%, var(--bg) 95%);
+  background: linear-gradient(to bottom, rgba(239, 230, 207, 0) 0%, var(--surface) 95%);
 }
 
 .cliffhanger-box {
