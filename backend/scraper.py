@@ -4,7 +4,7 @@ import sqlite3
 import uuid
 import time
 import random
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import defaultdict
 from urllib.parse import urlparse
@@ -606,7 +606,7 @@ def export_to_json(conn):
     data = {
         'items': articles,
         'trending': trending,
-        'generated_at': datetime.now().isoformat(),
+        'generated_at': datetime.now(timezone.utc).isoformat(),
         'total': len(articles),
     }
 
