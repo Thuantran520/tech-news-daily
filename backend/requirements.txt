@@ -5,3 +5,4 @@ readability-lxml==0.8.1
 deep-translator==1.11.4
 python-dateutil==2.9.0.post0
 lxml_html_clean
+youtube-transcript-api

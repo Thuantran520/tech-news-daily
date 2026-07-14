@@ -38,6 +38,12 @@ async function loadArticle() {
     if (!res.ok) throw new Error();
     const data = await res.json();
     currentArticle = (data.items || []).find(x => x.id === id);
+    if (!currentArticle) {
+      // Nếu không có trong news.json, tìm trong tin đã lưu
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem('saved_articles') || '[]'); } catch(e){}
+      currentArticle = saved.find(x => x.id === id);
+    }
     if (!currentArticle) { showError(); return; }
     renderArticle();
   } catch(e) { showError(); }
@@ -89,6 +95,8 @@ function renderArticle() {
   if (isYT) renderYouTube(a, videoId);
   else if (isPDF) renderPDF(a);
   else renderRSS(a);
+  
+  updateBookmarkButtons();
 }
 
 // ── YouTube ───────────────────────────────────────────────────
@@ -139,6 +147,17 @@ function renderYouTube(a, videoId) {
       </div>`).join('');
   } else {
     document.getElementById('yt-chapters-section').style.display = 'none';
+  }
+
+  // AI Summary for YouTube (transcripts)
+  const localSummary = localStorage.getItem(`gemini_summary_${a.id}`);
+  const ytAiSection = document.getElementById('yt-ai-summary-section');
+  const ytAiTextEl = document.getElementById('yt-ai-article-summary');
+  if (localSummary) {
+    ytAiSection.style.display = 'block';
+    ytAiTextEl.textContent = localSummary;
+  } else {
+    ytAiSection.style.display = 'none';
   }
 
   if (desc) {
@@ -676,5 +695,49 @@ window.pasteFromClipboard = async function() {
     alert('Không thể tự động đọc clipboard do chính sách bảo mật của trình duyệt. Vui lòng bấm chuột phải chọn Dán hoặc dùng tổ hợp phím Ctrl + V (hoặc Cmd + V trên Mac) trực tiếp vào ô nhập.');
   }
 };
+
+
+// ── Bookmarks ────────────────────────────────────────────────
+window.toggleBookmark = function() {
+  if (!currentArticle) return;
+  let bookmarks = [];
+  try { bookmarks = JSON.parse(localStorage.getItem('saved_articles') || '[]'); } catch(e) {}
+  
+  const idx = bookmarks.findIndex(b => b.id === currentArticle.id);
+  if (idx !== -1) {
+    bookmarks.splice(idx, 1);
+    alert('Đã bỏ lưu bài viết!');
+  } else {
+    bookmarks.push(currentArticle);
+    alert('Đã lưu bài viết! Bài viết này sẽ không bị xóa.');
+  }
+  localStorage.setItem('saved_articles', JSON.stringify(bookmarks));
+  updateBookmarkButtons();
+};
+
+function updateBookmarkButtons() {
+  if (!currentArticle) return;
+  let bookmarks = [];
+  try { bookmarks = JSON.parse(localStorage.getItem('saved_articles') || '[]'); } catch(e) {}
+  
+  const isSaved = bookmarks.some(b => b.id === currentArticle.id);
+  const text = isSaved ? '✅ Đã lưu' : '🔖 Lưu lại';
+  const color = isSaved ? 'var(--accent-emerald)' : 'var(--surface-light)';
+  
+  const btnYt = document.getElementById('yt-btn-bookmark');
+  if (btnYt) { btnYt.textContent = text; btnYt.style.background = color; }
+  
+  const btnRss = document.getElementById('btn-bookmark');
+  if (btnRss) { btnRss.textContent = text; btnRss.style.background = color; }
+}
+
+// Attach event listeners
+document.addEventListener('DOMContentLoaded', () => {
+  const btnYt = document.getElementById('yt-btn-bookmark');
+  if (btnYt) btnYt.addEventListener('click', toggleBookmark);
+  
+  const btnRss = document.getElementById('btn-bookmark');
+  if (btnRss) btnRss.addEventListener('click', toggleBookmark);
+});
 
 loadArticle();

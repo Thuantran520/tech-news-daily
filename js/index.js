@@ -245,11 +245,13 @@ function selectSourceFilter(sourceName) {
 function renderFeed() {
   const activeSourceNames = baseSources.map(s => s.name.toLowerCase());
 
-  // Nếu có tìm kiếm hoặc chọn lọc nguồn cụ thể -> Hiển thị dạng lưới từng tin riêng lẻ (de-clustered)
-  if (selectedSource || searchQuery.trim().length > 0) {
+  // Nếu có tìm kiếm hoặc chọn lọc nguồn cụ thể, hoặc đang xem Tin đã lưu -> Hiển thị dạng lưới từng tin riêng lẻ (de-clustered)
+  if (selectedRegion === 'saved' || selectedSource || searchQuery.trim().length > 0) {
     let items = allItems.filter(item => activeSourceNames.includes(item.source.toLowerCase()));
 
-    if (selectedRegion !== 'all') {
+    if (selectedRegion === 'saved') {
+      try { items = JSON.parse(localStorage.getItem('saved_articles') || '[]'); } catch(e){ items = []; }
+    } else if (selectedRegion !== 'all') {
       items = items.filter(item => item.region === selectedRegion);
     }
     if (selectedSource) {
@@ -267,8 +269,8 @@ function renderFeed() {
     if (items.length === 0) {
       feedContainer.innerHTML = `
         <div class="empty-state">
-          <h3>Không tìm thấy bài viết nào</h3>
-          <p style="margin-top:8px;">Hãy thử thay đổi từ khóa tìm kiếm hoặc bộ lọc nguồn.</p>
+          <h3>Không có bài viết nào</h3>
+          <p style="margin-top:8px;">${selectedRegion === 'saved' ? 'Bạn chưa lưu bài viết nào. Hãy bấm "Lưu lại" khi đang đọc tin nhé!' : 'Hãy thử thay đổi từ khóa tìm kiếm hoặc bộ lọc nguồn.'}</p>
         </div>
       `;
       return;
@@ -300,9 +302,10 @@ function renderFeed() {
       `;
     }).join('');
 
+    // Xử lý click mở bài viết (cho de-clustered)
     document.querySelectorAll('.item-card').forEach(card => {
       card.addEventListener('click', () => {
-        window.location.href = `article.html?id=${card.dataset.id}`;
+        window.open(`article.html?id=${card.dataset.id}`, '_blank');
       });
     });
     return;

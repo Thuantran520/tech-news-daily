@@ -165,6 +165,10 @@ def init_db():
             pass
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_link ON articles(link)")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_published ON articles(published DESC)")
+    
+    # Xoá bài báo quá 3 ngày
+    cursor.execute("DELETE FROM articles WHERE datetime(published) < datetime('now', '-3 days')")
+    
     conn.commit()
     return conn
 
@@ -309,6 +313,20 @@ def process_entry(entry, feed, existing_links, translator):
 
         if video_id:
             thumbnail = f'https://i.ytimg.com/vi/{video_id}/hqdefault.jpg'
+            
+            # Lấy nội dung video (transcript)
+            try:
+                from youtube_transcript_api import YouTubeTranscriptApi
+                t_list = YouTubeTranscriptApi.list_transcripts(video_id)
+                try:
+                    transcript = t_list.find_transcript(['vi', 'en'])
+                except:
+                    transcript = list(t_list)[0]
+                res = transcript.fetch()
+                # Cắt bớt transcript (khoảng 3000 ký tự đầu tiên) và bọc trong thẻ p
+                content = "<p>" + " ".join([t['text'] for t in res])[:3000] + "</p>"
+            except Exception as e:
+                print(f"  [!] Không lấy được transcript cho video {video_id}: {e}")
 
         # Summary từ mô tả video
         if summary:
