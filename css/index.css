@@ -1068,6 +1068,10 @@
     font-weight: 500;
   }
 
+  .hero-news-banner .sources-text {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
   .sources-favicons {
     display: flex;
     align-items: center;
