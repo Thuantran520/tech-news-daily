@@ -106,12 +106,25 @@
   }
   .top-nav {
     padding: 12px 16px;
-    justify-content: center;
+    justify-content: space-between;
     border-bottom: none;
     box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    width: 100%;
+    box-sizing: border-box;
   }
   .nav-actions {
-    display: none;
+    display: flex;
+  }
+  .nav-actions .btn {
+    padding: 8px;
+    font-size: 0; /* Hide text */
+  }
+  .nav-actions .btn i {
+    font-size: 18px; /* Show only icon */
+    margin: 0;
+  }
+  .nav-actions .desktop-only {
+    display: none !important;
   }
   .desktop-only {
     display: none !important;
@@ -215,6 +228,8 @@
     margin: 12px;
     border-radius: var(--radius-md);
     border: none;
+    flex-shrink: 0;
+    object-fit: cover;
   }
   .card-content {
     padding: 12px 12px 12px 0;
