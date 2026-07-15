@@ -80,10 +80,7 @@
     justify-content: center;
   }
 
-  .featured-column {
-    display: block;
-    order: 3;
-  }
+
   .sidebar-sticky {
     position: static !important;
     max-height: none !important;
