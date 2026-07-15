@@ -214,9 +214,11 @@ function renderBodyContent(lang) {
     let detailedSummary = '';
     
     if (isVideo) {
-      // Đối với Video: Trộn lẫn Description và Transcript để tạo thành Ý chính Bullet points ngay bên ngoài
-      const combinedText = (summaryText + " \n. " + contentText).trim();
-      mainSummary = generateExtractiveSummary(combinedText, lang, 4);
+      // Dùng 100% nội dung thực tế (Transcript) được cào từ video để phân tích ý chính. 
+      // Tuyệt đối không dùng summaryText (mô tả video) vì chứa nhiều quảng cáo, link rác.
+      // Chỉ dùng summaryText làm fallback nếu video không có phụ đề.
+      const textToSummarize = contentText ? contentText : summaryText;
+      mainSummary = generateExtractiveSummary(textToSummarize, lang, 4);
     } else {
       // Đối với Bài báo: Ý chính là tóm tắt ngắn, chi tiết ở trong Accordion
       mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
