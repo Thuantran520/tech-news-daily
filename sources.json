@@ -108,5 +108,13 @@
     "type": "rss",
     "url_hot_is_hot": true,
     "url_hot": ""
+  },
+  {
+    "name": "Ubuntu",
+    "url": "https://ubuntu.com/blog/feed",
+    "region": "intl",
+    "type": "auto",
+    "url_hot_is_hot": false,
+    "url_hot": ""
   }
 ]
