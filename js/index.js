@@ -278,8 +278,14 @@ function renderTrending() {
     trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Chưa có chủ đề nổi bật.</p>';
     return;
   }
+  // Get hot items but skip the first one (which is shown in the banner)
+  const hotItems = trendingItems.filter(t => t.is_hot).slice(1, 6);
   
-  const hotItems = trendingItems.filter(t => t.is_hot).slice(0, 5);
+  if (hotItems.length === 0) {
+    trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Chưa có chủ đề nổi bật khác.</p>';
+    return;
+  }
+  
   trendingContainer.innerHTML = hotItems.map((topic, idx) => `
     <div style="padding-bottom: 16px; border-bottom: 1px solid var(--border-strong); ${idx === hotItems.length - 1 ? 'border:none; padding:0' : ''}">
       <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px; display:flex; align-items:center; gap:6px">
