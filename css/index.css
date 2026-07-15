@@ -136,10 +136,13 @@
 /* Horizontal List Cards for Small Phones */
 @media (max-width: 500px) {
   .top-nav {
-    display: none !important; /* Hide header completely to save space */
+    padding: 10px 16px !important;
   }
-  .app-container {
-    padding-top: calc(16px + env(safe-area-inset-top)) !important;
+  .logo {
+    font-size: 18px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .feed-toolbar {
