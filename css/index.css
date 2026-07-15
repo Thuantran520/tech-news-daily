@@ -84,6 +84,7 @@
   .sidebar-sticky {
     position: static !important;
     max-height: none !important;
+    height: auto !important;
     width: 100%;
     max-width: 400px;
     margin: 0 auto;
@@ -311,17 +312,7 @@
   display: flex;
   flex-direction: column;
   gap: 32px;
-  max-height: calc(100vh - 120px);
-  overflow-y: auto;
-  padding-right: 8px; /* For scrollbar */
-  scrollbar-width: thin;
-}
-.sidebar-sticky::-webkit-scrollbar {
-  width: 4px;
-}
-.sidebar-sticky::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
-  border-radius: 4px;
+  height: calc(100vh - 120px);
 }
 
 .widget {
