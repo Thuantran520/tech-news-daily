@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-07-15T10:24:53.258212+00:00",
-  "total": 82,
+  "generated_at": "2026-07-15T10:38:48.153456+00:00",
+  "total": 91,
   "scraped_full": 82,
   "estimated_dates": 12,
   "items": [
@@ -1037,6 +1037,26 @@
       "type": "rss"
     },
     {
+      "id": "826781580b4f0884",
+      "title": "Hóa ra, cơ thể bạn có định nghĩa về “kích thích” rộng hơn nhiều so với bạn nghĩ #TEDTalks",
+      "link": "https://www.youtube.com/shorts/q8JktBmHGvc",
+      "summary": "Tác giả \"Bonk\" Mary Roach đi sâu vào nghiên cứu khoa học ít người biết đến, một số nghiên cứu đã có từ hàng thế kỷ trước, để đưa ra 10 tuyên bố đáng ngạc nhiên về cao trào tình dục, từ kỳ lạ đến vui nhộn. (Bài nói chuyện này hướng đến người lớn. Người xem nên cân nhắc tùy ý.)",
+      "content": null,
+      "source": "TED-Ed",
+      "region": "intl",
+      "published": "2026-07-14T15:30:12+00:00",
+      "published_ts": 1784043012.0,
+      "published_is_estimated": false,
+      "original_title": "Turns out, your body has a much broader definition of “stimulation” than you might think #TEDTalks",
+      "original_summary": "\"Bonk\" author Mary Roach delves into obscure scientific research, some of it centuries old, to make 10 surprising claims about sexual climax, ranging from the bizarre to the hilarious. (This talk is aimed at adults. Viewer discretion advised.)",
+      "original_content": null,
+      "video_id": "q8JktBmHGvc",
+      "thumbnail": "https://i2.ytimg.com/vi/q8JktBmHGvc/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
+    },
+    {
       "id": "3b6ccf6ae307f7be",
       "title": "Công cụ quen thuộc của lập trình viên bỗng thành bẫy, nhắm thẳng vào người dùng Claude Code, Cursor",
       "link": "https://genk.vn/cong-cu-quen-thuoc-cua-lap-trinh-vien-bong-thanh-bay-nham-thang-vao-nguoi-dung-claude-code-cursor-165260714142900012.chn",
@@ -1277,6 +1297,26 @@
       "type": "rss"
     },
     {
+      "id": "5601af4c51b69f3e",
+      "title": "Biểu đồ đáng sợ nhất trong kỹ thuật điện",
+      "link": "https://www.youtube.com/watch?v=GK2pZ_oVU1o",
+      "summary": "Why is the Smith Chart one of the scariest charts in electrical engineering? Sponsored by Incogni - use code veritasium at https://incogni.com/veritasium to get an exclusive 60% off your annual subscription. Last year, we launched the Elements of Truth game on Kickstarter and were thrilled by the response. We’re now in the final stages of production, with Kickstarter rewards shipping soon. Pre-order the retail edition here: https://elementsoftruth.game/ If you’re looking for a molecular modelling kit, try Snatoms, a kit I invented where the atoms snap together magnetically - https://ve42.co/SnatomsV For weekly science news, and an exclusive Q&A where Writer/Director Henry discusses the making of this video, sign up to the Veritasium newsletter - https://ve42.co/Newsletter For early access to work in progress videos join our Patreon https://ve42.co/VePatreon ▀▀▀ A big shout out to Imperial College London for letting us use their screened RF anechoic chamber. In particular, a massive thanks to Prof. Stepan Lucyszyn and Ian Rossuck for helping us set up the demos seen in this video. Also special thanks to Zach Star, Dr. Cynthia Furse, Dr James Nagel, and Ralph Gable for their invaluable expertise! Check out @zachstar 's video on the Smith Chart here: https://www.youtube.com/watch?v=pXWbdxOAuDs Check out @3blue1brown 's video to learn more about transformations and conformal maps: https://www.youtube.com/watch?v=ldxFjLJ3rVY ▀▀▀ References: https://ve42.co/SmithChartsRefs ▀▀▀ Special thanks to our Patreon supporters: Adam Foreman, Albert Wenger, Alex Porter, Alexander Tamas, André Powell, Anton Ragin, Balkrishna Heroor, Bertrand Serlet, Blake Byers, Bruce, Bryan Ackermann, Chris Brewer, Data Don, Dave Kircher, David Johnston, David Tseng, EJ Alexandra, Evgeny Skvortsov, Garrett Mueller, Gnare, gpoly, Hayden Christensen, Hong Thai Le, Ibby Hadeed, Jeromy Johnson, Jesse Brandsoy, Juan Benet, Kelcey Steele, KeyWestr, Kyi, Lee Redden, Marinus Kuivenhoven, Mark Heising, Martin Paull, Meekay, meg noah, Michael Krugman, Moebiusol - Cristian, Orlando Bassotto, Parsee Health, Paul Peijzel, Richard Sundvall, Robson, Sam Lutfi, Shalva Bukia, Sinan Taifour, Tj Steyn, Ubiquity Ventures, Vahe Andonians, wolfee ▀▀▀ Writer, Producer & Director: Henry van Dyck Presenter: Henry van Dyck Editors: Trenton Oliver, Axel Oliver & Peter Nelson Animators: Emma Wright, Alex Drakoulis, Andrew Neet & Fabio Albertelli Illustrator: Jakub Misiek Researchers: Darius Garewal & Gabe Strong Asst. Editors: James Stuart & Jonny Leonard Simulations: Darius Garewal & Henry van Dyck Camera/Drone Operator: Robert Newman Additional Writing: Darius Garewal Thumbnail Designers: Abdallah Rabah & Daniel Ellacott Production Team: Jess Bishop-Laggett, Glen Griffiths, Matthew Cavanagh, Luke Lewis & Anna Milkovic Executive Producers: Casper Mebius Additional video/photos supplied by Getty Images and Storyblocks Music from Epidemic Sound",
+      "content": null,
+      "source": "Veritasium",
+      "region": "intl",
+      "published": "2026-07-14T11:03:28+00:00",
+      "published_ts": 1784027008.0,
+      "published_is_estimated": false,
+      "original_title": "The Scariest Chart In Electrical Engineering",
+      "original_summary": "Why is the Smith Chart one of the scariest charts in electrical engineering? Sponsored by Incogni - use code veritasium at https://incogni.com/veritasium to get an exclusive 60% off your annual subscription. Last year, we launched the Elements of Truth game on Kickstarter and were thrilled by the response. We’re now in the final stages of production, with Kickstarter rewards shipping soon. Pre-order the retail edition here: https://elementsoftruth.game/ If you’re looking for a molecular modelling kit, try Snatoms, a kit I invented where the atoms snap together magnetically - https://ve42.co/SnatomsV For weekly science news, and an exclusive Q&A where Writer/Director Henry discusses the making of this video, sign up to the Veritasium newsletter - https://ve42.co/Newsletter For early access to work in progress videos join our Patreon https://ve42.co/VePatreon ▀▀▀ A big shout out to Imperial College London for letting us use their screened RF anechoic chamber. In particular, a massive thanks to Prof. Stepan Lucyszyn and Ian Rossuck for helping us set up the demos seen in this video. Also special thanks to Zach Star, Dr. Cynthia Furse, Dr James Nagel, and Ralph Gable for their invaluable expertise! Check out @zachstar 's video on the Smith Chart here: https://www.youtube.com/watch?v=pXWbdxOAuDs Check out @3blue1brown 's video to learn more about transformations and conformal maps: https://www.youtube.com/watch?v=ldxFjLJ3rVY ▀▀▀ References: https://ve42.co/SmithChartsRefs ▀▀▀ Special thanks to our Patreon supporters: Adam Foreman, Albert Wenger, Alex Porter, Alexander Tamas, André Powell, Anton Ragin, Balkrishna Heroor, Bertrand Serlet, Blake Byers, Bruce, Bryan Ackermann, Chris Brewer, Data Don, Dave Kircher, David Johnston, David Tseng, EJ Alexandra, Evgeny Skvortsov, Garrett Mueller, Gnare, gpoly, Hayden Christensen, Hong Thai Le, Ibby Hadeed, Jeromy Johnson, Jesse Brandsoy, Juan Benet, Kelcey Steele, KeyWestr, Kyi, Lee Redden, Marinus Kuivenhoven, Mark Heising, Martin Paull, Meekay, meg noah, Michael Krugman, Moebiusol - Cristian, Orlando Bassotto, Parsee Health, Paul Peijzel, Richard Sundvall, Robson, Sam Lutfi, Shalva Bukia, Sinan Taifour, Tj Steyn, Ubiquity Ventures, Vahe Andonians, wolfee ▀▀▀ Writer, Producer & Director: Henry van Dyck Presenter: Henry van Dyck Editors: Trenton Oliver, Axel Oliver & Peter Nelson Animators: Emma Wright, Alex Drakoulis, Andrew Neet & Fabio Albertelli Illustrator: Jakub Misiek Researchers: Darius Garewal & Gabe Strong Asst. Editors: James Stuart & Jonny Leonard Simulations: Darius Garewal & Henry van Dyck Camera/Drone Operator: Robert Newman Additional Writing: Darius Garewal Thumbnail Designers: Abdallah Rabah & Daniel Ellacott Production Team: Jess Bishop-Laggett, Glen Griffiths, Matthew Cavanagh, Luke Lewis & Anna Milkovic Executive Producers: Casper Mebius Additional video/photos supplied by Getty Images and Storyblocks Music from Epidemic Sound",
+      "original_content": null,
+      "video_id": "GK2pZ_oVU1o",
+      "thumbnail": "https://i4.ytimg.com/vi/GK2pZ_oVU1o/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
+    },
+    {
       "id": "c5efd42247677757",
       "title": "Bộ Quốc phòng Mỹ tạm dừng chứng nhận an ninh mạng cho các nhà thầu quân sự",
       "link": "https://viettimes.vn/bo-quoc-phong-my-tam-dung-chung-nhan-an-ninh-mang-cho-cac-nha-thau-quan-su-post202904.html",
@@ -1515,6 +1555,46 @@
       ],
       "has_ai_summary": false,
       "type": "rss"
+    },
+    {
+      "id": "6e22dcfd73732e28",
+      "title": "Chúng ta bắt đầu sử dụng hộ chiếu từ khi nào? - Kristin Surak",
+      "link": "https://www.youtube.com/watch?v=JhxuP0AuRPA",
+      "summary": "Trace the history of passports to find out why we need these documents and what challenges travelers face within this system. -- Passports are not the first form of travel documents: in Ancient Egypt, travelers carried “letters of safe conduct” issued by rulers; in Han China and Tudor England, foreigners were issued travel passes. However, for much of human history, borders have been relatively fluid, and travel lacked bureaucratic requirements. So, what changed? Kristin Surak details the history of the passport system. Lesson by Kristin Surak, directed by Tomás Pichardo-Espaillat. Support Our Non-Profit Mission ---------------------------------------------- Support us on Patreon: http://bit.ly/TEDEdPatreon Check out our merch: http://bit.ly/TEDEDShop ---------------------------------------------- Connect With Us ---------------------------------------------- Sign up for our newsletter: http://bit.ly/TEDEdNewsletter Follow us on Facebook: http://bit.ly/TEDEdFacebook Find us on Twitter: http://bit.ly/TEDEdTwitter Peep us on Instagram: http://bit.ly/TEDEdInstagram ---------------------------------------------- Keep Learning ---------------------------------------------- View full lesson: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak Dig deeper with additional resources: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak/digdeeper Animator's website: https://www.youtube.com/@tomaspichardoespaillat Music: https://www.workplaywork.com ---------------------------------------------- Thank you so much to our patrons for your support! Without you this video would not be possible! Nathan Milford, Tomas Beckett, Alice Ice, Eric Berman, Kurt Paolo Sevillano, Jennifer Heald, Megulo Abebe, isolwi, Kate Sem, Ujjwal Dasu, Angel Alberici, Minh Quan Dinh, Sylvain, Terran Gimpel, Talia Sari, Katie McDowell, Allen, Mahina Knuckles, Charmaine Hanson, Thawsitt, Jezabel, Abdullah Abdulaziz, Xiao Yu, Melissa Suarez, Brian A. Dunn, Francisco Amaya, Daisuke Goto, Matt Switzler, Peng, Tzu-Hsiang, Bethany Connor, Jeremy Shimanek, Mark Byers, Avinash Amarnath, Xuebicoco, Rayo, Po Foon Kwong, Boffin, Jesse Jurman, Scott Markley, Elija Peterson, Ovidiu Mrd, paul g mohney, Steven Razey, Nathan Giusti, Helen Lee, Anthony Benedict, Karthik Balsubramanian, Annastasshia Ames, Amy Lopez, and Vinh-Thuy Nguyen.",
+      "content": null,
+      "source": "TED-Ed",
+      "region": "intl",
+      "published": "2026-07-14T08:00:42+00:00",
+      "published_ts": 1784016042.0,
+      "published_is_estimated": false,
+      "original_title": "When did we start using passports? - Kristin Surak",
+      "original_summary": "Trace the history of passports to find out why we need these documents and what challenges travelers face within this system. -- Passports are not the first form of travel documents: in Ancient Egypt, travelers carried “letters of safe conduct” issued by rulers; in Han China and Tudor England, foreigners were issued travel passes. However, for much of human history, borders have been relatively fluid, and travel lacked bureaucratic requirements. So, what changed? Kristin Surak details the history of the passport system. Lesson by Kristin Surak, directed by Tomás Pichardo-Espaillat. Support Our Non-Profit Mission ---------------------------------------------- Support us on Patreon: http://bit.ly/TEDEdPatreon Check out our merch: http://bit.ly/TEDEDShop ---------------------------------------------- Connect With Us ---------------------------------------------- Sign up for our newsletter: http://bit.ly/TEDEdNewsletter Follow us on Facebook: http://bit.ly/TEDEdFacebook Find us on Twitter: http://bit.ly/TEDEdTwitter Peep us on Instagram: http://bit.ly/TEDEdInstagram ---------------------------------------------- Keep Learning ---------------------------------------------- View full lesson: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak Dig deeper with additional resources: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak/digdeeper Animator's website: https://www.youtube.com/@tomaspichardoespaillat Music: https://www.workplaywork.com ---------------------------------------------- Thank you so much to our patrons for your support! Without you this video would not be possible! Nathan Milford, Tomas Beckett, Alice Ice, Eric Berman, Kurt Paolo Sevillano, Jennifer Heald, Megulo Abebe, isolwi, Kate Sem, Ujjwal Dasu, Angel Alberici, Minh Quan Dinh, Sylvain, Terran Gimpel, Talia Sari, Katie McDowell, Allen, Mahina Knuckles, Charmaine Hanson, Thawsitt, Jezabel, Abdullah Abdulaziz, Xiao Yu, Melissa Suarez, Brian A. Dunn, Francisco Amaya, Daisuke Goto, Matt Switzler, Peng, Tzu-Hsiang, Bethany Connor, Jeremy Shimanek, Mark Byers, Avinash Amarnath, Xuebicoco, Rayo, Po Foon Kwong, Boffin, Jesse Jurman, Scott Markley, Elija Peterson, Ovidiu Mrd, paul g mohney, Steven Razey, Nathan Giusti, Helen Lee, Anthony Benedict, Karthik Balsubramanian, Annastasshia Ames, Amy Lopez, and Vinh-Thuy Nguyen.",
+      "original_content": null,
+      "video_id": "JhxuP0AuRPA",
+      "thumbnail": "https://i3.ytimg.com/vi/JhxuP0AuRPA/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
+    },
+    {
+      "id": "a4ef10a7c6af3b67",
+      "title": "Tại sao từ chối tham gia chính trị là một lựa chọn chính trị | Ý tưởng hạ gục | TED",
+      "link": "https://www.youtube.com/watch?v=oLOFkOxoPaU",
+      "summary": "Can you stand up for what you believe in without participating in politics? Anti-career coach Danielle Roberts and political rule breaker Katie Paris discuss how to rethink power, work and civic life on your own terms. They explore how rest, community and meaningful participation can help you stay engaged in the issues shaping your life. (This conversation is part of “Idea Knock Down,” a series where two people with different perspectives take on big questions — one block at a time.) (Recorded on June 12, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. https://www.ted.com/series/idea_knock_down https://youtu.be/oLOFkOxoPaU TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Democracy",
+      "content": null,
+      "source": "TED-Ed",
+      "region": "intl",
+      "published": "2026-07-14T08:00:26+00:00",
+      "published_ts": 1784016026.0,
+      "published_is_estimated": false,
+      "original_title": "Why Opting Out of Politics Is a Political Choice | Idea Knock Down | TED",
+      "original_summary": "Can you stand up for what you believe in without participating in politics? Anti-career coach Danielle Roberts and political rule breaker Katie Paris discuss how to rethink power, work and civic life on your own terms. They explore how rest, community and meaningful participation can help you stay engaged in the issues shaping your life. (This conversation is part of “Idea Knock Down,” a series where two people with different perspectives take on big questions — one block at a time.) (Recorded on June 12, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. https://www.ted.com/series/idea_knock_down https://youtu.be/oLOFkOxoPaU TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Democracy",
+      "original_content": null,
+      "video_id": "oLOFkOxoPaU",
+      "thumbnail": "https://i4.ytimg.com/vi/oLOFkOxoPaU/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
     },
     {
       "id": "6f1faf1d63592d64",
@@ -1850,6 +1930,86 @@
       "type": "rss"
     },
     {
+      "id": "78814e030716fae3",
+      "title": "Học lập trình có còn quan trọng không? Colton Ogden của CS50 có trọng lượng.",
+      "link": "https://www.youtube.com/shorts/dflDsRaBCAI",
+      "summary": "*** This is CS50, Harvard University's introduction to the intellectual enterprises of computer science and the art of programming. *** HOW TO SUBSCRIBE http://www.youtube.com/subscription_center?add_user=cs50tv HOW TO TAKE CS50 edX: https://cs50.edx.org/ Harvard Extension School: https://cs50.harvard.edu/extension Harvard Summer School: https://cs50.harvard.edu/summer OpenCourseWare: https://cs50.harvard.edu/x HOW TO JOIN CS50 COMMUNITIES Bluesky: https://bsky.app/profile/cs50.harvard.edu Discord: https://discord.gg/cs50 Ed: https://cs50.edx.org/ed Facebook Group: https://www.facebook.com/groups/cs50/ Faceboook Page: https://www.facebook.com/cs50/ GitHub: https://github.com/cs50 Gitter: https://gitter.im/cs50/x Instagram: https://instagram.com/cs50 LinkedIn Group: https://www.linkedin.com/groups/7437240/ LinkedIn Page: https://www.linkedin.com/school/cs50/ Medium: https://cs50.medium.com/ Quora: https://www.quora.com/topic/CS50 Reddit: https://www.reddit.com/r/cs50/ Slack: https://cs50.edx.org/slack Snapchat: https://www.snapchat.com/add/cs50 SoundCloud: https://soundcloud.com/cs50 Stack Exchange: https://cs50.stackexchange.com/ Telegram: https://t.me/cs50x Threads: https://www.threads.net/@cs50 TikTok: https://www.tiktok.com/@cs50 Twitter: https://twitter.com/cs50 Twitter Community: https://twitter.com/i/communities/1722308663522594923 YouTube: http://www.youtube.com/cs50 HOW TO FOLLOW DAVID J. MALAN Facebook: https://www.facebook.com/dmalan GitHub: https://github.com/dmalan Instagram: https://www.instagram.com/davidjmalan/ LinkedIn: https://www.linkedin.com/in/malan/ Quora: https://www.quora.com/profile/David-J-Malan Threads: https://www.threads.net/@davidjmalan TikTok: https://www.tiktok.com/@davidjmalan Twitter: https://twitter.com/davidjmalan *** CS50 SHOP https://cs50.harvardshop.com/ *** LICENSE CC BY-NC-SA 4.0 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License https://creativecommons.org/licenses/by-nc-sa/4.0/ David J. Malan https://cs.harvard.edu/malan malan@harvard.edu",
+      "content": null,
+      "source": "CS50",
+      "region": "intl",
+      "published": "2026-07-13T09:47:27+00:00",
+      "published_ts": 1783936047.0,
+      "published_is_estimated": false,
+      "original_title": "Is learning to code still important? CS50’s own Colton Ogden weighs in.",
+      "original_summary": "*** This is CS50, Harvard University's introduction to the intellectual enterprises of computer science and the art of programming. *** HOW TO SUBSCRIBE http://www.youtube.com/subscription_center?add_user=cs50tv HOW TO TAKE CS50 edX: https://cs50.edx.org/ Harvard Extension School: https://cs50.harvard.edu/extension Harvard Summer School: https://cs50.harvard.edu/summer OpenCourseWare: https://cs50.harvard.edu/x HOW TO JOIN CS50 COMMUNITIES Bluesky: https://bsky.app/profile/cs50.harvard.edu Discord: https://discord.gg/cs50 Ed: https://cs50.edx.org/ed Facebook Group: https://www.facebook.com/groups/cs50/ Faceboook Page: https://www.facebook.com/cs50/ GitHub: https://github.com/cs50 Gitter: https://gitter.im/cs50/x Instagram: https://instagram.com/cs50 LinkedIn Group: https://www.linkedin.com/groups/7437240/ LinkedIn Page: https://www.linkedin.com/school/cs50/ Medium: https://cs50.medium.com/ Quora: https://www.quora.com/topic/CS50 Reddit: https://www.reddit.com/r/cs50/ Slack: https://cs50.edx.org/slack Snapchat: https://www.snapchat.com/add/cs50 SoundCloud: https://soundcloud.com/cs50 Stack Exchange: https://cs50.stackexchange.com/ Telegram: https://t.me/cs50x Threads: https://www.threads.net/@cs50 TikTok: https://www.tiktok.com/@cs50 Twitter: https://twitter.com/cs50 Twitter Community: https://twitter.com/i/communities/1722308663522594923 YouTube: http://www.youtube.com/cs50 HOW TO FOLLOW DAVID J. MALAN Facebook: https://www.facebook.com/dmalan GitHub: https://github.com/dmalan Instagram: https://www.instagram.com/davidjmalan/ LinkedIn: https://www.linkedin.com/in/malan/ Quora: https://www.quora.com/profile/David-J-Malan Threads: https://www.threads.net/@davidjmalan TikTok: https://www.tiktok.com/@davidjmalan Twitter: https://twitter.com/davidjmalan *** CS50 SHOP https://cs50.harvardshop.com/ *** LICENSE CC BY-NC-SA 4.0 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License https://creativecommons.org/licenses/by-nc-sa/4.0/ David J. Malan https://cs.harvard.edu/malan malan@harvard.edu",
+      "original_content": null,
+      "video_id": "dflDsRaBCAI",
+      "thumbnail": "https://i1.ytimg.com/vi/dflDsRaBCAI/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
+    },
+    {
+      "id": "60c04528dae6ecef",
+      "title": "Những Điều Kỳ Diệu Bất Ngờ Trong Cuộc Đời Ngắn ngủi Của Con Tôi | James G. Robinson | TED",
+      "link": "https://www.youtube.com/watch?v=o2PLCTzEo_E",
+      "summary": "When James G. Robinson's son Nadav was born with a rare heart defect, he feared the worst. What he didn't anticipate were the moments of unexpected wonder. In this profound talk, Robinson traces five years of impossible medical odds, a genetic discovery so strange it felt like fate ... and how grateful he is to have experienced it all. His story is a vivid reminder of what it means to be human — an inexplicable gift, however fleeting. (Recorded at TED2026 on April 15, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. Watch more: https://go.ted.com/jamesgrobinson https://youtu.be/o2PLCTzEo_E TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Family",
+      "content": null,
+      "source": "TED-Ed",
+      "region": "intl",
+      "published": "2026-07-13T08:00:14+00:00",
+      "published_ts": 1783929614.0,
+      "published_is_estimated": false,
+      "original_title": "The Unexpected Wonders of My Son’s Short Life | James G. Robinson | TED",
+      "original_summary": "When James G. Robinson's son Nadav was born with a rare heart defect, he feared the worst. What he didn't anticipate were the moments of unexpected wonder. In this profound talk, Robinson traces five years of impossible medical odds, a genetic discovery so strange it felt like fate ... and how grateful he is to have experienced it all. His story is a vivid reminder of what it means to be human — an inexplicable gift, however fleeting. (Recorded at TED2026 on April 15, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. Watch more: https://go.ted.com/jamesgrobinson https://youtu.be/o2PLCTzEo_E TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Family",
+      "original_content": null,
+      "video_id": "o2PLCTzEo_E",
+      "thumbnail": "https://i4.ytimg.com/vi/o2PLCTzEo_E/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
+    },
+    {
+      "id": "ef3e3dc71334fdea",
+      "title": "Câu hỏi phỏng vấn Google Mọi người đều mắc sai lầm",
+      "link": "https://www.youtube.com/shorts/kP7l1agsTzQ",
+      "summary": "Vấn đề về máy xay sinh tố. Bạn có nghĩ rằng bạn biết câu trả lời? Bình luận bên dưới!",
+      "content": null,
+      "source": "Veritasium",
+      "region": "intl",
+      "published": "2026-07-13T06:57:42+00:00",
+      "published_ts": 1783925862.0,
+      "published_is_estimated": false,
+      "original_title": "The Google Interview Question Everyone Gets Wrong",
+      "original_summary": "The blender problem. Do you think you know the answer? Comment below!",
+      "original_content": null,
+      "video_id": "kP7l1agsTzQ",
+      "thumbnail": "https://i4.ytimg.com/vi/kP7l1agsTzQ/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
+    },
+    {
+      "id": "b5024b1ddeb05907",
+      "title": "Khóa học toàn tập về React Native – Clerk, Postgres, NativeWind",
+      "link": "https://www.youtube.com/watch?v=4GtVeULrNks",
+      "summary": "In this Full Stack React Native course, you will learn how to build a complete cross-platform grocery list application from scratch using Expo and React Native. Throughout the lessons, we will integrate modern technologies like Clerk for secure authentication, Neon Postgres with Drizzle ORM for the database, and NativeWind for styling. By the end, you will have the practical skills needed to confidently develop and deploy your own full-stack mobile applications for both iOS and Android. Course from @codesistency Links & resources 👇 To start the project, type this command in your terminal: 👉 npx create-expo-app@latest --template default ✨ Source Code: https://dub.sh/2code ✨ Try Neon for FREE: https://dub.sh/neon1 🚀 Try Clerk for FREE: https://dub.sh/clerk2 💫 Try Sentry for FREE: https://dub.sh/sentry1 💥 Try Expo for FREE: https://dub.sh/expo1 🎉 Join Our Skool Community: https://dub.sh/codesistency 💥 Diagrams: https://dub.sh/diagrams4 ❤️ Support for this channel comes from our friends at Scrimba – the coding platform that's reinvented interactive learning: https://scrimba.com/freecodecamp Chapters - 0:00:00 0 - Project Preview - 0:06:03 1 - Project Setup & Understanding React Native - 0:35:50 2 - NativeWind Setup - 0:42:34 3 - Auth Setup with Clerk - 1:06:56 4 - Building Our Custom Auth Screen - 1:38:37 5 - Database & Drizzle Setup - 2:00:25 6 - Bottom Tabs with Native Tabs - 2:11:34 7 - Expo API Routes - 2:27:23 8 - Setting Up Our Store with Zustand - 2:46:52 9 - Building the List Screen - 3:21:21 10 - Building the Planner Screen - 3:48:56 11 - Building the Insights Screen - 4:07:43 12 - Adding the Feedback Button 🎉 Thanks to our Champion and Sponsor supporters: 👾 @omerhattapoglu1158 👾 @goddardtan 👾 @akihayashi6629 👾 @kikilogsin 👾 @anthonycampbell2148 👾 @tobymiller7790 👾 @rajibdassharma497 👾 @CloudVirtualizationEnthusiast 👾 @adilsoncarlosvianacarlos 👾 @martinmacchia1564 👾 @ulisesmoralez4160 👾 @_Oscar_ 👾 @jedi-or-sith2728 👾 @justinhual1290 -- Learn to code for free and get a developer job: https://www.freecodecamp.org Read hundreds of articles on programming: https://freecodecamp.org/news",
+      "content": null,
+      "source": "FreeCodeCamp",
+      "region": "intl",
+      "published": "2026-07-13T04:44:58+00:00",
+      "published_ts": 1783917898.0,
+      "published_is_estimated": false,
+      "original_title": "React Native Full Stack Course – Clerk, Postgres, NativeWind",
+      "original_summary": "In this Full Stack React Native course, you will learn how to build a complete cross-platform grocery list application from scratch using Expo and React Native. Throughout the lessons, we will integrate modern technologies like Clerk for secure authentication, Neon Postgres with Drizzle ORM for the database, and NativeWind for styling. By the end, you will have the practical skills needed to confidently develop and deploy your own full-stack mobile applications for both iOS and Android. Course from @codesistency Links & resources 👇 To start the project, type this command in your terminal: 👉 npx create-expo-app@latest --template default ✨ Source Code: https://dub.sh/2code ✨ Try Neon for FREE: https://dub.sh/neon1 🚀 Try Clerk for FREE: https://dub.sh/clerk2 💫 Try Sentry for FREE: https://dub.sh/sentry1 💥 Try Expo for FREE: https://dub.sh/expo1 🎉 Join Our Skool Community: https://dub.sh/codesistency 💥 Diagrams: https://dub.sh/diagrams4 ❤️ Support for this channel comes from our friends at Scrimba – the coding platform that's reinvented interactive learning: https://scrimba.com/freecodecamp Chapters - 0:00:00 0 - Project Preview - 0:06:03 1 - Project Setup & Understanding React Native - 0:35:50 2 - NativeWind Setup - 0:42:34 3 - Auth Setup with Clerk - 1:06:56 4 - Building Our Custom Auth Screen - 1:38:37 5 - Database & Drizzle Setup - 2:00:25 6 - Bottom Tabs with Native Tabs - 2:11:34 7 - Expo API Routes - 2:27:23 8 - Setting Up Our Store with Zustand - 2:46:52 9 - Building the List Screen - 3:21:21 10 - Building the Planner Screen - 3:48:56 11 - Building the Insights Screen - 4:07:43 12 - Adding the Feedback Button 🎉 Thanks to our Champion and Sponsor supporters: 👾 @omerhattapoglu1158 👾 @goddardtan 👾 @akihayashi6629 👾 @kikilogsin 👾 @anthonycampbell2148 👾 @tobymiller7790 👾 @rajibdassharma497 👾 @CloudVirtualizationEnthusiast 👾 @adilsoncarlosvianacarlos 👾 @martinmacchia1564 👾 @ulisesmoralez4160 👾 @_Oscar_ 👾 @jedi-or-sith2728 👾 @justinhual1290 -- Learn to code for free and get a developer job: https://www.freecodecamp.org Read hundreds of articles on programming: https://freecodecamp.org/news",
+      "original_content": null,
+      "video_id": "4GtVeULrNks",
+      "thumbnail": "https://i1.ytimg.com/vi/4GtVeULrNks/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
+    },
+    {
       "id": "03c6c8dfba5e2dd2",
       "title": "Một ngày sau cái chết của trình duyệt AI ChatGPT Atlas, chuyện bất ngờ xảy ra!",
       "link": "https://genk.vn/mot-ngay-sau-cai-chet-cua-trinh-duyet-ai-chatgpt-atlas-chuyen-bat-ngo-xay-ra-165260712183308571.chn",
@@ -1968,6 +2128,26 @@
       ],
       "has_ai_summary": false,
       "type": "rss"
+    },
+    {
+      "id": "31506da1e0aba4c0",
+      "title": "Nâng cấp lớp học tốt nhất có thể ít công nghệ hơn #TEDTalks",
+      "link": "https://www.youtube.com/shorts/9RHxDzSMVwg",
+      "summary": "Con người không chỉ có tính xã hội - chúng ta còn có tính xã hội cao, có mạng lưới kết nối sâu sắc như ong và kiến. Vậy điều gì sẽ xảy ra khi điện thoại thông minh chiếm lấy tuổi thơ, máy tính bảng thay thế sách giáo khoa và các công ty AI thâm nhập vào cuộc sống của trẻ em chúng ta? Nhà tâm lý học xã hội Jonathan Haidt đưa ra ba nguyên tắc của chủ nghĩa hoài nghi công nghệ — và giải thích lý do tại sao, hai năm sau khi gióng lên hồi chuông cảnh báo trong \"Thế hệ lo lắng\", ông lại quan tâm (và hy vọng) hơn bao giờ hết.",
+      "content": null,
+      "source": "TED-Ed",
+      "region": "intl",
+      "published": "2026-07-12T12:00:28+00:00",
+      "published_ts": 1783857628.0,
+      "published_is_estimated": false,
+      "original_title": "The best classroom upgrade might be less tech #TEDTalks",
+      "original_summary": "Humans aren't just social — we're ultrasocial, wired like bees and ants for deep connection. So what happens when smartphones take over childhood, tablets replace textbooks and AI companies infiltrate our kids’ lives? Social psychologist Jonathan Haidt lays out three principles of technoskepticism — and explains why, two years after sounding the alarm in \"The Anxious Generation,\" he's more concerned (and hopeful) than ever before.",
+      "original_content": null,
+      "video_id": "9RHxDzSMVwg",
+      "thumbnail": "https://i2.ytimg.com/vi/9RHxDzSMVwg/hqdefault.jpg",
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "youtube"
     }
   ],
   "trending": [
@@ -4994,6 +5174,64 @@
       "is_hot": false
     },
     {
+      "id": "826781580b4f0884",
+      "title": "Hóa ra, cơ thể bạn có định nghĩa về “kích thích” rộng hơn nhiều so với bạn nghĩ #TEDTalks",
+      "summary": "Tác giả \"Bonk\" Mary Roach đi sâu vào nghiên cứu khoa học ít người biết đến, một số nghiên cứu đã có từ hàng thế kỷ trước, để đưa ra 10 tuyên bố đáng ngạc nhiên về cao trào tình dục, từ kỳ lạ đến vui nhộn. (Bài nói chuyện này hướng đến người lớn. Người xem nên cân nhắc tùy ý.)",
+      "highlights": [],
+      "published": "2026-07-14T15:30:12+00:00",
+      "published_ts": 1784043012.0,
+      "lead_article": {
+        "id": "826781580b4f0884",
+        "title": "Hóa ra, cơ thể bạn có định nghĩa về “kích thích” rộng hơn nhiều so với bạn nghĩ #TEDTalks",
+        "link": "https://www.youtube.com/shorts/q8JktBmHGvc",
+        "summary": "Tác giả \"Bonk\" Mary Roach đi sâu vào nghiên cứu khoa học ít người biết đến, một số nghiên cứu đã có từ hàng thế kỷ trước, để đưa ra 10 tuyên bố đáng ngạc nhiên về cao trào tình dục, từ kỳ lạ đến vui nhộn. (Bài nói chuyện này hướng đến người lớn. Người xem nên cân nhắc tùy ý.)",
+        "content": null,
+        "source": "TED-Ed",
+        "region": "intl",
+        "published": "2026-07-14T15:30:12+00:00",
+        "published_ts": 1784043012.0,
+        "published_is_estimated": false,
+        "original_title": "Turns out, your body has a much broader definition of “stimulation” than you might think #TEDTalks",
+        "original_summary": "\"Bonk\" author Mary Roach delves into obscure scientific research, some of it centuries old, to make 10 surprising claims about sexual climax, ranging from the bizarre to the hilarious. (This talk is aimed at adults. Viewer discretion advised.)",
+        "original_content": null,
+        "video_id": "q8JktBmHGvc",
+        "thumbnail": "https://i2.ytimg.com/vi/q8JktBmHGvc/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "826781580b4f0884",
+          "title": "Hóa ra, cơ thể bạn có định nghĩa về “kích thích” rộng hơn nhiều so với bạn nghĩ #TEDTalks",
+          "link": "https://www.youtube.com/shorts/q8JktBmHGvc",
+          "summary": "Tác giả \"Bonk\" Mary Roach đi sâu vào nghiên cứu khoa học ít người biết đến, một số nghiên cứu đã có từ hàng thế kỷ trước, để đưa ra 10 tuyên bố đáng ngạc nhiên về cao trào tình dục, từ kỳ lạ đến vui nhộn. (Bài nói chuyện này hướng đến người lớn. Người xem nên cân nhắc tùy ý.)",
+          "content": null,
+          "source": "TED-Ed",
+          "region": "intl",
+          "published": "2026-07-14T15:30:12+00:00",
+          "published_ts": 1784043012.0,
+          "published_is_estimated": false,
+          "original_title": "Turns out, your body has a much broader definition of “stimulation” than you might think #TEDTalks",
+          "original_summary": "\"Bonk\" author Mary Roach delves into obscure scientific research, some of it centuries old, to make 10 surprising claims about sexual climax, ranging from the bizarre to the hilarious. (This talk is aimed at adults. Viewer discretion advised.)",
+          "original_content": null,
+          "video_id": "q8JktBmHGvc",
+          "thumbnail": "https://i2.ytimg.com/vi/q8JktBmHGvc/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "TED-Ed",
+          "link": "https://www.youtube.com/shorts/q8JktBmHGvc",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
       "id": "3b6ccf6ae307f7be",
       "title": "Công cụ quen thuộc của lập trình viên bỗng thành bẫy, nhắm thẳng vào người dùng Claude Code, Cursor",
       "summary": "Chỉ trong khoảng 3 giờ, 5 phiên bản chứa mã độc đã được phát tán tới hàng nghìn lập trình viên trước khi bị phát hiện và chặn lại.",
@@ -5694,6 +5932,64 @@
       "is_hot": false
     },
     {
+      "id": "5601af4c51b69f3e",
+      "title": "Biểu đồ đáng sợ nhất trong kỹ thuật điện",
+      "summary": "Why is the Smith Chart one of the scariest charts in electrical engineering? Sponsored by Incogni - use code veritasium at https://incogni.com/veritasium to get an exclusive 60% off your annual subscription. Last year, we launched the Elements of Truth game on Kickstarter and were thrilled by the response. We’re now in the final stages of production, with Kickstarter rewards shipping soon. Pre-order the retail edition here: https://elementsoftruth.game/ If you’re looking for a molecular modelling kit, try Snatoms, a kit I invented where the atoms snap together magnetically - https://ve42.co/SnatomsV For weekly science news, and an exclusive Q&A where Writer/Director Henry discusses the making of this video, sign up to the Veritasium newsletter - https://ve42.co/Newsletter For early access to work in progress videos join our Patreon https://ve42.co/VePatreon ▀▀▀ A big shout out to Imperial College London for letting us use their screened RF anechoic chamber. In particular, a massive thanks to Prof. Stepan Lucyszyn and Ian Rossuck for helping us set up the demos seen in this video. Also special thanks to Zach Star, Dr. Cynthia Furse, Dr James Nagel, and Ralph Gable for their invaluable expertise! Check out @zachstar 's video on the Smith Chart here: https://www.youtube.com/watch?v=pXWbdxOAuDs Check out @3blue1brown 's video to learn more about transformations and conformal maps: https://www.youtube.com/watch?v=ldxFjLJ3rVY ▀▀▀ References: https://ve42.co/SmithChartsRefs ▀▀▀ Special thanks to our Patreon supporters: Adam Foreman, Albert Wenger, Alex Porter, Alexander Tamas, André Powell, Anton Ragin, Balkrishna Heroor, Bertrand Serlet, Blake Byers, Bruce, Bryan Ackermann, Chris Brewer, Data Don, Dave Kircher, David Johnston, David Tseng, EJ Alexandra, Evgeny Skvortsov, Garrett Mueller, Gnare, gpoly, Hayden Christensen, Hong Thai Le, Ibby Hadeed, Jeromy Johnson, Jesse Brandsoy, Juan Benet, Kelcey Steele, KeyWestr, Kyi, Lee Redden, Marinus Kuivenhoven, Mark Heising, Martin Paull, Meekay, meg noah, Michael Krugman, Moebiusol - Cristian, Orlando Bassotto, Parsee Health, Paul Peijzel, Richard Sundvall, Robson, Sam Lutfi, Shalva Bukia, Sinan Taifour, Tj Steyn, Ubiquity Ventures, Vahe Andonians, wolfee ▀▀▀ Writer, Producer & Director: Henry van Dyck Presenter: Henry van Dyck Editors: Trenton Oliver, Axel Oliver & Peter Nelson Animators: Emma Wright, Alex Drakoulis, Andrew Neet & Fabio Albertelli Illustrator: Jakub Misiek Researchers: Darius Garewal & Gabe Strong Asst. Editors: James Stuart & Jonny Leonard Simulations: Darius Garewal & Henry van Dyck Camera/Drone Operator: Robert Newman Additional Writing: Darius Garewal Thumbnail Designers: Abdallah Rabah & Daniel Ellacott Production Team: Jess Bishop-Laggett, Glen Griffiths, Matthew Cavanagh, Luke Lewis & Anna Milkovic Executive Producers: Casper Mebius Additional video/photos supplied by Getty Images and Storyblocks Music from Epidemic Sound",
+      "highlights": [],
+      "published": "2026-07-14T11:03:28+00:00",
+      "published_ts": 1784027008.0,
+      "lead_article": {
+        "id": "5601af4c51b69f3e",
+        "title": "Biểu đồ đáng sợ nhất trong kỹ thuật điện",
+        "link": "https://www.youtube.com/watch?v=GK2pZ_oVU1o",
+        "summary": "Why is the Smith Chart one of the scariest charts in electrical engineering? Sponsored by Incogni - use code veritasium at https://incogni.com/veritasium to get an exclusive 60% off your annual subscription. Last year, we launched the Elements of Truth game on Kickstarter and were thrilled by the response. We’re now in the final stages of production, with Kickstarter rewards shipping soon. Pre-order the retail edition here: https://elementsoftruth.game/ If you’re looking for a molecular modelling kit, try Snatoms, a kit I invented where the atoms snap together magnetically - https://ve42.co/SnatomsV For weekly science news, and an exclusive Q&A where Writer/Director Henry discusses the making of this video, sign up to the Veritasium newsletter - https://ve42.co/Newsletter For early access to work in progress videos join our Patreon https://ve42.co/VePatreon ▀▀▀ A big shout out to Imperial College London for letting us use their screened RF anechoic chamber. In particular, a massive thanks to Prof. Stepan Lucyszyn and Ian Rossuck for helping us set up the demos seen in this video. Also special thanks to Zach Star, Dr. Cynthia Furse, Dr James Nagel, and Ralph Gable for their invaluable expertise! Check out @zachstar 's video on the Smith Chart here: https://www.youtube.com/watch?v=pXWbdxOAuDs Check out @3blue1brown 's video to learn more about transformations and conformal maps: https://www.youtube.com/watch?v=ldxFjLJ3rVY ▀▀▀ References: https://ve42.co/SmithChartsRefs ▀▀▀ Special thanks to our Patreon supporters: Adam Foreman, Albert Wenger, Alex Porter, Alexander Tamas, André Powell, Anton Ragin, Balkrishna Heroor, Bertrand Serlet, Blake Byers, Bruce, Bryan Ackermann, Chris Brewer, Data Don, Dave Kircher, David Johnston, David Tseng, EJ Alexandra, Evgeny Skvortsov, Garrett Mueller, Gnare, gpoly, Hayden Christensen, Hong Thai Le, Ibby Hadeed, Jeromy Johnson, Jesse Brandsoy, Juan Benet, Kelcey Steele, KeyWestr, Kyi, Lee Redden, Marinus Kuivenhoven, Mark Heising, Martin Paull, Meekay, meg noah, Michael Krugman, Moebiusol - Cristian, Orlando Bassotto, Parsee Health, Paul Peijzel, Richard Sundvall, Robson, Sam Lutfi, Shalva Bukia, Sinan Taifour, Tj Steyn, Ubiquity Ventures, Vahe Andonians, wolfee ▀▀▀ Writer, Producer & Director: Henry van Dyck Presenter: Henry van Dyck Editors: Trenton Oliver, Axel Oliver & Peter Nelson Animators: Emma Wright, Alex Drakoulis, Andrew Neet & Fabio Albertelli Illustrator: Jakub Misiek Researchers: Darius Garewal & Gabe Strong Asst. Editors: James Stuart & Jonny Leonard Simulations: Darius Garewal & Henry van Dyck Camera/Drone Operator: Robert Newman Additional Writing: Darius Garewal Thumbnail Designers: Abdallah Rabah & Daniel Ellacott Production Team: Jess Bishop-Laggett, Glen Griffiths, Matthew Cavanagh, Luke Lewis & Anna Milkovic Executive Producers: Casper Mebius Additional video/photos supplied by Getty Images and Storyblocks Music from Epidemic Sound",
+        "content": null,
+        "source": "Veritasium",
+        "region": "intl",
+        "published": "2026-07-14T11:03:28+00:00",
+        "published_ts": 1784027008.0,
+        "published_is_estimated": false,
+        "original_title": "The Scariest Chart In Electrical Engineering",
+        "original_summary": "Why is the Smith Chart one of the scariest charts in electrical engineering? Sponsored by Incogni - use code veritasium at https://incogni.com/veritasium to get an exclusive 60% off your annual subscription. Last year, we launched the Elements of Truth game on Kickstarter and were thrilled by the response. We’re now in the final stages of production, with Kickstarter rewards shipping soon. Pre-order the retail edition here: https://elementsoftruth.game/ If you’re looking for a molecular modelling kit, try Snatoms, a kit I invented where the atoms snap together magnetically - https://ve42.co/SnatomsV For weekly science news, and an exclusive Q&A where Writer/Director Henry discusses the making of this video, sign up to the Veritasium newsletter - https://ve42.co/Newsletter For early access to work in progress videos join our Patreon https://ve42.co/VePatreon ▀▀▀ A big shout out to Imperial College London for letting us use their screened RF anechoic chamber. In particular, a massive thanks to Prof. Stepan Lucyszyn and Ian Rossuck for helping us set up the demos seen in this video. Also special thanks to Zach Star, Dr. Cynthia Furse, Dr James Nagel, and Ralph Gable for their invaluable expertise! Check out @zachstar 's video on the Smith Chart here: https://www.youtube.com/watch?v=pXWbdxOAuDs Check out @3blue1brown 's video to learn more about transformations and conformal maps: https://www.youtube.com/watch?v=ldxFjLJ3rVY ▀▀▀ References: https://ve42.co/SmithChartsRefs ▀▀▀ Special thanks to our Patreon supporters: Adam Foreman, Albert Wenger, Alex Porter, Alexander Tamas, André Powell, Anton Ragin, Balkrishna Heroor, Bertrand Serlet, Blake Byers, Bruce, Bryan Ackermann, Chris Brewer, Data Don, Dave Kircher, David Johnston, David Tseng, EJ Alexandra, Evgeny Skvortsov, Garrett Mueller, Gnare, gpoly, Hayden Christensen, Hong Thai Le, Ibby Hadeed, Jeromy Johnson, Jesse Brandsoy, Juan Benet, Kelcey Steele, KeyWestr, Kyi, Lee Redden, Marinus Kuivenhoven, Mark Heising, Martin Paull, Meekay, meg noah, Michael Krugman, Moebiusol - Cristian, Orlando Bassotto, Parsee Health, Paul Peijzel, Richard Sundvall, Robson, Sam Lutfi, Shalva Bukia, Sinan Taifour, Tj Steyn, Ubiquity Ventures, Vahe Andonians, wolfee ▀▀▀ Writer, Producer & Director: Henry van Dyck Presenter: Henry van Dyck Editors: Trenton Oliver, Axel Oliver & Peter Nelson Animators: Emma Wright, Alex Drakoulis, Andrew Neet & Fabio Albertelli Illustrator: Jakub Misiek Researchers: Darius Garewal & Gabe Strong Asst. Editors: James Stuart & Jonny Leonard Simulations: Darius Garewal & Henry van Dyck Camera/Drone Operator: Robert Newman Additional Writing: Darius Garewal Thumbnail Designers: Abdallah Rabah & Daniel Ellacott Production Team: Jess Bishop-Laggett, Glen Griffiths, Matthew Cavanagh, Luke Lewis & Anna Milkovic Executive Producers: Casper Mebius Additional video/photos supplied by Getty Images and Storyblocks Music from Epidemic Sound",
+        "original_content": null,
+        "video_id": "GK2pZ_oVU1o",
+        "thumbnail": "https://i4.ytimg.com/vi/GK2pZ_oVU1o/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "5601af4c51b69f3e",
+          "title": "Biểu đồ đáng sợ nhất trong kỹ thuật điện",
+          "link": "https://www.youtube.com/watch?v=GK2pZ_oVU1o",
+          "summary": "Why is the Smith Chart one of the scariest charts in electrical engineering? Sponsored by Incogni - use code veritasium at https://incogni.com/veritasium to get an exclusive 60% off your annual subscription. Last year, we launched the Elements of Truth game on Kickstarter and were thrilled by the response. We’re now in the final stages of production, with Kickstarter rewards shipping soon. Pre-order the retail edition here: https://elementsoftruth.game/ If you’re looking for a molecular modelling kit, try Snatoms, a kit I invented where the atoms snap together magnetically - https://ve42.co/SnatomsV For weekly science news, and an exclusive Q&A where Writer/Director Henry discusses the making of this video, sign up to the Veritasium newsletter - https://ve42.co/Newsletter For early access to work in progress videos join our Patreon https://ve42.co/VePatreon ▀▀▀ A big shout out to Imperial College London for letting us use their screened RF anechoic chamber. In particular, a massive thanks to Prof. Stepan Lucyszyn and Ian Rossuck for helping us set up the demos seen in this video. Also special thanks to Zach Star, Dr. Cynthia Furse, Dr James Nagel, and Ralph Gable for their invaluable expertise! Check out @zachstar 's video on the Smith Chart here: https://www.youtube.com/watch?v=pXWbdxOAuDs Check out @3blue1brown 's video to learn more about transformations and conformal maps: https://www.youtube.com/watch?v=ldxFjLJ3rVY ▀▀▀ References: https://ve42.co/SmithChartsRefs ▀▀▀ Special thanks to our Patreon supporters: Adam Foreman, Albert Wenger, Alex Porter, Alexander Tamas, André Powell, Anton Ragin, Balkrishna Heroor, Bertrand Serlet, Blake Byers, Bruce, Bryan Ackermann, Chris Brewer, Data Don, Dave Kircher, David Johnston, David Tseng, EJ Alexandra, Evgeny Skvortsov, Garrett Mueller, Gnare, gpoly, Hayden Christensen, Hong Thai Le, Ibby Hadeed, Jeromy Johnson, Jesse Brandsoy, Juan Benet, Kelcey Steele, KeyWestr, Kyi, Lee Redden, Marinus Kuivenhoven, Mark Heising, Martin Paull, Meekay, meg noah, Michael Krugman, Moebiusol - Cristian, Orlando Bassotto, Parsee Health, Paul Peijzel, Richard Sundvall, Robson, Sam Lutfi, Shalva Bukia, Sinan Taifour, Tj Steyn, Ubiquity Ventures, Vahe Andonians, wolfee ▀▀▀ Writer, Producer & Director: Henry van Dyck Presenter: Henry van Dyck Editors: Trenton Oliver, Axel Oliver & Peter Nelson Animators: Emma Wright, Alex Drakoulis, Andrew Neet & Fabio Albertelli Illustrator: Jakub Misiek Researchers: Darius Garewal & Gabe Strong Asst. Editors: James Stuart & Jonny Leonard Simulations: Darius Garewal & Henry van Dyck Camera/Drone Operator: Robert Newman Additional Writing: Darius Garewal Thumbnail Designers: Abdallah Rabah & Daniel Ellacott Production Team: Jess Bishop-Laggett, Glen Griffiths, Matthew Cavanagh, Luke Lewis & Anna Milkovic Executive Producers: Casper Mebius Additional video/photos supplied by Getty Images and Storyblocks Music from Epidemic Sound",
+          "content": null,
+          "source": "Veritasium",
+          "region": "intl",
+          "published": "2026-07-14T11:03:28+00:00",
+          "published_ts": 1784027008.0,
+          "published_is_estimated": false,
+          "original_title": "The Scariest Chart In Electrical Engineering",
+          "original_summary": "Why is the Smith Chart one of the scariest charts in electrical engineering? Sponsored by Incogni - use code veritasium at https://incogni.com/veritasium to get an exclusive 60% off your annual subscription. Last year, we launched the Elements of Truth game on Kickstarter and were thrilled by the response. We’re now in the final stages of production, with Kickstarter rewards shipping soon. Pre-order the retail edition here: https://elementsoftruth.game/ If you’re looking for a molecular modelling kit, try Snatoms, a kit I invented where the atoms snap together magnetically - https://ve42.co/SnatomsV For weekly science news, and an exclusive Q&A where Writer/Director Henry discusses the making of this video, sign up to the Veritasium newsletter - https://ve42.co/Newsletter For early access to work in progress videos join our Patreon https://ve42.co/VePatreon ▀▀▀ A big shout out to Imperial College London for letting us use their screened RF anechoic chamber. In particular, a massive thanks to Prof. Stepan Lucyszyn and Ian Rossuck for helping us set up the demos seen in this video. Also special thanks to Zach Star, Dr. Cynthia Furse, Dr James Nagel, and Ralph Gable for their invaluable expertise! Check out @zachstar 's video on the Smith Chart here: https://www.youtube.com/watch?v=pXWbdxOAuDs Check out @3blue1brown 's video to learn more about transformations and conformal maps: https://www.youtube.com/watch?v=ldxFjLJ3rVY ▀▀▀ References: https://ve42.co/SmithChartsRefs ▀▀▀ Special thanks to our Patreon supporters: Adam Foreman, Albert Wenger, Alex Porter, Alexander Tamas, André Powell, Anton Ragin, Balkrishna Heroor, Bertrand Serlet, Blake Byers, Bruce, Bryan Ackermann, Chris Brewer, Data Don, Dave Kircher, David Johnston, David Tseng, EJ Alexandra, Evgeny Skvortsov, Garrett Mueller, Gnare, gpoly, Hayden Christensen, Hong Thai Le, Ibby Hadeed, Jeromy Johnson, Jesse Brandsoy, Juan Benet, Kelcey Steele, KeyWestr, Kyi, Lee Redden, Marinus Kuivenhoven, Mark Heising, Martin Paull, Meekay, meg noah, Michael Krugman, Moebiusol - Cristian, Orlando Bassotto, Parsee Health, Paul Peijzel, Richard Sundvall, Robson, Sam Lutfi, Shalva Bukia, Sinan Taifour, Tj Steyn, Ubiquity Ventures, Vahe Andonians, wolfee ▀▀▀ Writer, Producer & Director: Henry van Dyck Presenter: Henry van Dyck Editors: Trenton Oliver, Axel Oliver & Peter Nelson Animators: Emma Wright, Alex Drakoulis, Andrew Neet & Fabio Albertelli Illustrator: Jakub Misiek Researchers: Darius Garewal & Gabe Strong Asst. Editors: James Stuart & Jonny Leonard Simulations: Darius Garewal & Henry van Dyck Camera/Drone Operator: Robert Newman Additional Writing: Darius Garewal Thumbnail Designers: Abdallah Rabah & Daniel Ellacott Production Team: Jess Bishop-Laggett, Glen Griffiths, Matthew Cavanagh, Luke Lewis & Anna Milkovic Executive Producers: Casper Mebius Additional video/photos supplied by Getty Images and Storyblocks Music from Epidemic Sound",
+          "original_content": null,
+          "video_id": "GK2pZ_oVU1o",
+          "thumbnail": "https://i4.ytimg.com/vi/GK2pZ_oVU1o/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Veritasium",
+          "link": "https://www.youtube.com/watch?v=GK2pZ_oVU1o",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
       "id": "c5efd42247677757",
       "title": "Bộ Quốc phòng Mỹ tạm dừng chứng nhận an ninh mạng cho các nhà thầu quân sự",
       "summary": "Bộ Quốc phòng Mỹ vừa đưa ra quyết định tạm dừng triển khai giai đoạn tiếp theo của chương trình chứng nhận an ninh mạng dành cho các nhà thầu quốc phòng.",
@@ -6273,6 +6569,122 @@
           "name": "Viettimes",
           "link": "https://viettimes.vn/tin-nong-cong-nghe-sang-147-iphone-gui-anh-nhanh-hon-80-voi-ban-cap-nhat-moi-post202898.html",
           "favicon": "https://www.google.com/s2/favicons?domain=viettimes.vn&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "6e22dcfd73732e28",
+      "title": "Chúng ta bắt đầu sử dụng hộ chiếu từ khi nào? - Kristin Surak",
+      "summary": "Trace the history of passports to find out why we need these documents and what challenges travelers face within this system. -- Passports are not the first form of travel documents: in Ancient Egypt, travelers carried “letters of safe conduct” issued by rulers; in Han China and Tudor England, foreigners were issued travel passes. However, for much of human history, borders have been relatively fluid, and travel lacked bureaucratic requirements. So, what changed? Kristin Surak details the history of the passport system. Lesson by Kristin Surak, directed by Tomás Pichardo-Espaillat. Support Our Non-Profit Mission ---------------------------------------------- Support us on Patreon: http://bit.ly/TEDEdPatreon Check out our merch: http://bit.ly/TEDEDShop ---------------------------------------------- Connect With Us ---------------------------------------------- Sign up for our newsletter: http://bit.ly/TEDEdNewsletter Follow us on Facebook: http://bit.ly/TEDEdFacebook Find us on Twitter: http://bit.ly/TEDEdTwitter Peep us on Instagram: http://bit.ly/TEDEdInstagram ---------------------------------------------- Keep Learning ---------------------------------------------- View full lesson: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak Dig deeper with additional resources: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak/digdeeper Animator's website: https://www.youtube.com/@tomaspichardoespaillat Music: https://www.workplaywork.com ---------------------------------------------- Thank you so much to our patrons for your support! Without you this video would not be possible! Nathan Milford, Tomas Beckett, Alice Ice, Eric Berman, Kurt Paolo Sevillano, Jennifer Heald, Megulo Abebe, isolwi, Kate Sem, Ujjwal Dasu, Angel Alberici, Minh Quan Dinh, Sylvain, Terran Gimpel, Talia Sari, Katie McDowell, Allen, Mahina Knuckles, Charmaine Hanson, Thawsitt, Jezabel, Abdullah Abdulaziz, Xiao Yu, Melissa Suarez, Brian A. Dunn, Francisco Amaya, Daisuke Goto, Matt Switzler, Peng, Tzu-Hsiang, Bethany Connor, Jeremy Shimanek, Mark Byers, Avinash Amarnath, Xuebicoco, Rayo, Po Foon Kwong, Boffin, Jesse Jurman, Scott Markley, Elija Peterson, Ovidiu Mrd, paul g mohney, Steven Razey, Nathan Giusti, Helen Lee, Anthony Benedict, Karthik Balsubramanian, Annastasshia Ames, Amy Lopez, and Vinh-Thuy Nguyen.",
+      "highlights": [],
+      "published": "2026-07-14T08:00:42+00:00",
+      "published_ts": 1784016042.0,
+      "lead_article": {
+        "id": "6e22dcfd73732e28",
+        "title": "Chúng ta bắt đầu sử dụng hộ chiếu từ khi nào? - Kristin Surak",
+        "link": "https://www.youtube.com/watch?v=JhxuP0AuRPA",
+        "summary": "Trace the history of passports to find out why we need these documents and what challenges travelers face within this system. -- Passports are not the first form of travel documents: in Ancient Egypt, travelers carried “letters of safe conduct” issued by rulers; in Han China and Tudor England, foreigners were issued travel passes. However, for much of human history, borders have been relatively fluid, and travel lacked bureaucratic requirements. So, what changed? Kristin Surak details the history of the passport system. Lesson by Kristin Surak, directed by Tomás Pichardo-Espaillat. Support Our Non-Profit Mission ---------------------------------------------- Support us on Patreon: http://bit.ly/TEDEdPatreon Check out our merch: http://bit.ly/TEDEDShop ---------------------------------------------- Connect With Us ---------------------------------------------- Sign up for our newsletter: http://bit.ly/TEDEdNewsletter Follow us on Facebook: http://bit.ly/TEDEdFacebook Find us on Twitter: http://bit.ly/TEDEdTwitter Peep us on Instagram: http://bit.ly/TEDEdInstagram ---------------------------------------------- Keep Learning ---------------------------------------------- View full lesson: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak Dig deeper with additional resources: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak/digdeeper Animator's website: https://www.youtube.com/@tomaspichardoespaillat Music: https://www.workplaywork.com ---------------------------------------------- Thank you so much to our patrons for your support! Without you this video would not be possible! Nathan Milford, Tomas Beckett, Alice Ice, Eric Berman, Kurt Paolo Sevillano, Jennifer Heald, Megulo Abebe, isolwi, Kate Sem, Ujjwal Dasu, Angel Alberici, Minh Quan Dinh, Sylvain, Terran Gimpel, Talia Sari, Katie McDowell, Allen, Mahina Knuckles, Charmaine Hanson, Thawsitt, Jezabel, Abdullah Abdulaziz, Xiao Yu, Melissa Suarez, Brian A. Dunn, Francisco Amaya, Daisuke Goto, Matt Switzler, Peng, Tzu-Hsiang, Bethany Connor, Jeremy Shimanek, Mark Byers, Avinash Amarnath, Xuebicoco, Rayo, Po Foon Kwong, Boffin, Jesse Jurman, Scott Markley, Elija Peterson, Ovidiu Mrd, paul g mohney, Steven Razey, Nathan Giusti, Helen Lee, Anthony Benedict, Karthik Balsubramanian, Annastasshia Ames, Amy Lopez, and Vinh-Thuy Nguyen.",
+        "content": null,
+        "source": "TED-Ed",
+        "region": "intl",
+        "published": "2026-07-14T08:00:42+00:00",
+        "published_ts": 1784016042.0,
+        "published_is_estimated": false,
+        "original_title": "When did we start using passports? - Kristin Surak",
+        "original_summary": "Trace the history of passports to find out why we need these documents and what challenges travelers face within this system. -- Passports are not the first form of travel documents: in Ancient Egypt, travelers carried “letters of safe conduct” issued by rulers; in Han China and Tudor England, foreigners were issued travel passes. However, for much of human history, borders have been relatively fluid, and travel lacked bureaucratic requirements. So, what changed? Kristin Surak details the history of the passport system. Lesson by Kristin Surak, directed by Tomás Pichardo-Espaillat. Support Our Non-Profit Mission ---------------------------------------------- Support us on Patreon: http://bit.ly/TEDEdPatreon Check out our merch: http://bit.ly/TEDEDShop ---------------------------------------------- Connect With Us ---------------------------------------------- Sign up for our newsletter: http://bit.ly/TEDEdNewsletter Follow us on Facebook: http://bit.ly/TEDEdFacebook Find us on Twitter: http://bit.ly/TEDEdTwitter Peep us on Instagram: http://bit.ly/TEDEdInstagram ---------------------------------------------- Keep Learning ---------------------------------------------- View full lesson: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak Dig deeper with additional resources: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak/digdeeper Animator's website: https://www.youtube.com/@tomaspichardoespaillat Music: https://www.workplaywork.com ---------------------------------------------- Thank you so much to our patrons for your support! Without you this video would not be possible! Nathan Milford, Tomas Beckett, Alice Ice, Eric Berman, Kurt Paolo Sevillano, Jennifer Heald, Megulo Abebe, isolwi, Kate Sem, Ujjwal Dasu, Angel Alberici, Minh Quan Dinh, Sylvain, Terran Gimpel, Talia Sari, Katie McDowell, Allen, Mahina Knuckles, Charmaine Hanson, Thawsitt, Jezabel, Abdullah Abdulaziz, Xiao Yu, Melissa Suarez, Brian A. Dunn, Francisco Amaya, Daisuke Goto, Matt Switzler, Peng, Tzu-Hsiang, Bethany Connor, Jeremy Shimanek, Mark Byers, Avinash Amarnath, Xuebicoco, Rayo, Po Foon Kwong, Boffin, Jesse Jurman, Scott Markley, Elija Peterson, Ovidiu Mrd, paul g mohney, Steven Razey, Nathan Giusti, Helen Lee, Anthony Benedict, Karthik Balsubramanian, Annastasshia Ames, Amy Lopez, and Vinh-Thuy Nguyen.",
+        "original_content": null,
+        "video_id": "JhxuP0AuRPA",
+        "thumbnail": "https://i3.ytimg.com/vi/JhxuP0AuRPA/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "6e22dcfd73732e28",
+          "title": "Chúng ta bắt đầu sử dụng hộ chiếu từ khi nào? - Kristin Surak",
+          "link": "https://www.youtube.com/watch?v=JhxuP0AuRPA",
+          "summary": "Trace the history of passports to find out why we need these documents and what challenges travelers face within this system. -- Passports are not the first form of travel documents: in Ancient Egypt, travelers carried “letters of safe conduct” issued by rulers; in Han China and Tudor England, foreigners were issued travel passes. However, for much of human history, borders have been relatively fluid, and travel lacked bureaucratic requirements. So, what changed? Kristin Surak details the history of the passport system. Lesson by Kristin Surak, directed by Tomás Pichardo-Espaillat. Support Our Non-Profit Mission ---------------------------------------------- Support us on Patreon: http://bit.ly/TEDEdPatreon Check out our merch: http://bit.ly/TEDEDShop ---------------------------------------------- Connect With Us ---------------------------------------------- Sign up for our newsletter: http://bit.ly/TEDEdNewsletter Follow us on Facebook: http://bit.ly/TEDEdFacebook Find us on Twitter: http://bit.ly/TEDEdTwitter Peep us on Instagram: http://bit.ly/TEDEdInstagram ---------------------------------------------- Keep Learning ---------------------------------------------- View full lesson: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak Dig deeper with additional resources: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak/digdeeper Animator's website: https://www.youtube.com/@tomaspichardoespaillat Music: https://www.workplaywork.com ---------------------------------------------- Thank you so much to our patrons for your support! Without you this video would not be possible! Nathan Milford, Tomas Beckett, Alice Ice, Eric Berman, Kurt Paolo Sevillano, Jennifer Heald, Megulo Abebe, isolwi, Kate Sem, Ujjwal Dasu, Angel Alberici, Minh Quan Dinh, Sylvain, Terran Gimpel, Talia Sari, Katie McDowell, Allen, Mahina Knuckles, Charmaine Hanson, Thawsitt, Jezabel, Abdullah Abdulaziz, Xiao Yu, Melissa Suarez, Brian A. Dunn, Francisco Amaya, Daisuke Goto, Matt Switzler, Peng, Tzu-Hsiang, Bethany Connor, Jeremy Shimanek, Mark Byers, Avinash Amarnath, Xuebicoco, Rayo, Po Foon Kwong, Boffin, Jesse Jurman, Scott Markley, Elija Peterson, Ovidiu Mrd, paul g mohney, Steven Razey, Nathan Giusti, Helen Lee, Anthony Benedict, Karthik Balsubramanian, Annastasshia Ames, Amy Lopez, and Vinh-Thuy Nguyen.",
+          "content": null,
+          "source": "TED-Ed",
+          "region": "intl",
+          "published": "2026-07-14T08:00:42+00:00",
+          "published_ts": 1784016042.0,
+          "published_is_estimated": false,
+          "original_title": "When did we start using passports? - Kristin Surak",
+          "original_summary": "Trace the history of passports to find out why we need these documents and what challenges travelers face within this system. -- Passports are not the first form of travel documents: in Ancient Egypt, travelers carried “letters of safe conduct” issued by rulers; in Han China and Tudor England, foreigners were issued travel passes. However, for much of human history, borders have been relatively fluid, and travel lacked bureaucratic requirements. So, what changed? Kristin Surak details the history of the passport system. Lesson by Kristin Surak, directed by Tomás Pichardo-Espaillat. Support Our Non-Profit Mission ---------------------------------------------- Support us on Patreon: http://bit.ly/TEDEdPatreon Check out our merch: http://bit.ly/TEDEDShop ---------------------------------------------- Connect With Us ---------------------------------------------- Sign up for our newsletter: http://bit.ly/TEDEdNewsletter Follow us on Facebook: http://bit.ly/TEDEdFacebook Find us on Twitter: http://bit.ly/TEDEdTwitter Peep us on Instagram: http://bit.ly/TEDEdInstagram ---------------------------------------------- Keep Learning ---------------------------------------------- View full lesson: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak Dig deeper with additional resources: https://ed.ted.com/lessons/when-did-we-start-using-passports-kristin-surak/digdeeper Animator's website: https://www.youtube.com/@tomaspichardoespaillat Music: https://www.workplaywork.com ---------------------------------------------- Thank you so much to our patrons for your support! Without you this video would not be possible! Nathan Milford, Tomas Beckett, Alice Ice, Eric Berman, Kurt Paolo Sevillano, Jennifer Heald, Megulo Abebe, isolwi, Kate Sem, Ujjwal Dasu, Angel Alberici, Minh Quan Dinh, Sylvain, Terran Gimpel, Talia Sari, Katie McDowell, Allen, Mahina Knuckles, Charmaine Hanson, Thawsitt, Jezabel, Abdullah Abdulaziz, Xiao Yu, Melissa Suarez, Brian A. Dunn, Francisco Amaya, Daisuke Goto, Matt Switzler, Peng, Tzu-Hsiang, Bethany Connor, Jeremy Shimanek, Mark Byers, Avinash Amarnath, Xuebicoco, Rayo, Po Foon Kwong, Boffin, Jesse Jurman, Scott Markley, Elija Peterson, Ovidiu Mrd, paul g mohney, Steven Razey, Nathan Giusti, Helen Lee, Anthony Benedict, Karthik Balsubramanian, Annastasshia Ames, Amy Lopez, and Vinh-Thuy Nguyen.",
+          "original_content": null,
+          "video_id": "JhxuP0AuRPA",
+          "thumbnail": "https://i3.ytimg.com/vi/JhxuP0AuRPA/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "TED-Ed",
+          "link": "https://www.youtube.com/watch?v=JhxuP0AuRPA",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "a4ef10a7c6af3b67",
+      "title": "Tại sao từ chối tham gia chính trị là một lựa chọn chính trị | Ý tưởng hạ gục | TED",
+      "summary": "Can you stand up for what you believe in without participating in politics? Anti-career coach Danielle Roberts and political rule breaker Katie Paris discuss how to rethink power, work and civic life on your own terms. They explore how rest, community and meaningful participation can help you stay engaged in the issues shaping your life. (This conversation is part of “Idea Knock Down,” a series where two people with different perspectives take on big questions — one block at a time.) (Recorded on June 12, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. https://www.ted.com/series/idea_knock_down https://youtu.be/oLOFkOxoPaU TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Democracy",
+      "highlights": [],
+      "published": "2026-07-14T08:00:26+00:00",
+      "published_ts": 1784016026.0,
+      "lead_article": {
+        "id": "a4ef10a7c6af3b67",
+        "title": "Tại sao từ chối tham gia chính trị là một lựa chọn chính trị | Ý tưởng hạ gục | TED",
+        "link": "https://www.youtube.com/watch?v=oLOFkOxoPaU",
+        "summary": "Can you stand up for what you believe in without participating in politics? Anti-career coach Danielle Roberts and political rule breaker Katie Paris discuss how to rethink power, work and civic life on your own terms. They explore how rest, community and meaningful participation can help you stay engaged in the issues shaping your life. (This conversation is part of “Idea Knock Down,” a series where two people with different perspectives take on big questions — one block at a time.) (Recorded on June 12, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. https://www.ted.com/series/idea_knock_down https://youtu.be/oLOFkOxoPaU TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Democracy",
+        "content": null,
+        "source": "TED-Ed",
+        "region": "intl",
+        "published": "2026-07-14T08:00:26+00:00",
+        "published_ts": 1784016026.0,
+        "published_is_estimated": false,
+        "original_title": "Why Opting Out of Politics Is a Political Choice | Idea Knock Down | TED",
+        "original_summary": "Can you stand up for what you believe in without participating in politics? Anti-career coach Danielle Roberts and political rule breaker Katie Paris discuss how to rethink power, work and civic life on your own terms. They explore how rest, community and meaningful participation can help you stay engaged in the issues shaping your life. (This conversation is part of “Idea Knock Down,” a series where two people with different perspectives take on big questions — one block at a time.) (Recorded on June 12, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. https://www.ted.com/series/idea_knock_down https://youtu.be/oLOFkOxoPaU TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Democracy",
+        "original_content": null,
+        "video_id": "oLOFkOxoPaU",
+        "thumbnail": "https://i4.ytimg.com/vi/oLOFkOxoPaU/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "a4ef10a7c6af3b67",
+          "title": "Tại sao từ chối tham gia chính trị là một lựa chọn chính trị | Ý tưởng hạ gục | TED",
+          "link": "https://www.youtube.com/watch?v=oLOFkOxoPaU",
+          "summary": "Can you stand up for what you believe in without participating in politics? Anti-career coach Danielle Roberts and political rule breaker Katie Paris discuss how to rethink power, work and civic life on your own terms. They explore how rest, community and meaningful participation can help you stay engaged in the issues shaping your life. (This conversation is part of “Idea Knock Down,” a series where two people with different perspectives take on big questions — one block at a time.) (Recorded on June 12, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. https://www.ted.com/series/idea_knock_down https://youtu.be/oLOFkOxoPaU TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Democracy",
+          "content": null,
+          "source": "TED-Ed",
+          "region": "intl",
+          "published": "2026-07-14T08:00:26+00:00",
+          "published_ts": 1784016026.0,
+          "published_is_estimated": false,
+          "original_title": "Why Opting Out of Politics Is a Political Choice | Idea Knock Down | TED",
+          "original_summary": "Can you stand up for what you believe in without participating in politics? Anti-career coach Danielle Roberts and political rule breaker Katie Paris discuss how to rethink power, work and civic life on your own terms. They explore how rest, community and meaningful participation can help you stay engaged in the issues shaping your life. (This conversation is part of “Idea Knock Down,” a series where two people with different perspectives take on big questions — one block at a time.) (Recorded on June 12, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. https://www.ted.com/series/idea_knock_down https://youtu.be/oLOFkOxoPaU TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Democracy",
+          "original_content": null,
+          "video_id": "oLOFkOxoPaU",
+          "thumbnail": "https://i4.ytimg.com/vi/oLOFkOxoPaU/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "TED-Ed",
+          "link": "https://www.youtube.com/watch?v=oLOFkOxoPaU",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
         }
       ],
       "is_hot": false
@@ -7179,6 +7591,238 @@
       "is_hot": false
     },
     {
+      "id": "78814e030716fae3",
+      "title": "Học lập trình có còn quan trọng không? Colton Ogden của CS50 có trọng lượng.",
+      "summary": "*** This is CS50, Harvard University's introduction to the intellectual enterprises of computer science and the art of programming. *** HOW TO SUBSCRIBE http://www.youtube.com/subscription_center?add_user=cs50tv HOW TO TAKE CS50 edX: https://cs50.edx.org/ Harvard Extension School: https://cs50.harvard.edu/extension Harvard Summer School: https://cs50.harvard.edu/summer OpenCourseWare: https://cs50.harvard.edu/x HOW TO JOIN CS50 COMMUNITIES Bluesky: https://bsky.app/profile/cs50.harvard.edu Discord: https://discord.gg/cs50 Ed: https://cs50.edx.org/ed Facebook Group: https://www.facebook.com/groups/cs50/ Faceboook Page: https://www.facebook.com/cs50/ GitHub: https://github.com/cs50 Gitter: https://gitter.im/cs50/x Instagram: https://instagram.com/cs50 LinkedIn Group: https://www.linkedin.com/groups/7437240/ LinkedIn Page: https://www.linkedin.com/school/cs50/ Medium: https://cs50.medium.com/ Quora: https://www.quora.com/topic/CS50 Reddit: https://www.reddit.com/r/cs50/ Slack: https://cs50.edx.org/slack Snapchat: https://www.snapchat.com/add/cs50 SoundCloud: https://soundcloud.com/cs50 Stack Exchange: https://cs50.stackexchange.com/ Telegram: https://t.me/cs50x Threads: https://www.threads.net/@cs50 TikTok: https://www.tiktok.com/@cs50 Twitter: https://twitter.com/cs50 Twitter Community: https://twitter.com/i/communities/1722308663522594923 YouTube: http://www.youtube.com/cs50 HOW TO FOLLOW DAVID J. MALAN Facebook: https://www.facebook.com/dmalan GitHub: https://github.com/dmalan Instagram: https://www.instagram.com/davidjmalan/ LinkedIn: https://www.linkedin.com/in/malan/ Quora: https://www.quora.com/profile/David-J-Malan Threads: https://www.threads.net/@davidjmalan TikTok: https://www.tiktok.com/@davidjmalan Twitter: https://twitter.com/davidjmalan *** CS50 SHOP https://cs50.harvardshop.com/ *** LICENSE CC BY-NC-SA 4.0 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License https://creativecommons.org/licenses/by-nc-sa/4.0/ David J. Malan https://cs.harvard.edu/malan malan@harvard.edu",
+      "highlights": [],
+      "published": "2026-07-13T09:47:27+00:00",
+      "published_ts": 1783936047.0,
+      "lead_article": {
+        "id": "78814e030716fae3",
+        "title": "Học lập trình có còn quan trọng không? Colton Ogden của CS50 có trọng lượng.",
+        "link": "https://www.youtube.com/shorts/dflDsRaBCAI",
+        "summary": "*** This is CS50, Harvard University's introduction to the intellectual enterprises of computer science and the art of programming. *** HOW TO SUBSCRIBE http://www.youtube.com/subscription_center?add_user=cs50tv HOW TO TAKE CS50 edX: https://cs50.edx.org/ Harvard Extension School: https://cs50.harvard.edu/extension Harvard Summer School: https://cs50.harvard.edu/summer OpenCourseWare: https://cs50.harvard.edu/x HOW TO JOIN CS50 COMMUNITIES Bluesky: https://bsky.app/profile/cs50.harvard.edu Discord: https://discord.gg/cs50 Ed: https://cs50.edx.org/ed Facebook Group: https://www.facebook.com/groups/cs50/ Faceboook Page: https://www.facebook.com/cs50/ GitHub: https://github.com/cs50 Gitter: https://gitter.im/cs50/x Instagram: https://instagram.com/cs50 LinkedIn Group: https://www.linkedin.com/groups/7437240/ LinkedIn Page: https://www.linkedin.com/school/cs50/ Medium: https://cs50.medium.com/ Quora: https://www.quora.com/topic/CS50 Reddit: https://www.reddit.com/r/cs50/ Slack: https://cs50.edx.org/slack Snapchat: https://www.snapchat.com/add/cs50 SoundCloud: https://soundcloud.com/cs50 Stack Exchange: https://cs50.stackexchange.com/ Telegram: https://t.me/cs50x Threads: https://www.threads.net/@cs50 TikTok: https://www.tiktok.com/@cs50 Twitter: https://twitter.com/cs50 Twitter Community: https://twitter.com/i/communities/1722308663522594923 YouTube: http://www.youtube.com/cs50 HOW TO FOLLOW DAVID J. MALAN Facebook: https://www.facebook.com/dmalan GitHub: https://github.com/dmalan Instagram: https://www.instagram.com/davidjmalan/ LinkedIn: https://www.linkedin.com/in/malan/ Quora: https://www.quora.com/profile/David-J-Malan Threads: https://www.threads.net/@davidjmalan TikTok: https://www.tiktok.com/@davidjmalan Twitter: https://twitter.com/davidjmalan *** CS50 SHOP https://cs50.harvardshop.com/ *** LICENSE CC BY-NC-SA 4.0 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License https://creativecommons.org/licenses/by-nc-sa/4.0/ David J. Malan https://cs.harvard.edu/malan malan@harvard.edu",
+        "content": null,
+        "source": "CS50",
+        "region": "intl",
+        "published": "2026-07-13T09:47:27+00:00",
+        "published_ts": 1783936047.0,
+        "published_is_estimated": false,
+        "original_title": "Is learning to code still important? CS50’s own Colton Ogden weighs in.",
+        "original_summary": "*** This is CS50, Harvard University's introduction to the intellectual enterprises of computer science and the art of programming. *** HOW TO SUBSCRIBE http://www.youtube.com/subscription_center?add_user=cs50tv HOW TO TAKE CS50 edX: https://cs50.edx.org/ Harvard Extension School: https://cs50.harvard.edu/extension Harvard Summer School: https://cs50.harvard.edu/summer OpenCourseWare: https://cs50.harvard.edu/x HOW TO JOIN CS50 COMMUNITIES Bluesky: https://bsky.app/profile/cs50.harvard.edu Discord: https://discord.gg/cs50 Ed: https://cs50.edx.org/ed Facebook Group: https://www.facebook.com/groups/cs50/ Faceboook Page: https://www.facebook.com/cs50/ GitHub: https://github.com/cs50 Gitter: https://gitter.im/cs50/x Instagram: https://instagram.com/cs50 LinkedIn Group: https://www.linkedin.com/groups/7437240/ LinkedIn Page: https://www.linkedin.com/school/cs50/ Medium: https://cs50.medium.com/ Quora: https://www.quora.com/topic/CS50 Reddit: https://www.reddit.com/r/cs50/ Slack: https://cs50.edx.org/slack Snapchat: https://www.snapchat.com/add/cs50 SoundCloud: https://soundcloud.com/cs50 Stack Exchange: https://cs50.stackexchange.com/ Telegram: https://t.me/cs50x Threads: https://www.threads.net/@cs50 TikTok: https://www.tiktok.com/@cs50 Twitter: https://twitter.com/cs50 Twitter Community: https://twitter.com/i/communities/1722308663522594923 YouTube: http://www.youtube.com/cs50 HOW TO FOLLOW DAVID J. MALAN Facebook: https://www.facebook.com/dmalan GitHub: https://github.com/dmalan Instagram: https://www.instagram.com/davidjmalan/ LinkedIn: https://www.linkedin.com/in/malan/ Quora: https://www.quora.com/profile/David-J-Malan Threads: https://www.threads.net/@davidjmalan TikTok: https://www.tiktok.com/@davidjmalan Twitter: https://twitter.com/davidjmalan *** CS50 SHOP https://cs50.harvardshop.com/ *** LICENSE CC BY-NC-SA 4.0 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License https://creativecommons.org/licenses/by-nc-sa/4.0/ David J. Malan https://cs.harvard.edu/malan malan@harvard.edu",
+        "original_content": null,
+        "video_id": "dflDsRaBCAI",
+        "thumbnail": "https://i1.ytimg.com/vi/dflDsRaBCAI/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "78814e030716fae3",
+          "title": "Học lập trình có còn quan trọng không? Colton Ogden của CS50 có trọng lượng.",
+          "link": "https://www.youtube.com/shorts/dflDsRaBCAI",
+          "summary": "*** This is CS50, Harvard University's introduction to the intellectual enterprises of computer science and the art of programming. *** HOW TO SUBSCRIBE http://www.youtube.com/subscription_center?add_user=cs50tv HOW TO TAKE CS50 edX: https://cs50.edx.org/ Harvard Extension School: https://cs50.harvard.edu/extension Harvard Summer School: https://cs50.harvard.edu/summer OpenCourseWare: https://cs50.harvard.edu/x HOW TO JOIN CS50 COMMUNITIES Bluesky: https://bsky.app/profile/cs50.harvard.edu Discord: https://discord.gg/cs50 Ed: https://cs50.edx.org/ed Facebook Group: https://www.facebook.com/groups/cs50/ Faceboook Page: https://www.facebook.com/cs50/ GitHub: https://github.com/cs50 Gitter: https://gitter.im/cs50/x Instagram: https://instagram.com/cs50 LinkedIn Group: https://www.linkedin.com/groups/7437240/ LinkedIn Page: https://www.linkedin.com/school/cs50/ Medium: https://cs50.medium.com/ Quora: https://www.quora.com/topic/CS50 Reddit: https://www.reddit.com/r/cs50/ Slack: https://cs50.edx.org/slack Snapchat: https://www.snapchat.com/add/cs50 SoundCloud: https://soundcloud.com/cs50 Stack Exchange: https://cs50.stackexchange.com/ Telegram: https://t.me/cs50x Threads: https://www.threads.net/@cs50 TikTok: https://www.tiktok.com/@cs50 Twitter: https://twitter.com/cs50 Twitter Community: https://twitter.com/i/communities/1722308663522594923 YouTube: http://www.youtube.com/cs50 HOW TO FOLLOW DAVID J. MALAN Facebook: https://www.facebook.com/dmalan GitHub: https://github.com/dmalan Instagram: https://www.instagram.com/davidjmalan/ LinkedIn: https://www.linkedin.com/in/malan/ Quora: https://www.quora.com/profile/David-J-Malan Threads: https://www.threads.net/@davidjmalan TikTok: https://www.tiktok.com/@davidjmalan Twitter: https://twitter.com/davidjmalan *** CS50 SHOP https://cs50.harvardshop.com/ *** LICENSE CC BY-NC-SA 4.0 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License https://creativecommons.org/licenses/by-nc-sa/4.0/ David J. Malan https://cs.harvard.edu/malan malan@harvard.edu",
+          "content": null,
+          "source": "CS50",
+          "region": "intl",
+          "published": "2026-07-13T09:47:27+00:00",
+          "published_ts": 1783936047.0,
+          "published_is_estimated": false,
+          "original_title": "Is learning to code still important? CS50’s own Colton Ogden weighs in.",
+          "original_summary": "*** This is CS50, Harvard University's introduction to the intellectual enterprises of computer science and the art of programming. *** HOW TO SUBSCRIBE http://www.youtube.com/subscription_center?add_user=cs50tv HOW TO TAKE CS50 edX: https://cs50.edx.org/ Harvard Extension School: https://cs50.harvard.edu/extension Harvard Summer School: https://cs50.harvard.edu/summer OpenCourseWare: https://cs50.harvard.edu/x HOW TO JOIN CS50 COMMUNITIES Bluesky: https://bsky.app/profile/cs50.harvard.edu Discord: https://discord.gg/cs50 Ed: https://cs50.edx.org/ed Facebook Group: https://www.facebook.com/groups/cs50/ Faceboook Page: https://www.facebook.com/cs50/ GitHub: https://github.com/cs50 Gitter: https://gitter.im/cs50/x Instagram: https://instagram.com/cs50 LinkedIn Group: https://www.linkedin.com/groups/7437240/ LinkedIn Page: https://www.linkedin.com/school/cs50/ Medium: https://cs50.medium.com/ Quora: https://www.quora.com/topic/CS50 Reddit: https://www.reddit.com/r/cs50/ Slack: https://cs50.edx.org/slack Snapchat: https://www.snapchat.com/add/cs50 SoundCloud: https://soundcloud.com/cs50 Stack Exchange: https://cs50.stackexchange.com/ Telegram: https://t.me/cs50x Threads: https://www.threads.net/@cs50 TikTok: https://www.tiktok.com/@cs50 Twitter: https://twitter.com/cs50 Twitter Community: https://twitter.com/i/communities/1722308663522594923 YouTube: http://www.youtube.com/cs50 HOW TO FOLLOW DAVID J. MALAN Facebook: https://www.facebook.com/dmalan GitHub: https://github.com/dmalan Instagram: https://www.instagram.com/davidjmalan/ LinkedIn: https://www.linkedin.com/in/malan/ Quora: https://www.quora.com/profile/David-J-Malan Threads: https://www.threads.net/@davidjmalan TikTok: https://www.tiktok.com/@davidjmalan Twitter: https://twitter.com/davidjmalan *** CS50 SHOP https://cs50.harvardshop.com/ *** LICENSE CC BY-NC-SA 4.0 Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License https://creativecommons.org/licenses/by-nc-sa/4.0/ David J. Malan https://cs.harvard.edu/malan malan@harvard.edu",
+          "original_content": null,
+          "video_id": "dflDsRaBCAI",
+          "thumbnail": "https://i1.ytimg.com/vi/dflDsRaBCAI/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "CS50",
+          "link": "https://www.youtube.com/shorts/dflDsRaBCAI",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "60c04528dae6ecef",
+      "title": "Những Điều Kỳ Diệu Bất Ngờ Trong Cuộc Đời Ngắn ngủi Của Con Tôi | James G. Robinson | TED",
+      "summary": "When James G. Robinson's son Nadav was born with a rare heart defect, he feared the worst. What he didn't anticipate were the moments of unexpected wonder. In this profound talk, Robinson traces five years of impossible medical odds, a genetic discovery so strange it felt like fate ... and how grateful he is to have experienced it all. His story is a vivid reminder of what it means to be human — an inexplicable gift, however fleeting. (Recorded at TED2026 on April 15, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. Watch more: https://go.ted.com/jamesgrobinson https://youtu.be/o2PLCTzEo_E TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Family",
+      "highlights": [],
+      "published": "2026-07-13T08:00:14+00:00",
+      "published_ts": 1783929614.0,
+      "lead_article": {
+        "id": "60c04528dae6ecef",
+        "title": "Những Điều Kỳ Diệu Bất Ngờ Trong Cuộc Đời Ngắn ngủi Của Con Tôi | James G. Robinson | TED",
+        "link": "https://www.youtube.com/watch?v=o2PLCTzEo_E",
+        "summary": "When James G. Robinson's son Nadav was born with a rare heart defect, he feared the worst. What he didn't anticipate were the moments of unexpected wonder. In this profound talk, Robinson traces five years of impossible medical odds, a genetic discovery so strange it felt like fate ... and how grateful he is to have experienced it all. His story is a vivid reminder of what it means to be human — an inexplicable gift, however fleeting. (Recorded at TED2026 on April 15, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. Watch more: https://go.ted.com/jamesgrobinson https://youtu.be/o2PLCTzEo_E TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Family",
+        "content": null,
+        "source": "TED-Ed",
+        "region": "intl",
+        "published": "2026-07-13T08:00:14+00:00",
+        "published_ts": 1783929614.0,
+        "published_is_estimated": false,
+        "original_title": "The Unexpected Wonders of My Son’s Short Life | James G. Robinson | TED",
+        "original_summary": "When James G. Robinson's son Nadav was born with a rare heart defect, he feared the worst. What he didn't anticipate were the moments of unexpected wonder. In this profound talk, Robinson traces five years of impossible medical odds, a genetic discovery so strange it felt like fate ... and how grateful he is to have experienced it all. His story is a vivid reminder of what it means to be human — an inexplicable gift, however fleeting. (Recorded at TED2026 on April 15, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. Watch more: https://go.ted.com/jamesgrobinson https://youtu.be/o2PLCTzEo_E TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Family",
+        "original_content": null,
+        "video_id": "o2PLCTzEo_E",
+        "thumbnail": "https://i4.ytimg.com/vi/o2PLCTzEo_E/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "60c04528dae6ecef",
+          "title": "Những Điều Kỳ Diệu Bất Ngờ Trong Cuộc Đời Ngắn ngủi Của Con Tôi | James G. Robinson | TED",
+          "link": "https://www.youtube.com/watch?v=o2PLCTzEo_E",
+          "summary": "When James G. Robinson's son Nadav was born with a rare heart defect, he feared the worst. What he didn't anticipate were the moments of unexpected wonder. In this profound talk, Robinson traces five years of impossible medical odds, a genetic discovery so strange it felt like fate ... and how grateful he is to have experienced it all. His story is a vivid reminder of what it means to be human — an inexplicable gift, however fleeting. (Recorded at TED2026 on April 15, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. Watch more: https://go.ted.com/jamesgrobinson https://youtu.be/o2PLCTzEo_E TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Family",
+          "content": null,
+          "source": "TED-Ed",
+          "region": "intl",
+          "published": "2026-07-13T08:00:14+00:00",
+          "published_ts": 1783929614.0,
+          "published_is_estimated": false,
+          "original_title": "The Unexpected Wonders of My Son’s Short Life | James G. Robinson | TED",
+          "original_summary": "When James G. Robinson's son Nadav was born with a rare heart defect, he feared the worst. What he didn't anticipate were the moments of unexpected wonder. In this profound talk, Robinson traces five years of impossible medical odds, a genetic discovery so strange it felt like fate ... and how grateful he is to have experienced it all. His story is a vivid reminder of what it means to be human — an inexplicable gift, however fleeting. (Recorded at TED2026 on April 15, 2026) Join us in person at a TED conference: https://tedtalks.social/events Become a TED Member to support our mission: https://ted.com/membership Subscribe to a TED newsletter: https://ted.com/newsletters Follow TED! Instagram: https://www.instagram.com/ted LinkedIn: https://www.linkedin.com/company/ted-conferences TikTok: https://www.tiktok.com/@tedtoks Facebook: https://facebook.com/TED X: https://www.twitter.com/TEDTalks The TED Talks channel features the best talks and performances from the TED Conference, where the world's leading thinkers and doers give the talk of their lives in 18 minutes (or less) — plus originals, podcasts and exclusive content. Look for videos on Technology, Entertainment and Design as well as science, business, global issues, the arts and more. Visit https://TED.com for our entire library, transcripts, translations and personalized recommendations. Watch more: https://go.ted.com/jamesgrobinson https://youtu.be/o2PLCTzEo_E TED videos may be used for non-commercial purposes under a Creative Commons License, Attribution–Non Commercial–No Derivatives (or the CC BY – NC – ND 4.0 International) and in accordance with the TED Talks Usage Policy: https://www.ted.com/about/our-organization/our-policies-terms/ted-talks-usage-policy. For more information on using TED for commercial purposes (e.g. employee learning, in a film or online course), submit a request at https://media-requests.ted.com #TED #TEDTalks #Family",
+          "original_content": null,
+          "video_id": "o2PLCTzEo_E",
+          "thumbnail": "https://i4.ytimg.com/vi/o2PLCTzEo_E/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "TED-Ed",
+          "link": "https://www.youtube.com/watch?v=o2PLCTzEo_E",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "ef3e3dc71334fdea",
+      "title": "Câu hỏi phỏng vấn Google Mọi người đều mắc sai lầm",
+      "summary": "Vấn đề về máy xay sinh tố. Bạn có nghĩ rằng bạn biết câu trả lời? Bình luận bên dưới!",
+      "highlights": [],
+      "published": "2026-07-13T06:57:42+00:00",
+      "published_ts": 1783925862.0,
+      "lead_article": {
+        "id": "ef3e3dc71334fdea",
+        "title": "Câu hỏi phỏng vấn Google Mọi người đều mắc sai lầm",
+        "link": "https://www.youtube.com/shorts/kP7l1agsTzQ",
+        "summary": "Vấn đề về máy xay sinh tố. Bạn có nghĩ rằng bạn biết câu trả lời? Bình luận bên dưới!",
+        "content": null,
+        "source": "Veritasium",
+        "region": "intl",
+        "published": "2026-07-13T06:57:42+00:00",
+        "published_ts": 1783925862.0,
+        "published_is_estimated": false,
+        "original_title": "The Google Interview Question Everyone Gets Wrong",
+        "original_summary": "The blender problem. Do you think you know the answer? Comment below!",
+        "original_content": null,
+        "video_id": "kP7l1agsTzQ",
+        "thumbnail": "https://i4.ytimg.com/vi/kP7l1agsTzQ/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "ef3e3dc71334fdea",
+          "title": "Câu hỏi phỏng vấn Google Mọi người đều mắc sai lầm",
+          "link": "https://www.youtube.com/shorts/kP7l1agsTzQ",
+          "summary": "Vấn đề về máy xay sinh tố. Bạn có nghĩ rằng bạn biết câu trả lời? Bình luận bên dưới!",
+          "content": null,
+          "source": "Veritasium",
+          "region": "intl",
+          "published": "2026-07-13T06:57:42+00:00",
+          "published_ts": 1783925862.0,
+          "published_is_estimated": false,
+          "original_title": "The Google Interview Question Everyone Gets Wrong",
+          "original_summary": "The blender problem. Do you think you know the answer? Comment below!",
+          "original_content": null,
+          "video_id": "kP7l1agsTzQ",
+          "thumbnail": "https://i4.ytimg.com/vi/kP7l1agsTzQ/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Veritasium",
+          "link": "https://www.youtube.com/shorts/kP7l1agsTzQ",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "b5024b1ddeb05907",
+      "title": "Khóa học toàn tập về React Native – Clerk, Postgres, NativeWind",
+      "summary": "In this Full Stack React Native course, you will learn how to build a complete cross-platform grocery list application from scratch using Expo and React Native. Throughout the lessons, we will integrate modern technologies like Clerk for secure authentication, Neon Postgres with Drizzle ORM for the database, and NativeWind for styling. By the end, you will have the practical skills needed to confidently develop and deploy your own full-stack mobile applications for both iOS and Android. Course from @codesistency Links & resources 👇 To start the project, type this command in your terminal: 👉 npx create-expo-app@latest --template default ✨ Source Code: https://dub.sh/2code ✨ Try Neon for FREE: https://dub.sh/neon1 🚀 Try Clerk for FREE: https://dub.sh/clerk2 💫 Try Sentry for FREE: https://dub.sh/sentry1 💥 Try Expo for FREE: https://dub.sh/expo1 🎉 Join Our Skool Community: https://dub.sh/codesistency 💥 Diagrams: https://dub.sh/diagrams4 ❤️ Support for this channel comes from our friends at Scrimba – the coding platform that's reinvented interactive learning: https://scrimba.com/freecodecamp Chapters - 0:00:00 0 - Project Preview - 0:06:03 1 - Project Setup & Understanding React Native - 0:35:50 2 - NativeWind Setup - 0:42:34 3 - Auth Setup with Clerk - 1:06:56 4 - Building Our Custom Auth Screen - 1:38:37 5 - Database & Drizzle Setup - 2:00:25 6 - Bottom Tabs with Native Tabs - 2:11:34 7 - Expo API Routes - 2:27:23 8 - Setting Up Our Store with Zustand - 2:46:52 9 - Building the List Screen - 3:21:21 10 - Building the Planner Screen - 3:48:56 11 - Building the Insights Screen - 4:07:43 12 - Adding the Feedback Button 🎉 Thanks to our Champion and Sponsor supporters: 👾 @omerhattapoglu1158 👾 @goddardtan 👾 @akihayashi6629 👾 @kikilogsin 👾 @anthonycampbell2148 👾 @tobymiller7790 👾 @rajibdassharma497 👾 @CloudVirtualizationEnthusiast 👾 @adilsoncarlosvianacarlos 👾 @martinmacchia1564 👾 @ulisesmoralez4160 👾 @_Oscar_ 👾 @jedi-or-sith2728 👾 @justinhual1290 -- Learn to code for free and get a developer job: https://www.freecodecamp.org Read hundreds of articles on programming: https://freecodecamp.org/news",
+      "highlights": [],
+      "published": "2026-07-13T04:44:58+00:00",
+      "published_ts": 1783917898.0,
+      "lead_article": {
+        "id": "b5024b1ddeb05907",
+        "title": "Khóa học toàn tập về React Native – Clerk, Postgres, NativeWind",
+        "link": "https://www.youtube.com/watch?v=4GtVeULrNks",
+        "summary": "In this Full Stack React Native course, you will learn how to build a complete cross-platform grocery list application from scratch using Expo and React Native. Throughout the lessons, we will integrate modern technologies like Clerk for secure authentication, Neon Postgres with Drizzle ORM for the database, and NativeWind for styling. By the end, you will have the practical skills needed to confidently develop and deploy your own full-stack mobile applications for both iOS and Android. Course from @codesistency Links & resources 👇 To start the project, type this command in your terminal: 👉 npx create-expo-app@latest --template default ✨ Source Code: https://dub.sh/2code ✨ Try Neon for FREE: https://dub.sh/neon1 🚀 Try Clerk for FREE: https://dub.sh/clerk2 💫 Try Sentry for FREE: https://dub.sh/sentry1 💥 Try Expo for FREE: https://dub.sh/expo1 🎉 Join Our Skool Community: https://dub.sh/codesistency 💥 Diagrams: https://dub.sh/diagrams4 ❤️ Support for this channel comes from our friends at Scrimba – the coding platform that's reinvented interactive learning: https://scrimba.com/freecodecamp Chapters - 0:00:00 0 - Project Preview - 0:06:03 1 - Project Setup & Understanding React Native - 0:35:50 2 - NativeWind Setup - 0:42:34 3 - Auth Setup with Clerk - 1:06:56 4 - Building Our Custom Auth Screen - 1:38:37 5 - Database & Drizzle Setup - 2:00:25 6 - Bottom Tabs with Native Tabs - 2:11:34 7 - Expo API Routes - 2:27:23 8 - Setting Up Our Store with Zustand - 2:46:52 9 - Building the List Screen - 3:21:21 10 - Building the Planner Screen - 3:48:56 11 - Building the Insights Screen - 4:07:43 12 - Adding the Feedback Button 🎉 Thanks to our Champion and Sponsor supporters: 👾 @omerhattapoglu1158 👾 @goddardtan 👾 @akihayashi6629 👾 @kikilogsin 👾 @anthonycampbell2148 👾 @tobymiller7790 👾 @rajibdassharma497 👾 @CloudVirtualizationEnthusiast 👾 @adilsoncarlosvianacarlos 👾 @martinmacchia1564 👾 @ulisesmoralez4160 👾 @_Oscar_ 👾 @jedi-or-sith2728 👾 @justinhual1290 -- Learn to code for free and get a developer job: https://www.freecodecamp.org Read hundreds of articles on programming: https://freecodecamp.org/news",
+        "content": null,
+        "source": "FreeCodeCamp",
+        "region": "intl",
+        "published": "2026-07-13T04:44:58+00:00",
+        "published_ts": 1783917898.0,
+        "published_is_estimated": false,
+        "original_title": "React Native Full Stack Course – Clerk, Postgres, NativeWind",
+        "original_summary": "In this Full Stack React Native course, you will learn how to build a complete cross-platform grocery list application from scratch using Expo and React Native. Throughout the lessons, we will integrate modern technologies like Clerk for secure authentication, Neon Postgres with Drizzle ORM for the database, and NativeWind for styling. By the end, you will have the practical skills needed to confidently develop and deploy your own full-stack mobile applications for both iOS and Android. Course from @codesistency Links & resources 👇 To start the project, type this command in your terminal: 👉 npx create-expo-app@latest --template default ✨ Source Code: https://dub.sh/2code ✨ Try Neon for FREE: https://dub.sh/neon1 🚀 Try Clerk for FREE: https://dub.sh/clerk2 💫 Try Sentry for FREE: https://dub.sh/sentry1 💥 Try Expo for FREE: https://dub.sh/expo1 🎉 Join Our Skool Community: https://dub.sh/codesistency 💥 Diagrams: https://dub.sh/diagrams4 ❤️ Support for this channel comes from our friends at Scrimba – the coding platform that's reinvented interactive learning: https://scrimba.com/freecodecamp Chapters - 0:00:00 0 - Project Preview - 0:06:03 1 - Project Setup & Understanding React Native - 0:35:50 2 - NativeWind Setup - 0:42:34 3 - Auth Setup with Clerk - 1:06:56 4 - Building Our Custom Auth Screen - 1:38:37 5 - Database & Drizzle Setup - 2:00:25 6 - Bottom Tabs with Native Tabs - 2:11:34 7 - Expo API Routes - 2:27:23 8 - Setting Up Our Store with Zustand - 2:46:52 9 - Building the List Screen - 3:21:21 10 - Building the Planner Screen - 3:48:56 11 - Building the Insights Screen - 4:07:43 12 - Adding the Feedback Button 🎉 Thanks to our Champion and Sponsor supporters: 👾 @omerhattapoglu1158 👾 @goddardtan 👾 @akihayashi6629 👾 @kikilogsin 👾 @anthonycampbell2148 👾 @tobymiller7790 👾 @rajibdassharma497 👾 @CloudVirtualizationEnthusiast 👾 @adilsoncarlosvianacarlos 👾 @martinmacchia1564 👾 @ulisesmoralez4160 👾 @_Oscar_ 👾 @jedi-or-sith2728 👾 @justinhual1290 -- Learn to code for free and get a developer job: https://www.freecodecamp.org Read hundreds of articles on programming: https://freecodecamp.org/news",
+        "original_content": null,
+        "video_id": "4GtVeULrNks",
+        "thumbnail": "https://i1.ytimg.com/vi/4GtVeULrNks/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "b5024b1ddeb05907",
+          "title": "Khóa học toàn tập về React Native – Clerk, Postgres, NativeWind",
+          "link": "https://www.youtube.com/watch?v=4GtVeULrNks",
+          "summary": "In this Full Stack React Native course, you will learn how to build a complete cross-platform grocery list application from scratch using Expo and React Native. Throughout the lessons, we will integrate modern technologies like Clerk for secure authentication, Neon Postgres with Drizzle ORM for the database, and NativeWind for styling. By the end, you will have the practical skills needed to confidently develop and deploy your own full-stack mobile applications for both iOS and Android. Course from @codesistency Links & resources 👇 To start the project, type this command in your terminal: 👉 npx create-expo-app@latest --template default ✨ Source Code: https://dub.sh/2code ✨ Try Neon for FREE: https://dub.sh/neon1 🚀 Try Clerk for FREE: https://dub.sh/clerk2 💫 Try Sentry for FREE: https://dub.sh/sentry1 💥 Try Expo for FREE: https://dub.sh/expo1 🎉 Join Our Skool Community: https://dub.sh/codesistency 💥 Diagrams: https://dub.sh/diagrams4 ❤️ Support for this channel comes from our friends at Scrimba – the coding platform that's reinvented interactive learning: https://scrimba.com/freecodecamp Chapters - 0:00:00 0 - Project Preview - 0:06:03 1 - Project Setup & Understanding React Native - 0:35:50 2 - NativeWind Setup - 0:42:34 3 - Auth Setup with Clerk - 1:06:56 4 - Building Our Custom Auth Screen - 1:38:37 5 - Database & Drizzle Setup - 2:00:25 6 - Bottom Tabs with Native Tabs - 2:11:34 7 - Expo API Routes - 2:27:23 8 - Setting Up Our Store with Zustand - 2:46:52 9 - Building the List Screen - 3:21:21 10 - Building the Planner Screen - 3:48:56 11 - Building the Insights Screen - 4:07:43 12 - Adding the Feedback Button 🎉 Thanks to our Champion and Sponsor supporters: 👾 @omerhattapoglu1158 👾 @goddardtan 👾 @akihayashi6629 👾 @kikilogsin 👾 @anthonycampbell2148 👾 @tobymiller7790 👾 @rajibdassharma497 👾 @CloudVirtualizationEnthusiast 👾 @adilsoncarlosvianacarlos 👾 @martinmacchia1564 👾 @ulisesmoralez4160 👾 @_Oscar_ 👾 @jedi-or-sith2728 👾 @justinhual1290 -- Learn to code for free and get a developer job: https://www.freecodecamp.org Read hundreds of articles on programming: https://freecodecamp.org/news",
+          "content": null,
+          "source": "FreeCodeCamp",
+          "region": "intl",
+          "published": "2026-07-13T04:44:58+00:00",
+          "published_ts": 1783917898.0,
+          "published_is_estimated": false,
+          "original_title": "React Native Full Stack Course – Clerk, Postgres, NativeWind",
+          "original_summary": "In this Full Stack React Native course, you will learn how to build a complete cross-platform grocery list application from scratch using Expo and React Native. Throughout the lessons, we will integrate modern technologies like Clerk for secure authentication, Neon Postgres with Drizzle ORM for the database, and NativeWind for styling. By the end, you will have the practical skills needed to confidently develop and deploy your own full-stack mobile applications for both iOS and Android. Course from @codesistency Links & resources 👇 To start the project, type this command in your terminal: 👉 npx create-expo-app@latest --template default ✨ Source Code: https://dub.sh/2code ✨ Try Neon for FREE: https://dub.sh/neon1 🚀 Try Clerk for FREE: https://dub.sh/clerk2 💫 Try Sentry for FREE: https://dub.sh/sentry1 💥 Try Expo for FREE: https://dub.sh/expo1 🎉 Join Our Skool Community: https://dub.sh/codesistency 💥 Diagrams: https://dub.sh/diagrams4 ❤️ Support for this channel comes from our friends at Scrimba – the coding platform that's reinvented interactive learning: https://scrimba.com/freecodecamp Chapters - 0:00:00 0 - Project Preview - 0:06:03 1 - Project Setup & Understanding React Native - 0:35:50 2 - NativeWind Setup - 0:42:34 3 - Auth Setup with Clerk - 1:06:56 4 - Building Our Custom Auth Screen - 1:38:37 5 - Database & Drizzle Setup - 2:00:25 6 - Bottom Tabs with Native Tabs - 2:11:34 7 - Expo API Routes - 2:27:23 8 - Setting Up Our Store with Zustand - 2:46:52 9 - Building the List Screen - 3:21:21 10 - Building the Planner Screen - 3:48:56 11 - Building the Insights Screen - 4:07:43 12 - Adding the Feedback Button 🎉 Thanks to our Champion and Sponsor supporters: 👾 @omerhattapoglu1158 👾 @goddardtan 👾 @akihayashi6629 👾 @kikilogsin 👾 @anthonycampbell2148 👾 @tobymiller7790 👾 @rajibdassharma497 👾 @CloudVirtualizationEnthusiast 👾 @adilsoncarlosvianacarlos 👾 @martinmacchia1564 👾 @ulisesmoralez4160 👾 @_Oscar_ 👾 @jedi-or-sith2728 👾 @justinhual1290 -- Learn to code for free and get a developer job: https://www.freecodecamp.org Read hundreds of articles on programming: https://freecodecamp.org/news",
+          "original_content": null,
+          "video_id": "4GtVeULrNks",
+          "thumbnail": "https://i1.ytimg.com/vi/4GtVeULrNks/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "FreeCodeCamp",
+          "link": "https://www.youtube.com/watch?v=4GtVeULrNks",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
       "id": "03c6c8dfba5e2dd2",
       "title": "Một ngày sau cái chết của trình duyệt AI ChatGPT Atlas, chuyện bất ngờ xảy ra!",
       "summary": "Cùng lúc OpenAI \"rút ống thở\" cho trình duyệt AI vốn chưa nổi một năm tuổi, Anthropic lại âm thầm đưa ra một quyết định cho thấy 2 hãng đang nhìn thị trường này theo cùng một hướng.",
@@ -7524,6 +8168,64 @@
           "name": "Viettimes",
           "link": "https://viettimes.vn/apple-kien-openai-vi-cao-buoc-danh-cap-bi-mat-cong-nghe-phan-cung-post202811.html",
           "favicon": "https://www.google.com/s2/favicons?domain=viettimes.vn&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "31506da1e0aba4c0",
+      "title": "Nâng cấp lớp học tốt nhất có thể ít công nghệ hơn #TEDTalks",
+      "summary": "Con người không chỉ có tính xã hội - chúng ta còn có tính xã hội cao, có mạng lưới kết nối sâu sắc như ong và kiến. Vậy điều gì sẽ xảy ra khi điện thoại thông minh chiếm lấy tuổi thơ, máy tính bảng thay thế sách giáo khoa và các công ty AI thâm nhập vào cuộc sống của trẻ em chúng ta? Nhà tâm lý học xã hội Jonathan Haidt đưa ra ba nguyên tắc của chủ nghĩa hoài nghi công nghệ — và giải thích lý do tại sao, hai năm sau khi gióng lên hồi chuông cảnh báo trong \"Thế hệ lo lắng\", ông lại quan tâm (và hy vọng) hơn bao giờ hết.",
+      "highlights": [],
+      "published": "2026-07-12T12:00:28+00:00",
+      "published_ts": 1783857628.0,
+      "lead_article": {
+        "id": "31506da1e0aba4c0",
+        "title": "Nâng cấp lớp học tốt nhất có thể ít công nghệ hơn #TEDTalks",
+        "link": "https://www.youtube.com/shorts/9RHxDzSMVwg",
+        "summary": "Con người không chỉ có tính xã hội - chúng ta còn có tính xã hội cao, có mạng lưới kết nối sâu sắc như ong và kiến. Vậy điều gì sẽ xảy ra khi điện thoại thông minh chiếm lấy tuổi thơ, máy tính bảng thay thế sách giáo khoa và các công ty AI thâm nhập vào cuộc sống của trẻ em chúng ta? Nhà tâm lý học xã hội Jonathan Haidt đưa ra ba nguyên tắc của chủ nghĩa hoài nghi công nghệ — và giải thích lý do tại sao, hai năm sau khi gióng lên hồi chuông cảnh báo trong \"Thế hệ lo lắng\", ông lại quan tâm (và hy vọng) hơn bao giờ hết.",
+        "content": null,
+        "source": "TED-Ed",
+        "region": "intl",
+        "published": "2026-07-12T12:00:28+00:00",
+        "published_ts": 1783857628.0,
+        "published_is_estimated": false,
+        "original_title": "The best classroom upgrade might be less tech #TEDTalks",
+        "original_summary": "Humans aren't just social — we're ultrasocial, wired like bees and ants for deep connection. So what happens when smartphones take over childhood, tablets replace textbooks and AI companies infiltrate our kids’ lives? Social psychologist Jonathan Haidt lays out three principles of technoskepticism — and explains why, two years after sounding the alarm in \"The Anxious Generation,\" he's more concerned (and hopeful) than ever before.",
+        "original_content": null,
+        "video_id": "9RHxDzSMVwg",
+        "thumbnail": "https://i2.ytimg.com/vi/9RHxDzSMVwg/hqdefault.jpg",
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "youtube"
+      },
+      "articles": [
+        {
+          "id": "31506da1e0aba4c0",
+          "title": "Nâng cấp lớp học tốt nhất có thể ít công nghệ hơn #TEDTalks",
+          "link": "https://www.youtube.com/shorts/9RHxDzSMVwg",
+          "summary": "Con người không chỉ có tính xã hội - chúng ta còn có tính xã hội cao, có mạng lưới kết nối sâu sắc như ong và kiến. Vậy điều gì sẽ xảy ra khi điện thoại thông minh chiếm lấy tuổi thơ, máy tính bảng thay thế sách giáo khoa và các công ty AI thâm nhập vào cuộc sống của trẻ em chúng ta? Nhà tâm lý học xã hội Jonathan Haidt đưa ra ba nguyên tắc của chủ nghĩa hoài nghi công nghệ — và giải thích lý do tại sao, hai năm sau khi gióng lên hồi chuông cảnh báo trong \"Thế hệ lo lắng\", ông lại quan tâm (và hy vọng) hơn bao giờ hết.",
+          "content": null,
+          "source": "TED-Ed",
+          "region": "intl",
+          "published": "2026-07-12T12:00:28+00:00",
+          "published_ts": 1783857628.0,
+          "published_is_estimated": false,
+          "original_title": "The best classroom upgrade might be less tech #TEDTalks",
+          "original_summary": "Humans aren't just social — we're ultrasocial, wired like bees and ants for deep connection. So what happens when smartphones take over childhood, tablets replace textbooks and AI companies infiltrate our kids’ lives? Social psychologist Jonathan Haidt lays out three principles of technoskepticism — and explains why, two years after sounding the alarm in \"The Anxious Generation,\" he's more concerned (and hopeful) than ever before.",
+          "original_content": null,
+          "video_id": "9RHxDzSMVwg",
+          "thumbnail": "https://i2.ytimg.com/vi/9RHxDzSMVwg/hqdefault.jpg",
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "youtube"
+        }
+      ],
+      "sources": [
+        {
+          "name": "TED-Ed",
+          "link": "https://www.youtube.com/shorts/9RHxDzSMVwg",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
         }
       ],
       "is_hot": false

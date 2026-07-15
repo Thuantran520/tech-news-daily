@@ -281,6 +281,22 @@ def fetch_source(source):
                                 entries.append(entry)
                     feed.entries = entries
                     source_type = "html"
+        elif source_type == "youtube":
+            rss_url = url
+            if "youtube.com" in url and ("@" in url or "/c/" in url or "/user/" in url or "/channel/" in url):
+                import requests
+                import re
+                headers = {"User-Agent": "Mozilla/5.0"}
+                resp = requests.get(url, headers=headers, timeout=15)
+                m = re.search(r'canonical" href="https://www\.youtube\.com/channel/([^"]+)"', resp.text)
+                if not m:
+                    m = re.search(r'channelId":"([^"]+)"', resp.text)
+                if not m:
+                    m = re.search(r'<meta itemprop="channelId" content="([^"]+)">', resp.text)
+                if m:
+                    channel_id = m.group(1)
+                    rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+            feed = feedparser.parse(rss_url)
         else:
             feed = feedparser.parse(url)
     except Exception as e:
