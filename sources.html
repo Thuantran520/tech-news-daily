@@ -40,7 +40,11 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h3>Danh sách nguồn (<span id="source-count">0</span>)</h3>
         </div>
-        <div id="sources-list" style="display: flex; flex-direction: column; gap: 12px;">
+        <style>
+          .hide-scroll::-webkit-scrollbar { display: none; }
+          .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        </style>
+        <div id="sources-list" class="hide-scroll" style="display: flex; flex-direction: column; gap: 12px; max-height: 600px; overflow-y: auto;">
           <p style="color:var(--text-muted)">Vui lòng nhập GitHub PAT và nhấn "Tải danh sách" ở trên.</p>
         </div>
       </div>
