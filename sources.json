@@ -84,5 +84,11 @@
     "type": "rss",
     "url_hot_is_hot": false,
     "url_hot": ""
+  },
+  {
+    "name": "Reddit Tech",
+    "url": "https://www.reddit.com/r/technology/.rss",
+    "region": "intl",
+    "type": "rss"
   }
 ]
