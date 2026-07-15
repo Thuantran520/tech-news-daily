@@ -92,13 +92,5 @@
     "type": "rss",
     "url_hot_is_hot": false,
     "url_hot": ""
-  },
-  {
-    "name": "Spectrum IEEE",
-    "url": "https://spectrum.ieee.org/feeds/type/news.rss",
-    "region": "intl",
-    "type": "rss",
-    "url_hot_is_hot": false,
-    "url_hot": ""
   }
 ]
