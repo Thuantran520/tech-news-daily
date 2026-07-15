@@ -23,6 +23,12 @@ const filterBanner = document.getElementById('filter-banner');
 const filterSourceName = document.getElementById('filter-source-name');
 const hotBannerContainer = document.getElementById('hot-banner-container');
 
+// Mobile Sidebar Toggle
+function toggleSidebar() {
+  document.getElementById('sidebar-left').classList.toggle('active');
+  document.getElementById('sidebar-overlay').classList.toggle('active');
+}
+
 const ICON_SAVE_OUTLINE = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
 const ICON_SAVE_FILLED = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
 

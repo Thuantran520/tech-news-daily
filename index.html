@@ -41,7 +41,7 @@
       <span class="icon"><i class="ph-bold ph-arrows-clockwise"></i></span>
       <span>Làm mới</span>
     </a>
-    <a href="#sidebar-config" class="bottom-nav-item">
+    <a href="#" class="bottom-nav-item" onclick="event.preventDefault(); toggleSidebar()">
       <span class="icon"><i class="ph-fill ph-robot"></i></span>
       <span>Điều khiển</span>
     </a>
@@ -51,10 +51,14 @@
     </a>
   </nav>
 
-  <div class="app-container">
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <div class="layout-container">
     
-    <!-- L Cột Trái: Sidebar Cấu Hình -->
-    <aside class="sidebar-column" id="sidebar-config">
+    <!-- L Cột Trái: Settings -->
+    <aside class="sidebar" id="sidebar-left">
+      <button class="mobile-close-btn" onclick="toggleSidebar()"><i class="ph-bold ph-x"></i></button>
       <div class="sidebar-sticky" style="max-height: calc(100vh - 120px);">
         <a href="#" class="mobile-close-btn"><i class="ph-bold ph-x"></i> Đóng Điều Khiển</a>
         <div class="widget" style="flex-shrink: 0;">
