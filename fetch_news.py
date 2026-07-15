@@ -412,19 +412,27 @@ def summarize_with_gemini(title, content, api_key):
     # Giới hạn 6000 ký tự để tối ưu hóa việc tiêu thụ token AI
     clean_text = clean_content_text(content)[:6000]
     prompt = f"""
-Hãy tóm tắt bài báo công nghệ sau đây bằng Tiếng Việt.
-Tiêu đề: {title}
-Nội dung: {clean_text}
+Bạn là một Biên tập viên Công nghệ xuất sắc và nhạy bén. Hãy đọc, phân tích và chắt lọc tinh hoa của bài báo sau đây.
+Nhiệm vụ của bạn là loại bỏ thông tin nhiễu, giữ lại cốt lõi và trình bày lại cực kỳ chuyên nghiệp, hấp dẫn bằng Tiếng Việt.
 
-Yêu cầu định dạng đầu ra: Chỉ trả về chuỗi JSON thuần túy, tuyệt đối không bao bọc trong block code ```json và ```. Định dạng JSON như sau:
+Tiêu đề: {title}
+Nội dung gốc: {clean_text}
+
+Yêu cầu định dạng đầu ra:
+Chỉ trả về chuỗi JSON thuần túy, tuyệt đối không bao bọc trong block code ```json và ```. Định dạng JSON bắt buộc như sau:
 {{
-  "summary": "Tóm tắt ngắn gọn toàn bộ bài viết trong vòng 2-3 câu hoàn chỉnh, súc tích, văn phong chuyên nghiệp và trôi chảy. Tránh trường hợp bị cắt cụt.",
+  "summary": "Tóm tắt cốt lõi (2-3 câu). Đi thẳng vào vấn đề: Bài báo nói về gì? Điểm đột phá là gì? Sử dụng văn phong sắc bén, súc tích của một tạp chí công nghệ hàng đầu.",
   "highlights": [
-    "Ý chính đáng chú ý thứ nhất (có số liệu cụ thể nếu có)",
-    "Ý chính đáng chú ý thứ hai (vắn tắt thông tin quan trọng)",
-    "Ý chính đáng chú ý thứ ba (thông tin mới nhất hoặc kết luận)"
+    "Điểm nhấn 1: Sự kiện chính, thông số kỹ thuật hoặc con số ấn tượng nhất (viết rành mạch, không mào đầu).",
+    "Điểm nhấn 2: Tác động cốt lõi (Người dùng/Thị trường bị ảnh hưởng thế nào, có gì mới mẻ).",
+    "Điểm nhấn 3: Kết luận, định hướng tương lai hoặc thông tin bổ trợ quan trọng nhất."
   ]
 }}
+Lưu ý quan trọng: 
+- Không lặp lại y hệt tiêu đề. 
+- Không dùng các từ như "Bài báo này nói về...". 
+- Câu chữ phải sắc sảo, tự nhiên, không cụt ngủn nhưng không dài dòng. 
+- Nếu nội dung gốc bị thiếu, hãy dùng logic để chắt lọc thông tin tốt nhất có thể từ tiêu đề.
 """
     data = {
         "contents": [{
