@@ -214,11 +214,16 @@ function renderBodyContent(lang) {
     let detailedSummary = '';
     
     if (isVideo) {
-      // Dùng 100% nội dung thực tế (Transcript) được cào từ video để phân tích ý chính. 
-      // Tuyệt đối không dùng summaryText (mô tả video) vì chứa nhiều quảng cáo, link rác.
-      // Chỉ dùng summaryText làm fallback nếu video không có phụ đề.
-      const textToSummarize = contentText ? contentText : summaryText;
-      mainSummary = generateExtractiveSummary(textToSummarize, lang, 4);
+      if (summaryText && summaryText.includes('✨ AI:')) {
+        // Backend đã gọi LLM tạo sẵn tóm tắt siêu cấp
+        mainSummary = marked.parse(summaryText.replace('✨ AI:\n', '').replace('✨ AI:', '')) + '<br><small style="color:var(--text-muted);"><i class="ph-fill ph-sparkle"></i> Tóm tắt bằng AI từ phụ đề video</small>';
+      } else {
+        // Dùng 100% nội dung thực tế (Transcript) được cào từ video để phân tích ý chính. 
+        // Tuyệt đối không dùng summaryText (mô tả video) vì chứa nhiều quảng cáo, link rác.
+        // Chỉ dùng summaryText làm fallback nếu video không có phụ đề.
+        const textToSummarize = contentText ? contentText : summaryText;
+        mainSummary = generateExtractiveSummary(textToSummarize, lang, 4);
+      }
     } else {
       // Đối với Bài báo: Ý chính là tóm tắt ngắn, chi tiết ở trong Accordion
       mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';

@@ -381,8 +381,27 @@ def process_entry(entry, feed, existing_links, translator):
             except Exception as e:
                 print(f"  [!] Không lấy được transcript cho video {video_id}: {e}")
 
-        # Summary từ mô tả video
-        if summary:
+        # LLM Summary từ Transcript
+        ai_summary = None
+        gemini_api_key = os.environ.get('GEMINI_API_KEY')
+        if gemini_api_key and content:
+            print("      -> Dùng LLM (Gemini API) tóm tắt transcript...")
+            try:
+                import requests
+                raw_text = BeautifulSoup(content, 'html.parser').get_text(separator=' ', strip=True)
+                prompt = f"Tóm tắt ngắn gọn thành đúng 4 gạch đầu dòng (bullet points) những thông tin quan trọng nhất bằng TIẾNG VIỆT dựa vào phụ đề video sau:\n\n{raw_text[:8000]}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={gemini_api_key}"
+                payload = {"contents": [{"parts": [{"text": prompt}]}]}
+                res_ai = requests.post(url, json=payload, headers={'Content-Type': 'application/json'}, timeout=15)
+                if res_ai.status_code == 200:
+                    ai_text = res_ai.json()['candidates'][0]['content']['parts'][0]['text']
+                    ai_summary = "✨ AI:\n" + ai_text
+            except Exception as e:
+                print(f"      -> Lỗi gọi Gemini: {e}")
+
+        if ai_summary:
+            summary = ai_summary
+        elif summary:
             soup_sum = BeautifulSoup(summary, 'html.parser')
             summary = soup_sum.get_text(separator=' ', strip=True)[:500]
 
