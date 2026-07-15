@@ -977,6 +977,18 @@ def export_recent_to_json(conn, active_source_names=None, api_key=None):
 def prune_old_articles(conn, keep_days=90):
     cutoff_ts = (datetime.now(timezone.utc) - timedelta(days=keep_days)).timestamp()
     cur = conn.execute("DELETE FROM articles WHERE published_ts < ?", (cutoff_ts,))
+    
+    # Xóa các bài viết thuộc nguồn đã bị xóa khỏi sources.json
+    try:
+        with open('sources.json', 'r', encoding='utf-8') as f:
+            sources = json.load(f)
+        valid_source_names = [s.get('name') for s in sources]
+        if valid_source_names:
+            placeholders = ','.join(['?'] * len(valid_source_names))
+            cur = conn.execute(f"DELETE FROM articles WHERE source_name NOT IN ({placeholders})", valid_source_names)
+    except Exception as e:
+        print(f"Lỗi khi xóa bài từ nguồn đã xóa: {e}")
+        
     conn.commit()
     return cur.rowcount
 
