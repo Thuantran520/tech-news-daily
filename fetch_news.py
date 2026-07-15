@@ -466,15 +466,28 @@ Lưu ý quan trọng:
         method="POST"
     )
     
-    try:
-        with urllib.request.urlopen(req, timeout=20) as response:
-            res_data = json.loads(response.read().decode("utf-8"))
-            text_response = res_data['candidates'][0]['content']['parts'][0]['text']
-            parsed = json.loads(text_response.strip())
-            return parsed.get("summary"), parsed.get("highlights")
-    except Exception as e:
-        print(f"  [Gemini Lỗi] '{title[:40]}': {e}")
-        return None, None
+    import urllib.error
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as response:
+                res_data = json.loads(response.read().decode("utf-8"))
+                text_response = res_data['candidates'][0]['content']['parts'][0]['text']
+                parsed = json.loads(text_response.strip())
+                return parsed.get("summary"), parsed.get("highlights")
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                wait_time = (attempt + 1) * 8
+                print(f"  [Gemini Lỗi 429] Quá tải. Chờ {wait_time}s rồi thử lại ({attempt+1}/3)...")
+                time.sleep(wait_time)
+            else:
+                print(f"  [Gemini Lỗi] '{title[:40]}': {e}")
+                return None, None
+        except Exception as e:
+            print(f"  [Gemini Lỗi] '{title[:40]}': {e}")
+            return None, None
+            
+    print(f"  [Gemini Thất bại] '{title[:40]}' sau 3 lần thử.")
+    return None, None
 
 
 def summarize_without_ai(title, content, rss_summary):
@@ -765,18 +778,36 @@ Yêu cầu đầu ra: Chỉ trả về JSON thuần túy, tuyệt đối không 
 ]
 Chỉ xuất các nhóm có từ 2 bài trở lên.
 """
-        try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-            data = {
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"responseMimeType": "application/json"}
-            }
-            req = urllib.request.Request(url, data=json.dumps(data).encode("utf-8"), headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=15) as response:
-                res_data = json.loads(response.read().decode("utf-8"))
-                text_res = res_data["candidates"][0]["content"]["parts"][0]["text"]
-                text_res = text_res.replace('```json', '').replace('```', '').strip()
-                ai_clusters = json.loads(text_res)
+        import urllib.error
+        for attempt in range(3):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+                data = {
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json"}
+                }
+                req = urllib.request.Request(url, data=json.dumps(data).encode("utf-8"), headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=15) as response:
+                    res_data = json.loads(response.read().decode("utf-8"))
+                    text_res = res_data["candidates"][0]["content"]["parts"][0]["text"]
+                    text_res = text_res.replace('```json', '').replace('```', '').strip()
+                    ai_clusters = json.loads(text_res)
+                    break # Success
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    wait_time = (attempt + 1) * 8
+                    print(f"  [Gemini Clustering Lỗi 429] Quá tải. Chờ {wait_time}s rồi thử lại ({attempt+1}/3)...")
+                    time.sleep(wait_time)
+                else:
+                    print(f"  [Gemini Clustering Lỗi] {e}")
+                    ai_clusters = None
+                    break
+            except Exception as e:
+                print(f"  [Gemini Clustering Lỗi] {e}")
+                ai_clusters = None
+                break
+                
+        if ai_clusters:
                 
                 # Tạo lookup từ ID sang bài viết
                 article_dict = {a["id"]: a for a in sorted_articles}
@@ -808,9 +839,6 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
                             "lead": art,
                             "articles": [art]
                         })
-        except Exception as e:
-            print(f"Lỗi khi dùng AI phân cụm: {e}, fallback về thuật toán cơ bản.")
-            clusters = [] # Reset để chạy thuật toán Jaccard bên dưới
 
     if not clusters:
         # Fallback thuật toán Jaccard truyền thống
