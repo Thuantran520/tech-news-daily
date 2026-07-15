@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-07-15T10:38:48.153456+00:00",
-  "total": 91,
+  "generated_at": "2026-07-15T11:00:04.138700+00:00",
+  "total": 103,
   "scraped_full": 82,
   "estimated_dates": 12,
   "items": [
@@ -725,6 +725,26 @@
       "type": "rss"
     },
     {
+      "id": "98ab4c560d67b08f",
+      "title": "Việc sa thải có thể mang lại “kết quả tài chính ngắn hạn tốt hơn”, cố chủ tịch Nintendo Satoru Iwata thừa nhận vào năm 2013, nhưng “những nhân viên lo sợ rằng họ có thể bị sa thải” sẽ không bao giờ tạo ra kết quả tương tự",
+      "link": "https://www.reddit.com/r/technology/comments/1ux0kka/layoffs_might_offer_better_shortterm_financial/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-15T02:10:58+00:00",
+      "published_ts": 1784081458.0,
+      "published_is_estimated": false,
+      "original_title": "Layoffs might offer \"better short-term financial results,\" late Nintendo president Satoru Iwata admitted in 2013, but \"employees who fear that they may be laid off\" will never produce the same results",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
       "id": "5588aec62454b9de",
       "title": "Cách sử dụng chế độ HOV trên Google Maps",
       "link": "https://thanhnien.vn/cach-su-dung-che-do-hov-tren-google-maps-185260715054755659.htm",
@@ -821,6 +841,46 @@
       "type": "rss"
     },
     {
+      "id": "3d14d14667462b87",
+      "title": "Sự gia tăng đáng sợ của số nam sinh kết bạn gái AI Các chàng trai ở độ tuổi 12 hiện đang có 'mối quan hệ' lãng mạn với chatbot và điều đó ảnh hưởng đến cách họ đối xử với các cô gái trong thế giới thực.",
+      "link": "https://www.reddit.com/r/technology/comments/1uwsrwh/the_terrifying_rise_of_schoolboys_making_ai/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T19:17:42+00:00",
+      "published_ts": 1784056662.0,
+      "published_is_estimated": false,
+      "original_title": "The terrifying rise of schoolboys making AI girlfriends. Boys as young as 12 are now in romantic ‘relationships’ with chatbots, and it’s affecting how they treat girls in the real world.",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
+      "id": "81f0de755b26f5f1",
+      "title": "Meta đã sử dụng AI để gắn thẻ những công nhân đã nghỉ phép, khiếu kiện | Công nghệ",
+      "link": "https://www.reddit.com/r/technology/comments/1uws1z7/meta_used_ai_to_tag_workers_who_took_leave_to_be/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T18:44:32+00:00",
+      "published_ts": 1784054672.0,
+      "published_is_estimated": false,
+      "original_title": "Meta used AI to tag workers who took leave to be laid off, lawsuit claims | Technology",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
       "id": "fc120127bd2524a3",
       "title": "Bản vá SAP CVSS 9.9 Lỗ hổng NetWeaver ABAP có thể làm lộ hoặc sửa đổi dữ liệu",
       "link": "https://thehackernews.com/2026/07/sap-patches-cvss-99-netweaver-abap-flaw.html",
@@ -841,6 +901,26 @@
         "Công ty bảo mật SAP Onapsis cho biết: “Như một giải pháp tạm thời, ghi chú đề xuất vô hiệu hóa tất cả các nút ICF có thuộc tính cụ thể trong giao dịch SICF”.",
         "Các tập lệnh này, ban đầu được dùng để phát triển và thử nghiệm, định cấu hình máy khách OAuth 2.0 bằng thông tin xác thực phổ biến, được mã hóa cứng."
       ],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
+      "id": "b3ad0ecf4eaae83a",
+      "title": "Đức xác nhận vũ khí laser tiêu diệt máy bay không người lái cho Hải quân Đức vào năm 2029 - phiên bản 100Kw sẽ bắn hạ tên lửa siêu thanh có tốc độ hơn 1000 mph với giá 1 USD một phát",
+      "link": "https://www.reddit.com/r/technology/comments/1uwr3wl/germany_confirms_dronedestroying_laser_weapon_for/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T18:01:17+00:00",
+      "published_ts": 1784052077.0,
+      "published_is_estimated": false,
+      "original_title": "Germany confirms drone-destroying laser weapon for German Navy by 2029 — 100Kw version will zap 1000+ mph supersonic missiles for $1 a shot",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
       "has_ai_summary": false,
       "type": "rss"
     },
@@ -1037,6 +1117,26 @@
       "type": "rss"
     },
     {
+      "id": "32bb9f1d194776a3",
+      "title": "Người đàn ông cởi trần bắt đầu cuộc thánh chiến Butlerian chống lại Waymo ở Đông Hollywood",
+      "link": "https://www.reddit.com/r/technology/comments/1uwols4/shirtless_man_starts_butlerian_jihad_against/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T16:13:01+00:00",
+      "published_ts": 1784045581.0,
+      "published_is_estimated": false,
+      "original_title": "Shirtless Man Starts Butlerian Jihad Against Waymo In East Hollywood",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
       "id": "826781580b4f0884",
       "title": "Hóa ra, cơ thể bạn có định nghĩa về “kích thích” rộng hơn nhiều so với bạn nghĩ #TEDTalks",
       "link": "https://www.youtube.com/shorts/q8JktBmHGvc",
@@ -1055,6 +1155,46 @@
       "highlights": [],
       "has_ai_summary": false,
       "type": "youtube"
+    },
+    {
+      "id": "a93e8966b93975ea",
+      "title": "Cuộc tấn công của Sony vào hàng hóa vật chất lan sang Crunchyroll khi hãng bổ sung yêu cầu đăng ký 14 USD chỉ để truy cập vào cửa hàng của mình",
+      "link": "https://www.reddit.com/r/technology/comments/1uwncnt/sonys_attack_on_physical_goods_spreads_to/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T15:23:35+00:00",
+      "published_ts": 1784042615.0,
+      "published_is_estimated": false,
+      "original_title": "Sony's attack on physical goods spreads to Crunchyroll as it adds a $14 subscription requirement just to access its store",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
+      "id": "5d89f3f31a884eac",
+      "title": "Các trung tâm dữ liệu đã tăng giá điện cho công chúng thêm 23 tỷ USD. Chúc may mắn khi lấy lại được điều đó",
+      "link": "https://www.reddit.com/r/technology/comments/1uwm6us/data_centers_have_already_hiked_electricity/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T14:39:08+00:00",
+      "published_ts": 1784039948.0,
+      "published_is_estimated": false,
+      "original_title": "Data centers have already hiked electricity prices on the public by $23 billion. Good luck clawing that back",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
     },
     {
       "id": "3b6ccf6ae307f7be",
@@ -1077,6 +1217,26 @@
         "Gói phần mềm này có khoảng 15.800 lượt tải mỗi tuần.",
         "Ngày 11/7/2026, kẻ xấu đăng tải lên npm một phiên bản giả mạo của jscrambler."
       ],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
+      "id": "854e07c8edfe8dae",
+      "title": "Camera giám sát của Flock phải đối mặt với một đòn khác khi LAPD không gia hạn hợp đồng",
+      "link": "https://www.reddit.com/r/technology/comments/1uwl0o0/flocks_surveillance_cameras_face_another_blow_as/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T13:56:05+00:00",
+      "published_ts": 1784037365.0,
+      "published_is_estimated": false,
+      "original_title": "Flock's Surveillance Cameras Face Another Blow as LAPD Won't Renew The Contract",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
       "has_ai_summary": false,
       "type": "rss"
     },
@@ -1273,6 +1433,26 @@
       "type": "rss"
     },
     {
+      "id": "b41eab68a79bbe42",
+      "title": "Đa số người Mỹ hiện ủng hộ việc nắm bắt sự giàu có từ ngành công nghiệp AI",
+      "link": "https://www.reddit.com/r/technology/comments/1uwgqol/a_majority_of_americans_now_support_seizing/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T11:17:57+00:00",
+      "published_ts": 1784027877.0,
+      "published_is_estimated": false,
+      "original_title": "A Majority of Americans Now Support Seizing Wealth From AI Industry",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
       "id": "3d426af10961d89b",
       "title": "Doanh nghiệp Tối ưu hóa lực lượng lao động bằng AI | Bizline",
       "link": "https://vietnamtoday.vtv.vn/businesses-optimise-workforces-with-ai-bizline-100260714040335968.htm",
@@ -1437,6 +1617,26 @@
       "type": "rss"
     },
     {
+      "id": "8a8c7cd80cf8ef3d",
+      "title": "Trung tâm dữ liệu Colossus 2 đã lắp đặt 59 tuabin khí tự nhiên mà không được phép, báo cáo khẳng định hàng nghìn tấn chất ô nhiễm được cho là đã ảnh hưởng đến cộng đồng người da đen ở Mississippi vốn có tỷ lệ mắc bệnh phổi tăng cao",
+      "link": "https://www.reddit.com/r/technology/comments/1uwdjja/colossus_2_data_center_installed_59_natural_gas/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T09:25:54+00:00",
+      "published_ts": 1784021154.0,
+      "published_is_estimated": false,
+      "original_title": "Colossus 2 data center installed 59 natural gas turbines without permission, report claims thousands of tons of pollutants reportedly impact Black communities in Mississippi already suffering from elevated lung disease rates",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
       "id": "22a958fd7055a70d",
       "title": "Tết ở đình La Chí | Nhịp điệu Việt Nam",
       "link": "https://vietnamtoday.vtv.vn/tet-in-la-chi-peoples-communal-house-the-rhythms-of-vietnam-100260714022840154.htm",
@@ -1557,6 +1757,26 @@
       "type": "rss"
     },
     {
+      "id": "f37cbdd1b2815f13",
+      "title": "Đa số người Mỹ hiện ủng hộ việc làm giàu từ ngành AI",
+      "link": "https://www.reddit.com/r/technology/comments/1uwbf4d/a_majority_of_americans_now_support_seizing/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T08:09:56+00:00",
+      "published_ts": 1784016596.0,
+      "published_is_estimated": false,
+      "original_title": "A majority of Americans now support seizing wealth from AI industry",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
       "id": "6e22dcfd73732e28",
       "title": "Chúng ta bắt đầu sử dụng hộ chiếu từ khi nào? - Kristin Surak",
       "link": "https://www.youtube.com/watch?v=JhxuP0AuRPA",
@@ -1617,6 +1837,26 @@
         "Đợt cháy rừng \"Mùa hè Đen\" ở Australia vào 2019 và 2020 thiêu rụi hàng chục triệu hecta đất và khiến hàng trăm người thiệt mạng.",
         "Do không thể tiến hành thí nghiệm địa kỹ thuật trong thực tế để kiểm tra ý tưởng, nhóm nghiên cứu mô phỏng cách MCB có thể giảm bớt tác động của El Nino."
       ],
+      "has_ai_summary": false,
+      "type": "rss"
+    },
+    {
+      "id": "f3c94e9271d98d6f",
+      "title": "Phương tiện truyền thông xã hội của Sony vẫn còn độc hại hai tuần sau sự cố đĩa PS5",
+      "link": "https://www.reddit.com/r/technology/comments/1uwaye6/sonys_social_media_still_toxic_two_weeks_after/",
+      "summary": "",
+      "content": null,
+      "source": "Reddit Tech",
+      "region": "intl",
+      "published": "2026-07-14T07:53:04+00:00",
+      "published_ts": 1784015584.0,
+      "published_is_estimated": false,
+      "original_title": "Sony's Social Media Still Toxic Two Weeks After PS5 Discs Debacle",
+      "original_summary": "",
+      "original_content": null,
+      "video_id": null,
+      "thumbnail": null,
+      "highlights": [],
       "has_ai_summary": false,
       "type": "rss"
     },
@@ -4334,6 +4574,64 @@
       "is_hot": false
     },
     {
+      "id": "98ab4c560d67b08f",
+      "title": "Việc sa thải có thể mang lại “kết quả tài chính ngắn hạn tốt hơn”, cố chủ tịch Nintendo Satoru Iwata thừa nhận vào năm 2013, nhưng “những nhân viên lo sợ rằng họ có thể bị sa thải” sẽ không bao giờ tạo ra kết quả tương tự",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-15T02:10:58+00:00",
+      "published_ts": 1784081458.0,
+      "lead_article": {
+        "id": "98ab4c560d67b08f",
+        "title": "Việc sa thải có thể mang lại “kết quả tài chính ngắn hạn tốt hơn”, cố chủ tịch Nintendo Satoru Iwata thừa nhận vào năm 2013, nhưng “những nhân viên lo sợ rằng họ có thể bị sa thải” sẽ không bao giờ tạo ra kết quả tương tự",
+        "link": "https://www.reddit.com/r/technology/comments/1ux0kka/layoffs_might_offer_better_shortterm_financial/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-15T02:10:58+00:00",
+        "published_ts": 1784081458.0,
+        "published_is_estimated": false,
+        "original_title": "Layoffs might offer \"better short-term financial results,\" late Nintendo president Satoru Iwata admitted in 2013, but \"employees who fear that they may be laid off\" will never produce the same results",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "98ab4c560d67b08f",
+          "title": "Việc sa thải có thể mang lại “kết quả tài chính ngắn hạn tốt hơn”, cố chủ tịch Nintendo Satoru Iwata thừa nhận vào năm 2013, nhưng “những nhân viên lo sợ rằng họ có thể bị sa thải” sẽ không bao giờ tạo ra kết quả tương tự",
+          "link": "https://www.reddit.com/r/technology/comments/1ux0kka/layoffs_might_offer_better_shortterm_financial/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-15T02:10:58+00:00",
+          "published_ts": 1784081458.0,
+          "published_is_estimated": false,
+          "original_title": "Layoffs might offer \"better short-term financial results,\" late Nintendo president Satoru Iwata admitted in 2013, but \"employees who fear that they may be laid off\" will never produce the same results",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1ux0kka/layoffs_might_offer_better_shortterm_financial/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
       "id": "5588aec62454b9de",
       "title": "Cách sử dụng chế độ HOV trên Google Maps",
       "summary": "Nếu đang tìm kiếm những tính năng hữu ích của Google Maps mà có thể chưa biết, hãy chú ý đến tùy chọn Prefer HOV trong ứng dụng.",
@@ -4614,6 +4912,122 @@
       "is_hot": false
     },
     {
+      "id": "3d14d14667462b87",
+      "title": "Sự gia tăng đáng sợ của số nam sinh kết bạn gái AI Các chàng trai ở độ tuổi 12 hiện đang có 'mối quan hệ' lãng mạn với chatbot và điều đó ảnh hưởng đến cách họ đối xử với các cô gái trong thế giới thực.",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T19:17:42+00:00",
+      "published_ts": 1784056662.0,
+      "lead_article": {
+        "id": "3d14d14667462b87",
+        "title": "Sự gia tăng đáng sợ của số nam sinh kết bạn gái AI Các chàng trai ở độ tuổi 12 hiện đang có 'mối quan hệ' lãng mạn với chatbot và điều đó ảnh hưởng đến cách họ đối xử với các cô gái trong thế giới thực.",
+        "link": "https://www.reddit.com/r/technology/comments/1uwsrwh/the_terrifying_rise_of_schoolboys_making_ai/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T19:17:42+00:00",
+        "published_ts": 1784056662.0,
+        "published_is_estimated": false,
+        "original_title": "The terrifying rise of schoolboys making AI girlfriends. Boys as young as 12 are now in romantic ‘relationships’ with chatbots, and it’s affecting how they treat girls in the real world.",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "3d14d14667462b87",
+          "title": "Sự gia tăng đáng sợ của số nam sinh kết bạn gái AI Các chàng trai ở độ tuổi 12 hiện đang có 'mối quan hệ' lãng mạn với chatbot và điều đó ảnh hưởng đến cách họ đối xử với các cô gái trong thế giới thực.",
+          "link": "https://www.reddit.com/r/technology/comments/1uwsrwh/the_terrifying_rise_of_schoolboys_making_ai/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T19:17:42+00:00",
+          "published_ts": 1784056662.0,
+          "published_is_estimated": false,
+          "original_title": "The terrifying rise of schoolboys making AI girlfriends. Boys as young as 12 are now in romantic ‘relationships’ with chatbots, and it’s affecting how they treat girls in the real world.",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwsrwh/the_terrifying_rise_of_schoolboys_making_ai/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "81f0de755b26f5f1",
+      "title": "Meta đã sử dụng AI để gắn thẻ những công nhân đã nghỉ phép, khiếu kiện | Công nghệ",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T18:44:32+00:00",
+      "published_ts": 1784054672.0,
+      "lead_article": {
+        "id": "81f0de755b26f5f1",
+        "title": "Meta đã sử dụng AI để gắn thẻ những công nhân đã nghỉ phép, khiếu kiện | Công nghệ",
+        "link": "https://www.reddit.com/r/technology/comments/1uws1z7/meta_used_ai_to_tag_workers_who_took_leave_to_be/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T18:44:32+00:00",
+        "published_ts": 1784054672.0,
+        "published_is_estimated": false,
+        "original_title": "Meta used AI to tag workers who took leave to be laid off, lawsuit claims | Technology",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "81f0de755b26f5f1",
+          "title": "Meta đã sử dụng AI để gắn thẻ những công nhân đã nghỉ phép, khiếu kiện | Công nghệ",
+          "link": "https://www.reddit.com/r/technology/comments/1uws1z7/meta_used_ai_to_tag_workers_who_took_leave_to_be/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T18:44:32+00:00",
+          "published_ts": 1784054672.0,
+          "published_is_estimated": false,
+          "original_title": "Meta used AI to tag workers who took leave to be laid off, lawsuit claims | Technology",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uws1z7/meta_used_ai_to_tag_workers_who_took_leave_to_be/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
       "id": "fc120127bd2524a3",
       "title": "Bản vá SAP CVSS 9.9 Lỗ hổng NetWeaver ABAP có thể làm lộ hoặc sửa đổi dữ liệu",
       "summary": "SAP đã triển khai các bản cập nhật để giải quyết nhiều lỗ hổng trong bản cập nhật bảo mật tháng 7 năm 2026, bao gồm cả lỗ hổng nghiêm trọng trong Máy chủ ứng dụng SAP NetWeaver ABAP.",
@@ -4679,6 +5093,64 @@
           "name": "The Hackers News",
           "link": "https://thehackernews.com/2026/07/sap-patches-cvss-99-netweaver-abap-flaw.html",
           "favicon": "https://www.google.com/s2/favicons?domain=thehackernews.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "b3ad0ecf4eaae83a",
+      "title": "Đức xác nhận vũ khí laser tiêu diệt máy bay không người lái cho Hải quân Đức vào năm 2029 - phiên bản 100Kw sẽ bắn hạ tên lửa siêu thanh có tốc độ hơn 1000 mph với giá 1 USD một phát",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T18:01:17+00:00",
+      "published_ts": 1784052077.0,
+      "lead_article": {
+        "id": "b3ad0ecf4eaae83a",
+        "title": "Đức xác nhận vũ khí laser tiêu diệt máy bay không người lái cho Hải quân Đức vào năm 2029 - phiên bản 100Kw sẽ bắn hạ tên lửa siêu thanh có tốc độ hơn 1000 mph với giá 1 USD một phát",
+        "link": "https://www.reddit.com/r/technology/comments/1uwr3wl/germany_confirms_dronedestroying_laser_weapon_for/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T18:01:17+00:00",
+        "published_ts": 1784052077.0,
+        "published_is_estimated": false,
+        "original_title": "Germany confirms drone-destroying laser weapon for German Navy by 2029 — 100Kw version will zap 1000+ mph supersonic missiles for $1 a shot",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "b3ad0ecf4eaae83a",
+          "title": "Đức xác nhận vũ khí laser tiêu diệt máy bay không người lái cho Hải quân Đức vào năm 2029 - phiên bản 100Kw sẽ bắn hạ tên lửa siêu thanh có tốc độ hơn 1000 mph với giá 1 USD một phát",
+          "link": "https://www.reddit.com/r/technology/comments/1uwr3wl/germany_confirms_dronedestroying_laser_weapon_for/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T18:01:17+00:00",
+          "published_ts": 1784052077.0,
+          "published_is_estimated": false,
+          "original_title": "Germany confirms drone-destroying laser weapon for German Navy by 2029 — 100Kw version will zap 1000+ mph supersonic missiles for $1 a shot",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwr3wl/germany_confirms_dronedestroying_laser_weapon_for/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
         }
       ],
       "is_hot": false
@@ -5174,6 +5646,64 @@
       "is_hot": false
     },
     {
+      "id": "32bb9f1d194776a3",
+      "title": "Người đàn ông cởi trần bắt đầu cuộc thánh chiến Butlerian chống lại Waymo ở Đông Hollywood",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T16:13:01+00:00",
+      "published_ts": 1784045581.0,
+      "lead_article": {
+        "id": "32bb9f1d194776a3",
+        "title": "Người đàn ông cởi trần bắt đầu cuộc thánh chiến Butlerian chống lại Waymo ở Đông Hollywood",
+        "link": "https://www.reddit.com/r/technology/comments/1uwols4/shirtless_man_starts_butlerian_jihad_against/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T16:13:01+00:00",
+        "published_ts": 1784045581.0,
+        "published_is_estimated": false,
+        "original_title": "Shirtless Man Starts Butlerian Jihad Against Waymo In East Hollywood",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "32bb9f1d194776a3",
+          "title": "Người đàn ông cởi trần bắt đầu cuộc thánh chiến Butlerian chống lại Waymo ở Đông Hollywood",
+          "link": "https://www.reddit.com/r/technology/comments/1uwols4/shirtless_man_starts_butlerian_jihad_against/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T16:13:01+00:00",
+          "published_ts": 1784045581.0,
+          "published_is_estimated": false,
+          "original_title": "Shirtless Man Starts Butlerian Jihad Against Waymo In East Hollywood",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwols4/shirtless_man_starts_butlerian_jihad_against/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
       "id": "826781580b4f0884",
       "title": "Hóa ra, cơ thể bạn có định nghĩa về “kích thích” rộng hơn nhiều so với bạn nghĩ #TEDTalks",
       "summary": "Tác giả \"Bonk\" Mary Roach đi sâu vào nghiên cứu khoa học ít người biết đến, một số nghiên cứu đã có từ hàng thế kỷ trước, để đưa ra 10 tuyên bố đáng ngạc nhiên về cao trào tình dục, từ kỳ lạ đến vui nhộn. (Bài nói chuyện này hướng đến người lớn. Người xem nên cân nhắc tùy ý.)",
@@ -5227,6 +5757,122 @@
           "name": "TED-Ed",
           "link": "https://www.youtube.com/shorts/q8JktBmHGvc",
           "favicon": "https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "a93e8966b93975ea",
+      "title": "Cuộc tấn công của Sony vào hàng hóa vật chất lan sang Crunchyroll khi hãng bổ sung yêu cầu đăng ký 14 USD chỉ để truy cập vào cửa hàng của mình",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T15:23:35+00:00",
+      "published_ts": 1784042615.0,
+      "lead_article": {
+        "id": "a93e8966b93975ea",
+        "title": "Cuộc tấn công của Sony vào hàng hóa vật chất lan sang Crunchyroll khi hãng bổ sung yêu cầu đăng ký 14 USD chỉ để truy cập vào cửa hàng của mình",
+        "link": "https://www.reddit.com/r/technology/comments/1uwncnt/sonys_attack_on_physical_goods_spreads_to/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T15:23:35+00:00",
+        "published_ts": 1784042615.0,
+        "published_is_estimated": false,
+        "original_title": "Sony's attack on physical goods spreads to Crunchyroll as it adds a $14 subscription requirement just to access its store",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "a93e8966b93975ea",
+          "title": "Cuộc tấn công của Sony vào hàng hóa vật chất lan sang Crunchyroll khi hãng bổ sung yêu cầu đăng ký 14 USD chỉ để truy cập vào cửa hàng của mình",
+          "link": "https://www.reddit.com/r/technology/comments/1uwncnt/sonys_attack_on_physical_goods_spreads_to/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T15:23:35+00:00",
+          "published_ts": 1784042615.0,
+          "published_is_estimated": false,
+          "original_title": "Sony's attack on physical goods spreads to Crunchyroll as it adds a $14 subscription requirement just to access its store",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwncnt/sonys_attack_on_physical_goods_spreads_to/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "5d89f3f31a884eac",
+      "title": "Các trung tâm dữ liệu đã tăng giá điện cho công chúng thêm 23 tỷ USD. Chúc may mắn khi lấy lại được điều đó",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T14:39:08+00:00",
+      "published_ts": 1784039948.0,
+      "lead_article": {
+        "id": "5d89f3f31a884eac",
+        "title": "Các trung tâm dữ liệu đã tăng giá điện cho công chúng thêm 23 tỷ USD. Chúc may mắn khi lấy lại được điều đó",
+        "link": "https://www.reddit.com/r/technology/comments/1uwm6us/data_centers_have_already_hiked_electricity/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T14:39:08+00:00",
+        "published_ts": 1784039948.0,
+        "published_is_estimated": false,
+        "original_title": "Data centers have already hiked electricity prices on the public by $23 billion. Good luck clawing that back",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "5d89f3f31a884eac",
+          "title": "Các trung tâm dữ liệu đã tăng giá điện cho công chúng thêm 23 tỷ USD. Chúc may mắn khi lấy lại được điều đó",
+          "link": "https://www.reddit.com/r/technology/comments/1uwm6us/data_centers_have_already_hiked_electricity/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T14:39:08+00:00",
+          "published_ts": 1784039948.0,
+          "published_is_estimated": false,
+          "original_title": "Data centers have already hiked electricity prices on the public by $23 billion. Good luck clawing that back",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwm6us/data_centers_have_already_hiked_electricity/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
         }
       ],
       "is_hot": false
@@ -5297,6 +5943,64 @@
           "name": "GenK AI",
           "link": "https://genk.vn/cong-cu-quen-thuoc-cua-lap-trinh-vien-bong-thanh-bay-nham-thang-vao-nguoi-dung-claude-code-cursor-165260714142900012.chn",
           "favicon": "https://www.google.com/s2/favicons?domain=genk.vn&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "854e07c8edfe8dae",
+      "title": "Camera giám sát của Flock phải đối mặt với một đòn khác khi LAPD không gia hạn hợp đồng",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T13:56:05+00:00",
+      "published_ts": 1784037365.0,
+      "lead_article": {
+        "id": "854e07c8edfe8dae",
+        "title": "Camera giám sát của Flock phải đối mặt với một đòn khác khi LAPD không gia hạn hợp đồng",
+        "link": "https://www.reddit.com/r/technology/comments/1uwl0o0/flocks_surveillance_cameras_face_another_blow_as/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T13:56:05+00:00",
+        "published_ts": 1784037365.0,
+        "published_is_estimated": false,
+        "original_title": "Flock's Surveillance Cameras Face Another Blow as LAPD Won't Renew The Contract",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "854e07c8edfe8dae",
+          "title": "Camera giám sát của Flock phải đối mặt với một đòn khác khi LAPD không gia hạn hợp đồng",
+          "link": "https://www.reddit.com/r/technology/comments/1uwl0o0/flocks_surveillance_cameras_face_another_blow_as/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T13:56:05+00:00",
+          "published_ts": 1784037365.0,
+          "published_is_estimated": false,
+          "original_title": "Flock's Surveillance Cameras Face Another Blow as LAPD Won't Renew The Contract",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwl0o0/flocks_surveillance_cameras_face_another_blow_as/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
         }
       ],
       "is_hot": false
@@ -5862,6 +6566,84 @@
       "is_hot": false
     },
     {
+      "id": "b41eab68a79bbe42",
+      "title": "Đa số người Mỹ hiện ủng hộ việc nắm bắt sự giàu có từ ngành công nghiệp AI",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T11:17:57+00:00",
+      "published_ts": 1784027877.0,
+      "lead_article": {
+        "id": "b41eab68a79bbe42",
+        "title": "Đa số người Mỹ hiện ủng hộ việc nắm bắt sự giàu có từ ngành công nghiệp AI",
+        "link": "https://www.reddit.com/r/technology/comments/1uwgqol/a_majority_of_americans_now_support_seizing/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T11:17:57+00:00",
+        "published_ts": 1784027877.0,
+        "published_is_estimated": false,
+        "original_title": "A Majority of Americans Now Support Seizing Wealth From AI Industry",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "b41eab68a79bbe42",
+          "title": "Đa số người Mỹ hiện ủng hộ việc nắm bắt sự giàu có từ ngành công nghiệp AI",
+          "link": "https://www.reddit.com/r/technology/comments/1uwgqol/a_majority_of_americans_now_support_seizing/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T11:17:57+00:00",
+          "published_ts": 1784027877.0,
+          "published_is_estimated": false,
+          "original_title": "A Majority of Americans Now Support Seizing Wealth From AI Industry",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        },
+        {
+          "id": "f37cbdd1b2815f13",
+          "title": "Đa số người Mỹ hiện ủng hộ việc làm giàu từ ngành AI",
+          "link": "https://www.reddit.com/r/technology/comments/1uwbf4d/a_majority_of_americans_now_support_seizing/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T08:09:56+00:00",
+          "published_ts": 1784016596.0,
+          "published_is_estimated": false,
+          "original_title": "A majority of Americans now support seizing wealth from AI industry",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwgqol/a_majority_of_americans_now_support_seizing/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
       "id": "3d426af10961d89b",
       "title": "Doanh nghiệp Tối ưu hóa lực lượng lao động bằng AI | Bizline",
       "summary": "14/07/2026 28:09 Trí tuệ nhân tạo không còn là công nghệ của tương lai. Nó đang nhanh chóng trở thành một phần của hoạt động kinh doanh hàng ngày ở Việt Nam.",
@@ -6289,6 +7071,64 @@
           "name": "Thanh niên",
           "link": "https://thanhnien.vn/dieu-the-gioi-lo-ngai-khi-ve-tinh-starlink-rung-ngay-cang-nhieu-185260714143545119.htm",
           "favicon": "https://www.google.com/s2/favicons?domain=thanhnien.vn&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "8a8c7cd80cf8ef3d",
+      "title": "Trung tâm dữ liệu Colossus 2 đã lắp đặt 59 tuabin khí tự nhiên mà không được phép, báo cáo khẳng định hàng nghìn tấn chất ô nhiễm được cho là đã ảnh hưởng đến cộng đồng người da đen ở Mississippi vốn có tỷ lệ mắc bệnh phổi tăng cao",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T09:25:54+00:00",
+      "published_ts": 1784021154.0,
+      "lead_article": {
+        "id": "8a8c7cd80cf8ef3d",
+        "title": "Trung tâm dữ liệu Colossus 2 đã lắp đặt 59 tuabin khí tự nhiên mà không được phép, báo cáo khẳng định hàng nghìn tấn chất ô nhiễm được cho là đã ảnh hưởng đến cộng đồng người da đen ở Mississippi vốn có tỷ lệ mắc bệnh phổi tăng cao",
+        "link": "https://www.reddit.com/r/technology/comments/1uwdjja/colossus_2_data_center_installed_59_natural_gas/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T09:25:54+00:00",
+        "published_ts": 1784021154.0,
+        "published_is_estimated": false,
+        "original_title": "Colossus 2 data center installed 59 natural gas turbines without permission, report claims thousands of tons of pollutants reportedly impact Black communities in Mississippi already suffering from elevated lung disease rates",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "8a8c7cd80cf8ef3d",
+          "title": "Trung tâm dữ liệu Colossus 2 đã lắp đặt 59 tuabin khí tự nhiên mà không được phép, báo cáo khẳng định hàng nghìn tấn chất ô nhiễm được cho là đã ảnh hưởng đến cộng đồng người da đen ở Mississippi vốn có tỷ lệ mắc bệnh phổi tăng cao",
+          "link": "https://www.reddit.com/r/technology/comments/1uwdjja/colossus_2_data_center_installed_59_natural_gas/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T09:25:54+00:00",
+          "published_ts": 1784021154.0,
+          "published_is_estimated": false,
+          "original_title": "Colossus 2 data center installed 59 natural gas turbines without permission, report claims thousands of tons of pollutants reportedly impact Black communities in Mississippi already suffering from elevated lung disease rates",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwdjja/colossus_2_data_center_installed_59_natural_gas/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
         }
       ],
       "is_hot": false
@@ -6755,6 +7595,64 @@
           "name": "VNExpress",
           "link": "https://vnexpress.net/ky-thuat-lam-sang-may-co-the-khien-el-nino-suy-yeu-5097234.html",
           "favicon": "https://www.google.com/s2/favicons?domain=vnexpress.net&sz=64"
+        }
+      ],
+      "is_hot": false
+    },
+    {
+      "id": "f3c94e9271d98d6f",
+      "title": "Phương tiện truyền thông xã hội của Sony vẫn còn độc hại hai tuần sau sự cố đĩa PS5",
+      "summary": "",
+      "highlights": [],
+      "published": "2026-07-14T07:53:04+00:00",
+      "published_ts": 1784015584.0,
+      "lead_article": {
+        "id": "f3c94e9271d98d6f",
+        "title": "Phương tiện truyền thông xã hội của Sony vẫn còn độc hại hai tuần sau sự cố đĩa PS5",
+        "link": "https://www.reddit.com/r/technology/comments/1uwaye6/sonys_social_media_still_toxic_two_weeks_after/",
+        "summary": "",
+        "content": null,
+        "source": "Reddit Tech",
+        "region": "intl",
+        "published": "2026-07-14T07:53:04+00:00",
+        "published_ts": 1784015584.0,
+        "published_is_estimated": false,
+        "original_title": "Sony's Social Media Still Toxic Two Weeks After PS5 Discs Debacle",
+        "original_summary": "",
+        "original_content": null,
+        "video_id": null,
+        "thumbnail": null,
+        "highlights": [],
+        "has_ai_summary": false,
+        "type": "rss"
+      },
+      "articles": [
+        {
+          "id": "f3c94e9271d98d6f",
+          "title": "Phương tiện truyền thông xã hội của Sony vẫn còn độc hại hai tuần sau sự cố đĩa PS5",
+          "link": "https://www.reddit.com/r/technology/comments/1uwaye6/sonys_social_media_still_toxic_two_weeks_after/",
+          "summary": "",
+          "content": null,
+          "source": "Reddit Tech",
+          "region": "intl",
+          "published": "2026-07-14T07:53:04+00:00",
+          "published_ts": 1784015584.0,
+          "published_is_estimated": false,
+          "original_title": "Sony's Social Media Still Toxic Two Weeks After PS5 Discs Debacle",
+          "original_summary": "",
+          "original_content": null,
+          "video_id": null,
+          "thumbnail": null,
+          "highlights": [],
+          "has_ai_summary": false,
+          "type": "rss"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit Tech",
+          "link": "https://www.reddit.com/r/technology/comments/1uwaye6/sonys_social_media_still_toxic_two_weeks_after/",
+          "favicon": "https://www.google.com/s2/favicons?domain=www.reddit.com&sz=64"
         }
       ],
       "is_hot": false
