@@ -135,6 +135,44 @@
 
 /* Horizontal List Cards for Small Phones */
 @media (max-width: 500px) {
+  .top-nav {
+    display: none !important; /* Hide header completely to save space */
+  }
+  .app-container {
+    padding-top: calc(16px + env(safe-area-inset-top)) !important;
+  }
+  
+  .feed-toolbar {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin-bottom: 16px !important;
+    gap: 12px !important;
+  }
+  
+  .filter-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    justify-content: flex-start !important;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    padding-bottom: 4px; /* Room for touch */
+  }
+  .filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-tab {
+    white-space: nowrap;
+    padding: 6px 14px;
+    font-size: 13px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+  }
+  .filter-tab.active {
+    background: var(--accent-primary) !important;
+  }
+  
   .feed-masonry {
     grid-template-columns: 1fr;
     gap: 16px;
