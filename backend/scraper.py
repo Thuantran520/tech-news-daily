@@ -388,6 +388,8 @@ def process_entry(entry, feed, existing_links, translator):
             print("      -> Dùng LLM (Gemini API) tóm tắt transcript...")
             try:
                 import requests
+                import time
+                time.sleep(4) # Giãn cách request để tránh Rate Limit (15 RPM) của bản Free
                 raw_text = BeautifulSoup(content, 'html.parser').get_text(separator=' ', strip=True)
                 prompt = f"Tóm tắt ngắn gọn thành đúng 4 gạch đầu dòng (bullet points) những thông tin quan trọng nhất bằng TIẾNG VIỆT dựa vào phụ đề video sau:\n\n{raw_text[:8000]}"
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_api_key}"
@@ -396,6 +398,10 @@ def process_entry(entry, feed, existing_links, translator):
                 if res_ai.status_code == 200:
                     ai_text = res_ai.json()['candidates'][0]['content']['parts'][0]['text']
                     ai_summary = "✨ AI:\n" + ai_text
+                elif res_ai.status_code == 429:
+                    print("      -> [!] Gemini API bị Rate Limit (Quá số request/phút)!")
+                else:
+                    print(f"      -> [!] Lỗi Gemini API: {res_ai.text}")
             except Exception as e:
                 print(f"      -> Lỗi gọi Gemini: {e}")
 
