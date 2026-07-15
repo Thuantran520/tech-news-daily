@@ -21,14 +21,14 @@
 }
 
 @media (max-width: 768px) {
-  .layout-container {
+  .app-container {
     grid-template-columns: 1fr;
     padding: 16px 10px;
     padding-bottom: 80px; /* Room for bottom nav */
   }
   
   /* Sidebar as Bottom Sheet on Mobile */
-  .sidebar {
+  .sidebar-column {
     position: fixed;
     bottom: -100%;
     left: 0;
@@ -43,7 +43,7 @@
     overflow-y: auto;
     display: block !important;
   }
-  .sidebar.active {
+  .sidebar-column.active {
     bottom: 0;
   }
   .sidebar-overlay {
@@ -80,34 +80,6 @@
     justify-content: center;
   }
 
-  .sidebar-column {
-    display: none;
-  }
-  .sidebar-column:target {
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    z-index: 2000;
-    background: rgba(15,23,42,0.98);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    padding: 24px;
-    overflow-y: auto;
-    padding-bottom: 120px;
-  }
-  .mobile-close-btn {
-    display: inline-block;
-    color: var(--text-primary);
-    background: var(--bg-elevated);
-    padding: 8px 16px;
-    border-radius: var(--radius-full);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    align-self: center;
-    margin-bottom: 24px;
-  }
   .featured-column {
     display: block;
     order: 3;
