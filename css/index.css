@@ -3,7 +3,7 @@
 /* Main Layout */
 .app-container {
   display: grid;
-  grid-template-columns: 280px 1fr 320px;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
   gap: 24px;
   max-width: 1600px;
   margin: 0 auto;
@@ -13,7 +13,7 @@
 
 @media (max-width: 1200px) {
   .app-container {
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: 240px minmax(0, 1fr);
   }
   .featured-column {
     display: none;
@@ -487,6 +487,8 @@ input[type="radio"]:checked + .region-btn {
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
+  word-break: break-word;
+  overflow-wrap: break-word;
   position: relative;
   break-inside: avoid;
   margin-bottom: 24px;
