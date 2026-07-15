@@ -1,0 +1,17 @@
+{
+  "name": "Tech News Daily",
+  "short_name": "TechNews",
+  "description": "Tin tức công nghệ mới nhất",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1120",
+  "theme_color": "#3B82F6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

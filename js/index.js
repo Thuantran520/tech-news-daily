@@ -1,6 +1,16 @@
 let allItems = [];
 let trendingItems = [];
 let currentFilter = 'all';
+
+// PWA Service Worker Registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => {
+      console.log('ServiceWorker registration failed: ', err);
+    });
+  });
+}
+
 let currentSourceFilter = null;
 let savedArticles = JSON.parse(localStorage.getItem('saved_news') || '[]');
 let currentPage = 1;
