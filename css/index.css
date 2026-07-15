@@ -22,7 +22,7 @@
 
 @media (max-width: 768px) {
   .app-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 16px 10px;
     padding-bottom: 80px; /* Room for bottom nav */
   }
@@ -215,7 +215,7 @@
   
   .feed-masonry {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
   .news-card {
