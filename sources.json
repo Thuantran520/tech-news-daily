@@ -92,5 +92,21 @@
     "type": "rss",
     "url_hot_is_hot": false,
     "url_hot": ""
+  },
+  {
+    "name": "Spectrum Computing",
+    "url": "https://spectrum.ieee.org/feeds/topic/computing.rss",
+    "region": "vn",
+    "type": "rss",
+    "url_hot_is_hot": false,
+    "url_hot": ""
+  },
+  {
+    "name": "Spectrum AI",
+    "url": "https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss",
+    "region": "vn",
+    "type": "rss",
+    "url_hot_is_hot": true,
+    "url_hot": ""
   }
 ]
