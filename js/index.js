@@ -251,17 +251,18 @@ function renderFeed(searchQuery = '', append = false) {
     </a>
   `}).join('');
 
-  if (currentPage * ITEMS_PER_PAGE < filtered.length) {
-    html += `
-      <div style="width: 100%; display: flex; justify-content: center; padding: 24px 0; grid-column: 1 / -1;">
-        <button id="btn-load-more" class="btn btn-outline" style="border-radius: 99px; padding: 12px 32px; font-weight: 600;">
-          <i class="ph-bold ph-arrow-down"></i> Tải thêm tin bài
-        </button>
-      </div>
-    `;
-  }
-
   feedContainer.innerHTML = html;
+  
+  const loadMoreContainer = document.getElementById('load-more-container');
+  if (currentPage * ITEMS_PER_PAGE < filtered.length) {
+    loadMoreContainer.innerHTML = `
+      <button id="btn-load-more" class="btn btn-outline" style="border-radius: 99px; padding: 12px 32px; font-weight: 600;">
+        <i class="ph-bold ph-arrow-down"></i> Tải thêm tin bài
+      </button>
+    `;
+  } else {
+    loadMoreContainer.innerHTML = '';
+  }
 
   const btnLoadMore = document.getElementById('btn-load-more');
   if (btnLoadMore) {
