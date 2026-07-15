@@ -389,22 +389,31 @@ def process_entry(entry, feed, existing_links, translator):
             try:
                 import requests
                 import time
-                time.sleep(4) # Giãn cách request để tránh Rate Limit (15 RPM) của bản Free
                 raw_text = BeautifulSoup(content, 'html.parser').get_text(separator=' ', strip=True)
                 prompt = f"Tóm tắt ngắn gọn thành đúng 4 gạch đầu dòng (bullet points) những thông tin quan trọng nhất bằng TIẾNG VIỆT dựa vào phụ đề video sau:\n\n{raw_text[:8000]}"
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_api_key}"
                 payload = {"contents": [{"parts": [{"text": prompt}]}]}
-                res_ai = requests.post(url, json=payload, headers={'Content-Type': 'application/json'}, timeout=15)
-                if res_ai.status_code == 200:
-                    ai_text = res_ai.json()['candidates'][0]['content']['parts'][0]['text']
-                    ai_summary = "✨ AI:\n" + ai_text
-                elif res_ai.status_code == 429:
-                    print("      -> [!] Gemini API bị Rate Limit (Quá số request/phút)!")
-                else:
-                    print(f"      -> [!] Lỗi Gemini API: {res_ai.text}")
+                
+                # Cơ chế Retry phòng hờ Rate Limit
+                for attempt in range(3):
+                    time.sleep(4) # Giãn cách cơ bản
+                    res_ai = requests.post(url, json=payload, headers={'Content-Type': 'application/json'}, timeout=15)
+                    
+                    if res_ai.status_code == 200:
+                        ai_text = res_ai.json()['candidates'][0]['content']['parts'][0]['text']
+                        ai_summary = "✨ AI:\n" + ai_text
+                        break # Thành công thì thoát vòng lặp
+                    elif res_ai.status_code == 429:
+                        print(f"      -> [!] Gemini API quá tải (429). Đang thử lại (lần {attempt+1}/3)...")
+                        time.sleep(15) # Nghỉ lâu hơn nếu bị phạt
+                    else:
+                        print(f"      -> [!] Lỗi Gemini API: {res_ai.text}")
+                        break # Lỗi khác thì bỏ qua luôn, để Frontend tự lo
             except Exception as e:
                 print(f"      -> Lỗi gọi Gemini: {e}")
 
+        # Nếu AI tóm tắt thành công thì lưu lại. 
+        # Nếu AI thất bại (sau 3 lần thử) -> ai_summary = None -> Frontend sẽ tự động kích hoạt thuật toán Offline (Cách 2)
         if ai_summary:
             summary = ai_summary
         elif summary:
