@@ -120,13 +120,42 @@ function toggleSave(id, e) {
   e.preventDefault();
   e.stopPropagation();
   const idx = savedArticles.indexOf(id);
+  const isNowSaved = idx === -1;
   if (idx > -1) {
     savedArticles.splice(idx, 1);
   } else {
     savedArticles.push(id);
   }
   localStorage.setItem('saved_news', JSON.stringify(savedArticles));
-  renderFeed(document.getElementById('search-box').value);
+  
+  // Update button UI dynamically
+  const btn = e.currentTarget;
+  if (btn) {
+    btn.style.color = isNowSaved ? 'var(--accent-primary)' : 'var(--text-muted)';
+    btn.innerHTML = isNowSaved ? ICON_SAVE_FILLED : ICON_SAVE_OUTLINE;
+  }
+  
+  // If we're on the saved tab and we just unsaved it, hide the card smoothly
+  if (currentFilter === 'saved' && !isNowSaved) {
+    const card = btn.closest('.news-card');
+    if (card) {
+      card.style.transition = 'opacity 0.3s, transform 0.3s';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.9)';
+      setTimeout(() => {
+        card.remove();
+        // Show empty state if no saved articles left
+        if (feedContainer.querySelectorAll('.news-card').length === 0) {
+          feedContainer.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align:center; padding: 60px 20px; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <p style="font-size: 16px; margin-bottom: 16px;">Không tìm thấy bài viết nào phù hợp.</p>
+              <i class="ph-duotone ph-ghost" style="font-size: 64px; opacity: 0.5;"></i>
+            </div>
+          `;
+        }
+      }, 300);
+    }
+  }
 }
 
 window.toggleSave = toggleSave;

@@ -226,12 +226,6 @@ a:hover {
   from { opacity: 0; transform: translateY(40px) scale(0.95); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes swayGentle {
-  0% { transform: translateY(0) rotate(0deg); }
-  33% { transform: translateY(-3px) rotate(0.5deg); }
-  66% { transform: translateY(-1px) rotate(-0.5deg); }
-  100% { transform: translateY(0) rotate(0deg); }
-}
 
 .morph-left {
   animation: morphInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -243,8 +237,11 @@ a:hover {
   animation: morphInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.sway-hover {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
 .sway-hover:hover {
-  animation: swayGentle 2.5s ease-in-out infinite;
+  transform: translateY(-5px);
   box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.3), 0 5px 15px rgba(0, 0, 0, 0.2);
   z-index: 10;
 }
