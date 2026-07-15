@@ -145,9 +145,9 @@ function renderBodyContent(lang) {
   let summaryCardHtml = '';
   if (summaryText) {
     summaryCardHtml = `
-      <div class="summary-card" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 32px; border-left: 4px solid var(--accent-emerald);">
-        <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">✨ Tóm tắt nội dung</h3>
-        <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6;">${summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>')}</div>
+      <div class="summary-card" style="box-sizing: border-box; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 32px; border-top: 4px solid var(--accent-emerald); text-align: center; word-break: break-word; overflow-wrap: break-word;">
+        <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:16px;">✨ Tóm tắt nội dung</h3>
+        <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; text-align: left;">${summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>')}</div>
       </div>
     `;
   }

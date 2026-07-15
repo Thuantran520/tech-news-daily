@@ -392,10 +392,18 @@
 
 /* Masonry Feed */
 .feed-masonry {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 24px;
-  align-items: start;
+  column-count: 1;
+  column-gap: 24px;
+}
+@media (min-width: 640px) {
+  .feed-masonry {
+    column-count: 2;
+  }
+}
+@media (min-width: 1024px) {
+  .feed-masonry {
+    column-count: 3;
+  }
 }
 
 .empty-state {
@@ -428,6 +436,8 @@ input[type="radio"]:checked + .region-btn {
   display: flex;
   flex-direction: column;
   position: relative;
+  break-inside: avoid;
+  margin-bottom: 24px;
 }
 
 .news-card::before {
