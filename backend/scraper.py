@@ -372,8 +372,12 @@ def process_entry(entry, feed, existing_links, translator):
                 except:
                     transcript = list(t_list)[0]
                 res = transcript.fetch()
-                # Cắt bớt transcript (khoảng 3000 ký tự đầu tiên) và bọc trong thẻ p
-                content = "<p>" + " ".join([t['text'] for t in res])[:3000] + "</p>"
+                # Bao gồm timestamp vào thẻ p để Frontend có thể sync
+                content_html = ""
+                for t in res:
+                    text_clean = t['text'].replace('"', '&quot;').replace('<', '&lt;')
+                    content_html += f"<p data-start='{t['start']}' data-dur='{t['duration']}'>{text_clean}</p>"
+                content = content_html[:8000] # Giới hạn 8000 ký tự
             except Exception as e:
                 print(f"  [!] Không lấy được transcript cho video {video_id}: {e}")
 

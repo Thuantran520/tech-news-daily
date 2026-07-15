@@ -171,6 +171,12 @@ function generateExtractiveSummary(text, lang, numSentences = 4) {
       if (wordFreq[word]) score += wordFreq[word];
     }
     score = score / Math.max(1, sentenceWords.length);
+    
+    // Nâng cấp phân tách chữ: Thêm điểm cho các câu chứa số liệu (%, con số) hoặc dấu ngoặc kép (trích dẫn)
+    if (/\d+/.test(sentence)) score *= 1.2;
+    if (/%/.test(sentence)) score *= 1.1;
+    if (/["'””]/.test(sentence)) score *= 1.15;
+    
     if (index < 3) score *= 1.5; // Ưu tiên các câu đầu tiên
     return { sentence, score, index };
   });
@@ -257,9 +263,81 @@ function renderBodyContent(lang) {
     bodyEl.innerHTML = `
       ${summaryCardHtml}
       <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:16px; margin-bottom:24px">
-        <iframe src="https://www.youtube.com/embed/${articleData.video_id}" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0" allowfullscreen></iframe>
+        <iframe id="yt-player" src="https://www.youtube.com/embed/${articleData.video_id}?enablejsapi=1" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0" allowfullscreen></iframe>
       </div>
+      ${contentText && contentText.includes('data-start') ? `
+      <div id="yt-transcript-box" style="margin-top: 24px;">
+        <h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">
+          <i class="ph-fill ph-subtitles"></i> Phụ đề & Thời gian thực
+        </h3>
+        <div id="yt-transcript-content" style="max-height: 300px; overflow-y: auto; padding: 16px; background: rgba(0,0,0,0.15); border-radius: 12px; font-size: 15px; color: var(--text-secondary); line-height: 1.8; border: 1px solid var(--border-light);">
+          <style>
+            .yt-line { padding: 4px 8px; border-radius: 6px; transition: all 0.3s; cursor: pointer; }
+            .yt-line:hover { background: rgba(255,255,255,0.05); }
+            .yt-line.active { background: rgba(59, 130, 246, 0.2); color: #fff; font-weight: 500; border-left: 3px solid var(--accent-primary); }
+          </style>
+          ${contentText.replace(/<p/g, '<p class="yt-line"')}
+        </div>
+      </div>
+      ` : ''}
     `;
+    
+    // Tích hợp YouTube IFrame API để theo dõi thời gian
+    if (contentText && contentText.includes('data-start')) {
+      if (!window.YT) {
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+      }
+      
+      const checkYtReady = setInterval(() => {
+        if (window.YT && window.YT.Player) {
+          clearInterval(checkYtReady);
+          let player;
+          player = new YT.Player('yt-player', {
+            events: {
+              'onStateChange': function(event) {
+                if (event.data == YT.PlayerState.PLAYING) {
+                  if (!window.ytInterval) {
+                    window.ytInterval = setInterval(() => {
+                      const time = player.getCurrentTime();
+                      const lines = document.querySelectorAll('.yt-line');
+                      let activeLine = null;
+                      lines.forEach(line => {
+                        const start = parseFloat(line.getAttribute('data-start'));
+                        const dur = parseFloat(line.getAttribute('data-dur'));
+                        if (time >= start && time <= start + dur + 0.5) {
+                          activeLine = line;
+                        }
+                      });
+                      if (activeLine && !activeLine.classList.contains('active')) {
+                        lines.forEach(l => l.classList.remove('active'));
+                        activeLine.classList.add('active');
+                        activeLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }
+                    }, 500);
+                  }
+                } else {
+                  clearInterval(window.ytInterval);
+                  window.ytInterval = null;
+                }
+              }
+            }
+          });
+          
+          // Click to seek
+          document.getElementById('yt-transcript-content').addEventListener('click', (e) => {
+            const line = e.target.closest('.yt-line');
+            if (line && player && typeof player.seekTo === 'function') {
+              const start = parseFloat(line.getAttribute('data-start'));
+              player.seekTo(start, true);
+              player.playVideo();
+            }
+          });
+        }
+      }, 100);
+    }
     return;
   }
   
