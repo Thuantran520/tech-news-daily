@@ -183,12 +183,10 @@
   }
   
   .feed-toolbar {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
     margin-bottom: 16px !important;
+    padding: 12px !important;
     gap: 12px !important;
+    border-radius: var(--radius-lg) !important;
   }
   
   .filter-tabs {
