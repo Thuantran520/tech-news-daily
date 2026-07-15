@@ -277,14 +277,6 @@ document.getElementById('btn-save-key').addEventListener('click', () => {
 });
 
 document.getElementById('btn-summarize').addEventListener('click', async () => {
-  let key = localStorage.getItem('gemini_key');
-  
-  if (!key) {
-    aiSettingsPanel.style.display = 'block';
-    geminiKey.focus();
-    return alert('Vui lòng cấu hình Gemini API Key trước khi sử dụng tính năng này!');
-  }
-  
   const aiResBox = document.getElementById('ai-result');
   const aiResContent = document.getElementById('ai-result-content');
   const btn = document.getElementById('btn-summarize');
@@ -295,9 +287,36 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
   btn.disabled = true;
   
   const textToSummarize = (articleData.content || articleData.summary || articleData.title).substring(0, 8000);
-  const prompt = `Bạn là một trợ lý ảo chuyên gia công nghệ. Hãy tóm tắt bài viết sau đây một cách cực kỳ cuốn hút, súc tích, chia làm các gạch đầu dòng rõ ràng bằng tiếng Việt. \n\nTiêu đề: ${articleData.title}\n\nNội dung: ${textToSummarize}`;
+  const prompt = `Bạn là một trợ lý ảo chuyên gia công nghệ. Hãy tóm tắt bài viết sau đây một cách cực kỳ cuốn hút, súc tích, chia làm các gạch đầu dòng rõ ràng bằng tiếng Việt.\n\nTiêu đề: ${articleData.title}\n\nNội dung: ${textToSummarize}`;
   
   try {
+    // 1. Cố gắng sử dụng mô hình AI siêu nhỏ gọn tích hợp sẵn trên trình duyệt (window.ai / Gemini Nano)
+    // Giúp tóm tắt miễn phí, không tốn API, chạy hoàn toàn offline trên máy tính/điện thoại
+    if (window.ai && window.ai.languageModel) {
+      const capabilities = await window.ai.languageModel.capabilities();
+      if (capabilities.available !== 'no') {
+        const session = await window.ai.languageModel.create();
+        const text = await session.prompt(prompt);
+        aiResContent.innerHTML = marked.parse(text) + '<br><small style="color:var(--text-muted); font-style:italic;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
+        return; // Thành công, thoát hàm
+      }
+    } else if (window.ai && window.ai.createTextSession) {
+      // API cũ của window.ai
+      const session = await window.ai.createTextSession();
+      const text = await session.prompt(prompt);
+      aiResContent.innerHTML = marked.parse(text) + '<br><small style="color:var(--text-muted); font-style:italic;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
+      return;
+    }
+    
+    // 2. Dự phòng: Dùng Gemini API nếu máy không có Local AI
+    let key = localStorage.getItem('gemini_key');
+    if (!key) {
+      aiSettingsPanel.style.display = 'block';
+      geminiKey.focus();
+      aiResBox.style.display = 'none';
+      return alert('Máy của bạn không hỗ trợ Local AI. Vui lòng cấu hình Gemini API Key trước khi sử dụng tính năng này!');
+    }
+    
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
