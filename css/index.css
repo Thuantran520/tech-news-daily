@@ -407,7 +407,7 @@
 }
 
 .empty-state {
-  grid-column: 1 / -1;
+  column-span: all;
   text-align: center;
   padding: 80px 20px;
   margin-top: 24px;
@@ -571,6 +571,7 @@ input[type="radio"]:checked + .region-btn {
 
 /* Loading */
 .loading {
+  column-span: all;
   text-align: center;
   padding: 60px 20px;
   color: var(--text-muted);
