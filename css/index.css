@@ -32,8 +32,32 @@
     order: 1;
   }
   .sidebar-column {
-    display: block;
-    order: 2;
+    display: none;
+  }
+  .sidebar-column:target {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 2000;
+    background: rgba(15,23,42,0.98);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 24px;
+    overflow-y: auto;
+    padding-bottom: 120px;
+  }
+  .mobile-close-btn {
+    display: inline-block;
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    align-self: center;
+    margin-bottom: 24px;
   }
   .featured-column {
     display: block;
@@ -42,6 +66,9 @@
   .sidebar-sticky {
     position: static !important;
     max-height: none !important;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
   }
   .feed-toolbar {
     flex-direction: column;
@@ -106,6 +133,45 @@
   }
 }
 
+/* Horizontal List Cards for Small Phones */
+@media (max-width: 500px) {
+  .feed-masonry {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .news-card {
+    flex-direction: row;
+    height: auto;
+    align-items: flex-start;
+  }
+  .card-image {
+    width: 100px;
+    height: 100px;
+    margin: 12px;
+    border-radius: var(--radius-md);
+    border: none;
+  }
+  .card-content {
+    padding: 12px 12px 12px 0;
+    flex: 1;
+    min-width: 0;
+  }
+  .card-title {
+    font-size: 15px;
+    margin-bottom: 6px;
+    -webkit-line-clamp: 3;
+  }
+  .card-summary {
+    display: none; /* Hide summary to save vertical space */
+  }
+  .card-meta {
+    margin-bottom: 8px;
+  }
+  .card-footer {
+    display: none; /* Hide footer (AI badge) in list view */
+  }
+}
+
 /* Header Navbar */
 .top-nav {
   display: flex;
@@ -146,6 +212,10 @@
 
 /* Bottom Nav Default Hidden */
 .bottom-nav {
+  display: none;
+}
+
+.mobile-close-btn {
   display: none;
 }
 
