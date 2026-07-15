@@ -3,6 +3,8 @@ let trendingItems = [];
 let currentFilter = 'all';
 let currentSourceFilter = null;
 let savedArticles = JSON.parse(localStorage.getItem('saved_news') || '[]');
+let currentPage = 1;
+const ITEMS_PER_PAGE = 50;
 
 const feedContainer = document.getElementById('feed-content');
 const trendingContainer = document.getElementById('trending-list');
@@ -127,7 +129,10 @@ function renderHotBanner() {
   `;
 }
 
-function renderFeed(searchQuery = '') {
+function renderFeed(searchQuery = '', append = false) {
+  if (!append) {
+    currentPage = 1;
+  }
   let filtered = allItems;
   
   if (currentFilter === 'saved') {
@@ -159,8 +164,9 @@ function renderFeed(searchQuery = '') {
     `;
     return;
   }
-
-  feedContainer.innerHTML = filtered.map(item => {
+  const itemsToShow = filtered.slice(0, currentPage * ITEMS_PER_PAGE);
+  
+  let html = itemsToShow.map(item => {
     const isSaved = savedArticles.includes(item.id);
     let domain = '';
     try { domain = new URL(item.link).hostname; } catch(e){}
@@ -213,6 +219,26 @@ function renderFeed(searchQuery = '') {
       </div>
     </a>
   `}).join('');
+
+  if (currentPage * ITEMS_PER_PAGE < filtered.length) {
+    html += `
+      <div style="width: 100%; display: flex; justify-content: center; padding: 24px 0; grid-column: 1 / -1;">
+        <button id="btn-load-more" class="btn btn-outline" style="border-radius: 99px; padding: 12px 32px; font-weight: 600;">
+          <i class="ph-bold ph-arrow-down"></i> Tải thêm tin bài
+        </button>
+      </div>
+    `;
+  }
+
+  feedContainer.innerHTML = html;
+
+  const btnLoadMore = document.getElementById('btn-load-more');
+  if (btnLoadMore) {
+    btnLoadMore.addEventListener('click', () => {
+      currentPage++;
+      renderFeed(searchQuery, true);
+    });
+  }
 }
 
 function renderTrending() {
