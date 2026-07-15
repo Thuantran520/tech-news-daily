@@ -1,0 +1,59 @@
+name: 🕷️ Auto Fetch News Daily
+
+on:
+  schedule:
+    # VN time: 6:00 (Sáng), 12:00 (Trưa), 18:00 (Chiều) -> UTC: 23:00, 5:00, 11:00
+    - cron: '0 23,5,11 * * *'
+  workflow_dispatch:
+    inputs:
+      force_rescrape:
+        description: 'Xóa DB và cào lại toàn bộ (reset)'
+        required: false
+        default: 'false'
+        type: boolean
+
+jobs:
+  fetch-news:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: 📦 Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: 🗑️ Reset DB nếu được yêu cầu
+        if: ${{ github.event.inputs.force_rescrape == 'true' }}
+        run: |
+          echo "Đang xóa data/news.db để cào lại toàn bộ..."
+          rm -f data/news.db
+
+      - name: 🕷️ Run Fetch News
+        run: python fetch_news.py
+        env:
+          PYTHONUNBUFFERED: 1
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        timeout-minutes: 20
+
+      - name: 💾 Commit & Push
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "🌅 Tự động cập nhật tin tức (Sáng/Trưa/Chiều)"
+          file_pattern: |
+            data/news.json
+            data/news.db
+          commit_user_name: "github-actions[bot]"
+          commit_user_email: "github-actions[bot]@users.noreply.github.com"
+          skip_dirty_check: false

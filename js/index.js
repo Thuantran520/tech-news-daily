@@ -278,8 +278,8 @@ function renderTrending() {
     trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Chưa có chủ đề nổi bật.</p>';
     return;
   }
-  // Get hot items but skip the first one (which is shown in the banner)
-  const hotItems = trendingItems.filter(t => t.is_hot).slice(1, 6);
+  // Lấy 5 chủ đề nóng nhất/mới nhất (bỏ qua top 1 vì đã nằm trên banner)
+  const hotItems = trendingItems.slice(1, 6);
   
   if (hotItems.length === 0) {
     trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Chưa có chủ đề nổi bật khác.</p>';
