@@ -248,36 +248,6 @@ function renderBodyContent(lang) {
   
   // Handle Normal Articles
   if (contentText) {
-    let truncatedContent = contentText;
-    let paragraphs = contentText.split(/\n\n+/);
-    
-    paragraphs = paragraphs.filter(p => {
-      let text = p.replace(/^#+\s*/, '').replace(/[*_]/g, '').trim();
-      let textLower = text.toLowerCase();
-      let titleLower = titleEl.textContent.trim().toLowerCase();
-      
-      if (!text) return false;
-      if (textLower === titleLower || (textLower.length < titleLower.length + 20 && textLower.includes(titleLower))) return false;
-      
-      const sumText = summaryText.trim().toLowerCase();
-      if (sumText && (textLower === sumText || (textLower.length < sumText.length + 20 && textLower.includes(sumText)))) return false;
-      return true;
-    });
-    
-    if (paragraphs.length > 2) {
-      truncatedContent = paragraphs.slice(0, Math.ceil(paragraphs.length * 0.25)).join('\n\n');
-    } else if (paragraphs.length > 0) {
-      let subParagraphs = paragraphs.join('\n\n').split(/\n/);
-      if (subParagraphs.length > 2) {
-        truncatedContent = subParagraphs.slice(0, Math.ceil(subParagraphs.length * 0.25)).join('\n');
-      } else {
-        const limit = Math.ceil(paragraphs.join('\n\n').length * 0.25);
-        truncatedContent = paragraphs.join('\n\n').substring(0, limit) + (paragraphs.join('\n\n').length > limit ? '...' : '');
-      }
-    } else {
-      truncatedContent = '';
-    }
-    
     let html = summaryCardHtml;
     
     if (lang === 'en') {
@@ -287,11 +257,17 @@ function renderBodyContent(lang) {
     }
     
     html += `<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">Nguyên văn từ nguồn gốc</h3>`;
-    html += marked.parse(truncatedContent);
+    
+    // Sử dụng CSS để cắt bớt nội dung thay vì string.substring() nhằm bảo toàn các HTML tags (đặc biệt là class lang-vi/lang-en)
+    const isHtml = contentText.includes('<p>') || contentText.includes('<div');
+    const renderedContent = isHtml ? contentText : marked.parse(contentText);
     
     html += `
-      <div style="position: relative; margin-top: -80px; height: 180px; background: linear-gradient(to bottom, transparent, var(--bg) 80%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px;">
-        <div style="text-align:center; color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; backdrop-filter: blur(4px);">
+      <div style="max-height: 400px; overflow: hidden; position: relative;">
+        ${renderedContent}
+      </div>
+      <div style="position: relative; margin-top: -120px; height: 120px; background: linear-gradient(to bottom, transparent, var(--bg-dark) 90%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;">
+        <div style="text-align:center; color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.6); padding: 8px 16px; border-radius: 20px; backdrop-filter: blur(8px);">
           Trích từ nguồn gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
         </div>
       </div>
