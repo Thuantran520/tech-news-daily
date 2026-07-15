@@ -148,7 +148,13 @@ function generateExtractiveSummary(text, lang, numSentences = 4) {
   let cleanText = doc.body.textContent || "";
   
   let sentences = cleanText.match(/[^.!?\n]+[.!?\n]+/g) || [];
-  sentences = sentences.map(s => s.trim()).filter(s => s.length > 20);
+  sentences = sentences.map(s => s.trim()).filter(s => {
+    if (s.length <= 20) return false;
+    const lower = s.toLowerCase();
+    // Bỏ qua các câu chứa Link web, Subscribe, Boilerplate
+    if (lower.includes('http') || lower.includes('www.') || lower.includes('.com/') || lower.includes('youtu.be') || lower.includes('subscribe')) return false;
+    return true;
+  });
   if (sentences.length <= numSentences) {
     let fallback = cleanText.substring(0, 400);
     return `<div style="line-height: 1.6;">${fallback}${cleanText.length > 400 ? '...' : ''}</div>`;
@@ -184,7 +190,7 @@ function generateExtractiveSummary(text, lang, numSentences = 4) {
   scoredSentences.sort((a, b) => b.score - a.score);
   let topSentences = scoredSentences.slice(0, numSentences).sort((a, b) => a.index - b.index);
   
-  return `<ul style="margin-left: 20px; display: flex; flex-direction: column; gap: 8px;">` + topSentences.map(s => `<li>${s.sentence.replace(/^[*-]\s*/, '')}</li>`).join('') + `</ul>`;
+  return `<ul style="padding-left: 24px; margin: 0; display: flex; flex-direction: column; gap: 10px;">` + topSentences.map(s => `<li style="line-height: 1.6;">${s.sentence.replace(/^[*-]\s*/, '')}</li>`).join('') + `</ul>`;
 }
 
 function renderBodyContent(lang) {
