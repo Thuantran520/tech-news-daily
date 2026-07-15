@@ -86,12 +86,6 @@
     "url_hot": ""
   },
   {
-    "name": "Reddit Tech",
-    "url": "https://www.reddit.com/r/technology/.rss",
-    "region": "intl",
-    "type": "rss"
-  },
-  {
     "name": "Reddit Cybersecurity",
     "url": "https://www.reddit.com/r/cybersecurity/.rss",
     "region": "intl",
