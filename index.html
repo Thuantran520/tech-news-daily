@@ -24,10 +24,30 @@
     </div>
   </nav>
 
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="#" class="bottom-nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+      <span class="icon">🏠</span>
+      <span>Tin tức</span>
+    </a>
+    <a href="#" class="bottom-nav-item" onclick="document.getElementById('btn-refresh').click()">
+      <span class="icon">🔄</span>
+      <span>Làm mới</span>
+    </a>
+    <a href="#sidebar-config" class="bottom-nav-item">
+      <span class="icon">🤖</span>
+      <span>Điều khiển</span>
+    </a>
+    <a href="sources.html" class="bottom-nav-item">
+      <span class="icon">⚙️</span>
+      <span>Nguồn tin</span>
+    </a>
+  </nav>
+
   <div class="app-container">
     
     <!-- L Cột Trái: Sidebar Cấu Hình -->
-    <aside class="sidebar-column">
+    <aside class="sidebar-column" id="sidebar-config">
       <div class="sidebar-sticky" style="max-height: calc(100vh - 120px);">
         <div class="widget" style="flex-shrink: 0;">
           <div class="widget-header">
