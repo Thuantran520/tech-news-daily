@@ -105,107 +105,7 @@ function renderArticle() {
     }
   }
   
-  // Content
-  const bodyEl = document.getElementById('a-body');
-  
-  const linkLower = (articleData.link || "").toLowerCase();
-  if (linkLower.endsWith('.pdf')) {
-    bodyEl.innerHTML = `
-      <div style="width: 100%; height: 85vh; border-radius: 12px; overflow: hidden; margin-bottom: 24px;">
-        <iframe src="${articleData.link}" width="100%" height="100%" style="border: none;"></iframe>
-      </div>
-      <p style="font-size:16px; color:var(--text-secondary)">${(articleData.summary || '').replace(/\\n/g, '<br>')}</p>
-    `;
-  } else if (articleData.type === 'youtube' && articleData.video_id) {
-    bodyEl.innerHTML = `
-      <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:16px; margin-bottom:24px">
-        <iframe src="https://www.youtube.com/embed/${articleData.video_id}" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0" allowfullscreen></iframe>
-      </div>
-      <div style="font-size: 16px; line-height: 1.8; color: var(--text-secondary);">${(articleData.summary || '').replace(/\n/g, '<br>').replace(/\\n/g, '<br>')}</div>
-    `;
-  } else {
-    // Estimate read time
-    const mins = Math.max(1, Math.ceil((articleData.content || '').length / 1000));
-    document.getElementById('a-readtime').textContent = `~${mins} phút đọc`;
-
-    // Tính toán số lượng nguồn đưa tin
-    let sourceCount = 1;
-    if (cachedData.trending) {
-      const topic = cachedData.trending.find(t => t.id === articleData.id || t.sources.some(s => s.id === articleData.id));
-      if (topic) sourceCount = topic.sources.length;
-    }
-    
-    // Thêm tag hiển thị số lượng nguồn
-    const metaContainer = document.getElementById('meta-info-group');
-    if (metaContainer && !document.getElementById('source-count-badge')) {
-      const badge = document.createElement('span');
-      badge.id = 'source-count-badge';
-      badge.className = 'tag';
-      badge.style.background = 'var(--bg-elevated)';
-      badge.style.color = 'var(--text-muted)';
-      badge.textContent = `NGUỒN ĐƯA TIN · ${sourceCount} nguồn`;
-      metaContainer.insertBefore(badge, metaContainer.firstChild);
-    }
-    
-    if (articleData.content) {
-      // Chỉ lấy đoạn mở bài hấp dẫn nhất (2 đoạn hoặc 400 ký tự)
-      let truncatedContent = articleData.content;
-      let paragraphs = articleData.content.split(/\n\n+/);
-      
-      // Lọc bỏ các đoạn văn bị trùng lặp với Tiêu đề hoặc Tóm tắt (Trafilatura hay bị lỗi này)
-      paragraphs = paragraphs.filter(p => {
-        let text = p.replace(/^#+\s*/, '').replace(/[*_]/g, '').trim();
-        let textLower = text.toLowerCase();
-        let titleLower = articleData.title.trim().toLowerCase();
-        
-        if (!text) return false;
-        
-        // Trùng tiêu đề hoặc chứa tiêu đề mà không dài hơn tiêu đề quá 20 ký tự
-        if (textLower === titleLower || (textLower.length < titleLower.length + 20 && textLower.includes(titleLower))) return false;
-        
-        const sumText = (articleData.summary || '').trim().toLowerCase();
-        if (sumText && (textLower === sumText || (textLower.length < sumText.length + 20 && textLower.includes(sumText)))) return false;
-        
-        return true;
-      });
-      
-      if (paragraphs.length > 2) {
-        truncatedContent = paragraphs.slice(0, Math.ceil(paragraphs.length * 0.25)).join('\n\n');
-      } else if (paragraphs.length > 0) {
-        let subParagraphs = paragraphs.join('\n\n').split(/\n/);
-        if (subParagraphs.length > 2) {
-          truncatedContent = subParagraphs.slice(0, Math.ceil(subParagraphs.length * 0.25)).join('\n');
-        } else {
-          const limit = Math.ceil(paragraphs.join('\n\n').length * 0.25);
-          truncatedContent = paragraphs.join('\n\n').substring(0, limit) + (paragraphs.join('\n\n').length > limit ? '...' : '');
-        }
-      } else {
-        truncatedContent = '';
-      }
-      
-      let html = '';
-      if (articleData.summary) {
-        html += `<h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">✨ Ý chính đáng đọc</h3>`;
-        html += `<div style="font-size: 18px; font-weight: 600; color: var(--text-secondary); margin-bottom: 40px; padding-left: 16px; border-left: 4px solid var(--accent-emerald);">${articleData.summary.replace(/\\n/g, '<br>')}</div>`;
-      }
-      
-      html += `<style>.lang-en, .original-text { display: none !important; }</style>`;
-      html += `<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">Nguyên văn từ nguồn gốc</h3>`;
-      html += marked.parse(truncatedContent);
-      
-      // Gradient fade out
-      html += `
-        <div style="position: relative; margin-top: -80px; height: 180px; background: linear-gradient(to bottom, transparent, var(--bg) 80%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px;">
-          <div style="text-align:center; color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; backdrop-filter: blur(4px);">
-            Trích từ nguồn gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
-          </div>
-        </div>
-      `;
-      bodyEl.innerHTML = html;
-    } else {
-      bodyEl.innerHTML = `<h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">✨ Ý chính đáng đọc</h3><p style="font-size:20px; font-weight:500; color:var(--text-secondary)">${(articleData.summary || '').replace(/\\n/g, '<br>')}</p><br><p><a href="${articleData.link}" target="_blank">Mở bài gốc ↗</a></p>`;
-    }
-  }
+  renderBodyContent('vn');
 }
 
 let currentLang = 'vn';
@@ -221,118 +121,136 @@ function setLang(lang) {
     btnVn.style.color = 'var(--text-primary)';
     btnEn.style.background = 'transparent';
     btnEn.style.color = 'var(--text-secondary)';
-    
-    document.getElementById('a-title').textContent = articleData.title;
-    const bodyEl = document.getElementById('a-body');
-    if (articleData.content) {
-      let paragraphs = articleData.content.split(/\n\n+/);
-      
-      paragraphs = paragraphs.filter(p => {
-        let text = p.replace(/^#+\s*/, '').replace(/[*_]/g, '').trim();
-        let textLower = text.toLowerCase();
-        let titleLower = articleData.title.trim().toLowerCase();
-        if (!text) return false;
-        if (textLower === titleLower || (textLower.length < titleLower.length + 20 && textLower.includes(titleLower))) return false;
-        const sumText = (articleData.summary || '').trim().toLowerCase();
-        if (sumText && (textLower === sumText || (textLower.length < sumText.length + 20 && textLower.includes(sumText)))) return false;
-        return true;
-      });
-
-      let truncatedContent = '';
-      if (paragraphs.length > 2) {
-        truncatedContent = paragraphs.slice(0, Math.ceil(paragraphs.length * 0.25)).join('\n\n');
-      } else if (paragraphs.length > 0) {
-        let subParagraphs = paragraphs.join('\n\n').split(/\n/);
-        if (subParagraphs.length > 2) {
-          truncatedContent = subParagraphs.slice(0, Math.ceil(subParagraphs.length * 0.25)).join('\n');
-        } else {
-          const limit = Math.ceil(paragraphs.join('\n\n').length * 0.25);
-          truncatedContent = paragraphs.join('\n\n').substring(0, limit) + (paragraphs.join('\n\n').length > limit ? '...' : '');
-        }
-      }
-      
-      let html = '';
-      if (articleData.summary) {
-        html += `<h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">✨ Ý chính đáng đọc</h3>`;
-        html += `<div style="font-size: 18px; font-weight: 600; color: var(--text-secondary); margin-bottom: 40px; padding-left: 16px; border-left: 4px solid var(--accent-emerald);">${articleData.summary.replace(/\\n/g, '<br>')}</div>`;
-      }
-      
-      html += `<style>.lang-en, .original-text { display: none !important; }</style>`;
-      html += `<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">Nguyên văn từ nguồn gốc</h3>`;
-      html += marked.parse(truncatedContent);
-      
-      // Gradient fade out
-      html += `
-        <div style="position: relative; margin-top: -80px; height: 180px; background: linear-gradient(to bottom, transparent, var(--bg) 80%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px;">
-          <div style="text-align:center; color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; backdrop-filter: blur(4px);">
-            Trích từ nguồn gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
-          </div>
-        </div>
-      `;
-      bodyEl.innerHTML = html;
-    } else {
-      bodyEl.innerHTML = `<h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">✨ Ý chính đáng đọc</h3><p style="font-size:20px; font-weight:500; color:var(--text-secondary)">${(articleData.summary || '').replace(/\\n/g, '<br>')}</p><br><p><a href="${articleData.link}" target="_blank">Mở bài gốc ↗</a></p>`;
-    }
   } else {
     btnEn.style.background = 'var(--bg-card)';
     btnEn.style.color = 'var(--text-primary)';
     btnVn.style.background = 'transparent';
     btnVn.style.color = 'var(--text-secondary)';
-    
-    document.getElementById('a-title').textContent = articleData.original_title || articleData.title;
-    const bodyEl = document.getElementById('a-body');
-    const origContent = articleData.original_content;
-    if (origContent) {
-      let truncatedContent = origContent;
-      let paragraphs = origContent.split(/\n\n+/);
-      
-      paragraphs = paragraphs.filter(p => {
-        let text = p.replace(/^#+\s*/, '').replace(/[*_]/g, '').trim();
-        let textLower = text.toLowerCase();
-        let titleLower = (articleData.original_title || articleData.title).trim().toLowerCase();
-        
-        if (!text) return false;
-        if (textLower === titleLower || (textLower.length < titleLower.length + 20 && textLower.includes(titleLower))) return false;
-        
-        const origSum = (articleData.original_summary || articleData.summary || '').trim().toLowerCase();
-        if (origSum && (textLower === origSum || (textLower.length < origSum.length + 20 && textLower.includes(origSum)))) return false;
-        return true;
-      });
+  }
+  
+  renderBodyContent(lang);
+}
 
-      if (paragraphs.length > 2) {
-        truncatedContent = paragraphs.slice(0, Math.ceil(paragraphs.length * 0.25)).join('\n\n');
-      } else if (paragraphs.length > 0) {
-        let subParagraphs = paragraphs.join('\n\n').split(/\n/);
-        if (subParagraphs.length > 2) {
-          truncatedContent = subParagraphs.slice(0, Math.ceil(subParagraphs.length * 0.25)).join('\n');
-        } else {
-          const limit = Math.ceil(paragraphs.join('\n\n').length * 0.25);
-          truncatedContent = paragraphs.join('\n\n').substring(0, limit) + (paragraphs.join('\n\n').length > limit ? '...' : '');
-        }
-      } else {
-        truncatedContent = '';
-      }
-      
-      let html = '';
-      const origSum = articleData.original_summary || articleData.summary || '';
-      if (origSum) {
-        html += `<h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">✨ Ý chính đáng đọc</h3>`;
-        html += `<div style="font-size: 18px; font-weight: 600; color: var(--text-secondary); margin-bottom: 40px; padding-left: 16px; border-left: 4px solid var(--accent-emerald);">${origSum.replace(/\\n/g, '<br>')}</div>`;
-      }
-      html += `<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">Nguyên văn từ nguồn gốc</h3>`;
-      html += marked.parse(truncatedContent);
-      html += `
-        <div style="position: relative; margin-top: -80px; height: 180px; background: linear-gradient(to bottom, transparent, var(--bg) 80%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px;">
-          <div style="text-align:center; color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; backdrop-filter: blur(4px);">
-            Trích từ nguồn gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
-          </div>
-        </div>
-      `;
-      bodyEl.innerHTML = html;
-    } else {
-      const origSum = articleData.original_summary || articleData.summary || '';
-      bodyEl.innerHTML = `<h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">✨ Ý chính đáng đọc</h3><p style="font-size:20px; font-weight:500; color:var(--text-secondary)">${origSum.replace(/\\n/g, '<br>')}</p><br><p><a href="${articleData.link}" target="_blank">Mở bài gốc ↗</a></p>`;
+function renderBodyContent(lang) {
+  const bodyEl = document.getElementById('a-body');
+  const titleEl = document.getElementById('a-title');
+  
+  // Set Title
+  titleEl.textContent = lang === 'en' ? (articleData.original_title || articleData.title) : articleData.title;
+  
+  // Get content and summary
+  const contentText = lang === 'en' ? (articleData.original_content || articleData.content || '') : (articleData.content || '');
+  const summaryText = lang === 'en' ? (articleData.original_summary || articleData.summary || '') : (articleData.summary || '');
+  
+  let summaryCardHtml = '';
+  if (summaryText) {
+    summaryCardHtml = `
+      <div class="summary-card" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 32px; border-left: 4px solid var(--accent-emerald);">
+        <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">✨ Tóm tắt nội dung</h3>
+        <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6;">${summaryText.replace(/\\n/g, '<br>').replace(/\n/g, '<br>')}</div>
+      </div>
+    `;
+  }
+  
+  // Estimate read time and sources count for normal articles
+  if (articleData.type !== 'youtube' && !((articleData.link || "").toLowerCase().endsWith('.pdf'))) {
+    const mins = Math.max(1, Math.ceil(contentText.length / 1000));
+    document.getElementById('a-readtime').textContent = \`~\${mins} phút đọc\`;
+
+    let sourceCount = 1;
+    if (cachedData.trending) {
+      const topic = cachedData.trending.find(t => t.id === articleData.id || t.sources.some(s => s.id === articleData.id));
+      if (topic) sourceCount = topic.sources.length;
     }
+    
+    const metaContainer = document.getElementById('meta-info-group');
+    if (metaContainer && !document.getElementById('source-count-badge')) {
+      const badge = document.createElement('span');
+      badge.id = 'source-count-badge';
+      badge.className = 'tag';
+      badge.style.background = 'var(--bg-elevated)';
+      badge.style.color = 'var(--text-muted)';
+      badge.textContent = \`NGUỒN ĐƯA TIN · \${sourceCount} nguồn\`;
+      metaContainer.insertBefore(badge, metaContainer.firstChild);
+    }
+  }
+
+  // Handle PDF
+  const linkLower = (articleData.link || "").toLowerCase();
+  if (linkLower.endsWith('.pdf')) {
+    bodyEl.innerHTML = `
+      ${summaryCardHtml}
+      <div style="width: 100%; height: 85vh; border-radius: 12px; overflow: hidden; margin-bottom: 24px;">
+        <iframe src="${articleData.link}" width="100%" height="100%" style="border: none;"></iframe>
+      </div>
+    `;
+    return;
+  }
+  
+  // Handle YouTube
+  if (articleData.type === 'youtube' && articleData.video_id) {
+    bodyEl.innerHTML = `
+      ${summaryCardHtml}
+      <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:16px; margin-bottom:24px">
+        <iframe src="https://www.youtube.com/embed/${articleData.video_id}" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0" allowfullscreen></iframe>
+      </div>
+    `;
+    return;
+  }
+  
+  // Handle Normal Articles
+  if (contentText) {
+    let truncatedContent = contentText;
+    let paragraphs = contentText.split(/\\n\\n+/);
+    
+    paragraphs = paragraphs.filter(p => {
+      let text = p.replace(/^#+\\s*/, '').replace(/[*_]/g, '').trim();
+      let textLower = text.toLowerCase();
+      let titleLower = titleEl.textContent.trim().toLowerCase();
+      
+      if (!text) return false;
+      if (textLower === titleLower || (textLower.length < titleLower.length + 20 && textLower.includes(titleLower))) return false;
+      
+      const sumText = summaryText.trim().toLowerCase();
+      if (sumText && (textLower === sumText || (textLower.length < sumText.length + 20 && textLower.includes(sumText)))) return false;
+      return true;
+    });
+    
+    if (paragraphs.length > 2) {
+      truncatedContent = paragraphs.slice(0, Math.ceil(paragraphs.length * 0.25)).join('\\n\\n');
+    } else if (paragraphs.length > 0) {
+      let subParagraphs = paragraphs.join('\\n\\n').split(/\\n/);
+      if (subParagraphs.length > 2) {
+        truncatedContent = subParagraphs.slice(0, Math.ceil(subParagraphs.length * 0.25)).join('\\n');
+      } else {
+        const limit = Math.ceil(paragraphs.join('\\n\\n').length * 0.25);
+        truncatedContent = paragraphs.join('\\n\\n').substring(0, limit) + (paragraphs.join('\\n\\n').length > limit ? '...' : '');
+      }
+    } else {
+      truncatedContent = '';
+    }
+    
+    let html = summaryCardHtml;
+    
+    if (lang === 'en') {
+      html += \`<style>.lang-vi, .translated-text { display: none !important; }</style>\`;
+    } else {
+      html += \`<style>.lang-en, .original-text { display: none !important; }</style>\`;
+    }
+    
+    html += \`<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">Nguyên văn từ nguồn gốc</h3>\`;
+    html += marked.parse(truncatedContent);
+    
+    html += \`
+      <div style="position: relative; margin-top: -80px; height: 180px; background: linear-gradient(to bottom, transparent, var(--bg) 80%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 20px;">
+        <div style="text-align:center; color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px; backdrop-filter: blur(4px);">
+          Trích từ nguồn gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
+        </div>
+      </div>
+    \`;
+    bodyEl.innerHTML = html;
+  } else {
+    bodyEl.innerHTML = summaryCardHtml + \`<br><p><a href="\${articleData.link}" target="_blank" class="btn btn-outline" style="border-radius:99px; padding:8px 24px;">Mở bài gốc ↗</a></p>\`;
   }
 }
 
