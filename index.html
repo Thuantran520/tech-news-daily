@@ -17,6 +17,14 @@
 </head>
 <body>
   
+  <!-- Splash Screen Loader for Initial Page Load -->
+  <div id="app-loader" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-dark); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease, visibility 0.5s ease;">
+    <div class="logo-icon" style="font-size: 64px; margin-bottom: 24px; animation: pulse 2s infinite;"><i class="ph-fill ph-newspaper" style="color: var(--accent-primary)"></i></div>
+    <div class="spinner" style="width: 40px; height: 40px; border-width: 4px; border-color: rgba(255,255,255,0.05); border-top-color: var(--accent-primary);"></div>
+    <h2 style="margin-top: 24px; font-weight: 700; font-family: var(--font-sans); letter-spacing: 0.5px; font-size: 24px;">Tech News Daily</h2>
+    <p style="color: var(--text-muted); margin-top: 8px; font-size: 14px; font-weight: 500;">Đang tải tin tức mới nhất...</p>
+  </div>
+  
   <nav class="top-nav">
     <div class="logo">
       <span class="logo-icon"><i class="ph-fill ph-newspaper" style="color: var(--accent-primary)"></i></span>

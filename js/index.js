@@ -64,8 +64,23 @@ async function loadNews() {
     renderFeed();
     renderTrending();
     
+    // Hide splash screen
+    const appLoader = document.getElementById('app-loader');
+    if (appLoader) {
+      appLoader.style.opacity = '0';
+      appLoader.style.visibility = 'hidden';
+      setTimeout(() => appLoader.remove(), 500);
+    }
+    
   } catch (e) {
     feedContainer.innerHTML = `<div style="text-align:center; color:var(--accent-rose); padding: 40px">Lỗi: ${e.message}</div>`;
+    // Hide splash screen on error too
+    const appLoader = document.getElementById('app-loader');
+    if (appLoader) {
+      appLoader.style.opacity = '0';
+      appLoader.style.visibility = 'hidden';
+      setTimeout(() => appLoader.remove(), 500);
+    }
   }
 }
 
