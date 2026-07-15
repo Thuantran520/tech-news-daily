@@ -190,8 +190,8 @@ function renderFeed(searchQuery = '', append = false) {
 
   if (filtered.length === 0) {
     feedContainer.innerHTML = `
-      <div style="text-align:center; padding: 60px 20px; color:var(--text-muted);">
-        <i class="ph-duotone ph-ghost" style="font-size: 48px; margin-bottom:16px; opacity: 0.5;"></i>
+      <div style="grid-column: 1 / -1; text-align:center; padding: 60px 20px; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <i class="ph-duotone ph-ghost" style="font-size: 64px; margin-bottom:16px; opacity: 0.5;"></i>
         <p style="font-size: 16px;">Không tìm thấy bài viết nào phù hợp.</p>
       </div>
     `;
