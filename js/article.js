@@ -281,10 +281,10 @@ function renderBodyContent(lang) {
   // Handle YouTube
   if (articleData.type === 'youtube' && articleData.video_id) {
     bodyEl.innerHTML = `
-      ${summaryCardHtml}
-      <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:16px; margin-bottom:24px">
+      <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:16px; margin-bottom:24px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
         <iframe id="yt-player" src="https://www.youtube.com/embed/${articleData.video_id}?enablejsapi=1" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0" allowfullscreen></iframe>
       </div>
+      ${summaryCardHtml}
       ${contentText && contentText.includes('data-start') ? `
       <div id="yt-transcript-box" style="margin-top: 24px;">
         <h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">
