@@ -200,15 +200,29 @@ function renderBodyContent(lang) {
   
   let summaryCardHtml = '';
   if (summaryText || contentText) {
-    const mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
-    const detailedSummary = generateExtractiveSummary(contentText, lang, 5);
+    const isVideo = articleData.type === 'youtube';
+    const cardIcon = isVideo ? '<i class="ph-fill ph-video"></i>' : '<i class="ph-fill ph-book-open"></i>';
+    const cardTitle = isVideo ? 'Ý chính video' : 'Ý chính đáng đọc';
+    
+    let mainSummary;
+    let detailedSummary = '';
+    
+    if (isVideo) {
+      // Đối với Video: Trộn lẫn Description và Transcript để tạo thành Ý chính Bullet points ngay bên ngoài
+      const combinedText = (summaryText + " \n. " + contentText).trim();
+      mainSummary = generateExtractiveSummary(combinedText, lang, 4);
+    } else {
+      // Đối với Bài báo: Ý chính là tóm tắt ngắn, chi tiết ở trong Accordion
+      mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
+      detailedSummary = generateExtractiveSummary(contentText, lang, 5);
+    }
     
     summaryCardHtml = `
       <div class="summary-card" style="box-sizing: border-box; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 32px; border-top: 4px solid var(--accent-emerald); text-align: left; word-break: break-word; overflow-wrap: break-word;">
-        <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; display: flex; align-items: center; gap: 8px;"><i class="ph-fill ph-book-open"></i> Ý chính đáng đọc</h3>
-        <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">${mainSummary}</div>
+        <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; display: flex; align-items: center; gap: 8px;">${cardIcon} ${cardTitle}</h3>
+        <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; margin-bottom: ${!isVideo && detailedSummary.length > 50 ? '16px' : '0'};">${mainSummary}</div>
         
-        ${contentText && detailedSummary.length > 50 ? `
+        ${!isVideo && contentText && detailedSummary.length > 50 ? `
         <details style="background: rgba(0,0,0,0.15); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-light);">
           <summary style="padding: 12px 16px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text-primary); user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;">
             <span style="display: flex; align-items: center; gap: 8px;"><i class="ph-bold ph-list-dashes"></i> Xem Tóm tắt chi tiết (Offline)</span>
