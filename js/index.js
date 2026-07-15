@@ -257,19 +257,7 @@ function renderFeed(searchQuery = '', append = false) {
         </div>
         <h3 class="card-title">${item.title}</h3>
         <div class="card-summary">
-          ${(function() {
-            if (item.type === 'youtube' && Array.isArray(item.highlights) && item.highlights.length > 0) {
-              return `
-                <div style="font-weight:600; color:var(--accent-primary); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
-                  <i class="ph-fill ph-book-open" style="font-size: 16px;"></i> Ý chính video
-                </div>
-                <ul style="padding-left:16px; margin:0; display:flex; flex-direction:column; gap:6px;">
-                  ${item.highlights.slice(0, 3).map(h => `<li style="font-size:13px; color:var(--text-secondary); line-height: 1.4;">${h}</li>`).join('')}
-                </ul>
-              `;
-            }
-            return item.summary || 'Không có nội dung tóm tắt.';
-          })()}
+          ${item.summary || 'Không có nội dung tóm tắt.'}
         </div>
         <div class="card-footer">
           <div style="display:flex; gap:6px;">
