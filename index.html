@@ -28,8 +28,8 @@
     
     <!-- L Cột Trái: Sidebar Cấu Hình -->
     <aside class="sidebar-column">
-      <div class="sidebar-sticky">
-        <div class="widget">
+      <div class="sidebar-sticky" style="max-height: calc(100vh - 120px);">
+        <div class="widget" style="flex-shrink: 0;">
           <div class="widget-header">
             <span class="widget-title">Thống kê</span>
           </div>
@@ -60,12 +60,16 @@
           </details>
         </div>
 
-        <div class="widget">
-          <div class="widget-header">
+        <div class="widget" style="display: flex; flex-direction: column; flex: 1; overflow: hidden; min-height: 200px;">
+          <div class="widget-header" style="flex-shrink: 0;">
             <span class="widget-title">Nguồn tin tức</span>
             <a href="sources.html" style="font-size: 12px; font-weight: 600">Sửa</a>
           </div>
-          <div class="source-list" id="sidebar-sources">
+          <style>
+            .hide-scroll::-webkit-scrollbar { display: none; }
+            .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+          </style>
+          <div class="source-list hide-scroll" id="sidebar-sources" style="overflow-y: auto; flex: 1; padding-right: 4px;">
             <!-- Render via JS -->
           </div>
         </div>
