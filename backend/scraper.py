@@ -390,7 +390,7 @@ def process_entry(entry, feed, existing_links, translator):
                 import requests
                 raw_text = BeautifulSoup(content, 'html.parser').get_text(separator=' ', strip=True)
                 prompt = f"Tóm tắt ngắn gọn thành đúng 4 gạch đầu dòng (bullet points) những thông tin quan trọng nhất bằng TIẾNG VIỆT dựa vào phụ đề video sau:\n\n{raw_text[:8000]}"
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={gemini_api_key}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_api_key}"
                 payload = {"contents": [{"parts": [{"text": prompt}]}]}
                 res_ai = requests.post(url, json=payload, headers={'Content-Type': 'application/json'}, timeout=15)
                 if res_ai.status_code == 200:
