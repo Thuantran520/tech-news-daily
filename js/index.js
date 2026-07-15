@@ -50,7 +50,7 @@ async function loadNews() {
         let domain = '';
         try { domain = new URL(i.link).hostname; } catch(e){}
         let type = 'BÁO';
-        if (i.type === 'youtube' || domain.includes('youtube.com') || domain.includes('youtu.be')) type = 'YOUTUBE';
+        if (i.type === 'youtube' || domain.includes('youtube.com') || domain.includes('youtu.be')) type = 'VIDEO';
         else if (['facebook.com','twitter.com','x.com','reddit.com','t.me','tiktok.com'].some(d => domain.includes(d))) type = 'MXH';
         
         uniqueSources[i.source] = type;
@@ -235,7 +235,7 @@ function renderFeed(searchQuery = '', append = false) {
     
     let sourceTypeLabel = 'BÁO';
     let typeClass = '';
-    if (item.type === 'youtube' || domain.includes('youtube.com') || domain.includes('youtu.be')) { sourceTypeLabel = 'YOUTUBE'; typeClass = 'tag-yt'; }
+    if (item.type === 'youtube' || domain.includes('youtube.com') || domain.includes('youtu.be')) { sourceTypeLabel = 'VIDEO'; typeClass = 'tag-yt'; }
     else if (['facebook.com','twitter.com','x.com','reddit.com','t.me','tiktok.com'].some(d => domain.includes(d))) { sourceTypeLabel = 'MXH'; typeClass = 'tag-intl'; }
     else if (item.type === 'html' || item.type === 'auto') { sourceTypeLabel = 'WEB'; typeClass = 'tag-intl'; }
     
@@ -343,7 +343,7 @@ function renderTrending() {
 
 function renderSidebarSources(sourcesObj) {
   let html = '';
-  const groups = { 'BÁO': [], 'MXH': [], 'YOUTUBE': [] };
+  const groups = { 'BÁO': [], 'MXH': [], 'VIDEO': [] };
   
   for (const [name, type] of Object.entries(sourcesObj)) {
     if (groups[type]) groups[type].push(name);
@@ -352,7 +352,7 @@ function renderSidebarSources(sourcesObj) {
   
   for (const [type, names] of Object.entries(groups)) {
     if (names.length === 0) continue;
-    let typeColor = type === 'YOUTUBE' ? 'var(--accent-rose)' : (type === 'MXH' ? '#3b82f6' : 'var(--accent-emerald)');
+    let typeColor = type === 'VIDEO' ? 'var(--accent-rose)' : (type === 'MXH' ? '#3b82f6' : 'var(--accent-emerald)');
     html += `<div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin: 16px 0 8px 0; letter-spacing: 1px;">NGUỒN ${type}</div>`;
     
     html += names.sort().map(s => `
