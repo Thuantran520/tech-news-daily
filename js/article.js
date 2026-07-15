@@ -87,11 +87,22 @@ function renderArticle() {
   }
   
   // Highlights
-  if (articleData.highlights && articleData.highlights.length > 0) {
-    const hlBox = document.getElementById('a-highlights');
-    const hlList = document.getElementById('a-highlights-list');
-    hlList.innerHTML = articleData.highlights.map(h => `<li>${h}</li>`).join('');
-    hlBox.style.display = 'block';
+  if (articleData.highlights && Array.isArray(articleData.highlights) && articleData.highlights.length > 0) {
+    const hlBox = document.getElementById('article-highlights');
+    const hlList = document.getElementById('highlights-list');
+    
+    if (hlBox && hlList) {
+      hlList.innerHTML = articleData.highlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
+      hlBox.style.display = 'block';
+      
+      // If it's a video, customize the highlights box title and icon
+      if (articleData.type === 'youtube') {
+        const titleEl = hlBox.querySelector('h3');
+        if (titleEl) {
+          titleEl.innerHTML = `<i class="ph-fill ph-book-open"></i> Ý chính video`;
+        }
+      }
+    }
   }
   
   // Content
