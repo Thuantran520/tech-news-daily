@@ -1,294 +1,314 @@
-const SOURCES_STORAGE_KEY = 'techNewsActiveSourcesUnified';
-let baseSources = [];
-
-const listEl = document.getElementById('source-list');
-const nameEl = document.getElementById('new-name');
-const urlEl = document.getElementById('new-url');
-const urlHotEl = document.getElementById('new-url-hot');
-const urlIsHotEl = document.getElementById('url-is-hot');
-const urlHotIsHotEl = document.getElementById('url-hot-is-hot');
-const regionEl = document.getElementById('new-region');
-const jsonEl = document.getElementById('sync-json');
-const btnAdd = document.getElementById('btn-add');
-const btnCopy = document.getElementById('btn-copy');
-const btnReset = document.getElementById('btn-reset');
-const formTitleEl = document.getElementById('form-title');
-const btnCancelEdit = document.getElementById('btn-cancel-edit');
-
+let sourcesData = [];
+let githubSha = null;
 let editingIndex = -1;
 
-function escapeHtml(str) {
-  if (!str) return '';
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
+const ghOwner = document.getElementById('gh-owner');
+const ghRepo = document.getElementById('gh-repo');
+const ghToken = document.getElementById('gh-token');
+const ghStatus = document.getElementById('gh-status');
+const btnLoadGh = document.getElementById('btn-load-gh');
+const sourcesList = document.getElementById('sources-list');
 
-async function init() {
-  let fileSources = [];
-  try {
-    const res = await fetch('sources.json?_=' + Date.now());
-    if (res.ok) {
-      fileSources = await res.json();
-    }
-  } catch (e) {
-    console.error('Không thể load file sources.json:', e);
-  }
+const formsContainer = document.getElementById('forms-container');
+const inpCount = document.getElementById('inp-count');
 
-  const stored = localStorage.getItem(SOURCES_STORAGE_KEY);
-  if (stored) {
-    baseSources = JSON.parse(stored);
-    
-    // Chuẩn hóa và so sánh dữ liệu để phát hiện sự khác biệt
-    const normalize = arr => arr.map(s => ({ name: s.name, url: s.url, url_hot: s.url_hot, region: s.region, type: s.type || 'rss' })).sort((a,b) => a.url.localeCompare(b.url));
-    const storedStr = JSON.stringify(normalize(baseSources));
-    const fileStr = JSON.stringify(normalize(fileSources));
+const btnSave = document.getElementById('btn-save');
+const btnCancel = document.getElementById('btn-cancel');
+const formTitle = document.getElementById('form-title');
+const sourceCount = document.getElementById('source-count');
 
-    const warningEl = document.getElementById('sync-warning');
-    const btnSyncFile = document.getElementById('btn-sync-file');
+// Load saved creds
+const savedCreds = JSON.parse(localStorage.getItem('gh_creds') || '{}');
+if(savedCreds.owner) ghOwner.value = savedCreds.owner;
+if(savedCreds.repo) ghRepo.value = savedCreds.repo;
+if(savedCreds.token) ghToken.value = savedCreds.token;
 
-    if (storedStr !== fileStr && fileSources.length > 0) {
-      warningEl.style.display = 'flex';
-      btnSyncFile.onclick = () => {
-        if (confirm('Bạn có chắc muốn đồng bộ lại toàn bộ danh sách nguồn từ file sources.json? (Mọi nguồn tự thêm cục bộ chưa lưu vào file sẽ bị ghi đè)')) {
-          baseSources = JSON.parse(JSON.stringify(fileSources));
-          localStorage.setItem(SOURCES_STORAGE_KEY, JSON.stringify(baseSources));
-          warningEl.style.display = 'none';
-          render();
-        }
-      };
-    } else {
-      warningEl.style.display = 'none';
-    }
-  } else {
-    baseSources = JSON.parse(JSON.stringify(fileSources));
-    localStorage.setItem(SOURCES_STORAGE_KEY, JSON.stringify(baseSources));
-  }
-  render();
-}
-
-function render() {
-  baseSources.sort((a, b) => a.name.localeCompare(b.name));
-  
-  if (baseSources.length === 0) {
-    listEl.innerHTML = '<p style="color:var(--text-secondary);font-size:14px;text-align:center;padding:20px 0;">Không có nguồn tin nào.</p>';
-  } else {
-    listEl.innerHTML = baseSources.map((s, idx) => `
-      <div class="source-row">
-        <div class="source-info">
-          <div class="source-head">
-            <span class="badge ${s.type === 'youtube' ? 'yt' : s.region}">${s.type === 'youtube' ? '▶ YT' : (s.region === 'vn' ? 'VN' : 'INTL')}</span>
-            <span class="source-name">${escapeHtml(s.name)}</span>
+function renderForms(count = 1) {
+  let html = '';
+  for(let i=0; i<count; i++) {
+    html += `
+      <div class="source-form-item" data-idx="${i}" style="border: 1px solid var(--border-strong); padding: 16px; border-radius: var(--radius-md); background: rgba(0,0,0,0.1);">
+        ${count > 1 ? `<div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:12px;">Nguồn #${i+1}</div>` : ''}
+        
+        <div style="margin-bottom:12px">
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Tên hiển thị</label>
+          <input type="text" class="input inp-name" placeholder="VD: VnExpress">
+        </div>
+        
+        <div style="margin-bottom:12px">
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Đường dẫn (URL/RSS)</label>
+          <input type="text" class="input inp-url" placeholder="VD: https://vnexpress.net">
+        </div>
+        
+        <div style="margin-bottom:12px">
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Khu vực</label>
+          <div style="display:flex; gap: 8px;" class="region-toggle-group">
+            <label style="flex:1; cursor:pointer;">
+              <input type="radio" name="region_${i}" value="vn" class="inp-region" checked style="display:none">
+              <div style="padding: 8px; text-align: center; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font-size: 13px; transition: var(--transition);" class="region-btn">Việt Nam</div>
+            </label>
+            <label style="flex:1; cursor:pointer;">
+              <input type="radio" name="region_${i}" value="intl" class="inp-region" style="display:none">
+              <div style="padding: 8px; text-align: center; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font-size: 13px; transition: var(--transition);" class="region-btn">Quốc tế</div>
+            </label>
           </div>
-          <span class="source-url">Chính: ${escapeHtml(s.url)} ${s.url_is_hot ? '<span style="background:var(--accent); color:#000; font-size:9px; padding:1px 4px; border-radius:3px; margin-left:4px; font-weight:700; display:inline-block; vertical-align:middle; line-height:1.2;">HOT</span>' : ''}</span>
-          ${s.url_hot ? `<span class="source-url" style="color:var(--accent-emerald); font-weight:600;">Nổi bật: ${escapeHtml(s.url_hot)} ${s.url_hot_is_hot !== false ? '<span style="background:var(--accent); color:#000; font-size:9px; padding:1px 4px; border-radius:3px; margin-left:4px; font-weight:700; display:inline-block; vertical-align:middle; line-height:1.2;">HOT</span>' : ''}</span>` : ''}
         </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button class="btn-action" style="padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-primary);" onclick="editSource(${idx})">Sửa</button>
-          <button class="btn-remove" onclick="removeSource('${escapeHtml(s.url.replace(/'/g,"\\'"))}')">Xóa</button>
+
+        <!-- Tính năng Tin Nóng -->
+        <div style="margin-bottom:12px; padding: 12px; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text-primary); cursor:pointer;">
+            <input type="checkbox" class="inp-is-hot"> Đánh dấu là Nguồn Tin Nóng (Hot) 🔥
+          </label>
+          <div style="margin-top: 8px;">
+            <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Link RSS/Mục chuyên biệt cho tin nóng (Tùy chọn)</label>
+            <input type="text" class="input inp-url-hot" placeholder="VD: https://vnexpress.net/tin-nong.rss">
+          </div>
         </div>
+
       </div>
-    `).join('');
+    `;
   }
-  
-  jsonEl.value = JSON.stringify(baseSources, null, 2);
+  formsContainer.innerHTML = html;
 }
 
-window.removeSource = function(url) {
-  baseSources = baseSources.filter(s => s.url.toLowerCase() !== url.toLowerCase());
-  localStorage.setItem(SOURCES_STORAGE_KEY, JSON.stringify(baseSources));
-  render();
+let currentFormCount = 1;
+
+document.getElementById('btn-count-inc').addEventListener('click', () => {
+  if (editingIndex >= 0) return;
+  if (currentFormCount < 10) {
+    currentFormCount++;
+    document.getElementById('txt-count').textContent = currentFormCount;
+    renderForms(currentFormCount);
+  }
+});
+
+document.getElementById('btn-count-dec').addEventListener('click', () => {
+  if (editingIndex >= 0) return;
+  if (currentFormCount > 1) {
+    currentFormCount--;
+    document.getElementById('txt-count').textContent = currentFormCount;
+    renderForms(currentFormCount);
+  }
+});
+
+// Khởi tạo form ban đầu
+renderForms(1);
+
+function setStatus(msg, isError=false, isSuccess=false) {
+  ghStatus.textContent = msg;
+  ghStatus.style.color = isError ? 'var(--accent-rose)' : (isSuccess ? 'var(--accent-emerald)' : 'var(--text-secondary)');
+}
+
+async function fetchSourcesFromGithub() {
+  const owner = ghOwner.value.trim();
+  const repo = ghRepo.value.trim();
+  const token = ghToken.value.trim();
+  
+  if(!owner || !repo) return setStatus("Vui lòng nhập GitHub Username và Repo.", true);
+  
+  localStorage.setItem('gh_creds', JSON.stringify({owner, repo, token}));
+  setStatus("Đang tải dữ liệu từ GitHub...");
+  btnLoadGh.disabled = true;
+  
+  try {
+    const headers = { 'Accept': 'application/vnd.github.v3+json' };
+    if(token) headers['Authorization'] = `token ${token}`;
+    
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/sources.json`, { headers });
+    if(!res.ok) throw new Error(res.statusText);
+    
+    const data = await res.json();
+    githubSha = data.sha;
+    
+    const decodedContent = decodeURIComponent(escape(window.atob(data.content)));
+    sourcesData = JSON.parse(decodedContent);
+    
+    setStatus("Tải thành công!", false, true);
+    renderSources();
+  } catch(e) {
+    setStatus(`Lỗi: ${e.message}`, true);
+  } finally {
+    btnLoadGh.disabled = false;
+  }
+}
+
+async function pushSourcesToGithub() {
+  const owner = ghOwner.value.trim();
+  const repo = ghRepo.value.trim();
+  const token = ghToken.value.trim();
+  
+  if(!owner || !repo || !token) {
+    alert("Vui lòng nhập Personal Access Token để có quyền lưu thay đổi lên GitHub.");
+    return;
+  }
+  
+  setStatus("Đang lưu lên GitHub...");
+  btnSave.disabled = true;
+  
+  try {
+    const contentStr = JSON.stringify(sourcesData, null, 2);
+    const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
+    
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/sources.json`, {
+      method: 'PUT',
+      headers: {
+        'Accept': 'application/vnd.github.v3+json',
+        'Authorization': `token ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: 'Update sources via Web UI',
+        content: encodedContent,
+        sha: githubSha
+      })
+    });
+    
+    if(!res.ok) throw new Error(res.statusText);
+    const data = await res.json();
+    githubSha = data.content.sha;
+    
+    setStatus("Đã lưu thành công lên GitHub!", false, true);
+    resetForm();
+    renderSources();
+    
+    // Tự kích hoạt actions
+    try {
+      await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/update-news.yml/dispatches`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/vnd.github.v3+json',
+          'Authorization': `token ${token}`
+        },
+        body: JSON.stringify({ ref: 'main' })
+      });
+      setStatus("Đã lưu và tự động kích hoạt tiến trình cào tin!", false, true);
+    } catch(e) {}
+    
+  } catch(e) {
+    setStatus(`Lỗi lưu file: ${e.message}`, true);
+    alert(`Lỗi lưu: ${e.message}`);
+  } finally {
+    btnSave.disabled = false;
+  }
+}
+
+function renderSources() {
+  sourceCount.textContent = sourcesData.length;
+  
+  if (sourcesData.length === 0) {
+    sourcesList.innerHTML = '<p style="color:var(--text-muted)">Không có nguồn nào.</p>';
+    return;
+  }
+  
+  sourcesList.innerHTML = sourcesData.map((s, idx) => `
+    <div style="background: var(--bg-dark); border: 1px solid var(--border-strong); padding: 16px; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px">
+          <span class="tag ${s.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${s.region === 'vn' ? 'VN' : 'INTL'}</span>
+          <span class="tag" style="background:rgba(255,255,255,0.1);color:#fff">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
+          ${s.url_hot_is_hot ? '<span class="tag tag-hot">🔥 NÓNG</span>' : ''}
+          <h4 style="margin:0; font-size:15px">${s.name}</h4>
+        </div>
+        <a href="${s.url}" target="_blank" style="font-size:13px; color:var(--text-muted)">${s.url}</a>
+        ${s.url_hot ? `<div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">Link Hot: ${s.url_hot}</div>` : ''}
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" style="padding: 6px 12px; font-size:12px" onclick="editSource(${idx})">Sửa</button>
+        <button class="btn btn-outline" style="padding: 6px 12px; font-size:12px; color:var(--accent-rose); border-color:var(--accent-rose)" onclick="deleteSource(${idx})">Xóa</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.editSource = function(idx) {
+  editingIndex = idx;
+  const s = sourcesData[idx];
+  
+  // Ép số lượng về 1 để sửa
+  currentFormCount = 1;
+  document.getElementById('txt-count').textContent = 1;
+  document.getElementById('btn-count-inc').disabled = true;
+  document.getElementById('btn-count-dec').disabled = true;
+  renderForms(1);
+  
+  const form = document.querySelector('.source-form-item');
+  form.querySelector('.inp-name').value = s.name;
+  form.querySelector('.inp-url').value = s.url;
+  
+  // Update Radio
+  const regionValue = s.region || 'vn';
+  form.querySelector(`input.inp-region[value="${regionValue}"]`).checked = true;
+  
+  form.querySelector('.inp-is-hot').checked = !!s.url_hot_is_hot;
+  form.querySelector('.inp-url-hot').value = s.url_hot || '';
+  
+  formTitle.textContent = "Sửa nguồn: " + s.name;
+  btnCancel.style.display = 'block';
+  btnSave.textContent = "Cập nhật & Đẩy GitHub";
 };
 
-window.editSource = function(index) {
-  editingIndex = index;
-  const s = baseSources[index];
-  nameEl.value = s.name;
-  urlEl.value = s.url;
-  urlHotEl.value = s.url_hot || '';
-  urlIsHotEl.checked = !!s.url_is_hot;
-  urlHotIsHotEl.checked = s.url_hot_is_hot !== false;
-  regionEl.value = s.region;
-  
-  formTitleEl.textContent = 'Chỉnh sửa nguồn tin';
-  btnAdd.textContent = 'Lưu thay đổi';
-  btnCancelEdit.style.display = 'block';
-  
-  document.getElementById('form-box').scrollIntoView({ behavior: 'smooth' });
+window.deleteSource = async function(idx) {
+  if(!confirm(`Xóa nguồn "${sourcesData[idx].name}"?`)) return;
+  sourcesData.splice(idx, 1);
+  await pushSourcesToGithub();
 };
 
 function resetForm() {
   editingIndex = -1;
-  nameEl.value = '';
-  urlEl.value = '';
-  urlHotEl.value = '';
-  urlIsHotEl.checked = false;
-  urlHotIsHotEl.checked = true;
-  
-  formTitleEl.textContent = 'Thêm nguồn mới';
-  btnAdd.textContent = 'Thêm nguồn mới';
-  btnCancelEdit.style.display = 'none';
+  document.getElementById('btn-count-inc').disabled = false;
+  document.getElementById('btn-count-dec').disabled = false;
+  currentFormCount = 1;
+  document.getElementById('txt-count').textContent = 1;
+  renderForms(1);
+  formTitle.textContent = "Thêm Nguồn Mới";
+  btnCancel.style.display = 'none';
+  btnSave.textContent = "Lưu & Đẩy lên GitHub";
 }
 
-btnCancelEdit.addEventListener('click', resetForm);
+btnCancel.addEventListener('click', resetForm);
 
-btnAdd.addEventListener('click', () => {
-  const name = nameEl.value.trim();
-  const url = urlEl.value.trim();
-  const url_hot = urlHotEl.value.trim();
-  const region = regionEl.value;
-  const url_is_hot = urlIsHotEl.checked;
-  const url_hot_is_hot = urlHotIsHotEl.checked;
-
-  if (!name || !url) { alert('Vui lòng nhập đầy đủ thông tin.'); return; }
-  if (!url.startsWith('http')) { alert('URL không hợp lệ.'); return; }
+btnSave.addEventListener('click', () => {
+  const formItems = document.querySelectorAll('.source-form-item');
+  let hasValid = false;
   
-  if (baseSources.some((s, idx) => idx !== editingIndex && s.url.toLowerCase() === url.toLowerCase())) {
-    alert('URL chính này đã được sử dụng bởi một nguồn khác!'); return;
-  }
-
-  let type = 'rss';
-  if (url.includes('youtube.com') || url.includes('youtu.be')) type = 'youtube';
-
-  const sourceObj = { name, url, region, type };
-  if (url_is_hot) sourceObj.url_is_hot = true;
-  
-  if (url_hot) {
-    if (!url_hot.startsWith('http')) { alert('URL tin nổi bật không hợp lệ.'); return; }
-    sourceObj.url_hot = url_hot;
-    sourceObj.url_hot_is_hot = url_hot_is_hot;
-  }
-
-  if (editingIndex === -1) {
-    baseSources.push(sourceObj);
-  } else {
-    baseSources[editingIndex] = sourceObj;
-  }
-
-  localStorage.setItem(SOURCES_STORAGE_KEY, JSON.stringify(baseSources));
-  resetForm();
-  render();
-});
-
-btnCopy.addEventListener('click', () => {
-  jsonEl.select();
-  navigator.clipboard.writeText(jsonEl.value).then(() => {
-    const origin = btnCopy.textContent;
-    btnCopy.textContent = 'Đã sao chép!';
-    btnCopy.style.background = 'var(--accent-emerald)';
-    btnCopy.style.color = '#000';
-    setTimeout(() => {
-      btnCopy.textContent = origin;
-      btnCopy.style.background = '';
-      btnCopy.style.color = '';
-    }, 1500);
-  });
-});
-
-btnReset.addEventListener('click', async () => {
-  if (confirm('Khôi phục danh sách nguồn mặc định? Toàn bộ nguồn bạn tự thêm sẽ bị xóa.')) {
-    localStorage.removeItem(SOURCES_STORAGE_KEY);
-    await init();
-    alert('Đã khôi phục thành công!');
-  }
-});
-
-// Nút kiểm tra nguồn
-const btnTest = document.getElementById('btn-test');
-const testStatus = document.getElementById('test-status');
-
-btnTest.addEventListener('click', async () => {
-  const url = urlEl.value.trim();
-  if (!url) {
-    alert('Vui lòng nhập URL trước khi kiểm tra.');
-    return;
-  }
-  
-  testStatus.style.display = 'block';
-  testStatus.style.color = 'var(--text-secondary)';
-  testStatus.textContent = '⏳ Đang kết nối và kiểm tra feed...';
-  btnTest.disabled = true;
-
-  try {
-    // Nếu là Youtube
-    if (url.includes('youtube.com') || url.includes('youtu.be')) {
-      testStatus.style.color = '#34D399';
-      testStatus.textContent = '✅ Phát hiện link YouTube. Kênh YouTube này sẽ được hệ thống parse tự động khi chạy cào tin.';
-      btnTest.disabled = false;
-      return;
-    }
-
-    // Sử dụng cơ chế Proxy dự phòng đa luồng để vượt qua chính sách CORS của trình duyệt
-    let xmlText = null;
-
-    // Thử Proxy 1: AllOrigins (Trả về JSON chứa contents)
-    try {
-      const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
-      const res = await fetch(proxyUrl);
-      if (res.ok) {
-        const data = await res.json();
-        xmlText = data.contents;
-      }
-    } catch (err) {
-      console.warn('Proxy 1 AllOrigins thất bại, chuyển sang Proxy 2...');
-    }
-
-    // Thử Proxy 2: Codetabs (Trả về raw text xml trực tiếp, nhanh và không giới hạn)
-    if (!xmlText) {
-      try {
-        const proxyUrl = `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`;
-        const res = await fetch(proxyUrl);
-        if (res.ok) {
-          xmlText = await res.text();
-        }
-      } catch (err) {
-        console.warn('Proxy 2 Codetabs thất bại, chuyển sang Proxy 3...');
-      }
-    }
-
-    // Thử Proxy 3: Thingproxy
-    if (!xmlText) {
-      try {
-        const proxyUrl = `https://thingproxy.freeboard.io/fetch/${url}`;
-        const res = await fetch(proxyUrl);
-        if (res.ok) {
-          xmlText = await res.text();
-        }
-      } catch (err) {
-        console.warn('Proxy 3 Thingproxy thất bại.');
-      }
-    }
-
-    if (!xmlText) {
-      throw new Error('Không nhận được dữ liệu từ liên kết. Cổng kiểm tra bị lỗi hoặc URL không tồn tại.');
-    }
-
-    // Parse XML
-    const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+  formItems.forEach(form => {
+    const name = form.querySelector('.inp-name').value.trim();
+    const url = form.querySelector('.inp-url').value.trim();
+    const region = form.querySelector('input.inp-region:checked').value;
+    const isHot = form.querySelector('.inp-is-hot').checked;
+    const urlHot = form.querySelector('.inp-url-hot').value.trim();
     
-    // Tìm các thẻ item (RSS) hoặc entry (Atom)
-    const items = xmlDoc.querySelectorAll('item, entry');
-    if (items.length > 0) {
-      testStatus.style.color = '#34D399';
-      testStatus.textContent = `✅ Hoạt động tốt! Phát hiện XML RSS Feed hợp lệ chứa ${items.length} tin bài mới nhất.`;
+    if(!name || !url) return;
+    hasValid = true;
+    
+    let type = 'auto';
+    if(url.includes('youtube.com') || url.includes('youtu.be')) type = 'youtube';
+    else if(url.endsWith('.rss') || url.endsWith('.xml')) type = 'rss';
+    
+    const newItem = { 
+      name, 
+      url, 
+      region, 
+      type,
+      url_hot_is_hot: isHot,
+      url_hot: urlHot
+    };
+    
+    if (editingIndex >= 0) {
+      sourcesData[editingIndex] = newItem;
     } else {
-      const hasRssStructure = xmlDoc.querySelector('rss, feed, channel');
-      if (hasRssStructure) {
-        testStatus.style.color = '#F59E0B';
-        testStatus.textContent = '⚠️ Cảnh báo: Định dạng RSS XML hợp lệ nhưng không chứa bài viết nào (feed trống).';
-      } else {
-        throw new Error('Định dạng tài liệu không phải là RSS/XML hợp lệ.');
-      }
+      sourcesData.push(newItem);
     }
-  } catch (e) {
-    testStatus.style.color = '#EF4444';
-    testStatus.textContent = `❌ Lỗi hoạt động: ${e.message} Vui lòng kiểm tra lại đường dẫn RSS chính xác.`;
-  } finally {
-    btnTest.disabled = false;
-  }
+  });
+  
+  if(!hasValid) return alert("Vui lòng nhập Tên và URL cho ít nhất 1 nguồn.");
+  
+  pushSourcesToGithub();
 });
 
-// Removed btnSaveToFile as it was replaced by a direct GitHub edit link
+btnLoadGh.addEventListener('click', fetchSourcesFromGithub);
 
-init();
+// Auto load if creds exist
+if(savedCreds.owner && savedCreds.repo) {
+  fetchSourcesFromGithub();
+}

@@ -219,15 +219,75 @@ def migrate_translate_existing_articles(conn):
 
 
 def fetch_source(source):
-    """Đọc RSS/YouTube feed và trả về danh sách bài viết sơ bộ."""
+    """Đọc RSS/YouTube feed hoặc quét HTML tự động và trả về danh sách bài viết sơ bộ."""
     items = []
+    url = source["url"]
+    source_type = source.get("type", "rss")
+    
+    class DummyFeed: pass
+    feed = DummyFeed()
+    feed.entries = []
+
     try:
-        feed = feedparser.parse(source["url"])
+        if source_type in ("auto", "html", "rss") and not ("youtube.com" in url or "youtu.be" in url):
+            import requests
+            from bs4 import BeautifulSoup
+            
+            # 1. Thử parse RSS trước
+            parsed = feedparser.parse(url)
+            if parsed.entries or source_type == "rss":
+                feed = parsed
+            else:
+                # 2. Không có RSS, cào HTML
+                print(f"  [Auto] Đang quét giao diện để tìm link: {url}")
+                headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+                resp = requests.get(url, headers=headers, timeout=15)
+                soup = BeautifulSoup(resp.text, "html.parser")
+                
+                # Tìm thẻ rss
+                rss_link = soup.find("link", type="application/rss+xml")
+                if rss_link and rss_link.get("href"):
+                    href = rss_link["href"]
+                    if href.startswith("/"):
+                        parsed_url = urllib.parse.urlparse(url)
+                        href = f"{parsed_url.scheme}://{parsed_url.netloc}{href}"
+                    feed = feedparser.parse(href)
+                else:
+                    # Tìm thẻ a
+                    base_domain = urllib.parse.urlparse(url).netloc
+                    seen_urls = set()
+                    entries = []
+                    for a in soup.find_all("a", href=True):
+                        href = a["href"]
+                        title = a.get_text(strip=True)
+                        if len(href) > 20 and "-" in href and len(title) > 20 and len(title.split()) > 4:
+                            full_link = href if href.startswith("http") else urllib.parse.urljoin(url, href)
+                            if base_domain in full_link and full_link not in seen_urls:
+                                seen_urls.add(full_link)
+                                img = a.find("img")
+                                thumb = img["src"] if img and img.has_attr("src") else ""
+                                if thumb and thumb.startswith("/"):
+                                    thumb = urllib.parse.urljoin(url, thumb)
+                                
+                                entry = {
+                                    "title": title,
+                                    "link": full_link,
+                                    "published": datetime.now(timezone.utc).isoformat(),
+                                    "summary": title
+                                }
+                                if thumb:
+                                    entry["media_content"] = [{"url": thumb, "medium": "image"}]
+                                entries.append(entry)
+                    feed.entries = entries
+                    source_type = "html"
+        else:
+            feed = feedparser.parse(url)
     except Exception as e:
         print(f"[LỖI] Không fetch được {source['name']}: {e}")
         return items
 
-    source_type = source.get("type", "rss")
+    # Đảm bảo lưu đúng type
+    source["type"] = source_type
 
     for entry in feed.entries[:MAX_ITEMS_PER_SOURCE]:
         title = entry.get("title", "").strip()
@@ -540,7 +600,16 @@ def scrape_and_process_item(item):
                     og_img = re.search(r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']', downloaded)
                 
                 if og_img:
-                    item["thumbnail"] = og_img.group(1)
+                    thumb_url = og_img.group(1)
+                    if thumb_url.startswith("//"):
+                        thumb_url = "https:" + thumb_url
+                    elif thumb_url.startswith("/"):
+                        parsed_link = urllib.parse.urlparse(item["link"])
+                        thumb_url = f"{parsed_link.scheme}://{parsed_link.netloc}{thumb_url}"
+                    elif not thumb_url.startswith("http"):
+                        parsed_link = urllib.parse.urlparse(item["link"])
+                        thumb_url = f"{parsed_link.scheme}://{parsed_link.netloc}/{thumb_url}"
+                    item["thumbnail"] = thumb_url
                 else:
                     # Fallback thông minh: Quét các thẻ img trong HTML body, lọc các ảnh rác/logo/tracker
                     img_urls = re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', downloaded)
