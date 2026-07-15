@@ -1,5 +1,6 @@
 import os
 import json
+import html
 import sqlite3
 import uuid
 import time
@@ -297,7 +298,7 @@ def process_entry(entry, feed, existing_links, translator):
     if not link or link in existing_links:
         return None
 
-    title = getattr(entry, 'title', '').strip()
+    title = html.unescape(getattr(entry, 'title', '').strip())
     if not title:
         return None
 
@@ -308,7 +309,7 @@ def process_entry(entry, feed, existing_links, translator):
     except Exception:
         published = datetime.now().isoformat()
 
-    summary = entry.get('summary', '') or ''
+    summary = html.unescape(entry.get('summary', '') or '')
     video_id = None
     thumbnail = None
     content = ''

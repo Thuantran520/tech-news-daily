@@ -6,6 +6,7 @@ gộp nhóm tin tức cùng chủ đề (clustering), lưu vào SQLite và xuấ
 """
 
 import json
+import html
 import os
 import re
 import time
@@ -259,7 +260,7 @@ def fetch_source(source):
                     entries = []
                     for a in soup.find_all("a", href=True):
                         href = a["href"]
-                        title = a.get_text(strip=True)
+                        title = html.unescape(a.get_text(strip=True))
                         if len(href) > 20 and "-" in href and len(title) > 20 and len(title.split()) > 4:
                             full_link = href if href.startswith("http") else urllib.parse.urljoin(url, href)
                             if base_domain in full_link and full_link not in seen_urls:
@@ -290,7 +291,7 @@ def fetch_source(source):
     source["type"] = source_type
 
     for entry in feed.entries[:MAX_ITEMS_PER_SOURCE]:
-        title = entry.get("title", "").strip()
+        title = html.unescape(entry.get("title", "").strip())
         link = entry.get("link", "").strip()
         if not title or not link:
             continue
@@ -310,7 +311,7 @@ def fetch_source(source):
                     video_id = m.group(1)
             if video_id:
                 thumbnail = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
-            summary = clean_html(entry.get("summary", "") or entry.get("description", ""))
+            summary = html.unescape(clean_html(entry.get("summary", "") or entry.get("description", "")))
             # Nâng cấp lấy ảnh đại diện (thumbnail/banner) từ nhiều nguồn RSS khác nhau
             thumbnail = None
             
