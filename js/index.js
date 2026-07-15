@@ -140,18 +140,19 @@ function renderHotBanner() {
   
   hotBannerContainer.style.display = 'block';
   hotBannerContainer.innerHTML = `
-    <a href="article.html?id=${encodeURIComponent(topTrending.id)}" class="news-card animate-fade-in" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.2);">
+    <a href="article.html?id=${encodeURIComponent(topTrending.id)}" class="news-card sway-hover morph-up" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.2);">
       <div class="card-content" style="padding: 24px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
           <span class="tag tag-hot" style="font-size: 14px; padding: 4px 10px;">🔥 ĐANG NÓNG</span>
           <span style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Được ${topTrending.sources.length} nguồn đồng loạt đưa tin</span>
         </div>
-        <h2 style="font-size: 24px; font-weight: 800; line-height: 1.3; margin-bottom: 12px; color: #fff;">${topTrending.title}</h2>
-        <div style="display:flex; gap:8px; margin-top: 16px; flex-wrap: wrap;">
-          ${topTrending.sources.slice(0, 8).map(s => `
-            <div style="display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.4); padding:4px 8px; border-radius:6px; font-size:12px;">
-              <img src="${s.favicon}" style="width:14px; height:14px; border-radius:3px;">
-              <span>${s.name}</span>
+        <h3 style="font-size: 22px; line-height: 1.4; margin-bottom: 12px; color: var(--text-primary); font-weight: 800;">${topTrending.title}</h3>
+        <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">${topTrending.summary}</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          ${topTrending.sources.map(s => `
+            <div style="display:flex; align-items:center; gap:6px; background:var(--bg-elevated); padding:4px 8px; border-radius:4px; font-size:12px; color:var(--text-secondary)">
+              <img src="${s.favicon}" style="width:14px; height:14px; border-radius:2px" onerror="this.style.display='none'">
+              ${s.name}
             </div>
           `).join('')}
         </div>
@@ -166,10 +167,12 @@ function renderFeed(searchQuery = '', append = false) {
   }
   let filtered = allItems;
   
-  if (currentFilter === 'saved') {
+  if (currentFilter === 'vn') {
+    filtered = filtered.filter(i => i.region === 'vn');
+  } else if (currentFilter === 'intl') {
+    filtered = filtered.filter(i => i.region === 'intl');
+  } else if (currentFilter === 'saved') {
     filtered = filtered.filter(i => savedArticles.includes(i.id));
-  } else if (currentFilter !== 'all') {
-    filtered = filtered.filter(i => i.region === currentFilter);
   }
   
   if (currentSourceFilter) {
@@ -180,24 +183,23 @@ function renderFeed(searchQuery = '', append = false) {
     filterBanner.style.display = 'none';
   }
 
-  if (searchQuery) {
+  if (searchQuery.trim()) {
     const q = searchQuery.toLowerCase();
     filtered = filtered.filter(i => i.title.toLowerCase().includes(q) || (i.summary && i.summary.toLowerCase().includes(q)));
   }
 
   if (filtered.length === 0) {
     feedContainer.innerHTML = `
-      <div class="empty-state">
-        <div style="font-size: 32px; margin-bottom: 12px;">📂</div>
-        <h3 style="color: var(--text-primary); margin-bottom: 8px;">Không có tin bài nào</h3>
-        <p style="font-size: 14px;">Bạn chưa lưu tin bài nào, hoặc bộ lọc hiện tại không có kết quả.</p>
+      <div style="text-align:center; padding: 60px 20px; color:var(--text-muted);">
+        <i class="ph-duotone ph-ghost" style="font-size: 48px; margin-bottom:16px; opacity: 0.5;"></i>
+        <p style="font-size: 16px;">Không tìm thấy bài viết nào phù hợp.</p>
       </div>
     `;
     return;
   }
   const itemsToShow = filtered.slice(0, currentPage * ITEMS_PER_PAGE);
   
-  let html = itemsToShow.map(item => {
+  let html = itemsToShow.map((item, idx) => {
     const isSaved = savedArticles.includes(item.id);
     let domain = '';
     try { domain = new URL(item.link).hostname; } catch(e){}
@@ -209,9 +211,12 @@ function renderFeed(searchQuery = '', append = false) {
     else if (item.type === 'html' || item.type === 'auto') { sourceTypeLabel = 'WEB'; typeClass = 'tag-intl'; }
     
     const favicon = domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : '';
+    
+    const morphClass = idx % 2 === 0 ? 'morph-up' : 'morph-right';
+    const delay = (idx % 10) * 0.05;
 
     return `
-    <a href="article.html?id=${encodeURIComponent(item.id)}" class="news-card animate-fade-in">
+    <a href="article.html?id=${encodeURIComponent(item.id)}" class="news-card sway-hover ${morphClass}" style="animation-delay: ${delay}s">
       ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
       <div class="card-content">
         <div class="card-meta">
@@ -251,7 +256,11 @@ function renderFeed(searchQuery = '', append = false) {
     </a>
   `}).join('');
 
-  feedContainer.innerHTML = html;
+  if (append) {
+    feedContainer.innerHTML += html;
+  } else {
+    feedContainer.innerHTML = html;
+  }
   
   const loadMoreContainer = document.getElementById('load-more-container');
   if (currentPage * ITEMS_PER_PAGE < filtered.length) {
@@ -287,7 +296,7 @@ function renderTrending() {
   }
   
   trendingContainer.innerHTML = hotItems.map((topic, idx) => `
-    <div style="padding-bottom: 16px; border-bottom: 1px solid var(--border-strong); ${idx === hotItems.length - 1 ? 'border:none; padding:0' : ''}">
+    <div class="sway-hover morph-left" style="animation-delay: ${idx * 0.1}s; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong); ${idx === hotItems.length - 1 ? 'border:none; padding:0' : ''}">
       <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px; display:flex; align-items:center; gap:6px">
         <span class="tag tag-hot">🔥 HOT</span>
         <span>${topic.sources.length} nguồn đưa tin</span>
