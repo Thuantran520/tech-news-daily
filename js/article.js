@@ -155,9 +155,16 @@ function generateExtractiveSummary(text, lang, numSentences = 4) {
     if (lower.includes('http') || lower.includes('www.') || lower.includes('.com/') || lower.includes('youtu.be') || lower.includes('subscribe')) return false;
     return true;
   });
+
   if (sentences.length <= numSentences) {
-    let fallback = cleanText.substring(0, 400);
-    return `<div style="line-height: 1.6;">${fallback}${cleanText.length > 400 ? '...' : ''}</div>`;
+    // Xử lý fallback thô: Xóa sạch các link URL rác để khỏi ngứa mắt
+    let fallbackText = cleanText.replace(/https?:\/\/[^\s]+/g, '').replace(/www\.[^\s]+/g, '');
+    // Replace *** text *** with bold
+    fallbackText = fallbackText.replace(/\*\*\*(.*?)\*\*\*/g, '<strong>$1</strong>');
+    let fallback = fallbackText.substring(0, 400).trim();
+    // Thay thế \n bằng <br> để giữ nguyên định dạng xuống dòng
+    fallback = fallback.replace(/\n/g, '<br>');
+    return `<div style="line-height: 1.6;">${fallback}${fallbackText.length > 400 ? '...' : ''}</div>`;
   }
   
   let wordFreq = {};
