@@ -396,10 +396,11 @@ function renderBodyContent(lang) {
       <div style="max-height: 400px; overflow: hidden; position: relative;">
         ${renderedContent}
       </div>
-      <div style="position: relative; margin-top: -120px; height: 120px; background: linear-gradient(to bottom, transparent, var(--bg-dark) 90%); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;">
-        <div style="text-align:center; color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.6); padding: 8px 16px; border-radius: 20px; backdrop-filter: blur(8px);">
+      <div style="position: relative; margin-top: -120px; height: 120px; background: linear-gradient(to bottom, transparent, var(--bg-dark) 90%); pointer-events: none;"></div>
+      <div style="text-align:center; margin-top: 16px;">
+        <span style="color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px;">
           Trích từ nguồn gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
-        </div>
+        </span>
       </div>
     `;
     bodyEl.innerHTML = html;
