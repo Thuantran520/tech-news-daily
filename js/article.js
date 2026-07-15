@@ -131,6 +131,39 @@ function setLang(lang) {
   renderBodyContent(lang);
 }
 
+function generateExtractiveSummary(text, numSentences = 4) {
+  if (!text) return "";
+  let sentences = text.match(/[^.!?\n]+[.!?\n]+/g) || [];
+  sentences = sentences.map(s => s.trim()).filter(s => s.length > 20);
+  if (sentences.length <= numSentences) return text;
+  
+  let wordFreq = {};
+  let words = text.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
+  let stopWords = new Set(["và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được", "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về", "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các", "như", "để", "không", "nhưng", "khi", "đến"]);
+  
+  for (let word of words) {
+    if (!stopWords.has(word) && word.length > 2) {
+      wordFreq[word] = (wordFreq[word] || 0) + 1;
+    }
+  }
+  
+  let scoredSentences = sentences.map((sentence, index) => {
+    let sentenceWords = sentence.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
+    let score = 0;
+    for (let word of sentenceWords) {
+      if (wordFreq[word]) score += wordFreq[word];
+    }
+    score = score / Math.max(1, sentenceWords.length);
+    if (index < 3) score *= 1.5; // Ưu tiên các câu đầu tiên
+    return { sentence, score, index };
+  });
+  
+  scoredSentences.sort((a, b) => b.score - a.score);
+  let topSentences = scoredSentences.slice(0, numSentences).sort((a, b) => a.index - b.index);
+  
+  return `<ul style="margin-left: 20px; display: flex; flex-direction: column; gap: 8px;">` + topSentences.map(s => `<li>${s.sentence.replace(/^[*-]\s*/, '')}</li>`).join('') + `</ul>`;
+}
+
 function renderBodyContent(lang) {
   const bodyEl = document.getElementById('a-body');
   const titleEl = document.getElementById('a-title');
@@ -143,11 +176,26 @@ function renderBodyContent(lang) {
   const summaryText = lang === 'en' ? (articleData.original_summary || articleData.summary || '') : (articleData.summary || '');
   
   let summaryCardHtml = '';
-  if (summaryText) {
+  if (summaryText || contentText) {
+    const mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
+    const detailedSummary = generateExtractiveSummary(contentText, 5);
+    
     summaryCardHtml = `
-      <div class="summary-card" style="box-sizing: border-box; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 32px; border-top: 4px solid var(--accent-emerald); text-align: center; word-break: break-word; overflow-wrap: break-word;">
-        <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:16px;">✨ Tóm tắt nội dung</h3>
-        <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; text-align: left;">${summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>')}</div>
+      <div class="summary-card" style="box-sizing: border-box; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 32px; border-top: 4px solid var(--accent-emerald); text-align: left; word-break: break-word; overflow-wrap: break-word;">
+        <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; display: flex; align-items: center; gap: 8px;"><i class="ph-fill ph-book-open"></i> Ý chính đáng đọc</h3>
+        <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">${mainSummary}</div>
+        
+        ${contentText && detailedSummary.length > 50 ? `
+        <details style="background: rgba(0,0,0,0.15); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-light);">
+          <summary style="padding: 12px 16px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text-primary); user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;">
+            <span style="display: flex; align-items: center; gap: 8px;"><i class="ph-bold ph-list-dashes"></i> Xem Tóm tắt chi tiết (Offline)</span>
+            <i class="ph-bold ph-caret-down"></i>
+          </summary>
+          <div style="padding: 16px; border-top: 1px solid var(--border-light); font-size: 15px; color: var(--text-secondary); line-height: 1.7;">
+            ${detailedSummary}
+          </div>
+        </details>
+        ` : ''}
       </div>
     `;
   }
