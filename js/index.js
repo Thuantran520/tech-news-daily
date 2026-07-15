@@ -51,6 +51,38 @@ async function loadNews() {
   }
 }
 
+window.refreshNews = async function() {
+  const btn = document.getElementById('btn-refresh');
+  if(btn) btn.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:4px;"></div> Đang quét...';
+  
+  // Try to trigger GitHub Action if credentials exist
+  try {
+    const creds = JSON.parse(localStorage.getItem('gh_creds'));
+    if (creds && creds.owner && creds.repo && creds.token) {
+      await fetch(`https://api.github.com/repos/${creds.owner}/${creds.repo}/dispatches`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/vnd.github.v3+json',
+          'Authorization': `token ${creds.token}`
+        },
+        body: JSON.stringify({ event_type: "manual-scrape" })
+      });
+      console.log("Đã gửi lệnh kích hoạt GitHub Action lấy tin mới.");
+      // Tùy chọn: Hiện thông báo nhỏ
+      const toast = document.createElement('div');
+      toast.textContent = "🚀 Đã ra lệnh Bot đi lấy tin mới! Dữ liệu sẽ tự cập nhật sau 1-2 phút.";
+      toast.style.cssText = "position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--accent-primary); color:#fff; padding:12px 24px; border-radius:99px; font-size:14px; font-weight:600; z-index:9999; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation: fadeIn 0.3s ease;";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+  } catch(e) {
+    console.error("Lỗi khi gọi GitHub API:", e);
+  }
+
+  await loadNews();
+  if(btn) btn.innerHTML = '<i class="ph-bold ph-arrows-clockwise"></i> Làm mới';
+}
+
 function toggleSave(id, e) {
   e.preventDefault();
   e.stopPropagation();

@@ -92,6 +92,9 @@
   .nav-actions {
     display: none;
   }
+  .desktop-only {
+    display: none !important;
+  }
   .bottom-nav {
     display: flex;
     justify-content: space-around;
