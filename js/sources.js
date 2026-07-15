@@ -21,7 +21,7 @@ const sourceCount = document.getElementById('source-count');
 const savedCreds = JSON.parse(localStorage.getItem('gh_creds') || '{}');
 if(savedCreds.owner) ghOwner.value = savedCreds.owner;
 if(savedCreds.repo) ghRepo.value = savedCreds.repo;
-if(savedCreds.token) ghToken.value = savedCreds.token;
+if(savedCreds.token) ghToken.value = '********';
 
 function renderForms(count = 1) {
   let html = '';
@@ -102,7 +102,8 @@ function setStatus(msg, isError=false, isSuccess=false) {
 async function fetchSourcesFromGithub() {
   const owner = ghOwner.value.trim();
   const repo = ghRepo.value.trim();
-  const token = ghToken.value.trim();
+  let token = ghToken.value.trim();
+  if (token === '********') token = savedCreds.token;
   
   if(!owner || !repo) return setStatus("Vui lòng nhập GitHub Username và Repo.", true);
   
@@ -135,7 +136,8 @@ async function fetchSourcesFromGithub() {
 async function pushSourcesToGithub() {
   const owner = ghOwner.value.trim();
   const repo = ghRepo.value.trim();
-  const token = ghToken.value.trim();
+  let token = ghToken.value.trim();
+  if (token === '********') token = savedCreds.token;
   
   if(!owner || !repo || !token) {
     alert("Vui lòng nhập Personal Access Token để có quyền lưu thay đổi lên GitHub.");

@@ -263,7 +263,8 @@ document.getElementById('btn-refresh').addEventListener('click', () => {
 document.getElementById('btn-trigger-action').addEventListener('click', async () => {
   const owner = document.getElementById('gh-owner').value.trim();
   const repo = document.getElementById('gh-repo').value.trim();
-  const token = document.getElementById('gh-token').value.trim();
+  let token = document.getElementById('gh-token').value.trim();
+  if (token === '********') token = savedCreds.token;
   const statusEl = document.getElementById('gh-status');
   
   if (!owner || !repo || !token) {
@@ -303,6 +304,6 @@ document.getElementById('btn-trigger-action').addEventListener('click', async ()
 const savedCreds = JSON.parse(localStorage.getItem('gh_creds') || '{}');
 if(savedCreds.owner) document.getElementById('gh-owner').value = savedCreds.owner;
 if(savedCreds.repo) document.getElementById('gh-repo').value = savedCreds.repo;
-if(savedCreds.token) document.getElementById('gh-token').value = savedCreds.token;
+if(savedCreds.token) document.getElementById('gh-token').value = '********';
 
 loadNews();
