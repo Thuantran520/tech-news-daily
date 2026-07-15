@@ -162,8 +162,18 @@ function generateExtractiveSummary(text, lang, numSentences = 4) {
     // Replace *** text *** with bold
     fallbackText = fallbackText.replace(/\*\*\*(.*?)\*\*\*/g, '<strong>$1</strong>');
     let fallback = fallbackText.substring(0, 400).trim();
-    // Thay thế \n bằng <br> để giữ nguyên định dạng xuống dòng
+    
+    // Nếu text quá dài, cắt ở dấu cách gần nhất để không bị đứt đôi chữ
+    if (fallbackText.length > 400) {
+      let cutoffIndex = fallback.lastIndexOf(' ');
+      if (cutoffIndex > 0) {
+        fallback = fallback.substring(0, cutoffIndex);
+      }
+    }
+    
+    // Thay thế \n bằng <br> sau khi đã cắt chuỗi để tránh cắt phạm vào thẻ HTML
     fallback = fallback.replace(/\n/g, '<br>');
+    
     return `<div style="line-height: 1.6;">${fallback}${fallbackText.length > 400 ? '...' : ''}</div>`;
   }
   
