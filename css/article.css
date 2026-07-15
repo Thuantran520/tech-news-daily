@@ -67,6 +67,28 @@
   box-shadow: var(--shadow-card);
 }
 
+@media (max-width: 768px) {
+  .article-container {
+    margin: 20px auto;
+    padding: 0 16px;
+  }
+  .hero-title {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+  .hero-image {
+    margin-bottom: 24px;
+    border-radius: var(--radius-lg);
+  }
+  .content-body {
+    font-size: 16px;
+  }
+  .ai-glass-box {
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+}
+
 /* Content */
 .content-body {
   font-size: 18px;

@@ -22,11 +22,47 @@
 
 @media (max-width: 900px) {
   .app-container {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     padding: 16px;
+    gap: 24px;
+  }
+  .main-column {
+    order: 1;
   }
   .sidebar-column {
-    display: none;
+    display: block;
+    order: 2;
+  }
+  .featured-column {
+    display: block;
+    order: 3;
+  }
+  .sidebar-sticky {
+    position: static !important;
+    max-height: none !important;
+  }
+  .feed-toolbar {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+    border-radius: var(--radius-lg);
+  }
+  .filter-tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .search-wrapper {
+    width: 100%;
+  }
+  .top-nav {
+    padding: 12px 16px;
+  }
+  .logo {
+    font-size: 20px;
+  }
+  .logo-icon {
+    font-size: 22px;
   }
 }
 

@@ -6,6 +6,16 @@
 <title>Quản lý Nguồn Tin - Tech News Daily</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/index.css">
+<style>
+  .gh-sync-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .sources-grid { display: grid; grid-template-columns: 1fr 400px; gap: 24px; }
+  @media (max-width: 900px) {
+    .gh-sync-inputs { grid-template-columns: 1fr; }
+    .sources-grid { grid-template-columns: 1fr; }
+    .sources-grid > .glass-panel { position: static !important; max-height: none !important; }
+    .page-container { padding: 20px 16px !important; }
+  }
+</style>
 </head>
 <body>
   
@@ -16,7 +26,7 @@
     </a>
   </nav>
 
-  <div class="container" style="max-width: 1000px; padding: 40px 24px;">
+  <div class="container page-container" style="max-width: 1000px; padding: 40px 24px;">
     
     <div class="glass-panel" style="padding: 32px; margin-bottom: 24px;">
       <h2 style="margin-bottom: 8px">GitHub Sync 🔄</h2>
@@ -24,7 +34,7 @@
         Hệ thống cho phép thêm link HTML thông thường hoặc RSS. Mọi thay đổi sẽ được đẩy thẳng lên GitHub repository của bạn.
       </p>
       
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+      <div class="gh-sync-inputs">
         <input type="text" id="gh-owner" class="input" placeholder="GitHub Username (VD: minhthuan)">
         <input type="text" id="gh-repo" class="input" placeholder="Tên Repo (VD: tech-news-daily)">
         <input type="password" id="gh-token" class="input" placeholder="Personal Access Token (PAT)">
@@ -33,7 +43,7 @@
       <span id="gh-status" style="margin-left: 12px; font-size: 14px;"></span>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 24px;">
+    <div class="sources-grid">
       
       <!-- List Sources -->
       <div class="glass-panel" style="padding: 24px; align-self: start; position: sticky; top: 100px; max-height: calc(100vh - 120px); display: flex; flex-direction: column;">
