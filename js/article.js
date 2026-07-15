@@ -131,14 +131,31 @@ function setLang(lang) {
   renderBodyContent(lang);
 }
 
-function generateExtractiveSummary(text, numSentences = 4) {
+function generateExtractiveSummary(text, lang, numSentences = 4) {
   if (!text) return "";
-  let sentences = text.match(/[^.!?\n]+[.!?\n]+/g) || [];
+  
+  // 1. Dùng DOMParser để loại bỏ HTML và lấy text thuần túy
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(text, 'text/html');
+  
+  // Xóa các thẻ của ngôn ngữ không được chọn
+  if (lang === 'en') {
+    doc.querySelectorAll('.lang-vi, .translated-text').forEach(el => el.remove());
+  } else {
+    doc.querySelectorAll('.lang-en, .original-text').forEach(el => el.remove());
+  }
+  
+  let cleanText = doc.body.textContent || "";
+  
+  let sentences = cleanText.match(/[^.!?\n]+[.!?\n]+/g) || [];
   sentences = sentences.map(s => s.trim()).filter(s => s.length > 20);
-  if (sentences.length <= numSentences) return text;
+  if (sentences.length <= numSentences) {
+    let fallback = cleanText.substring(0, 400);
+    return `<div style="line-height: 1.6;">${fallback}${cleanText.length > 400 ? '...' : ''}</div>`;
+  }
   
   let wordFreq = {};
-  let words = text.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
+  let words = cleanText.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
   let stopWords = new Set(["và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được", "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về", "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các", "như", "để", "không", "nhưng", "khi", "đến"]);
   
   for (let word of words) {
@@ -178,7 +195,7 @@ function renderBodyContent(lang) {
   let summaryCardHtml = '';
   if (summaryText || contentText) {
     const mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
-    const detailedSummary = generateExtractiveSummary(contentText, 5);
+    const detailedSummary = generateExtractiveSummary(contentText, lang, 5);
     
     summaryCardHtml = `
       <div class="summary-card" style="box-sizing: border-box; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 32px; border-top: 4px solid var(--accent-emerald); text-align: left; word-break: break-word; overflow-wrap: break-word;">
