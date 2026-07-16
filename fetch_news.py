@@ -603,8 +603,17 @@ def get_youtube_transcript(url):
         if not video_id:
             return None
             
-        transcript = YouTubeTranscriptApi.get_transcript(video_id, languages=['vi', 'en'])
-        text = " ".join([t['text'] for t in transcript])
+        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+        try:
+            transcript = transcript_list.find_transcript(['vi'])
+        except Exception:
+            # Fallback to any available language and translate to Vietnamese
+            available = [t.language_code for t in transcript_list]
+            transcript = transcript_list.find_transcript(available)
+            if transcript.is_translatable:
+                transcript = transcript.translate('vi')
+                
+        text = " ".join([t['text'] for t in transcript.fetch()])
         return text
     except Exception as e:
         err_msg = str(e)
