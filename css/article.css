@@ -50,6 +50,7 @@
   font-size: 13px;
   color: var(--text-secondary);
   font-weight: 600;
+    cursor: pointer;
   margin-bottom: 16px;
 }
 .hero-title {
@@ -166,7 +167,7 @@
     -webkit-backdrop-filter: blur(24px);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 32px;
-    padding: 10px 0;
+    padding: 14px 0;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     z-index: 1000;
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
@@ -185,6 +186,7 @@
     text-decoration: none;
     font-size: 11px;
     font-weight: 600;
+    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     user-select: none;
@@ -206,4 +208,20 @@
   .bottom-nav-item.active, .bottom-nav-item:hover {
     color: var(--accent-primary);
   }
+
+  @media (max-width: 400px) {
+    .bottom-nav {
+      left: 8px;
+      width: calc(100% - 16px);
+    }
+    .bottom-nav-item {
+      font-size: 10px;
+      padding: 6px 12px;
+      gap: 2px;
+    }
+    .bottom-nav-item .icon {
+      font-size: 18px;
+    }
+  }
+
 }
