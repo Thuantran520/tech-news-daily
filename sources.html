@@ -2,89 +2,439 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Quản lý Nguồn Tin - Tech News Daily</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📰</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 <link rel="stylesheet" href="css/index.css">
 <style>
-  .gh-sync-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-  .sources-grid { display: grid; grid-template-columns: 450px 1fr; gap: 24px; }
+  /* Premium Overrides */
+  body {
+    background: #0B1120;
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.12), transparent 40%), 
+      radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.12), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 50%);
+    background-attachment: fixed;
+    font-family: 'Inter', sans-serif;
+  }
+  h1, h2, h3, h4, .logo {
+    font-family: 'Outfit', sans-serif;
+  }
+  
+  .top-nav {
+    background: rgba(11, 17, 32, 0.7) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+    padding: 16px 32px !important;
+  }
+  
+  .page-container {
+    max-width: 1300px;
+    padding: 40px 24px;
+    margin: 0 auto;
+    animation: fadeIn 0.6s ease-out;
+  }
+  
+  .premium-card {
+    background: rgba(15, 23, 42, 0.5) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .premium-card:hover {
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1) !important;
+  }
+  
+  /* GitHub Sync Banner */
+  .gh-sync-banner {
+    display: flex;
+    flex-direction: column;
+    padding: 32px 40px !important;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .gh-sync-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent 70%);
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+    pointer-events: none;
+  }
+  
+  .gh-sync-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gh-sync-desc {
+    color: #94a3b8;
+    font-size: 15px;
+    margin-bottom: 24px;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+  
+  .gh-sync-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  
+  .premium-input {
+    background: rgba(0, 0, 0, 0.3) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #f8fafc !important;
+    padding: 14px 20px !important;
+    border-radius: 12px !important;
+    font-size: 14px !important;
+    transition: all 0.3s ease !important;
+    width: 100%;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+  }
+  .premium-input:focus {
+    outline: none !important;
+    border-color: #8b5cf6 !important;
+    background: rgba(0, 0, 0, 0.5) !important;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
+  }
+  
+  .btn-glowing {
+    background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+    color: white !important;
+    border: none !important;
+    padding: 14px 28px !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .btn-glowing:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.6) !important;
+    background: linear-gradient(135deg, #60a5fa, #3b82f6) !important;
+  }
+  .btn-glowing:disabled {
+    opacity: 0.7;
+    cursor: not-allowed !important;
+    transform: none !important;
+  }
+  
+  /* Layout Grid */
+  .sources-grid {
+    display: grid;
+    grid-template-columns: 460px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  
+  /* Panels */
+  #add-form-panel, .sources-list-panel {
+    padding: 32px !important;
+    position: sticky;
+    top: 100px;
+    max-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+  
+  .panel-header h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  /* Counter Control */
+  .count-control-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .count-control-label {
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+  .count-control {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .count-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .count-btn:hover {
+    background: rgba(255,255,255,0.1) !important;
+    color: #fff !important;
+  }
+  .count-val {
+    width: 24px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+  }
+  
+  /* Overrides for JS Injected elements */
+  #forms-container .source-form-item {
+    background: rgba(0,0,0,0.2) !important;
+    border: 1px solid rgba(255,255,255,0.06) !important;
+    border-radius: 16px !important;
+    padding: 24px !important;
+    transition: transform 0.3s ease;
+    animation: fadeIn 0.4s ease-out;
+  }
+  #forms-container .source-form-item:hover {
+    border-color: rgba(255,255,255,0.12) !important;
+  }
+  #forms-container input[type="text"] {
+    background: rgba(0,0,0,0.3) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    border-radius: 8px !important;
+    color: #fff !important;
+    padding: 12px 16px !important;
+    transition: all 0.3s;
+    font-family: 'Inter', sans-serif;
+  }
+  #forms-container input[type="text"]:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+    outline: none !important;
+  }
+  #forms-container label {
+    color: #cbd5e1 !important;
+    font-size: 13px !important;
+  }
+  #forms-container .region-toggle-group .region-btn {
+    background: rgba(0,0,0,0.3) !important;
+    border-color: rgba(255,255,255,0.1) !important;
+    border-radius: 8px !important;
+    padding: 10px !important;
+    font-weight: 500;
+  }
+  #forms-container input[type="radio"]:checked + .region-btn {
+    background: #10b981 !important;
+    border-color: #10b981 !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  }
+  
+  /* Buttons Action */
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-shrink: 0;
+  }
+  #btn-save {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3) !important;
+    flex: 1;
+    font-size: 15px !important;
+    padding: 14px !important;
+    border-radius: 12px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700 !important;
+    border: none;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  #btn-save:hover {
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5) !important;
+    transform: translateY(-2px);
+  }
+  #btn-cancel {
+    background: rgba(255,255,255,0.1) !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    border-radius: 12px !important;
+    padding: 14px 24px !important;
+    font-weight: 600 !important;
+    color: #fff !important;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  #btn-cancel:hover {
+    background: rgba(255,255,255,0.15) !important;
+  }
+  
+  /* Sources List Items */
+  #sources-list > div {
+    background: rgba(0,0,0,0.2) !important;
+    border: 1px solid rgba(255,255,255,0.05) !important;
+    border-radius: 16px !important;
+    padding: 20px !important;
+    margin-bottom: 12px !important;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    animation: slideUp 0.4s ease-out forwards;
+  }
+  #sources-list > div:hover {
+    background: rgba(255,255,255,0.03) !important;
+    border-color: rgba(255,255,255,0.15) !important;
+    transform: translateX(6px) !important;
+  }
+  #sources-list h4 {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+  }
+  #sources-list button {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s !important;
+  }
+  #sources-list button:hover {
+    transform: scale(1.05);
+  }
+  
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  /* Scrollbar */
+  .hide-scroll::-webkit-scrollbar { width: 6px; }
+  .hide-scroll::-webkit-scrollbar-track { background: transparent; }
+  .hide-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+  .hide-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+  
   @media (max-width: 900px) {
-    .gh-sync-inputs { grid-template-columns: 1fr; }
     .sources-grid { grid-template-columns: 1fr; }
-    .sources-grid > .glass-panel { position: static !important; max-height: none !important; }
     .page-container { padding: 20px 16px 80px 16px !important; }
+    #add-form-panel, .sources-list-panel { position: static !important; max-height: none !important; }
+    .gh-sync-inputs { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
   
   <nav class="top-nav">
-    <a href="index.html" class="btn btn-ghost" style="padding: 6px 12px">
-      <i class="ph-bold ph-arrow-left"></i> Quay lại
-    </a>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <a href="index.html" class="btn btn-ghost" style="padding: 8px 16px; background: rgba(255,255,255,0.05); border-radius: 12px; font-weight: 600;">
+        <i class="ph-bold ph-arrow-left"></i> Trang chủ
+      </a>
+    </div>
     <a href="index.html" class="logo" style="text-decoration: none; cursor: pointer;">
       <span class="logo-icon"><i class="ph-fill ph-gear"></i></span>
-      Quản lý Nguồn Tin
+      Cấu Hình Nguồn
     </a>
   </nav>
 
-  <div class="container page-container" style="max-width: 1200px; padding: 40px 24px; margin: 0 auto;">
+  <div class="page-container">
     
-    <div class="glass-panel" style="padding: 32px; margin-bottom: 24px;">
-      <h2 style="margin-bottom: 8px"><i class="ph-bold ph-arrows-clockwise"></i> GitHub Sync</h2>
-      <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px">
-        Hệ thống cho phép thêm link HTML thông thường hoặc RSS. Mọi thay đổi sẽ được đẩy thẳng lên GitHub repository của bạn.
+    <div class="premium-card gh-sync-banner">
+      <div class="gh-sync-title"><i class="ph-duotone ph-github-logo" style="color: #8b5cf6;"></i> Khởi tạo kho dữ liệu GitHub</div>
+      <p class="gh-sync-desc">
+        Hệ thống phân tích tự động 24/7 từ GitHub Actions. Thêm link web hoặc RSS, bot sẽ tự động cào tin bài mới nhất và cập nhật giao diện mà không cần server.
       </p>
       
       <div class="gh-sync-inputs">
-        <input type="text" id="gh-owner" class="input" placeholder="GitHub Username (VD: minhthuan)">
-        <input type="text" id="gh-repo" class="input" placeholder="Tên Repo (VD: tech-news-daily)">
-        <input type="password" id="gh-token" class="input" placeholder="Personal Access Token (PAT)">
+        <input type="text" id="gh-owner" class="premium-input" placeholder="GitHub Username (VD: minhthuan)">
+        <input type="text" id="gh-repo" class="premium-input" placeholder="Tên Repository">
+        <input type="password" id="gh-token" class="premium-input" placeholder="Personal Access Token (PAT)">
       </div>
-      <button id="btn-load-gh" class="btn btn-primary">Tải danh sách nguồn từ GitHub</button>
-      <span id="gh-status" style="margin-left: 12px; font-size: 14px;"></span>
+      <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <button id="btn-load-gh" class="btn-glowing"><i class="ph-bold ph-cloud-arrow-down"></i> Tải cấu hình nguồn</button>
+        <span id="gh-status" style="font-size: 14px; font-weight: 500;"></span>
+      </div>
     </div>
 
     <div class="sources-grid">
       
       <!-- Add / Edit Form -->
-      <div id="add-form-panel" class="glass-panel" style="padding: 24px; align-self: start; position: sticky; top: 100px; max-height: calc(100vh - 120px); display: flex; flex-direction: column;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; flex-shrink: 0;">
-          <h3 id="form-title">Thêm Nguồn Mới</h3>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label style="font-size: 12px; color:var(--text-secondary);">Số lượng:</label>
-            <div style="display:flex; align-items:center; gap:4px; background:var(--bg-dark); border:1px solid var(--border-strong); border-radius:6px; padding:2px;">
-              <button id="btn-count-dec" class="btn btn-ghost" style="padding: 4px 8px; border-radius: 4px;">-</button>
-              <span id="txt-count" style="width: 24px; text-align: center; font-size: 14px; font-weight: 600;">1</span>
-              <button id="btn-count-inc" class="btn btn-ghost" style="padding: 4px 8px; border-radius: 4px;">+</button>
+      <div id="add-form-panel" class="premium-card">
+        <div class="panel-header">
+          <h3 id="form-title"><i class="ph-duotone ph-plus-circle" style="color: #10b981;"></i> Thêm Nguồn Mới</h3>
+          <div class="count-control-wrapper">
+            <span class="count-control-label">Số lượng thêm</span>
+            <div class="count-control">
+              <button id="btn-count-dec" class="count-btn">-</button>
+              <span id="txt-count" class="count-val">1</span>
+              <button id="btn-count-inc" class="count-btn">+</button>
             </div>
           </div>
         </div>
         
-        <div id="forms-container" class="hide-scroll" style="display: flex; flex-direction: column; gap: 24px; overflow-y: auto; flex: 1; padding-right: 4px;">
+        <div id="forms-container" class="hide-scroll" style="display: flex; flex-direction: column; gap: 24px; overflow-y: auto; flex: 1; padding-right: 8px;">
           <!-- Injected via JS -->
         </div>
 
-        <div style="display: flex; gap: 8px; margin-top: 24px; flex-shrink: 0;">
-          <button id="btn-save" class="btn btn-emerald" style="flex:1">Lưu & Đẩy lên GitHub</button>
-          <button id="btn-cancel" class="btn btn-outline" style="display:none">Hủy Sửa</button>
+        <div class="form-actions">
+          <button id="btn-save" class="btn-glowing"><i class="ph-bold ph-rocket-launch"></i> Lưu & Đẩy lên GitHub</button>
+          <button id="btn-cancel" class="btn" style="display:none">Hủy</button>
         </div>
       </div>
 
       <!-- List Sources -->
-      <div class="glass-panel" style="padding: 24px; align-self: start; position: sticky; top: 100px; max-height: calc(100vh - 120px); display: flex; flex-direction: column;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-shrink: 0;">
-          <h3>Danh sách nguồn (<span id="source-count">0</span>)</h3>
+      <div class="premium-card sources-list-panel">
+        <div class="panel-header">
+          <h3><i class="ph-duotone ph-list-dashes" style="color: #3b82f6;"></i> Danh sách Nguồn (<span id="source-count">0</span>)</h3>
         </div>
-        <style>
-          .hide-scroll::-webkit-scrollbar { display: none; }
-          .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-        </style>
-        <div id="sources-list" class="hide-scroll" style="display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1;">
-          <p style="color:var(--text-muted)">Vui lòng nhập GitHub PAT và nhấn "Tải danh sách" ở trên.</p>
+        
+        <div id="sources-list" class="hide-scroll" style="display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1; padding-right: 8px;">
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center; opacity: 0.6;">
+            <i class="ph-duotone ph-cloud-slash" style="font-size: 64px; margin-bottom: 16px;"></i>
+            <p style="font-size: 15px;">Vui lòng nhập GitHub PAT và nhấn "Tải cấu hình nguồn" ở trên.</p>
+          </div>
         </div>
       </div>
 
@@ -103,14 +453,14 @@
     </a>
     <a href="#" class="bottom-nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
       <span class="icon"><i class="ph-fill ph-gear"></i></span>
-      <span>Quản lý Nguồn</span>
+      <span>Cấu Hình</span>
     </a>
   </nav>
 
   <script src="js/sources.js"></script>
   <script>
     console.log("%c🛑 HỆ THỐNG BẢO MẬT TECH NEWS DAILY", "color: #f43f5e; font-size: 24px; font-weight: 800;");
-    console.log("%cĐây là web cá nhân không mang mục đích thương mại. Mọi hành vi can thiệp trái phép đều bị cấm.", "color: #10b981; font-size: 14px;");
+    console.log("%cGiao diện cao cấp được nâng cấp.", "color: #10b981; font-size: 14px;");
     document.addEventListener('contextmenu', e => e.preventDefault());
     document.onkeydown = function(e) {
       if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) || (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) return false;
