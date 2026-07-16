@@ -15,7 +15,7 @@
     .gh-sync-inputs { grid-template-columns: 1fr; }
     .sources-grid { grid-template-columns: 1fr; }
     .sources-grid > .glass-panel { position: static !important; max-height: none !important; }
-    .page-container { padding: 20px 16px !important; }
+    .page-container { padding: 20px 16px 80px 16px !important; }
   }
 </style>
 </head>
@@ -90,6 +90,18 @@
 
     </div>
   </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="bottom-nav-item">
+      <span class="icon"><i class="ph-fill ph-house"></i></span>
+      <span>Tin tức</span>
+    </a>
+    <a href="#" class="bottom-nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+      <span class="icon"><i class="ph-fill ph-gear"></i></span>
+      <span>Quản lý Nguồn</span>
+    </a>
+  </nav>
 
   <script src="js/sources.js"></script>
   <script>
