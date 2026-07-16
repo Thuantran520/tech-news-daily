@@ -372,6 +372,12 @@ window.filterBySource = function(sourceName) {
   currentSourceFilter = sourceName;
   document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
   document.querySelector('[data-filter="all"]').classList.add('active');
+  
+  const navHome = document.getElementById('nav-home');
+  const navSaved = document.getElementById('nav-saved');
+  if (navHome) navHome.classList.add('active');
+  if (navSaved) navSaved.classList.remove('active');
+
   currentFilter = 'all';
   renderFeed();
   window.scrollTo({top: 0, behavior: 'smooth'});
@@ -390,14 +396,27 @@ function timeAgo(ms) {
   return Math.floor(diff/86400) + ' ngày trước';
 }
 
+window.setMobileFilter = function(filterName) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  const targetTab = document.querySelector(`[data-filter="${filterName}"]`);
+  if (targetTab) targetTab.classList.add('active');
+  
+  const navHome = document.getElementById('nav-home');
+  const navSaved = document.getElementById('nav-saved');
+  if (navHome) navHome.classList.toggle('active', filterName !== 'saved');
+  if (navSaved) navSaved.classList.toggle('active', filterName === 'saved');
+
+  currentFilter = filterName;
+  currentSourceFilter = null; 
+  renderFeed(document.getElementById('search-box') ? document.getElementById('search-box').value : '');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
 // Event Listeners
 document.querySelectorAll('.filter-tab').forEach(tab => {
   tab.addEventListener('click', (e) => {
-    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-    e.target.classList.add('active');
-    currentFilter = e.target.dataset.filter;
-    currentSourceFilter = null; 
-    renderFeed(document.getElementById('search-box').value);
+    const targetFilter = e.currentTarget.dataset.filter;
+    window.setMobileFilter(targetFilter);
   });
 });
 

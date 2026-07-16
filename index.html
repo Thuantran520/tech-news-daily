@@ -46,13 +46,17 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="bottom-nav">
-    <a href="#" class="bottom-nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+    <a href="#" class="bottom-nav-item active" id="nav-home" onclick="event.preventDefault(); window.setMobileFilter('all')">
       <span class="icon"><i class="ph-fill ph-house"></i></span>
       <span>Tin tức</span>
     </a>
     <a href="#" class="bottom-nav-item" onclick="event.preventDefault(); toggleHotSidebar()">
       <span class="icon"><i class="ph-fill ph-fire"></i></span>
       <span>Tin hot</span>
+    </a>
+    <a href="#" class="bottom-nav-item" id="nav-saved" onclick="event.preventDefault(); window.setMobileFilter('saved')">
+      <span class="icon"><i class="ph-fill ph-bookmark"></i></span>
+      <span>Đã lưu</span>
     </a>
     <a href="sources.html" class="bottom-nav-item">
       <span class="icon"><i class="ph-fill ph-gear"></i></span>

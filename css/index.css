@@ -199,6 +199,9 @@
   .logo-icon {
     font-size: 22px;
   }
+  .filter-tab[data-filter="saved"] {
+    display: none !important;
+  }
 }
 
 /* Horizontal List Cards for Small Phones */
