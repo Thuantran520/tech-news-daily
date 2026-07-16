@@ -11,6 +11,13 @@
   min-height: 100vh;
 }
 
+/* Grid Feed */
+.feed-masonry {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
 /* Default Hidden on Desktop */
 .bottom-nav {
   display: none;
@@ -457,12 +464,7 @@
   border-color: var(--accent-primary);
 }
 
-/* Grid Feed */
-.feed-masonry {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
+
 
 .empty-state {
   column-span: all;
