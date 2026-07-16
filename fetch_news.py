@@ -487,10 +487,11 @@ Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén
                                 batch[j]["highlights"] = json.dumps(result.get("highlights", []), ensure_ascii=False)
                                 batch[j]["has_ai_summary"] = 1
                         success = True
+                        time.sleep(4)  # Ngủ 4s sau mỗi batch để tránh rate limit 15 RPM
                         break
             except urllib.error.HTTPError as e:
                 if e.code == 429:
-                    wait_time = (attempt + 1) * 8
+                    wait_time = (attempt + 1) * 15
                     print(f"  [Gemini Lỗi 429] Quá tải lô {i//batch_size + 1}. Chờ {wait_time}s rồi thử lại ({attempt+1}/3)...")
                     time.sleep(wait_time)
                 else:
@@ -606,7 +607,11 @@ def get_youtube_transcript(url):
         text = " ".join([t['text'] for t in transcript])
         return text
     except Exception as e:
-        print(f"  [YouTube Transcript] Lỗi lấy phụ đề: {e}")
+        err_msg = str(e)
+        if "Subtitles are disabled" in err_msg:
+            print(f"  [YouTube] Video không bật phụ đề: {url}")
+        else:
+            print(f"  [YouTube Transcript] Lỗi: {err_msg.split(chr(10))[0][:100]}")
         return None
 
 
@@ -866,7 +871,7 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
                     break # Success
             except urllib.error.HTTPError as e:
                 if e.code == 429:
-                    wait_time = (attempt + 1) * 8
+                    wait_time = (attempt + 1) * 15
                     print(f"  [Gemini Clustering Lỗi 429] Quá tải. Chờ {wait_time}s rồi thử lại ({attempt+1}/3)...")
                     time.sleep(wait_time)
                 else:
