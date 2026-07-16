@@ -81,7 +81,7 @@
     "name": "PUBG News",
     "url": "https://www.google.com/alerts/feeds/14836082765740736705/627936677040738793",
     "region": "vn",
-    "type": "rss",
+    "type": "auto",
     "url_hot_is_hot": false,
     "url_hot": ""
   },
