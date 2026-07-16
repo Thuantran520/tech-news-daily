@@ -271,7 +271,7 @@ function renderFeed(searchQuery = '', append = false) {
     const morphClass = idx % 2 === 0 ? 'morph-up' : 'morph-right';
     const delay = (idx % 10) * 0.05;
     
-    const isDirectLink = item.title_only || sourceTypeLabel === 'MXH' || sourceTypeLabel === 'VIDEO';
+    const isDirectLink = item.title_only || sourceTypeLabel === 'MXH';
     const cardHref = isDirectLink ? item.link : `article.html?id=${encodeURIComponent(item.id)}`;
     const cardTarget = isDirectLink ? 'target="_blank" rel="noopener"' : '';
     
