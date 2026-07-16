@@ -560,9 +560,7 @@ if(savedCreds.token) document.getElementById('gh-token').value = '********';
 
 loadNews().then(() => {
   if (new URLSearchParams(window.location.search).get('hot') === '1') {
-    if (window.innerWidth <= 768) {
-      setTimeout(() => toggleHotSidebar(), 300);
-    }
+    setTimeout(() => window.switchTab('hot'), 300);
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 });
