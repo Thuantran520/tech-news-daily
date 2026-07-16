@@ -584,6 +584,32 @@ def summarize_without_ai(title, content, rss_summary):
     return summary, highlights
 
 
+def get_youtube_transcript(url):
+    """Trích xuất phụ đề từ video YouTube để AI tóm tắt thay vì cào HTML."""
+    try:
+        from youtube_transcript_api import YouTubeTranscriptApi
+        import urllib.parse
+        
+        parsed = urllib.parse.urlparse(url)
+        video_id = None
+        if "youtu.be" in url:
+            video_id = parsed.path[1:]
+        elif "youtube.com" in url:
+            qs = urllib.parse.parse_qs(parsed.query)
+            if "v" in qs:
+                video_id = qs["v"][0]
+        
+        if not video_id:
+            return None
+            
+        transcript = YouTubeTranscriptApi.get_transcript(video_id, languages=['vi', 'en'])
+        text = " ".join([t['text'] for t in transcript])
+        return text
+    except Exception as e:
+        print(f"  [YouTube Transcript] Lỗi lấy phụ đề: {e}")
+        return None
+
+
 def scrape_and_process_item(item):
     """Scrape nội dung đầy đủ và sinh Tóm tắt + Highlights."""
     # Bỏ qua cào nội dung chi tiết đối với link GitHub, GitLab để tránh cào README rác
@@ -595,19 +621,37 @@ def scrape_and_process_item(item):
         return item
 
     is_youtube = item.get("source_type") == "youtube" or "youtube.com" in item.get("link", "") or "youtu.be" in item.get("link", "")
-    if item.get("title_only") or is_youtube:
+    
+    if item.get("title_only"):
         item["summary"] = item.get("summary", "")
         item["highlights"] = json.dumps([], ensure_ascii=False)
         return item
+        
+    if is_youtube:
+        print(f"  [YouTube] Đang trích xuất phụ đề: {item['title'][:40]}...")
+        transcript = get_youtube_transcript(item["link"])
+        if transcript and len(transcript.strip()) > 50:
+            item["original_content"] = transcript.strip()
+            item["content"] = transcript.strip()
+            # Bỏ qua trafilatura, nhưng vẫn để return ở dưới cùng hoặc đi qua quá trình AI tóm tắt sau này
+        else:
+            # Nếu không có phụ đề, dùng mô tả gốc và bỏ qua AI
+            item["summary"] = item.get("summary", "")
+            item["highlights"] = json.dumps([], ensure_ascii=False)
+            return item
+        # Nếu có transcript, sẽ skip khối try-except trafilatura bên dưới bằng cách kiểm tra if not is_youtube
 
+
+    downloaded = None
     try:
-        downloaded = trafilatura.fetch_url(
+        if not is_youtube:
+            downloaded = trafilatura.fetch_url(
             item["link"],
             config=SCRAPE_CONFIG,
         )
         # Nâng cấp: cơ chế fallback dùng urllib.request với trình duyệt thật
         # khi trafilatura bị các trang chặn bot (VnExpress, GenK, Tinh tế...)
-        if not downloaded:
+        if not is_youtube and not downloaded:
             try:
                 import requests
                 req_headers = {
@@ -622,7 +666,7 @@ def scrape_and_process_item(item):
             except Exception:
                 pass
 
-        if downloaded:
+        if not is_youtube and downloaded:
             extracted = trafilatura.extract(
                 downloaded,
                 include_comments=False,
