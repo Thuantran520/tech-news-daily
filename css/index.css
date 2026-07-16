@@ -208,11 +208,19 @@
     text-decoration: none;
     font-size: 11px;
     font-weight: 600;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+    padding: 6px 16px;
+    border-radius: 20px;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s, color 0.2s;
   }
   .bottom-nav-item:active {
     transform: scale(0.85);
-    transition: transform 0.05s ease;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.1) inset;
+    transition: transform 0.05s ease, background 0.1s ease;
   }
   .bottom-nav-item .icon {
     font-size: 20px;
@@ -670,6 +678,7 @@ input[type="radio"]:checked + .region-btn {
 
 /* MOBILE HOT VIEW (SPA) */
 @media (max-width: 1023px) {
+  body:not(.mobile-hot-view-active) #sidebar-hot { display: none !important; }
   body.mobile-hot-view-active .main-column { display: none !important; }
   body.mobile-hot-view-active #sidebar-left { display: none !important; }
   body.mobile-hot-view-active #sidebar-hot { 
