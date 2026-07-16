@@ -285,7 +285,6 @@ def fetch_source(source):
             rss_url = url
             if "youtube.com" in url and ("@" in url or "/c/" in url or "/user/" in url or "/channel/" in url):
                 import requests
-                import re
                 headers = {"User-Agent": "Mozilla/5.0"}
                 resp = requests.get(url, headers=headers, timeout=15)
                 m = re.search(r'canonical" href="https://www\.youtube\.com/channel/([^"]+)"', resp.text)
