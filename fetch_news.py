@@ -328,9 +328,11 @@ def fetch_source(source):
             if video_id:
                 thumbnail = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
             summary = html.unescape(clean_html(entry.get("summary", "") or entry.get("description", "")))
-            # Nâng cấp lấy ảnh đại diện (thumbnail/banner) từ nhiều nguồn RSS khác nhau
-            thumbnail = None
+        else:
+            summary = html.unescape(clean_html(entry.get("summary", "") or entry.get("description", "")))
             
+        # Nâng cấp lấy ảnh đại diện (thumbnail/banner) từ nhiều nguồn RSS khác nhau
+        if not thumbnail:
             # 1. Tìm trong media:content hoặc media:thumbnail
             media_content = entry.get("media_content")
             if media_content and isinstance(media_content, list):

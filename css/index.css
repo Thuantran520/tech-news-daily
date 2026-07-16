@@ -26,8 +26,8 @@
   .featured-column {
     display: none;
   }
-  .feed-masonry {
-    column-count: 3;
+  .featured-column {
+    display: none;
   }
 }
 
@@ -38,10 +38,9 @@
   .sidebar-column {
     display: none; /* Hide by default on tablet */
   }
-  .feed-masonry {
-    column-count: 3;
+  .sidebar-column {
+    display: none; /* Hide by default on tablet */
   }
-  
   /* Sidebars as Bottom Sheet on Mobile/Tablet */
   .sidebar-column, .featured-column {
     position: fixed;
@@ -117,8 +116,10 @@
     padding: 16px 10px;
     padding-bottom: 80px; /* Room for bottom nav */
   }
-  .feed-masonry {
-    column-count: 2;
+  .app-container {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 10px;
+    padding-bottom: 80px; /* Room for bottom nav */
   }
   .feed-toolbar {
     flex-direction: column;
@@ -464,10 +465,11 @@
   border-color: var(--accent-primary);
 }
 
-/* Masonry Feed */
+/* Grid Feed */
 .feed-masonry {
-  column-count: 3;
-  column-gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
 }
 
 .empty-state {
