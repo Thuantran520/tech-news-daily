@@ -26,9 +26,14 @@
   </div>
   
   <nav class="top-nav">
-    <div class="logo">
-      <span class="logo-icon"><i class="ph-fill ph-newspaper" style="color: var(--accent-primary)"></i></span>
-      Tech News Daily
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button class="btn btn-ghost mobile-only" onclick="toggleSidebar()" style="padding: 4px 8px; margin-left: -8px;">
+        <i class="ph-bold ph-list" style="font-size: 24px;"></i>
+      </button>
+      <div class="logo">
+        <span class="logo-icon"><i class="ph-fill ph-newspaper" style="color: var(--accent-primary)"></i></span>
+        Tech News Daily
+      </div>
     </div>
     <div class="nav-actions">
       <a href="sources.html" class="btn btn-outline desktop-only"><i class="ph-bold ph-gear"></i> Quản lý Nguồn</a>
@@ -45,13 +50,9 @@
       <span class="icon"><i class="ph-fill ph-house"></i></span>
       <span>Tin tức</span>
     </a>
-    <a href="#" class="bottom-nav-item" onclick="refreshNews()">
-      <span class="icon"><i class="ph-bold ph-arrows-clockwise"></i></span>
-      <span>Làm mới</span>
-    </a>
-    <a href="#" class="bottom-nav-item" onclick="event.preventDefault(); toggleSidebar()">
-      <span class="icon"><i class="ph-fill ph-robot"></i></span>
-      <span>Điều khiển</span>
+    <a href="#" class="bottom-nav-item" onclick="event.preventDefault(); toggleHotSidebar()">
+      <span class="icon"><i class="ph-fill ph-fire"></i></span>
+      <span>Tin hot</span>
     </a>
     <a href="sources.html" class="bottom-nav-item">
       <span class="icon"><i class="ph-fill ph-gear"></i></span>
@@ -150,7 +151,8 @@
     </main>
 
     <!-- R Cột Phải: Tin Nổi Bật -->
-    <aside class="featured-column">
+    <aside class="featured-column" id="sidebar-hot">
+      <button class="mobile-close-btn" onclick="toggleHotSidebar()"><i class="ph-bold ph-x"></i></button>
       <div class="sidebar-sticky">
         <div class="widget" style="background: linear-gradient(180deg, var(--bg-card), var(--bg-dark)); border-color: var(--accent-primary)">
           <div class="widget-header">

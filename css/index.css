@@ -31,6 +31,12 @@
   }
 }
 
+@media (min-width: 769px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
 @media (max-width: 768px) {
   .app-container {
     grid-template-columns: minmax(0, 1fr);
@@ -41,8 +47,8 @@
     column-count: 1;
   }
   
-  /* Sidebar as Bottom Sheet on Mobile */
-  .sidebar-column {
+  /* Sidebars as Bottom Sheet on Mobile */
+  .sidebar-column, .featured-column {
     position: fixed;
     bottom: -100%;
     left: 0;
@@ -57,7 +63,7 @@
     overflow-y: auto;
     display: block !important;
   }
-  .sidebar-column.active {
+  .sidebar-column.active, .featured-column.active {
     bottom: 0;
   }
   .sidebar-overlay {
