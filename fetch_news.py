@@ -779,6 +779,7 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
 """
         import urllib.request
         import urllib.error
+        ai_clusters = None
         for attempt in range(3):
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
