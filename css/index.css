@@ -26,17 +26,11 @@
   .featured-column {
     display: none;
   }
-  .featured-column {
-    display: none;
-  }
 }
 
 @media (max-width: 1024px) {
   .app-container {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .sidebar-column {
-    display: none; /* Hide by default on tablet */
   }
   .sidebar-column {
     display: none; /* Hide by default on tablet */
@@ -116,10 +110,8 @@
     padding: 16px 10px;
     padding-bottom: 80px; /* Room for bottom nav */
   }
-  .app-container {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 16px 10px;
-    padding-bottom: 80px; /* Room for bottom nav */
+  .feed-masonry {
+    grid-template-columns: repeat(2, 1fr);
   }
   .feed-toolbar {
     flex-direction: column;
@@ -468,7 +460,7 @@
 /* Grid Feed */
 .feed-masonry {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 
