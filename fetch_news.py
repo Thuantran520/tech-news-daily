@@ -630,44 +630,79 @@ def scrape_and_process_item(item):
                 else:
                     item["content"] = extracted.strip()
             
-            # Nâng cấp lấy ảnh đại diện từ Open Graph Meta tags của trang gốc nếu chưa có thumbnail
+            # Nâng cấp lấy ảnh đại diện từ HTML bằng BeautifulSoup (xử lý Open Graph, JSON-LD, và Lazy-load)
             if not item.get("thumbnail") and downloaded:
-                og_img = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', downloaded)
-                if not og_img:
-                    og_img = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', downloaded)
-                if not og_img:
-                    og_img = re.search(r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']', downloaded)
-                
-                if og_img:
-                    thumb_url = og_img.group(1)
-                    if thumb_url.startswith("//"):
-                        thumb_url = "https:" + thumb_url
-                    elif thumb_url.startswith("/"):
-                        parsed_link = urllib.parse.urlparse(item["link"])
-                        thumb_url = f"{parsed_link.scheme}://{parsed_link.netloc}{thumb_url}"
-                    elif not thumb_url.startswith("http"):
-                        parsed_link = urllib.parse.urlparse(item["link"])
-                        thumb_url = f"{parsed_link.scheme}://{parsed_link.netloc}/{thumb_url}"
-                    item["thumbnail"] = thumb_url
-                else:
-                    # Fallback thông minh: Quét các thẻ img trong HTML body, lọc các ảnh rác/logo/tracker
-                    img_urls = re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', downloaded)
-                    for img_url in img_urls:
-                        img_url_lower = img_url.lower()
-                        # Bỏ các logo, icon, avatar hoặc ảnh tracker nhỏ
-                        if any(x in img_url_lower for x in ("logo", "icon", "avatar", "pixel", "tracker", "sprite", "ad-", "banner-ad", "advertisement", "nav-", "footer-")):
-                            continue
-                        # Ưu tiên các ảnh nằm trong thư mục nội dung (uploads, photos, wp-content...)
-                        if any(x in img_url_lower for x in ("upload", "photo", "image", "picture", "cdn", "wp-content", "assets/")):
-                            # Kiểm tra đường dẫn tương đối để chuyển thành đường dẫn tuyệt đối
-                            if img_url.startswith("//"):
-                                item["thumbnail"] = "https:" + img_url
-                            elif img_url.startswith("/"):
-                                parsed_link = urllib.parse.urlparse(item["link"])
-                                item["thumbnail"] = f"{parsed_link.scheme}://{parsed_link.netloc}{img_url}"
-                            elif img_url.startswith("http"):
-                                item["thumbnail"] = img_url
+                try:
+                    from bs4 import BeautifulSoup
+                    soup = BeautifulSoup(downloaded, "html.parser")
+                    thumb_url = None
+                    
+                    # 1. Tìm thẻ meta og:image, twitter:image, itemprop="image"
+                    meta_img = soup.find("meta", property="og:image") or \
+                               soup.find("meta", attrs={"name": "twitter:image"}) or \
+                               soup.find("meta", property="twitter:image") or \
+                               soup.find("meta", itemprop="image")
+                    
+                    if meta_img and meta_img.has_attr("content"):
+                        thumb_url = meta_img["content"]
+                        
+                    # 2. Tìm trong JSON-LD schema (phổ biến ở các trang báo lớn)
+                    if not thumb_url:
+                        for script in soup.find_all("script", type="application/ld+json"):
+                            if script.string and "image" in script.string.lower():
+                                try:
+                                    ld_data = json.loads(script.string)
+                                    if isinstance(ld_data, dict):
+                                        if "image" in ld_data:
+                                            img_data = ld_data["image"]
+                                            if isinstance(img_data, str): thumb_url = img_data
+                                            elif isinstance(img_data, list) and len(img_data) > 0:
+                                                thumb_url = img_data[0] if isinstance(img_data[0], str) else img_data[0].get("url")
+                                            elif isinstance(img_data, dict): thumb_url = img_data.get("url")
+                                        elif "@graph" in ld_data:
+                                            for g_item in ld_data["@graph"]:
+                                                if "image" in g_item:
+                                                    if isinstance(g_item["image"], str): thumb_url = g_item["image"]
+                                                    elif isinstance(g_item["image"], dict): thumb_url = g_item["image"].get("url")
+                                                    if thumb_url: break
+                                except Exception:
+                                    pass
+                            if thumb_url: break
+
+                    def make_abs_url(url, base_link):
+                        if not url: return None
+                        url = url.strip()
+                        if url.startswith("data:image"): return None
+                        if url.startswith("//"): return "https:" + url
+                        if url.startswith("/"):
+                            p = urllib.parse.urlparse(base_link)
+                            return f"{p.scheme}://{p.netloc}{url}"
+                        if not url.startswith("http"):
+                            p = urllib.parse.urlparse(base_link)
+                            return f"{p.scheme}://{p.netloc}/{url}"
+                        return url
+
+                    thumb_url = make_abs_url(thumb_url, item["link"])
+                    
+                    if thumb_url:
+                        item["thumbnail"] = thumb_url
+                    else:
+                        # 3. Fallback: Tìm ảnh <img> trong thân bài viết, hỗ trợ Lazy-load
+                        article_body = soup.find("article") or soup.find("div", class_=re.compile(r"content|detail|article|body", re.I)) or soup
+                        for img in article_body.find_all("img"):
+                            img_src = img.get("data-src") or img.get("data-lazy-src") or img.get("src")
+                            abs_url = make_abs_url(img_src, item["link"])
+                            if not abs_url: continue
+                            
+                            abs_url_lower = abs_url.lower()
+                            # Loại trừ ảnh rác, logo, icon
+                            if any(x in abs_url_lower for x in ("logo", "icon", "avatar", "pixel", "tracker", "sprite", "ad-", "banner", ".svg")):
+                                continue
+                                
+                            item["thumbnail"] = abs_url
                             break
+                except Exception as ex:
+                    print(f"  [Parse HTML lỗi] {item['link']}: {ex}")
     except Exception as e:
         print(f"  [Scrape lỗi] {item['title'][:40]}: {e}")
 
