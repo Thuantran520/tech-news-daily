@@ -166,6 +166,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
     margin-bottom: 24px;
     padding-bottom: 16px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -372,6 +374,8 @@
   .hide-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
   
   @media (max-width: 900px) {
+    .top-nav { padding: 12px 16px !important; flex-wrap: wrap; gap: 12px; }
+    .gh-sync-banner { padding: 24px 16px !important; }
     .sources-grid { grid-template-columns: 1fr; }
     .page-container { padding: 20px 16px 80px 16px !important; }
     #add-form-panel, .sources-list-panel { position: static !important; max-height: none !important; }

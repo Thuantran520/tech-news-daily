@@ -377,9 +377,5 @@ document.querySelectorAll('.bottom-nav-item').forEach(item => {
   item.addEventListener('pointerleave', removePress);
 });
 
-  const removePress = () => item.classList.remove('is-pressed');
-  item.addEventListener('touchend', removePress);
-  item.addEventListener('touchcancel', removePress);
-  item.addEventListener('mouseleave', removePress);
-});
+
 
