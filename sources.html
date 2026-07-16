@@ -333,10 +333,24 @@
     font-weight: 700 !important;
     color: #fff !important;
   }
+  #sources-list > div > div:first-child {
+    min-width: 0;
+    flex: 1;
+    word-break: break-word;
+  }
+  #sources-list > div > div:first-child > div:first-child {
+    flex-wrap: wrap;
+  }
+  #sources-list a {
+    display: block;
+    word-break: break-all;
+    white-space: normal;
+  }
   #sources-list button {
     border-radius: 8px !important;
     font-weight: 600 !important;
     transition: all 0.2s !important;
+    flex-shrink: 0;
   }
   #sources-list button:hover {
     transform: scale(1.05);
