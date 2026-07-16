@@ -277,7 +277,7 @@ function renderFeed(searchQuery = '', append = false) {
     
     let cardStyle = `animation-delay: ${delay}s;`;
     if (item.color) {
-      cardStyle += ` border-color: color-mix(in srgb, ${item.color} 40%, transparent); background: linear-gradient(180deg, color-mix(in srgb, ${item.color} 15%, transparent) 0%, var(--bg-card) 60%); box-shadow: 0 4px 20px color-mix(in srgb, ${item.color} 10%, transparent);`;
+      cardStyle += ` border: 1px solid color-mix(in srgb, ${item.color} 50%, transparent); box-shadow: 0 4px 12px color-mix(in srgb, ${item.color} 10%, transparent);`;
     }
 
     return `
@@ -291,7 +291,7 @@ function renderFeed(searchQuery = '', append = false) {
           </div>
           <span>${timeAgo(item.published_ts * 1000)}</span>
         </div>
-        <h3 class="card-title" ${item.color ? `style="color: ${item.color}; text-shadow: 0 0 10px color-mix(in srgb, ${item.color} 20%, transparent);"` : ''}>${item.title}</h3>
+        <h3 class="card-title">${item.title}</h3>
         ${(!item.title_only && item.summary) ? `
         <div class="card-summary">
           ${item.summary}
