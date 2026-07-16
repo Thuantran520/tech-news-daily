@@ -123,6 +123,7 @@ header {
   flex-direction: column;
   overflow: hidden;
   padding-right: 12px;
+  min-width: 0;
 }
 
 .source-head {

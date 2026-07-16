@@ -39,7 +39,9 @@ async function loadNews() {
     if (!res.ok) throw new Error("Không thể tải tin tức");
     const data = await res.json();
     allItems = data.items || [];
+    allItems.sort((a, b) => b.published_ts - a.published_ts);
     trendingItems = data.trending || [];
+    trendingItems.sort((a, b) => b.published_ts - a.published_ts);
     
     document.getElementById('stat-total').textContent = data.total || 0;
     

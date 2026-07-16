@@ -11,12 +11,15 @@
   min-height: 100vh;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1024px) {
   .app-container {
     grid-template-columns: 240px minmax(0, 1fr);
   }
   .featured-column {
     display: none;
+  }
+  .feed-masonry {
+    column-count: 2;
   }
 }
 
@@ -25,6 +28,9 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 16px 10px;
     padding-bottom: 80px; /* Room for bottom nav */
+  }
+  .feed-masonry {
+    column-count: 1;
   }
   
   /* Sidebar as Bottom Sheet on Mobile */
@@ -182,7 +188,7 @@
 }
 
 /* Horizontal List Cards for Small Phones */
-@media (max-width: 500px) {
+@media (max-width: 480px) {
   .top-nav {
     padding: 10px 16px !important;
   }
@@ -376,15 +382,18 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
   margin-bottom: 24px;
   background: var(--bg-card);
   padding: 12px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-light);
 }
 
 .filter-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 .filter-tab {
@@ -408,7 +417,8 @@
 
 .search-wrapper {
   position: relative;
-  width: 300px;
+  width: 100%;
+  max-width: 300px;
 }
 .search-wrapper svg {
   position: absolute;
@@ -435,18 +445,8 @@
 
 /* Masonry Feed */
 .feed-masonry {
-  column-count: 1;
+  column-count: 3;
   column-gap: 24px;
-}
-@media (min-width: 640px) {
-  .feed-masonry {
-    column-count: 2;
-  }
-}
-@media (min-width: 1024px) {
-  .feed-masonry {
-    column-count: 3;
-  }
 }
 
 .empty-state {

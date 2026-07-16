@@ -908,8 +908,8 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
             "is_hot": is_hot
         })
         
-    # Sắp xếp tin nóng lên đầu, sau đó sắp xếp theo thời gian mới nhất
-    trending_topics.sort(key=lambda x: (x["is_hot"], x["published_ts"]), reverse=True)
+    # Sắp xếp theo thời gian mới nhất
+    trending_topics.sort(key=lambda x: x["published_ts"], reverse=True)
     return trending_topics
 
 
