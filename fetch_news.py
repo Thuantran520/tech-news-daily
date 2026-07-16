@@ -425,29 +425,22 @@ def summarize_with_gemini(title, content, api_key):
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
     
-    # Giới hạn 6000 ký tự để tối ưu hóa việc tiêu thụ token AI
-    clean_text = clean_content_text(content)[:6000]
-    prompt = f"""
-Bạn là một Biên tập viên Công nghệ xuất sắc và nhạy bén. Hãy đọc, phân tích và chắt lọc tinh hoa của bài báo sau đây.
-Nhiệm vụ của bạn là loại bỏ thông tin nhiễu, giữ lại cốt lõi và trình bày lại cực kỳ chuyên nghiệp, hấp dẫn bằng Tiếng Việt.
-
+    # Giới hạn 4000 ký tự (khoảng 800-1000 tokens) để tiết kiệm token và tăng tốc API
+    clean_text = clean_content_text(content)[:4000]
+    prompt = f"""Tóm tắt bài báo công nghệ sau sang tiếng Việt cực kỳ súc tích.
 Tiêu đề: {title}
-Nội dung gốc: {clean_text}
+Nội dung: {clean_text}
 
-Yêu cầu định dạng đầu ra:
-Chỉ trả về chuỗi JSON thuần túy, tuyệt đối không bao bọc trong block code ```json và ```. Định dạng JSON bắt buộc như sau:
+Trả về ĐÚNG định dạng JSON sau (không dùng markdown block, chỉ JSON thuần):
 {{
-  "summary": "Tóm tắt cốt lõi (2-3 câu). Đi thẳng vào vấn đề: Bài báo nói về gì? Điểm đột phá là gì? Sử dụng văn phong sắc bén, súc tích của một tạp chí công nghệ hàng đầu.",
+  "summary": "Tóm tắt cốt lõi 1-2 câu. Nêu thẳng điểm đột phá/sự kiện chính.",
   "highlights": [
-    "Điểm nhấn 1: Sự kiện chính, thông số kỹ thuật hoặc con số ấn tượng nhất (viết rành mạch, không mào đầu).",
-    "Điểm nhấn 2: Tác động cốt lõi (Người dùng/Thị trường bị ảnh hưởng thế nào, có gì mới mẻ).",
-    "Điểm nhấn 3: Kết luận, định hướng tương lai hoặc thông tin bổ trợ quan trọng nhất."
+    "Ý chính 1 (ví dụ: thông số, tính năng).",
+    "Ý chính 2 (ví dụ: tác động thị trường).",
+    "Ý chính 3 (ví dụ: thời gian/giá/kết luận)."
   ]
 }}
-Lưu ý quan trọng: 
-- Không lặp lại y hệt tiêu đề. 
-- Không dùng các từ như "Bài báo này nói về...". 
-- Câu chữ phải sắc sảo, tự nhiên, không cụt ngủn nhưng không dài dòng. 
+Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén.
 - Nếu nội dung gốc bị thiếu, hãy dùng logic để chắt lọc thông tin tốt nhất có thể từ tiêu đề.
 """
     data = {
