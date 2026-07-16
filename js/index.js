@@ -476,21 +476,23 @@ window.switchTab = function(tab) {
      if (nav) nav.classList.toggle('active', t === tab);
   });
 
-  if (tab === 'hot') {
-    // Show only hot column on mobile
-    if (window.innerWidth <= 1024) {
-      document.body.classList.add('mobile-hot-view-active');
+  // Defer heavy DOM work to let the button click animation render
+  setTimeout(() => {
+    if (tab === 'hot') {
+      if (window.innerWidth <= 1024) {
+        document.body.classList.add('mobile-hot-view-active');
+      } else {
+        window.scrollTo({top: 0, behavior: 'smooth'});
+      }
     } else {
-      window.scrollTo({top: 0, behavior: 'smooth'});
+      document.body.classList.remove('mobile-hot-view-active');
+      if (tab === 'saved') {
+        window.setMobileFilter('saved');
+      } else {
+        window.setMobileFilter('all');
+      }
     }
-  } else {
-    document.body.classList.remove('mobile-hot-view-active');
-    if (tab === 'saved') {
-      window.setMobileFilter('saved');
-    } else {
-      window.setMobileFilter('all');
-    }
-  }
+  }, 10);
 }
 
 // Event Listeners
