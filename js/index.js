@@ -538,3 +538,18 @@ loadNews().then(() => {
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 });
+
+// Responsive resize listener
+let lastColCount = window.innerWidth > 768 ? 3 : (window.innerWidth > 600 ? 2 : 1);
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const newColCount = window.innerWidth > 768 ? 3 : (window.innerWidth > 600 ? 2 : 1);
+    if (newColCount !== lastColCount) {
+      lastColCount = newColCount;
+      const searchBox = document.getElementById('search-box');
+      renderFeed(searchBox ? searchBox.value : '');
+    }
+  }, 150);
+});
