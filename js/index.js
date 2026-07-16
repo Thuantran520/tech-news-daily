@@ -62,8 +62,8 @@ async function loadNews() {
         topic.articles.forEach(art => hotIds.add(art.id));
       }
     });
-    const newNews = allItems.slice(0, 12); // Giữ 12 tin mới nhất ở đầu
-    const remaining = allItems.slice(12);
+    const newNews = allItems.slice(0, 9); // Giữ 9 tin mới nhất ở đầu (tương đương 3 hàng ngang trên giao diện 3 cột)
+    const remaining = allItems.slice(9);
     const hotNews = remaining.filter(item => hotIds.has(item.id));
     const oldNews = remaining.filter(item => !hotIds.has(item.id));
     allItems = [...newNews, ...hotNews, ...oldNews];
@@ -267,16 +267,22 @@ function renderFeed(searchQuery = '', append = false) {
       h += item.summary.length > 100 ? 70 : (item.summary.length > 50 ? 45 : 25);
     }
     
-    // Tìm cột thấp nhất
-    let minIdx = 0;
-    for (let i = 1; i < colCount; i++) {
-      if (colHeights[i] < colHeights[minIdx]) {
-        minIdx = i;
+    // Bắt buộc 3 hàng ngang đầu tiên (9 tin) chia đều các cột
+    let targetIdx = 0;
+    if (idx < colCount * 3) {
+      targetIdx = idx % colCount;
+    } else {
+      let minIdx = 0;
+      for (let i = 1; i < colCount; i++) {
+        if (colHeights[i] < colHeights[minIdx]) {
+          minIdx = i;
+        }
       }
+      targetIdx = minIdx;
     }
     
-    cols[minIdx].push(item);
-    colHeights[minIdx] += h;
+    cols[targetIdx].push(item);
+    colHeights[targetIdx] += h;
   });
   
   let html = cols.map(colItems => {
@@ -439,7 +445,7 @@ document.getElementById('btn-clear-filter').addEventListener('click', () => {
 
 // Utilities
 function timeAgo(ms) {
-  const diff = (Date.now() - ms) / 1000;
+  const diff = Math.abs((Date.now() - ms) / 1000);
   if (diff < 3600) return Math.floor(diff/60) + ' phút trước';
   if (diff < 86400) return Math.floor(diff/3600) + ' giờ trước';
   return Math.floor(diff/86400) + ' ngày trước';
