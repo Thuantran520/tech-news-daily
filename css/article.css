@@ -95,6 +95,8 @@
   line-height: 1.8;
   color: #cbd5e1;
   font-family: var(--font-serif);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .content-body p {
   margin-bottom: 24px;
@@ -112,6 +114,17 @@
   max-width: 100%;
   border-radius: var(--radius-md);
   margin: 32px 0;
+}
+.content-body pre, .content-body code {
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.content-body table {
+  max-width: 100%;
+  overflow-x: auto;
+  display: block;
 }
 
 /* Highlights */
