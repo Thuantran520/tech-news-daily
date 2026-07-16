@@ -594,12 +594,10 @@ def scrape_and_process_item(item):
         item["highlights"] = json.dumps([], ensure_ascii=False)
         return item
 
-    if item.get("title_only") or item.get("source_type") == "youtube": # Handle title_only or youtube
-        if item.get("source_type") == "youtube":
-            pass
-        else:
-            item["summary"] = item.get("summary", "")
-            item["highlights"] = json.dumps([], ensure_ascii=False)
+    is_youtube = item.get("source_type") == "youtube" or "youtube.com" in item.get("link", "") or "youtu.be" in item.get("link", "")
+    if item.get("title_only") or is_youtube:
+        item["summary"] = item.get("summary", "")
+        item["highlights"] = json.dumps([], ensure_ascii=False)
         return item
 
     try:
