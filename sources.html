@@ -381,25 +381,25 @@
 
   <div class="page-container">
     
-    <div class="premium-card gh-sync-banner">
-      <div class="gh-sync-title"><i class="ph-duotone ph-github-logo" style="color: #8b5cf6;"></i> Khởi tạo kho dữ liệu GitHub</div>
-      <p class="gh-sync-desc">
-        Hệ thống phân tích tự động 24/7 từ GitHub Actions. Thêm link web hoặc RSS, bot sẽ tự động cào tin bài mới nhất và cập nhật giao diện mà không cần server.
-      </p>
-      
-      <div class="gh-sync-inputs">
-        <input type="text" id="gh-owner" class="premium-input" placeholder="GitHub Username (VD: minhthuan)">
-        <input type="text" id="gh-repo" class="premium-input" placeholder="Tên Repository">
-        <input type="password" id="gh-token" class="premium-input" placeholder="Personal Access Token (PAT)">
-      </div>
-      <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-        <button id="btn-load-gh" class="btn-glowing"><i class="ph-bold ph-cloud-arrow-down"></i> Tải cấu hình nguồn</button>
-        <span id="gh-status" style="font-size: 14px; font-weight: 500;"></span>
-      </div>
-    </div>
-
     <div class="sources-grid">
       
+      <div class="premium-card gh-sync-banner" style="grid-column: 1 / -1;">
+        <div class="gh-sync-title"><i class="ph-duotone ph-github-logo" style="color: #8b5cf6;"></i> Khởi tạo kho dữ liệu GitHub</div>
+        <p class="gh-sync-desc">
+          Hệ thống phân tích tự động 24/7 từ GitHub Actions. Thêm link web hoặc RSS, bot sẽ tự động cào tin bài mới nhất và cập nhật giao diện mà không cần server.
+        </p>
+        
+        <div class="gh-sync-inputs">
+          <input type="text" id="gh-owner" class="premium-input" placeholder="GitHub Username (VD: minhthuan)">
+          <input type="text" id="gh-repo" class="premium-input" placeholder="Tên Repository">
+          <input type="password" id="gh-token" class="premium-input" placeholder="Personal Access Token (PAT)">
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+          <button id="btn-load-gh" class="btn-glowing"><i class="ph-bold ph-cloud-arrow-down"></i> Tải cấu hình nguồn</button>
+          <span id="gh-status" style="font-size: 14px; font-weight: 500;"></span>
+        </div>
+      </div>
+
       <!-- Add / Edit Form -->
       <div id="add-form-panel" class="premium-card">
         <div class="panel-header">
