@@ -421,71 +421,87 @@ def clean_content_text(html_content):
     return text.strip()
 
 
-def summarize_with_gemini(title, content, api_key):
-    """Sử dụng Gemini API để tóm tắt bài báo và lấy Highlights bằng Tiếng Việt."""
-    if not api_key or not content or len(content.strip()) < 100:
-        return None, None
+def batch_summarize_with_gemini(items, api_key):
+    """Sử dụng Gemini API để tóm tắt BATCH nhiều bài báo cùng lúc."""
+    if not api_key or not items:
+        return
 
+    # Lọc bài viết hợp lệ cần tóm tắt
+    valid_items = [i for i in items if not i.get("title_only")]
+    if not valid_items:
+        return
+
+    batch_size = 10
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    
-    # Giới hạn 4000 ký tự (khoảng 800-1000 tokens) để tiết kiệm token và tăng tốc API
-    clean_text = clean_content_text(content)[:4000]
-    prompt = f"""Tóm tắt bài báo công nghệ sau sang tiếng Việt cực kỳ súc tích.
-Tiêu đề: {title}
-Nội dung: {clean_text}
-
-Trả về ĐÚNG định dạng JSON sau (không dùng markdown block, chỉ JSON thuần):
-{{
-  "summary": "Tóm tắt cốt lõi 1-2 câu. Nêu thẳng điểm đột phá/sự kiện chính.",
-  "highlights": [
-    "Ý chính 1 (ví dụ: thông số, tính năng).",
-    "Ý chính 2 (ví dụ: tác động thị trường).",
-    "Ý chính 3 (ví dụ: thời gian/giá/kết luận)."
-  ]
-}}
-Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén.
-- Nếu nội dung gốc bị thiếu, hãy dùng logic để chắt lọc thông tin tốt nhất có thể từ tiêu đề.
-"""
-    data = {
-        "contents": [{
-            "parts": [{"text": prompt}]
-        }],
-        "generationConfig": {
-            "responseMimeType": "application/json"
-        }
-    }
     import urllib.request
     import urllib.error
-    
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(data).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST"
-    )
-    
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=20) as response:
-                res_data = json.loads(response.read().decode("utf-8"))
-                text_response = res_data['candidates'][0]['content']['parts'][0]['text']
-                parsed = json.loads(text_response.strip())
-                return parsed.get("summary"), parsed.get("highlights")
-        except urllib.error.HTTPError as e:
-            if e.code == 429:
-                wait_time = (attempt + 1) * 8
-                print(f"  [Gemini Lỗi 429] Quá tải. Chờ {wait_time}s rồi thử lại ({attempt+1}/3)...")
-                time.sleep(wait_time)
-            else:
-                print(f"  [Gemini Lỗi] '{title[:40]}': {e}")
-                return None, None
-        except Exception as e:
-            print(f"  [Gemini Lỗi] '{title[:40]}': {e}")
-            return None, None
-            
-    print(f"  [Gemini Thất bại] '{title[:40]}' sau 3 lần thử.")
-    return None, None
+    import json
+    import time
 
+    for i in range(0, len(valid_items), batch_size):
+        batch = valid_items[i:i+batch_size]
+        
+        prompt = "Tóm tắt các bài báo công nghệ sau sang tiếng Việt cực kỳ súc tích.\n\n"
+        for idx, item in enumerate(batch):
+             text_content = item.get("content") or item.get("summary") or ""
+             clean_text = clean_content_text(text_content)[:2000]
+             prompt += f"--- Bài {idx} ---\nTiêu đề: {item['title']}\nNội dung: {clean_text}\n\n"
+             
+        prompt += """Trả về ĐÚNG định dạng JSON array sau (không dùng markdown block, chỉ JSON thuần). Mảng JSON phải chứa danh sách tóm tắt tương ứng theo đúng thứ tự bài báo.
+[
+  {
+    "summary": "Tóm tắt cốt lõi 1-2 câu. Nêu thẳng điểm đột phá/sự kiện chính.",
+    "highlights": [
+      "Ý chính 1", "Ý chính 2", "Ý chính 3"
+    ]
+  }
+]
+Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén. Nếu thiếu nội dung, dùng logic suy ra từ tiêu đề.
+"""
+        data = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json"}
+        }
+        
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(data).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+        
+        success = False
+        for attempt in range(3):
+            try:
+                print(f"  [Gemini AI] Đang tóm tắt lô {i//batch_size + 1}/{(len(valid_items)-1)//batch_size + 1} ({len(batch)} bài)...")
+                with urllib.request.urlopen(req, timeout=60) as response:
+                    res_data = json.loads(response.read().decode("utf-8"))
+                    text_response = res_data['candidates'][0]['content']['parts'][0]['text']
+                    parsed = json.loads(text_response.strip())
+                    
+                    if isinstance(parsed, list):
+                        # Ensure we don't index out of bounds if Gemini returns fewer items
+                        for j, result in enumerate(parsed):
+                            if j < len(batch):
+                                batch[j]["summary"] = result.get("summary", batch[j].get("summary", ""))
+                                batch[j]["highlights"] = json.dumps(result.get("highlights", []), ensure_ascii=False)
+                                batch[j]["has_ai_summary"] = 1
+                        success = True
+                        break
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    wait_time = (attempt + 1) * 8
+                    print(f"  [Gemini Lỗi 429] Quá tải lô {i//batch_size + 1}. Chờ {wait_time}s rồi thử lại ({attempt+1}/3)...")
+                    time.sleep(wait_time)
+                else:
+                    print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: HTTP {e.code}")
+                    break
+            except Exception as e:
+                print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: {e}")
+                break
+                
+        if not success:
+            print(f"  [Gemini Thất bại] Lô {i//batch_size + 1} sau 3 lần thử.")
 
 def summarize_without_ai(title, content, rss_summary):
     """Tự động tóm tắt tin tức bằng Heuristics (extractive summarization) không cần AI."""
@@ -580,12 +596,7 @@ def scrape_and_process_item(item):
 
     if item.get("title_only") or item.get("source_type") == "youtube": # Handle title_only or youtube
         if item.get("source_type") == "youtube":
-            if GEMINI_API_KEY and item["summary"]:
-                ai_sum, ai_hi = summarize_with_gemini(item["title"], item["summary"], GEMINI_API_KEY)
-                if ai_sum:
-                    item["summary"] = ai_sum
-                    item["highlights"] = json.dumps(ai_hi, ensure_ascii=False)
-                    item["has_ai_summary"] = 1
+            pass
         else:
             item["summary"] = item.get("summary", "")
             item["highlights"] = json.dumps([], ensure_ascii=False)
@@ -705,27 +716,8 @@ def scrape_and_process_item(item):
     except Exception as e:
         print(f"  [Scrape lỗi] {item['title'][:40]}: {e}")
 
-    # Xử lý sinh tóm tắt & highlights
-    if item["content"]:
-        if GEMINI_API_KEY:
-            print(f"  [Gemini AI] Đang tóm tắt: {item['title'][:40]}...")
-            ai_sum, ai_hi = summarize_with_gemini(item["title"], item["content"], GEMINI_API_KEY)
-            if ai_sum:
-                item["summary"] = ai_sum
-                item["highlights"] = json.dumps(ai_hi, ensure_ascii=False)
-                item["has_ai_summary"] = 1
-            else:
-                # Fallback heuristics
-                sum_text, hi_list = summarize_without_ai(item["title"], item["content"], item["summary"])
-                item["summary"] = sum_text
-                item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
-        else:
-            # Dùng Heuristics không AI
-            sum_text, hi_list = summarize_without_ai(item["title"], item["content"], item["summary"])
-            item["summary"] = sum_text
-            item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
-    else:
-        # Không cào được content, dọn dẹp RSS summary tránh lửng lơ
+    # Xử lý dọn dẹp tạm thời (Tóm tắt AI sẽ chạy sau theo batch)
+    if not item["content"]:
         sum_text, _ = summarize_without_ai(item["title"], None, item["summary"])
         item["summary"] = sum_text
         item["highlights"] = json.dumps([], ensure_ascii=False)
@@ -1059,7 +1051,7 @@ def prune_old_articles(conn, keep_days=90):
         valid_source_names = [s.get('name') for s in sources]
         if valid_source_names:
             placeholders = ','.join(['?'] * len(valid_source_names))
-            cur = conn.execute(f"DELETE FROM articles WHERE source_name NOT IN ({placeholders})", valid_source_names)
+            cur = conn.execute(f"DELETE FROM articles WHERE source NOT IN ({placeholders})", valid_source_names)
     except Exception as e:
         print(f"Lỗi khi xóa bài từ nguồn đã xóa: {e}")
         
@@ -1127,24 +1119,36 @@ def main():
                 "video_id": r[10], "thumbnail": r[11], "highlights": None, "has_ai_summary": 0, "type": r[12]
             })
 
-        # Chạy cào và tóm tắt song song bằng ThreadPool
+        # Chạy cào dữ liệu song song (KHÔNG tóm tắt AI ở bước này)
         with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_SCRAPE_WORKERS) as executor:
             futures = [executor.submit(scrape_and_process_item, item) for item in targets]
+            scraped_items = []
             for i, future in enumerate(concurrent.futures.as_completed(futures), 1):
-                result = future.result()
-                
-                # Cập nhật kết quả đầy đủ vào DB
-                conn.execute("""
-                    UPDATE articles 
-                    SET content = ?, original_content = ?, summary = ?, highlights = ?, has_ai_summary = ?
-                    WHERE id = ?
-                """, (
-                    result.get("content"), result.get("original_content"), result.get("summary"),
-                    result.get("highlights"), result.get("has_ai_summary"), result.get("id")
-                ))
-                
-                if i % 5 == 0 or i == len(targets):
-                    print(f"  đã scrape & tóm tắt {i}/{len(targets)}")
+                scraped_items.append(future.result())
+                if i % 10 == 0 or i == len(targets):
+                    print(f"  đã scrape dữ liệu {i}/{len(targets)}")
+
+        # Chạy tóm tắt AI theo batch để tránh bị Rate Limit 429
+        if GEMINI_API_KEY:
+            batch_summarize_with_gemini(scraped_items, GEMINI_API_KEY)
+            
+        # Fallback Heuristics cho các bài chưa có AI summary
+        for item in scraped_items:
+            if not item.get("has_ai_summary"):
+                sum_text, hi_list = summarize_without_ai(item["title"], item.get("content"), item.get("summary"))
+                item["summary"] = sum_text
+                item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+
+        # Cập nhật kết quả vào DB
+        for result in scraped_items:
+            conn.execute("""
+                UPDATE articles 
+                SET content = ?, original_content = ?, summary = ?, highlights = ?, has_ai_summary = ?
+                WHERE id = ?
+            """, (
+                result.get("content"), result.get("original_content"), result.get("summary"),
+                result.get("highlights"), result.get("has_ai_summary"), result.get("id")
+            ))
         conn.commit()
 
     # Bước 3: Xuất dữ liệu bản tin hoàn chỉnh ra JSON (chỉ bao gồm các nguồn đang hoạt động)
