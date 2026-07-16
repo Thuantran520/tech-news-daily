@@ -147,9 +147,12 @@
   /* Layout Grid */
   .sources-grid {
     display: grid;
-    grid-template-columns: 460px 1fr;
+    grid-template-columns: 460px minmax(0, 1fr);
     gap: 32px;
     align-items: start;
+  }
+  .sources-grid > * {
+    min-width: 0;
   }
   
   /* Panels */
@@ -394,7 +397,7 @@
     <a href="index.html" class="logo" style="text-decoration: none; cursor: pointer;">
       <span class="logo-icon"><i class="ph-fill ph-gear"></i></span>
       Cấu Hình Nguồn
-    </div>
+    </a>
   </nav>
 
   <div class="page-container">

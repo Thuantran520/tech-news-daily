@@ -220,7 +220,7 @@ function renderSources() {
   
   sourcesList.innerHTML = sourcesData.map((s, idx) => `
     <div style="background: var(--bg-dark); border: 1px solid var(--border-strong); padding: 16px; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
-      <div>
+      <div style="min-width: 0; flex: 1; margin-right: 12px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px">
           <span class="tag ${s.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${s.region === 'vn' ? 'VN' : 'INTL'}</span>
           <span class="tag" style="background:${s.color || 'rgba(255,255,255,0.1)'};color:#fff">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
@@ -228,8 +228,8 @@ function renderSources() {
           ${s.title_only ? '<span class="tag" style="background:rgba(59,130,246,0.2);color:#60a5fa">🔗 DIRECT</span>' : ''}
           <h4 style="margin:0; font-size:15px">${s.name}</h4>
         </div>
-        <a href="${s.url}" target="_blank" style="font-size:13px; color:var(--text-muted)">${s.url}</a>
-        ${s.url_hot ? `<div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">Link Hot: ${s.url_hot}</div>` : ''}
+        <a href="${s.url}" target="_blank" style="font-size:13px; color:var(--text-muted); display: block; overflow-wrap: anywhere; word-break: break-all;">${s.url}</a>
+        ${s.url_hot ? `<div style="font-size:11px; color:var(--text-secondary); margin-top:4px; overflow-wrap: anywhere; word-break: break-all;">Link Hot: ${s.url_hot}</div>` : ''}
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-outline" style="padding: 6px 12px; font-size:12px" onclick="editSource(${idx})">Sửa</button>
