@@ -83,7 +83,9 @@
     "region": "vn",
     "type": "auto",
     "url_hot_is_hot": false,
-    "url_hot": ""
+    "url_hot": "",
+    "title_only": true,
+    "color": "#edbc07"
   },
   {
     "name": "Reddit Cybersecurity",
