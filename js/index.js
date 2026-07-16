@@ -256,9 +256,27 @@ function renderFeed(searchQuery = '', append = false) {
   const itemsToShow = filtered.slice(0, currentPage * ITEMS_PER_PAGE);
   const colCount = window.innerWidth > 768 ? 3 : (window.innerWidth > 600 ? 2 : 1);
   const cols = Array.from({length: colCount}, () => []);
+  const colHeights = Array(colCount).fill(0);
   
   itemsToShow.forEach((item, idx) => {
-    cols[idx % colCount].push(item);
+    // Ước tính chiều cao card để cân bằng các cột
+    let h = 150; // Base height (padding, meta, footer)
+    if (item.thumbnail) h += 180; // Hình ảnh (fixed height)
+    h += item.title.length > 60 ? 80 : (item.title.length > 30 ? 50 : 25);
+    if (!item.title_only && item.summary) {
+      h += item.summary.length > 100 ? 70 : (item.summary.length > 50 ? 45 : 25);
+    }
+    
+    // Tìm cột thấp nhất
+    let minIdx = 0;
+    for (let i = 1; i < colCount; i++) {
+      if (colHeights[i] < colHeights[minIdx]) {
+        minIdx = i;
+      }
+    }
+    
+    cols[minIdx].push(item);
+    colHeights[minIdx] += h;
   });
   
   let html = cols.map(colItems => {
