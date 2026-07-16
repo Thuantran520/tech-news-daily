@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
 let currentSourceFilter = null;
 let savedArticles = JSON.parse(localStorage.getItem('saved_news') || '[]');
 let currentPage = 1;
-const ITEMS_PER_PAGE = 50;
+const ITEMS_PER_PAGE = 12;
 
 const feedContainer = document.getElementById('feed-content');
 const trendingContainer = document.getElementById('trending-list');
@@ -174,7 +174,7 @@ function toggleSave(id, e) {
         // Show empty state if no saved articles left
         if (feedContainer.querySelectorAll('.news-card').length === 0) {
           feedContainer.innerHTML = `
-            <div style="column-span: all; text-align:center; padding: 60px 20px; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <div style="width: 100%; text-align:center; padding: 60px 20px; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; justify-content:center;">
               <p style="font-size: 16px; margin-bottom: 16px;">Không tìm thấy bài viết nào phù hợp.</p>
               <i class="ph-duotone ph-ghost" style="font-size: 64px; opacity: 0.5;"></i>
             </div>
@@ -246,7 +246,7 @@ function renderFeed(searchQuery = '', append = false) {
 
   if (filtered.length === 0) {
     feedContainer.innerHTML = `
-      <div style="column-span: all; text-align:center; padding: 60px 20px; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <div style="width: 100%; text-align:center; padding: 60px 20px; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; justify-content:center;">
         <p style="font-size: 16px; margin-bottom: 16px;">Không tìm thấy bài viết nào phù hợp.</p>
         <i class="ph-duotone ph-ghost" style="font-size: 64px; opacity: 0.5;"></i>
       </div>
@@ -465,6 +465,32 @@ window.setMobileFilter = function(filterName) {
   currentSourceFilter = null; 
   renderFeed(document.getElementById('search-box') ? document.getElementById('search-box').value : '');
   window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+window.switchTab = function(tab) {
+  const hotCol = document.getElementById('sidebar-hot');
+  
+  // Update Nav visual active state
+  ['home', 'hot', 'saved'].forEach(t => {
+     const nav = document.getElementById('nav-' + t);
+     if (nav) nav.classList.toggle('active', t === tab);
+  });
+
+  if (tab === 'hot') {
+    // Show only hot column on mobile
+    if (window.innerWidth <= 1024) {
+      document.body.classList.add('mobile-hot-view-active');
+    } else {
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  } else {
+    document.body.classList.remove('mobile-hot-view-active');
+    if (tab === 'saved') {
+      window.setMobileFilter('saved');
+    } else {
+      window.setMobileFilter('all');
+    }
+  }
 }
 
 // Event Listeners

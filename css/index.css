@@ -650,3 +650,21 @@ input[type="radio"]:checked + .region-btn {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 
+
+/* MOBILE HOT VIEW (SPA) */
+@media (max-width: 1023px) {
+  body.mobile-hot-view-active .main-column { display: none !important; }
+  body.mobile-hot-view-active #sidebar-left { display: none !important; }
+  body.mobile-hot-view-active #sidebar-hot { 
+      display: block !important; 
+      position: static !important; 
+      width: 100% !important; 
+      height: auto !important;
+      transform: none !important;
+      z-index: 1 !important;
+      box-shadow: none !important;
+      max-width: 100% !important;
+  }
+  body.mobile-hot-view-active .mobile-close-btn { display: none !important; }
+  body.mobile-hot-view-active .app-container { padding: 16px; display: block !important; }
+}
