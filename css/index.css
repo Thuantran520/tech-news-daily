@@ -49,7 +49,7 @@
     display: none; /* Hide by default on tablet */
   }
   /* Sidebars as Bottom Sheet on Mobile/Tablet */
-  .sidebar-column, .featured-column {
+  .featured-column {
     position: fixed;
     bottom: -100%;
     left: 0;
