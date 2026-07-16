@@ -1,4 +1,4 @@
-const CACHE_NAME = 'technewsdaily-v25';
+const CACHE_NAME = 'technewsdaily-v26';
 const urlsToCache = [
   './',
   './index.html',

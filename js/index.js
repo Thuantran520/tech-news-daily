@@ -55,6 +55,19 @@ async function loadNews() {
     trendingItems = data.trending || [];
     trendingItems.sort((a, b) => b.published_ts - a.published_ts);
     
+    // Custom sort: Newest -> Hot -> Oldest
+    const hotIds = new Set();
+    trendingItems.forEach(topic => {
+      if (topic.is_hot && topic.articles) {
+        topic.articles.forEach(art => hotIds.add(art.id));
+      }
+    });
+    const newNews = allItems.slice(0, 12); // Giữ 12 tin mới nhất ở đầu
+    const remaining = allItems.slice(12);
+    const hotNews = remaining.filter(item => hotIds.has(item.id));
+    const oldNews = remaining.filter(item => !hotIds.has(item.id));
+    allItems = [...newNews, ...hotNews, ...oldNews];
+    
     document.getElementById('stat-total').textContent = data.total || 0;
     
     // Extract unique sources and classify
