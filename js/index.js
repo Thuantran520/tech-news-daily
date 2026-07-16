@@ -579,3 +579,20 @@ window.addEventListener('resize', () => {
     }
   }, 150);
 });
+
+
+// Global Bottom Nav Scroll Logic
+let lastScrollY = window.scrollY;
+window.addEventListener('scroll', () => {
+  const currentScrollY = window.scrollY;
+  const bottomNav = document.querySelector('.bottom-nav');
+  if (bottomNav) {
+    if (currentScrollY > lastScrollY && currentScrollY > 60) {
+      bottomNav.classList.add('nav-hidden');
+    } else {
+      bottomNav.classList.remove('nav-hidden');
+    }
+  }
+  lastScrollY = currentScrollY;
+}, { passive: true });
+
