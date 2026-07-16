@@ -254,68 +254,75 @@ function renderFeed(searchQuery = '', append = false) {
     return;
   }
   const itemsToShow = filtered.slice(0, currentPage * ITEMS_PER_PAGE);
+  const colCount = window.innerWidth > 768 ? 3 : (window.innerWidth > 600 ? 2 : 1);
+  const cols = Array.from({length: colCount}, () => []);
   
-  let html = itemsToShow.map((item, idx) => {
-    const isSaved = savedArticles.includes(item.id);
-    let domain = '';
-    try { domain = new URL(item.link).hostname; } catch(e){}
-    
-    let sourceTypeLabel = 'BÁO';
-    let typeClass = '';
-    if (item.type === 'youtube' || domain.includes('youtube.com') || domain.includes('youtu.be')) { sourceTypeLabel = 'VIDEO'; typeClass = 'tag-yt'; }
-    else if (['facebook.com','twitter.com','x.com','reddit.com','t.me','tiktok.com'].some(d => domain.includes(d))) { sourceTypeLabel = 'MXH'; typeClass = 'tag-intl'; }
-    else if (item.type === 'html' || item.type === 'auto') { sourceTypeLabel = 'WEB'; typeClass = 'tag-intl'; }
-    
-    const favicon = domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : '';
-    
-    const morphClass = idx % 2 === 0 ? 'morph-up' : 'morph-right';
-    const delay = (idx % 10) * 0.05;
-    
-    const isDirectLink = item.title_only || sourceTypeLabel === 'MXH';
-    const cardHref = isDirectLink ? item.link : `article.html?id=${encodeURIComponent(item.id)}`;
-    const cardTarget = isDirectLink ? 'target="_blank" rel="noopener"' : '';
-    
-    let cardStyle = `animation-delay: ${delay}s;`;
-    if (item.color) {
-      cardStyle += ` border: 1px solid color-mix(in srgb, ${item.color} 50%, transparent); box-shadow: 0 4px 12px color-mix(in srgb, ${item.color} 10%, transparent);`;
-    }
-
-    return `
-    <a href="${cardHref}" ${cardTarget} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
-      ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
-      <div class="card-content">
-        <div class="card-meta">
-          <div class="card-source">
-            ${favicon ? `<img src="${favicon}" alt="logo" onerror="this.style.display='none'">` : ''}
-            <span>${item.source}</span>
+  itemsToShow.forEach((item, idx) => {
+    cols[idx % colCount].push(item);
+  });
+  
+  let html = cols.map(colItems => {
+    return `<div style="display: flex; flex-direction: column; min-width: 0;">` + colItems.map((item, idx) => {
+      const isSaved = savedArticles.includes(item.id);
+      let domain = '';
+      try { domain = new URL(item.link).hostname; } catch(e){}
+      
+      let sourceTypeLabel = 'BÁO';
+      let typeClass = '';
+      if (item.type === 'youtube' || domain.includes('youtube.com') || domain.includes('youtu.be')) { sourceTypeLabel = 'VIDEO'; typeClass = 'tag-yt'; }
+      else if (['facebook.com','twitter.com','x.com','reddit.com','t.me','tiktok.com'].some(d => domain.includes(d))) { sourceTypeLabel = 'MXH'; typeClass = 'tag-intl'; }
+      else if (item.type === 'html' || item.type === 'auto') { sourceTypeLabel = 'WEB'; typeClass = 'tag-intl'; }
+      
+      const favicon = domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : '';
+      
+      // Calculate delay based on original index to keep animation sequential
+      const originalIdx = itemsToShow.indexOf(item);
+      const morphClass = originalIdx % 2 === 0 ? 'morph-up' : 'morph-right';
+      const delay = (originalIdx % 10) * 0.05;
+      
+      const isDirectLink = item.title_only || sourceTypeLabel === 'MXH';
+      const cardHref = isDirectLink ? item.link : `article.html?id=${encodeURIComponent(item.id)}`;
+      const cardTarget = isDirectLink ? 'target="_blank" rel="noopener"' : '';
+      
+      let cardStyle = `animation-delay: ${delay}s;`;
+      if (item.color) {
+        cardStyle += ` border: 1px solid color-mix(in srgb, ${item.color} 50%, transparent); box-shadow: 0 4px 12px color-mix(in srgb, ${item.color} 10%, transparent);`;
+      }
+  
+      return `
+      <a href="${cardHref}" ${cardTarget} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
+        ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
+        <div class="card-content">
+          <div class="card-meta">
+            <div class="card-source">
+              ${favicon ? `<img src="${favicon}" alt="logo" onerror="this.style.display='none'">` : ''}
+              <span>${item.source}</span>
+            </div>
+            <span>${timeAgo(item.published_ts * 1000)}</span>
           </div>
-          <span>${timeAgo(item.published_ts * 1000)}</span>
-        </div>
-        <h3 class="card-title">${item.title}</h3>
-        ${(!item.title_only && item.summary) ? `
-        <div class="card-summary">
-          ${item.summary}
-        </div>
-        ` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '<div class="card-summary">Không có nội dung tóm tắt.</div>')}
-        <div class="card-footer">
-          <div style="display:flex; gap:6px;">
-            <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
-            <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px color-mix(in srgb, ${item.color} 40%, transparent);` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
-            ${item.has_ai_summary ? `<span class="ai-badge">✨ AI</span>` : ''}
+          <h3 class="card-title">${item.title}</h3>
+          ${(!item.title_only && item.summary) ? `
+          <div class="card-summary">
+            ${item.summary}
           </div>
-          <button onclick="toggleSave('${item.id}', event)" style="background:none; border:none; color:${isSaved ? 'var(--accent-primary)' : 'var(--text-muted)'}; cursor:pointer;" title="Lưu tin">
-            ${isSaved ? ICON_SAVE_FILLED : ICON_SAVE_OUTLINE}
-          </button>
+          ` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
+          <div class="card-footer">
+            <div style="display:flex; gap:6px;">
+              <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
+              <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px color-mix(in srgb, ${item.color} 40%, transparent);` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
+              ${item.has_ai_summary ? `<span class="ai-badge">✨ AI</span>` : ''}
+            </div>
+            <button onclick="toggleSave('${item.id}', event)" style="background:none; border:none; color:${isSaved ? 'var(--accent-primary)' : 'var(--text-muted)'}; cursor:pointer;" title="Lưu tin">
+              ${isSaved ? ICON_SAVE_FILLED : ICON_SAVE_OUTLINE}
+            </button>
+          </div>
         </div>
-      </div>
-    </a>
-  `}).join('');
+      </a>
+    `}).join('') + `</div>`;
+  }).join('');
 
-  if (append) {
-    feedContainer.innerHTML += html;
-  } else {
-    feedContainer.innerHTML = html;
-  }
+  // Always fully re-render to support Masonry column wrappers cleanly
+  feedContainer.innerHTML = html;
   
   const loadMoreContainer = document.getElementById('load-more-container');
   if (currentPage * ITEMS_PER_PAGE < filtered.length) {
