@@ -11,6 +11,14 @@
   min-height: 100vh;
 }
 
+/* Default Hidden on Desktop */
+.bottom-nav {
+  display: none;
+}
+.mobile-close-btn {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   .app-container {
     grid-template-columns: 240px minmax(0, 1fr);
@@ -302,14 +310,7 @@
   align-items: center;
 }
 
-/* Bottom Nav Default Hidden */
-.bottom-nav {
-  display: none;
-}
 
-.mobile-close-btn {
-  display: none;
-}
 
 /* Sidebar Widgets */
 .sidebar-sticky {
