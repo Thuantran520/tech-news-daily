@@ -402,7 +402,9 @@ def fetch_source(source):
             "thumbnail": thumbnail,
             "highlights": None,
             "has_ai_summary": 0,
-            "type": source_type
+            "type": source_type,
+            "title_only": source.get("title_only", False),
+            "color": source.get("color", "")
         })
     return items
 
@@ -574,14 +576,17 @@ def scrape_and_process_item(item):
         item["highlights"] = json.dumps([], ensure_ascii=False)
         return item
 
-    if item["type"] == "youtube":
-        # YouTube không cần scrape web, nếu có AI thì dùng AI tóm tắt mô tả video
-        if GEMINI_API_KEY and item["summary"]:
-            ai_sum, ai_hi = summarize_with_gemini(item["title"], item["summary"], GEMINI_API_KEY)
-            if ai_sum:
-                item["summary"] = ai_sum
-                item["highlights"] = json.dumps(ai_hi, ensure_ascii=False)
-                item["has_ai_summary"] = 1
+    if item.get("title_only") or item.get("source_type") == "youtube": # Handle title_only or youtube
+        if item.get("source_type") == "youtube":
+            if GEMINI_API_KEY and item["summary"]:
+                ai_sum, ai_hi = summarize_with_gemini(item["title"], item["summary"], GEMINI_API_KEY)
+                if ai_sum:
+                    item["summary"] = ai_sum
+                    item["highlights"] = json.dumps(ai_hi, ensure_ascii=False)
+                    item["has_ai_summary"] = 1
+        else:
+            item["summary"] = item.get("summary", "")
+            item["highlights"] = json.dumps([], ensure_ascii=False)
         return item
 
     try:
@@ -906,9 +911,12 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
     return trending_topics
 
 
-def export_recent_to_json(conn, active_source_names=None, api_key=None):
+def export_recent_to_json(conn, active_sources=None, api_key=None):
     """Xuất bài viết trong 3 ngày gần nhất ra JSON kèm theo thông tin Tin Nóng phân cụm."""
     cutoff_ts = (datetime.now(timezone.utc) - timedelta(days=EXPORT_WINDOW_DAYS)).timestamp()
+    
+    source_map = {s["name"]: s for s in (active_sources or [])}
+    active_source_names = list(source_map.keys())
 
     if active_source_names:
         placeholders = ",".join("?" for _ in active_source_names)
@@ -949,6 +957,10 @@ def export_recent_to_json(conn, active_source_names=None, api_key=None):
             except Exception:
                 pass
 
+        src_info = source_map.get(source, {})
+        title_only = src_info.get("title_only", False)
+        color = src_info.get("color", "")
+
         articles.append({
             "id": id_,
             "title": title,
@@ -967,7 +979,9 @@ def export_recent_to_json(conn, active_source_names=None, api_key=None):
             "thumbnail": thumbnail,
             "highlights": highlights,
             "has_ai_summary": bool(has_ai_summary),
-            "type": source_type or "rss"
+            "type": source_type or "rss",
+            "title_only": title_only,
+            "color": color
         })
 
     # Thực hiện Topic Clustering
@@ -1095,7 +1109,7 @@ def main():
         conn.commit()
 
     # Bước 3: Xuất dữ liệu bản tin hoàn chỉnh ra JSON (chỉ bao gồm các nguồn đang hoạt động)
-    total, scraped, estimated, topics = export_recent_to_json(conn, active_source_names, GEMINI_API_KEY)
+    total, scraped, estimated, topics = export_recent_to_json(conn, sources, GEMINI_API_KEY)
 
     # Dọn dẹp dữ liệu quá cũ để tối ưu DB
     pruned = prune_old_articles(conn, keep_days=90)

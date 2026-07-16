@@ -64,6 +64,22 @@ function renderForms(count = 1) {
             <input type="text" class="input inp-url-hot" placeholder="VD: https://vnexpress.net/tin-nong.rss">
           </div>
         </div>
+        
+        <!-- Tính năng MXH / Mở trực tiếp -->
+        <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+          <div style="flex: 1; padding: 12px; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59,130,246,0.2); border-radius: 8px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text-primary); cursor:pointer;">
+              <input type="checkbox" class="inp-title-only"> Chỉ hiển thị tựa đề (Mở trực tiếp web/MXH) 🔗
+            </label>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Dành cho Google News, PUBG, Facebook, v.v. Bấm vào sẽ mở tab mới thay vì vào trang đọc.</div>
+          </div>
+          
+          <!-- Chọn màu thẻ -->
+          <div style="padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-strong); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <label style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Màu thẻ</label>
+            <input type="color" class="inp-color" value="#3b82f6" style="width: 32px; height: 32px; border: none; border-radius: 4px; cursor: pointer; padding: 0; background: transparent;">
+          </div>
+        </div>
 
       </div>
     `;
@@ -207,8 +223,9 @@ function renderSources() {
       <div>
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px">
           <span class="tag ${s.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${s.region === 'vn' ? 'VN' : 'INTL'}</span>
-          <span class="tag" style="background:rgba(255,255,255,0.1);color:#fff">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
+          <span class="tag" style="background:${s.color || 'rgba(255,255,255,0.1)'};color:#fff">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
           ${s.url_hot_is_hot ? '<span class="tag tag-hot">🔥 NÓNG</span>' : ''}
+          ${s.title_only ? '<span class="tag" style="background:rgba(59,130,246,0.2);color:#60a5fa">🔗 DIRECT</span>' : ''}
           <h4 style="margin:0; font-size:15px">${s.name}</h4>
         </div>
         <a href="${s.url}" target="_blank" style="font-size:13px; color:var(--text-muted)">${s.url}</a>
@@ -243,6 +260,8 @@ window.editSource = function(idx) {
   
   form.querySelector('.inp-is-hot').checked = !!s.url_hot_is_hot;
   form.querySelector('.inp-url-hot').value = s.url_hot || '';
+  form.querySelector('.inp-title-only').checked = !!s.title_only;
+  form.querySelector('.inp-color').value = s.color || '#3b82f6';
   
   formTitle.textContent = "Sửa nguồn: " + s.name;
   btnCancel.style.display = 'block';
@@ -279,6 +298,8 @@ btnSave.addEventListener('click', () => {
     const region = form.querySelector('input.inp-region:checked').value;
     const isHot = form.querySelector('.inp-is-hot').checked;
     const urlHot = form.querySelector('.inp-url-hot').value.trim();
+    const titleOnly = form.querySelector('.inp-title-only').checked;
+    const color = form.querySelector('.inp-color').value;
     
     if(!name || !url) return;
     hasValid = true;
@@ -293,7 +314,9 @@ btnSave.addEventListener('click', () => {
       region, 
       type,
       url_hot_is_hot: isHot,
-      url_hot: urlHot
+      url_hot: urlHot,
+      title_only: titleOnly,
+      color: color
     };
     
     if (editingIndex >= 0) {

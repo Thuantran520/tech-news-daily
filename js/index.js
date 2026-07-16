@@ -270,9 +270,18 @@ function renderFeed(searchQuery = '', append = false) {
     
     const morphClass = idx % 2 === 0 ? 'morph-up' : 'morph-right';
     const delay = (idx % 10) * 0.05;
+    
+    const isDirectLink = item.title_only || sourceTypeLabel === 'MXH' || sourceTypeLabel === 'VIDEO';
+    const cardHref = isDirectLink ? item.link : `article.html?id=${encodeURIComponent(item.id)}`;
+    const cardTarget = isDirectLink ? 'target="_blank" rel="noopener"' : '';
+    
+    let cardStyle = `animation-delay: ${delay}s;`;
+    if (item.color) {
+      cardStyle += ` border-color: color-mix(in srgb, ${item.color} 40%, transparent); background: linear-gradient(180deg, color-mix(in srgb, ${item.color} 15%, transparent) 0%, var(--bg-card) 60%); box-shadow: 0 4px 20px color-mix(in srgb, ${item.color} 10%, transparent);`;
+    }
 
     return `
-    <a href="article.html?id=${encodeURIComponent(item.id)}" class="news-card sway-hover ${morphClass}" style="animation-delay: ${delay}s">
+    <a href="${cardHref}" ${cardTarget} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
       ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
       <div class="card-content">
         <div class="card-meta">
@@ -282,14 +291,16 @@ function renderFeed(searchQuery = '', append = false) {
           </div>
           <span>${timeAgo(item.published_ts * 1000)}</span>
         </div>
-        <h3 class="card-title">${item.title}</h3>
+        <h3 class="card-title" ${item.color ? `style="color: ${item.color}; text-shadow: 0 0 10px color-mix(in srgb, ${item.color} 20%, transparent);"` : ''}>${item.title}</h3>
+        ${(!item.title_only && item.summary) ? `
         <div class="card-summary">
-          ${item.summary || 'Không có nội dung tóm tắt.'}
+          ${item.summary}
         </div>
+        ` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '<div class="card-summary">Không có nội dung tóm tắt.</div>')}
         <div class="card-footer">
           <div style="display:flex; gap:6px;">
             <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
-            <span class="tag ${typeClass}" style="background:var(--bg-elevated); color:var(--text-muted);">${sourceTypeLabel}</span>
+            <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px color-mix(in srgb, ${item.color} 40%, transparent);` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
             ${item.has_ai_summary ? `<span class="ai-badge">✨ AI</span>` : ''}
           </div>
           <button onclick="toggleSave('${item.id}', event)" style="background:none; border:none; color:${isSaved ? 'var(--accent-primary)' : 'var(--text-muted)'}; cursor:pointer;" title="Lưu tin">
