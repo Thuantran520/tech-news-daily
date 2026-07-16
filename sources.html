@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/index.css">
 <style>
   .gh-sync-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-  .sources-grid { display: grid; grid-template-columns: 1fr 400px; gap: 24px; }
+  .sources-grid { display: grid; grid-template-columns: 500px 1fr; gap: 24px; }
   @media (max-width: 900px) {
     .gh-sync-inputs { grid-template-columns: 1fr; }
     .sources-grid { grid-template-columns: 1fr; }
@@ -50,22 +50,8 @@
 
     <div class="sources-grid">
       
-      <!-- List Sources -->
-      <div class="glass-panel" style="padding: 24px; align-self: start; position: sticky; top: 100px; max-height: calc(100vh - 120px); display: flex; flex-direction: column;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-shrink: 0;">
-          <h3>Danh sách nguồn (<span id="source-count">0</span>)</h3>
-        </div>
-        <style>
-          .hide-scroll::-webkit-scrollbar { display: none; }
-          .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-        </style>
-        <div id="sources-list" class="hide-scroll" style="display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1;">
-          <p style="color:var(--text-muted)">Vui lòng nhập GitHub PAT và nhấn "Tải danh sách" ở trên.</p>
-        </div>
-      </div>
-
       <!-- Add / Edit Form -->
-      <div class="glass-panel" style="padding: 24px; align-self: start; position: sticky; top: 100px; max-height: calc(100vh - 120px); display: flex; flex-direction: column;">
+      <div id="add-form-panel" class="glass-panel" style="padding: 24px; align-self: start; position: sticky; top: 100px; max-height: calc(100vh - 120px); display: flex; flex-direction: column;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; flex-shrink: 0;">
           <h3 id="form-title">Thêm Nguồn Mới</h3>
           <div style="display:flex; align-items:center; gap:8px;">
@@ -85,6 +71,20 @@
         <div style="display: flex; gap: 8px; margin-top: 24px; flex-shrink: 0;">
           <button id="btn-save" class="btn btn-emerald" style="flex:1">Lưu & Đẩy lên GitHub</button>
           <button id="btn-cancel" class="btn btn-outline" style="display:none">Hủy Sửa</button>
+        </div>
+      </div>
+
+      <!-- List Sources -->
+      <div class="glass-panel" style="padding: 24px; align-self: start; position: sticky; top: 100px; max-height: calc(100vh - 120px); display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-shrink: 0;">
+          <h3>Danh sách nguồn (<span id="source-count">0</span>)</h3>
+        </div>
+        <style>
+          .hide-scroll::-webkit-scrollbar { display: none; }
+          .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        </style>
+        <div id="sources-list" class="hide-scroll" style="display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1;">
+          <p style="color:var(--text-muted)">Vui lòng nhập GitHub PAT và nhấn "Tải danh sách" ở trên.</p>
         </div>
       </div>
 

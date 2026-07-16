@@ -266,6 +266,9 @@ window.editSource = function(idx) {
   formTitle.textContent = "Sửa nguồn: " + s.name;
   btnCancel.style.display = 'block';
   btnSave.textContent = "Cập nhật & Đẩy GitHub";
+  
+  // Tự động cuộn lên form thêm nguồn
+  document.getElementById('add-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 window.deleteSource = async function(idx) {

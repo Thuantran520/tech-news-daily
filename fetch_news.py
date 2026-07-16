@@ -453,6 +453,8 @@ Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén
             "responseMimeType": "application/json"
         }
     }
+    import urllib.request
+    import urllib.error
     
     req = urllib.request.Request(
         url,
@@ -461,7 +463,6 @@ Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén
         method="POST"
     )
     
-    import urllib.error
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=20) as response:
@@ -776,6 +777,7 @@ Yêu cầu đầu ra: Chỉ trả về JSON thuần túy, tuyệt đối không 
 ]
 Chỉ xuất các nhóm có từ 2 bài trở lên.
 """
+        import urllib.request
         import urllib.error
         for attempt in range(3):
             try:
