@@ -596,3 +596,14 @@ window.addEventListener('scroll', () => {
   lastScrollY = currentScrollY;
 }, { passive: true });
 
+
+
+// Tactile Feedback Logic for Bottom Nav
+document.querySelectorAll('.bottom-nav-item').forEach(item => {
+  item.addEventListener('touchstart', () => item.classList.add('is-pressed'), {passive: true});
+  const removePress = () => item.classList.remove('is-pressed');
+  item.addEventListener('touchend', removePress);
+  item.addEventListener('touchcancel', removePress);
+  item.addEventListener('mouseleave', removePress);
+});
+

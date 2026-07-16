@@ -193,7 +193,7 @@
     border-radius: 20px;
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s, color 0.2s;
   }
-  .bottom-nav-item:active {
+  .bottom-nav-item.is-pressed {
     transform: scale(0.85);
     background: rgba(255, 255, 255, 0.08);
     box-shadow: 0 0 0 1px rgba(255,255,255,0.1) inset;
