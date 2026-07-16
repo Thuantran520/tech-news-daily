@@ -513,9 +513,24 @@ window.addEventListener('scroll', () => {
 
 
 
-// Tactile Feedback Logic for Bottom Nav
+
+// Tactile Feedback Logic for Bottom Nav (using Pointer Events for 100% reliability)
 document.querySelectorAll('.bottom-nav-item').forEach(item => {
-  item.addEventListener('touchstart', () => item.classList.add('is-pressed'), {passive: true});
+  item.addEventListener('pointerdown', (e) => {
+    item.classList.add('is-pressed');
+    item.setPointerCapture(e.pointerId);
+  }, {passive: true});
+  const removePress = (e) => {
+    item.classList.remove('is-pressed');
+    if (e && e.pointerId) {
+      try { item.releasePointerCapture(e.pointerId); } catch(err) {}
+    }
+  };
+  item.addEventListener('pointerup', removePress);
+  item.addEventListener('pointercancel', removePress);
+  item.addEventListener('pointerleave', removePress);
+});
+
   const removePress = () => item.classList.remove('is-pressed');
   item.addEventListener('touchend', removePress);
   item.addEventListener('touchcancel', removePress);
