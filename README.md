@@ -1,6 +1,47 @@
-# Bản tin công nghệ sáng nay
+# Bản tin công nghệ sáng nay (Tech News Daily)
 
-Trang tĩnh tự động thu thập tin công nghệ (quốc tế + Việt Nam) mỗi sáng, host free trên GitHub Pages.
+Trang tĩnh tự động thu thập tin công nghệ (quốc tế + Việt Nam), các video YouTube mỗi sáng. Sử dụng **Gemini AI** để tóm tắt thông minh, tự động dịch, nhóm tin tức (Clustering). Host free trên GitHub Pages.
+
+## 🌟 Các tính năng nổi bật
+- **Thu thập tự động (RSS & YouTube):** Tự động lấy bài báo từ RSS và phụ đề từ các video YouTube.
+- **Tóm tắt siêu tốc với AI:** Tích hợp Google Gemini AI để đọc toàn bộ nội dung dài và tóm tắt thành 2-3 câu cốt lõi (Highlights).
+- **Tự động dịch thuật (Nâng cao):** 
+  - Các bài báo nước ngoài (International) sẽ được dịch sang Tiếng Việt.
+  - Các video YouTube tiếng nước ngoài sẽ tự động trích xuất phụ đề (kể cả phụ đề do máy tự tạo) và **dịch ngầm sang Tiếng Việt** trực tiếp thông qua Youtube API cực chuẩn xác trước khi tóm tắt!
+- **Nhóm tin thông minh (Clustering):** AI tự động gom các bài báo viết về cùng một chủ đề/sự kiện lại thành 1 cụm.
+- **Giao diện đa nền tảng:** Hỗ trợ xem cực đẹp trên PC và có trang `hot.html` (Tin Hot) được tối ưu mượt mà riêng biệt cho màn hình điện thoại di động (Mobile).
+
+## 🗺️ Sơ đồ cơ chế hoạt động (Architecture)
+
+```mermaid
+graph TD
+    A[Lịch GitHub Actions<br/>Chạy 6:00 AM mỗi ngày] -->|Kích hoạt| B(fetch_news.py)
+    B --> C{Nguồn tin}
+    C -->|Báo chí RSS| D[Dùng trafilatura<br/>để cào nội dung bài viết]
+    C -->|Kênh YouTube| E[Dùng youtube-transcript-api<br/>Lấy phụ đề & Dịch tự động]
+    
+    D --> F{Quốc tế hay VN?}
+    E --> F
+    
+    F -->|Nước ngoài| G[Dịch thuật tự động<br/>sang Tiếng Việt]
+    F -->|Tiếng Việt| H[Giữ nguyên văn bản]
+    
+    G --> I[Gemini AI Batching<br/>Tóm tắt siêu tốc Highlights]
+    H --> I
+    
+    I --> J[Gemini AI Clustering<br/>Phân nhóm Chủ đề]
+    J --> K[(Lưu trữ dài hạn<br/>vào SQLite data/news.db)]
+    K --> L[Xuất 3 ngày gần nhất<br/>ra data/news.json]
+    L --> M[GitHub Actions Push<br/>Cập nhật GitHub Pages]
+```
+
+## 🛡️ Vượt giới hạn AI (Rate Limit) trên GitHub Actions
+Do hệ thống sử dụng API **Gemini AI phiên bản miễn phí** của Google (giới hạn ngặt nghèo 15 lệnh/phút), chúng ta đã xử lý triệt để nguy cơ quá tải (Lỗi 429) khi chạy trên server tốc độ cao của GitHub:
+- **Gom lô thông minh (Batching):** AI gộp 10 bài viết thành 1 lần hỏi (1 request) thay vì hỏi lắt nhắt từng bài.
+- **Điều phối nhịp độ (Pacing):** Sau mỗi lô thành công, script bắt buộc "ngủ" (Sleep) 4 giây trước khi bắn lô tiếp theo.
+- **Tự động phục hồi (Exponential Backoff):** Nếu API của Google từ chối do quá tải (Lỗi HTTP 429), script không chết mà sẽ kiên nhẫn lùi lại và chờ **15 giây -> 30 giây -> 45 giây** rồi gửi lại.
+👉 **Kết luận:** Khi bạn treo tool trên GitHub Actions, tính năng AI hoàn toàn 100% **KHÔNG bị giới hạn** và không bao giờ chết giữa chừng. Nó chỉ đơn giản là chạy thong thả chậm lại một chút để luôn tuân thủ giới hạn của Google!
+
 
 ## Cách setup (làm 1 lần)
 
