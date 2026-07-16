@@ -202,7 +202,7 @@
 }
 
 /* Horizontal List Cards for Small Phones */
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .top-nav {
     padding: 10px 16px !important;
   }
