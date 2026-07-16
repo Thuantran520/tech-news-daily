@@ -93,7 +93,9 @@
     "region": "intl",
     "type": "rss",
     "url_hot_is_hot": false,
-    "url_hot": ""
+    "url_hot": "",
+    "title_only": true,
+    "color": "#ff6600"
   },
   {
     "name": "Spectrum Computing",
