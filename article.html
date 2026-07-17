@@ -23,9 +23,13 @@
     </div>
   </nav>
 
-  <div id="state-loading" class="state-panel">
-    <div class="spinner"></div>
-    <p>Đang tải nội dung tuyệt đỉnh...</p>
+  <div id="state-loading" class="state-panel" style="padding: 120px 20px;">
+    <div class="loader-container" style="margin: 0 auto 24px;">
+      <div class="loader-ring loader-ring-outer"></div>
+      <div class="loader-ring loader-ring-inner"></div>
+      <div class="loader-icon"><i class="ph-fill ph-magic-wand" style="color: var(--accent-primary)"></i></div>
+    </div>
+    <p class="loader-status" style="justify-content: center;"><span class="loader-dot"></span> ĐANG TẢI NỘI DUNG TUYỆT ĐỈNH...</p>
   </div>
 
   <div id="state-error" class="state-panel" style="display:none">
@@ -124,6 +128,7 @@
     </div>
   </nav>
 
+  <script src="js/utils.js"></script>
   <script src="js/article.js"></script>
   <script>
     console.log("%c🛑 HỆ THỐNG BẢO MẬT TECH NEWS DAILY", "color: #f43f5e; font-size: 24px; font-weight: 800;");

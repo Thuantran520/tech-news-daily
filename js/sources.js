@@ -41,6 +41,21 @@ function renderForms(count = 1) {
         </div>
         
         <div style="margin-bottom:12px">
+          <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Ảnh đại diện (Tải lên file hoặc nhập URL)</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="text" class="input inp-custom-icon" placeholder="URL ảnh hoặc Base64..." style="flex: 1;">
+            <label class="btn btn-outline" style="padding: 12px; margin: 0; border-radius: 8px; cursor: pointer; flex-shrink: 0; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; box-shadow: none;">
+              <i class="ph-bold ph-upload-simple"></i> Chọn File
+              <input type="file" class="inp-file-icon" accept="image/*" style="display: none;">
+            </label>
+          </div>
+          <div class="avatar-preview-wrap" style="margin-top: 8px; display: none; align-items: center; gap: 8px;">
+            <img class="avatar-preview" src="" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border-strong);">
+            <span style="font-size: 11px; color: var(--text-muted);">Xem trước ảnh đại diện</span>
+          </div>
+        </div>
+        
+        <div style="margin-bottom:12px">
           <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Khu vực</label>
           <div style="display:flex; gap: 8px;" class="region-toggle-group">
             <label style="flex:1; cursor:pointer;">
@@ -54,30 +69,63 @@ function renderForms(count = 1) {
           </div>
         </div>
 
-        <!-- Tính năng Tin Nóng -->
-        <div style="margin-bottom:12px; padding: 12px; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px;">
-          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text-primary); cursor:pointer;">
-            <input type="checkbox" class="inp-is-hot"> Đánh dấu là Nguồn Tin Nóng (Hot) 🔥
-          </label>
-          <div style="margin-top: 8px;">
-            <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Link RSS/Mục chuyên biệt cho tin nóng (Tùy chọn)</label>
-            <input type="text" class="input inp-url-hot" placeholder="VD: https://vnexpress.net/tin-nong.rss">
-          </div>
-        </div>
-        
-        <!-- Tính năng MXH / Mở trực tiếp -->
-        <div style="display: flex; gap: 12px; margin-bottom: 12px;">
-          <div style="flex: 1; padding: 12px; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59,130,246,0.2); border-radius: 8px;">
-            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text-primary); cursor:pointer;">
-              <input type="checkbox" class="inp-title-only"> Chỉ hiển thị tựa đề (Mở trực tiếp web/MXH) 🔗
-            </label>
-            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Dành cho Google News, PUBG, Facebook, v.v. Bấm vào sẽ mở tab mới thay vì vào trang đọc.</div>
-          </div>
+        <!-- Cấu hình nguồn tin nâng cao (Toggles & Color) -->
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 16px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-light); border-radius: 12px;">
+          <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px;">Cài đặt nguồn tin nâng cao</div>
           
-          <!-- Chọn màu thẻ -->
-          <div style="padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-strong); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-            <label style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Màu thẻ</label>
-            <input type="color" class="inp-color" value="#3b82f6" style="width: 32px; height: 32px; border: none; border-radius: 4px; cursor: pointer; padding: 0; background: transparent;">
+          <!-- Toggle Tin Nóng -->
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; background: rgba(239, 68, 68, 0.03); border: 1px solid rgba(239, 68, 68, 0.1); border-radius: 10px;">
+            <label class="switch-label">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 13px;"><i class="ph-bold ph-fire" style="color:var(--accent-rose); font-size: 16px;"></i> Nguồn Tin Nóng (Hot) 🔥</span>
+              <input type="checkbox" class="switch-input inp-is-hot">
+              <span class="switch-slider"></span>
+            </label>
+            <div class="url-hot-container" style="display: none; margin-top: 8px; animation: fadeIn 0.3s ease;">
+              <label style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Link RSS/Mục chuyên biệt cho tin nóng (Tùy chọn)</label>
+              <input type="text" class="input inp-url-hot" placeholder="VD: https://vnexpress.net/tin-nong.rss" style="padding: 8px 12px; font-size: 13px;">
+            </div>
+          </div>
+
+          <!-- Toggle Chỉ hiển thị tựa đề -->
+          <div style="padding: 12px; background: rgba(59, 130, 246, 0.03); border: 1px solid rgba(59, 130, 246, 0.1); border-radius: 10px; display: flex; flex-direction: column; gap: 6px;">
+            <label class="switch-label">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 13px;"><i class="ph-bold ph-link" style="color:var(--accent-primary); font-size: 16px;"></i> Chỉ hiển thị tựa đề (Direct Link) 🔗</span>
+              <input type="checkbox" class="switch-input inp-title-only">
+              <span class="switch-slider"></span>
+            </label>
+            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">Mở trực tiếp link bài gốc khi bấm vào card (dành cho PUBG, Reddit, Facebook, v.v.)</div>
+          </div>
+
+          <!-- Chọn màu thẻ & Độ phát sáng -->
+          <div style="padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); border-radius: 10px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div style="flex: 1; margin-right: 12px;">
+                <span style="font-size: 13px; font-weight: 600; color: var(--text-primary); display: block;"><i class="ph-bold ph-palette" style="color:var(--accent-amber); font-size: 16px;"></i> Tông màu thẻ tin 🎨</span>
+                <span style="font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px;">Tùy chỉnh màu viền và hiệu ứng phát sáng card</span>
+              </div>
+              <div style="position: relative; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(255,255,255,0.15); box-shadow: 0 0 10px rgba(0,0,0,0.3); cursor: pointer; transition: transform 0.2s;" class="color-picker-btn">
+                <input type="color" class="inp-color" value="#3b82f6" style="position: absolute; top: -5px; left: -5px; width: 50px; height: 50px; border: none; cursor: pointer; background: transparent; padding: 0;">
+              </div>
+            </div>
+
+            <!-- Thanh kéo độ phát sáng (Glow Intensity) -->
+            <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Độ sáng hiệu ứng (Glow)</span>
+                <span style="font-size: 11px; font-weight: 700; color: var(--accent-amber);" class="glow-val">50%</span>
+              </div>
+              <input type="range" class="inp-glow-intensity" min="0" max="1" step="0.1" value="0.5" style="width: 100%; cursor: pointer; accent-color: var(--accent-amber); background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; border: none; outline: none;">
+            </div>
+
+            <!-- Toggle Full Fill (Đổ đầy màu nền card) -->
+            <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;">
+              <label class="switch-label">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 12px;"><i class="ph-bold ph-paint-bucket" style="color:var(--accent-emerald)"></i> Tô màu nền thẻ (Full Fill)</span>
+                <input type="checkbox" class="switch-input inp-glow-fill">
+                <span class="switch-slider"></span>
+              </label>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px; line-height: 1.4;">Bật để đổ bóng màu vào nền card. Tắt để chỉ phát sáng viền.</div>
+            </div>
           </div>
         </div>
 
@@ -109,6 +157,70 @@ document.getElementById('btn-count-dec').addEventListener('click', () => {
 
 // Khởi tạo form ban đầu
 renderForms(1);
+
+// Handle file upload selection and manual URL input previews
+formsContainer.addEventListener('change', (e) => {
+  if (e.target.classList.contains('inp-file-icon')) {
+    const file = e.target.files[0];
+    if (file) {
+      const formItem = e.target.closest('.source-form-item');
+      if (file.size > 150 * 1024) {
+        alert("Khuyến nghị: Hãy chọn ảnh nhỏ dưới 150KB (như icon PNG/SVG) để tránh file cấu hình sources.json quá nặng.");
+      }
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const base64Url = evt.target.result;
+        const inputUrl = formItem.querySelector('.inp-custom-icon');
+        if (inputUrl) {
+          inputUrl.value = base64Url;
+        }
+        
+        // Show Preview
+        const previewWrap = formItem.querySelector('.avatar-preview-wrap');
+        const previewImg = formItem.querySelector('.avatar-preview');
+        if (previewWrap && previewImg) {
+          previewImg.src = base64Url;
+          previewWrap.style.display = 'flex';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+  
+  // Toggle Tin Nóng RSS input display
+  if (e.target.classList.contains('inp-is-hot')) {
+    const formItem = e.target.closest('.source-form-item');
+    const container = formItem.querySelector('.url-hot-container');
+    if (container) {
+      container.style.display = e.target.checked ? 'block' : 'none';
+    }
+  }
+});
+
+formsContainer.addEventListener('input', (e) => {
+  if (e.target.classList.contains('inp-custom-icon')) {
+    const formItem = e.target.closest('.source-form-item');
+    const url = e.target.value.trim();
+    const previewWrap = formItem.querySelector('.avatar-preview-wrap');
+    const previewImg = formItem.querySelector('.avatar-preview');
+    if (previewWrap && previewImg) {
+      if (url) {
+        previewImg.src = url;
+        previewWrap.style.display = 'flex';
+      } else {
+        previewWrap.style.display = 'none';
+      }
+    }
+  }
+  
+  if (e.target.classList.contains('inp-glow-intensity')) {
+    const formItem = e.target.closest('.source-form-item');
+    const valSpan = formItem.querySelector('.glow-val');
+    if (valSpan) {
+      valSpan.textContent = Math.round(parseFloat(e.target.value) * 100) + "%";
+    }
+  }
+});
 
 function setStatus(msg, isError=false, isSuccess=false) {
   ghStatus.textContent = msg;
@@ -218,14 +330,27 @@ function renderSources() {
     return;
   }
   
-  sourcesList.innerHTML = sourcesData.map((s, idx) => `
+  sourcesList.innerHTML = sourcesData.map((s, idx) => {
+    let avatarHtml = '';
+    if (s.custom_icon) {
+      avatarHtml = `<img src="${s.custom_icon}" style="width: 20px; height: 20px; border-radius: 4px; object-fit: cover;" onerror="this.style.display='none'">`;
+    } else {
+      let domain = '';
+      try { domain = new URL(s.url).hostname; } catch(e){}
+      const fallbackFavicon = domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : '';
+      if (fallbackFavicon) {
+        avatarHtml = `<img src="${fallbackFavicon}" style="width: 20px; height: 20px; border-radius: 4px; object-fit: cover;" onerror="this.style.display='none'">`;
+      }
+    }
+    return `
     <div style="background: var(--bg-dark); border: 1px solid var(--border-strong); padding: 16px; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
       <div style="min-width: 0; flex: 1; margin-right: 12px;">
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap: wrap;">
           <span class="tag ${s.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${s.region === 'vn' ? 'VN' : 'INTL'}</span>
           <span class="tag" style="background:${s.color || 'rgba(255,255,255,0.1)'};color:#fff">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
           ${s.url_hot_is_hot ? '<span class="tag tag-hot">🔥 NÓNG</span>' : ''}
           ${s.title_only ? '<span class="tag" style="background:rgba(59,130,246,0.2);color:#60a5fa">🔗 DIRECT</span>' : ''}
+          ${avatarHtml}
           <h4 style="margin:0; font-size:15px">${s.name}</h4>
         </div>
         <a href="${s.url}" target="_blank" style="font-size:13px; color:var(--text-muted); display: block; overflow-wrap: anywhere; word-break: break-all;">${s.url}</a>
@@ -236,7 +361,7 @@ function renderSources() {
         <button class="btn btn-outline" style="padding: 6px 12px; font-size:12px; color:var(--accent-rose); border-color:var(--accent-rose)" onclick="deleteSource(${idx})">Xóa</button>
       </div>
     </div>
-  `).join('');
+  `}).join('');
 }
 
 window.editSource = function(idx) {
@@ -253,6 +378,19 @@ window.editSource = function(idx) {
   const form = document.querySelector('.source-form-item');
   form.querySelector('.inp-name').value = s.name;
   form.querySelector('.inp-url').value = s.url;
+  form.querySelector('.inp-custom-icon').value = s.custom_icon || '';
+  
+  // Show image preview if custom_icon exists
+  const previewWrap = form.querySelector('.avatar-preview-wrap');
+  const previewImg = form.querySelector('.avatar-preview');
+  if (previewWrap && previewImg) {
+    if (s.custom_icon) {
+      previewImg.src = s.custom_icon;
+      previewWrap.style.display = 'flex';
+    } else {
+      previewWrap.style.display = 'none';
+    }
+  }
   
   // Update Radio
   const regionValue = s.region || 'vn';
@@ -260,8 +398,20 @@ window.editSource = function(idx) {
   
   form.querySelector('.inp-is-hot').checked = !!s.url_hot_is_hot;
   form.querySelector('.inp-url-hot').value = s.url_hot || '';
+  const hotContainer = form.querySelector('.url-hot-container');
+  if (hotContainer) {
+    hotContainer.style.display = s.url_hot_is_hot ? 'block' : 'none';
+  }
   form.querySelector('.inp-title-only').checked = !!s.title_only;
   form.querySelector('.inp-color').value = s.color || '#3b82f6';
+  
+  const intensity = s.glow_intensity !== undefined ? s.glow_intensity : 0.5;
+  form.querySelector('.inp-glow-intensity').value = intensity;
+  const intensitySpan = form.querySelector('.glow-val');
+  if (intensitySpan) {
+    intensitySpan.textContent = Math.round(intensity * 100) + "%";
+  }
+  form.querySelector('.inp-glow-fill').checked = !!s.glow_fill;
   
   formTitle.textContent = "Sửa nguồn: " + s.name;
   btnCancel.style.display = 'block';
@@ -298,11 +448,14 @@ btnSave.addEventListener('click', () => {
   formItems.forEach(form => {
     const name = form.querySelector('.inp-name').value.trim();
     const url = form.querySelector('.inp-url').value.trim();
+    const customIcon = form.querySelector('.inp-custom-icon').value.trim();
     const region = form.querySelector('input.inp-region:checked').value;
     const isHot = form.querySelector('.inp-is-hot').checked;
     const urlHot = form.querySelector('.inp-url-hot').value.trim();
     const titleOnly = form.querySelector('.inp-title-only').checked;
     const color = form.querySelector('.inp-color').value;
+    const glowIntensity = parseFloat(form.querySelector('.inp-glow-intensity').value);
+    const glowFill = form.querySelector('.inp-glow-fill').checked;
     
     if(!name || !url) return;
     hasValid = true;
@@ -319,7 +472,10 @@ btnSave.addEventListener('click', () => {
       url_hot_is_hot: isHot,
       url_hot: urlHot,
       title_only: titleOnly,
-      color: color
+      color: color,
+      custom_icon: customIcon,
+      glow_intensity: glowIntensity,
+      glow_fill: glowFill
     };
     
     if (editingIndex >= 0) {
@@ -342,40 +498,6 @@ if(savedCreds.owner && savedCreds.repo) {
 }
 
 
-// Global Bottom Nav Scroll Logic
-let lastScrollY = window.scrollY;
-window.addEventListener('scroll', () => {
-  const currentScrollY = window.scrollY;
-  const bottomNav = document.querySelector('.bottom-nav');
-  if (bottomNav) {
-    if (currentScrollY > lastScrollY && currentScrollY > 60) {
-      bottomNav.classList.add('nav-hidden');
-    } else {
-      bottomNav.classList.remove('nav-hidden');
-    }
-  }
-  lastScrollY = currentScrollY;
-}, { passive: true });
-
-
-
-
-// Tactile Feedback Logic for Bottom Nav (using Pointer Events for 100% reliability)
-document.querySelectorAll('.bottom-nav-item').forEach(item => {
-  item.addEventListener('pointerdown', (e) => {
-    item.classList.add('is-pressed');
-    item.setPointerCapture(e.pointerId);
-  }, {passive: true});
-  const removePress = (e) => {
-    item.classList.remove('is-pressed');
-    if (e && e.pointerId) {
-      try { item.releasePointerCapture(e.pointerId); } catch(err) {}
-    }
-  };
-  item.addEventListener('pointerup', removePress);
-  item.addEventListener('pointercancel', removePress);
-  item.addEventListener('pointerleave', removePress);
-});
 
 
 

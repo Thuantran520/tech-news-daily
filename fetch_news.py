@@ -326,7 +326,7 @@ def fetch_source(source):
                 if m:
                     video_id = m.group(1)
             if video_id:
-                thumbnail = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+                thumbnail = f"https://i.ytimg.com/vi/{video_id}/maxresdefault.jpg"
             summary = html.unescape(clean_html(entry.get("summary", "") or entry.get("description", "")))
         else:
             summary = html.unescape(clean_html(entry.get("summary", "") or entry.get("description", "")))
@@ -406,7 +406,8 @@ def fetch_source(source):
             "has_ai_summary": 0,
             "type": source_type,
             "title_only": source.get("title_only", False),
-            "color": source.get("color", "")
+            "color": source.get("color", ""),
+            "custom_icon": source.get("custom_icon", "")
         })
     return items
 
@@ -427,8 +428,41 @@ def batch_summarize_with_gemini(items, api_key):
     if not api_key or not items:
         return
 
-    # Lọc bài viết hợp lệ cần tóm tắt
-    valid_items = [i for i in items if not i.get("title_only")]
+    # Load sources config to inspect properties like title_only
+    try:
+        with open("sources.json", "r", encoding="utf-8") as f:
+            sources = json.load(f)
+    except Exception:
+        sources = []
+
+    source_map = {s["name"]: s for s in sources}
+
+    # Lọc bài viết hợp lệ cần tóm tắt (Bỏ qua tin MXH hoặc nguồn Chỉ xem tựa đề/Direct)
+    valid_items = []
+    for i in items:
+        if i.get("title_only"):
+            continue
+            
+        src_name = i.get("source")
+        src_info = source_map.get(src_name, {})
+        if src_info.get("title_only"):
+            continue
+            
+        # Kiểm tra mạng xã hội dựa trên link
+        link = i.get("link", "")
+        is_mxh = False
+        try:
+            domain = urllib.parse.urlparse(link).netloc.lower()
+            if any(d in domain for d in ['facebook.com', 'twitter.com', 'x.com', 'reddit.com', 't.me', 'tiktok.com', 'instagram.com']):
+                is_mxh = True
+        except Exception:
+            pass
+            
+        if is_mxh:
+            continue
+            
+        valid_items.append(i)
+
     if not valid_items:
         return
 
@@ -438,7 +472,11 @@ def batch_summarize_with_gemini(items, api_key):
     for i in range(0, len(valid_items), batch_size):
         batch = valid_items[i:i+batch_size]
         
-        prompt = "Tóm tắt các bài báo công nghệ sau sang tiếng Việt cực kỳ súc tích.\n\n"
+        prompt = (
+            "Bạn là chuyên gia tóm tắt tin tức công nghệ. Hãy phân tích các bài viết dưới đây "
+            "và trích xuất tóm tắt cốt lõi cùng các ý chính (highlights) thật chi tiết, bám sát nội dung gốc, "
+            "nêu rõ số liệu, tên sản phẩm/sự kiện chính nếu có, nhưng viết cực kỳ súc tích để tiết kiệm token.\n\n"
+        )
         for idx, item in enumerate(batch):
              text_content = item.get("content") or item.get("summary") or ""
              clean_text = clean_content_text(text_content)[:2000]
@@ -447,13 +485,13 @@ def batch_summarize_with_gemini(items, api_key):
         prompt += """Trả về ĐÚNG định dạng JSON array sau (không dùng markdown block, chỉ JSON thuần). Mảng JSON phải chứa danh sách tóm tắt tương ứng theo đúng thứ tự bài báo.
 [
   {
-    "summary": "Tóm tắt cốt lõi 1-2 câu. Nêu thẳng điểm đột phá/sự kiện chính.",
+    "summary": "Tóm tắt cốt lõi 1-2 câu ngắn gọn, súc tích và chứa thông tin đắt giá nhất.",
     "highlights": [
-      "Ý chính 1", "Ý chính 2", "Ý chính 3"
+      "Ý chính cụ thể 1", "Ý chính cụ thể 2", "Ý chính cụ thể 3"
     ]
   }
 ]
-Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén. Nếu thiếu nội dung, dùng logic suy ra từ tiêu đề.
+Quy tắc: Không lặp lại tiêu đề, không mào đầu quảng cáo. Highlights phải phản ánh đúng sự thật và số liệu chính xác của bài báo. Không sử dụng ký tự gạch đầu dòng (như - hoặc *) hay đánh số thứ tự trong mảng highlights.
 """
         data = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -626,6 +664,88 @@ def get_youtube_transcript(url):
         return None
 
 
+def scrape_video_metadata(html_content, url):
+    """Trích xuất thông tin mô tả, từ khóa, phụ đề hoặc transcript từ HTML của trang video ngoài YouTube."""
+    try:
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(html_content, "html.parser")
+        text_content = []
+        
+        # Thử trích xuất ytInitialPlayerResponse đối với các trang YouTube (dùng làm fallback khi timedtext bị 429)
+        if "youtube.com" in url or "youtu.be" in url:
+            import re
+            pattern = r"ytInitialPlayerResponse\s*=\s*({.+?});"
+            match = re.search(pattern, html_content)
+            if not match:
+                pattern_alt = r"var ytInitialPlayerResponse\s*=\s*({.+?});"
+                match = re.search(pattern_alt, html_content)
+            if match:
+                try:
+                    player_response = json.loads(match.group(1))
+                    video_details = player_response.get("videoDetails", {})
+                    yt_desc = video_details.get("shortDescription", "")
+                    if yt_desc:
+                        text_content.append(f"Mô tả video YouTube:\n{yt_desc.strip()}")
+                except Exception:
+                    pass
+        
+        # Tiêu đề gốc
+        title_tag = soup.find("title") or soup.find("h1")
+        if title_tag:
+            text_content.append(f"Tiêu đề video: {title_tag.get_text().strip()}")
+            
+        # Meta description
+        meta_desc = (
+            soup.find("meta", attrs={"name": "description"}) or 
+            soup.find("meta", attrs={"property": "og:description"}) or
+            soup.find("meta", attrs={"name": "twitter:description"})
+        )
+        if meta_desc and meta_desc.get("content"):
+            text_content.append(f"Mô tả video:\n{meta_desc['content'].strip()}")
+            
+        # Meta keywords
+        meta_keywords = soup.find("meta", attrs={"name": "keywords"}) or soup.find("meta", attrs={"name": "video:tag"})
+        if meta_keywords and meta_keywords.get("content"):
+            text_content.append(f"Từ khóa: {meta_keywords['content'].strip()}")
+            
+        # JSON-LD Schema VideoObject
+        for script in soup.find_all("script", type="application/ld+json"):
+            if not script.string:
+                continue
+            try:
+                data = json.loads(script.string)
+                
+                def extract_video_info(obj):
+                    parts = []
+                    if not isinstance(obj, dict):
+                        return parts
+                    if obj.get("@type") == "VideoObject":
+                        if obj.get("description"):
+                            parts.append(f"Mô tả Schema: {obj['description'].strip()}")
+                        if obj.get("transcript"):
+                            parts.append(f"Lời thoại/Phụ đề: {obj['transcript'].strip()}")
+                        if obj.get("uploadDate"):
+                            parts.append(f"Ngày tải lên: {obj['uploadDate']}")
+                    return parts
+
+                if isinstance(data, dict):
+                    text_content.extend(extract_video_info(data))
+                    if "@graph" in data:
+                        for g in data["@graph"]:
+                            text_content.extend(extract_video_info(g))
+                elif isinstance(data, list):
+                    for d in data:
+                        text_content.extend(extract_video_info(d))
+            except Exception:
+                pass
+                
+        if text_content:
+            return "\n\n".join(text_content)
+    except Exception as e:
+        print(f"  [Video Scraper Error] {url}: {e}")
+    return None
+
+
 def scrape_and_process_item(item):
     """Scrape nội dung đầy đủ và sinh Tóm tắt + Highlights."""
     # Bỏ qua cào nội dung chi tiết đối với link GitHub, GitLab để tránh cào README rác
@@ -637,66 +757,88 @@ def scrape_and_process_item(item):
         return item
 
     is_youtube = item.get("source_type") == "youtube" or "youtube.com" in item.get("link", "") or "youtu.be" in item.get("link", "")
+    is_other_video = any(v in item.get("link", "").lower() for v in ("vimeo.com", "tiktok.com", "bilibili.com", "dailymotion.com", "facebook.com/watch")) or item.get("type") == "video"
+    is_any_video = is_youtube or is_other_video
     
-    if item.get("title_only"):
+    # Kiểm tra xem có phải mạng xã hội không (loại trừ link xem video trên Facebook)
+    is_mxh = False
+    try:
+        domain = urllib.parse.urlparse(item.get("link", "")).netloc.lower()
+        if any(d in domain for d in ['facebook.com', 'twitter.com', 'x.com', 'reddit.com', 't.me', 'tiktok.com', 'instagram.com']) and not "facebook.com/watch" in item.get("link", ""):
+            is_mxh = True
+    except Exception:
+        pass
+
+    # Nếu nguồn là Chỉ hiển thị tựa đề (title_only) hoặc là trang mạng xã hội (MXH)
+    # Bỏ qua hoàn toàn việc cào nội dung chi tiết, dịch thuật để tiết kiệm tối đa tài nguyên
+    if item.get("title_only") or is_mxh:
         item["summary"] = item.get("summary", "")
         item["highlights"] = json.dumps([], ensure_ascii=False)
+        item["content"] = ""
+        item["original_content"] = ""
         return item
         
+    has_youtube_transcript = False
     if is_youtube:
         print(f"  [YouTube] Đang trích xuất phụ đề: {item['title'][:40]}...")
         transcript = get_youtube_transcript(item["link"])
         if transcript and len(transcript.strip()) > 50:
             item["original_content"] = transcript.strip()
             item["content"] = transcript.strip()
-            # Bỏ qua trafilatura, nhưng vẫn để return ở dưới cùng hoặc đi qua quá trình AI tóm tắt sau này
+            has_youtube_transcript = True
         else:
-            # Nếu không có phụ đề, dùng mô tả gốc và bỏ qua AI
-            item["summary"] = item.get("summary", "")
-            item["highlights"] = json.dumps([], ensure_ascii=False)
-            return item
-        # Nếu có transcript, sẽ skip khối try-except trafilatura bên dưới bằng cách kiểm tra if not is_youtube
-
+            print(f"  [YouTube] Không lấy được transcript phụ đề. Sẽ cào thông tin trang làm fallback...")
 
     downloaded = None
     try:
-        if not is_youtube:
+        if not has_youtube_transcript:
             downloaded = trafilatura.fetch_url(
-            item["link"],
-            config=SCRAPE_CONFIG,
-        )
-        # Nâng cấp: cơ chế fallback dùng urllib.request với trình duyệt thật
-        # khi trafilatura bị các trang chặn bot (VnExpress, GenK, Tinh tế...)
-        if not is_youtube and not downloaded:
-            try:
-                import requests
-                req_headers = {
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-                    "Accept-Language": "vi,en-US;q=0.7,en;q=0.3",
-                    "Referer": "https://www.google.com/"
-                }
-                resp = requests.get(item["link"], headers=req_headers, timeout=12)
-                if resp.status_code == 200:
-                    downloaded = resp.text
-            except Exception:
-                pass
-
-        if not is_youtube and downloaded:
-            extracted = trafilatura.extract(
-                downloaded,
-                include_comments=False,
-                include_tables=True,
-                favor_recall=True,
-                output_format="xml" # giữ cấu trúc tag tối thiểu để dễ hiển thị
+                item["link"],
+                config=SCRAPE_CONFIG,
             )
-            if extracted and len(extracted.strip()) > 100:
-                item["original_content"] = extracted.strip()
-                if item["region"] == "intl":
-                    print(f"  [Dịch nội dung] Đang dịch sang Tiếng Việt: {item['title'][:40]}...")
-                    item["content"] = translate_content(extracted.strip())
-                else:
-                    item["content"] = extracted.strip()
+            # Nâng cấp: cơ chế fallback dùng urllib.request với trình duyệt thật
+            if not downloaded:
+                try:
+                    import requests
+                    req_headers = {
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+                        "Accept-Language": "vi,en-US;q=0.7,en;q=0.3",
+                        "Referer": "https://www.google.com/"
+                    }
+                    resp = requests.get(item["link"], headers=req_headers, timeout=12)
+                    if resp.status_code == 200:
+                        downloaded = resp.text
+                except Exception:
+                    pass
+
+        if not has_youtube_transcript and downloaded:
+            # Nếu là trang video (hoặc YouTube bị lỗi transcript), cào video metadata
+            if is_any_video:
+                video_details = scrape_video_metadata(downloaded, item["link"])
+                if video_details and len(video_details.strip()) > 50:
+                    item["original_content"] = video_details.strip()
+                    if item["region"] == "intl":
+                        item["content"] = translate_content(video_details.strip())
+                    else:
+                        item["content"] = video_details.strip()
+
+            # Nếu là bài viết thông thường hoặc cào video metadata không thành công
+            if not item.get("original_content"):
+                extracted = trafilatura.extract(
+                    downloaded,
+                    include_comments=False,
+                    include_tables=True,
+                    favor_recall=True,
+                    output_format="xml"
+                )
+                if extracted and len(extracted.strip()) > 100:
+                    item["original_content"] = extracted.strip()
+                    if item["region"] == "intl":
+                        print(f"  [Dịch nội dung] Đang dịch sang Tiếng Việt: {item['title'][:40]}...")
+                        item["content"] = translate_content(extracted.strip())
+                    else:
+                        item["content"] = extracted.strip()
             
             # Nâng cấp lấy ảnh đại diện từ HTML bằng BeautifulSoup (xử lý Open Graph, JSON-LD, và Lazy-load)
             if not item.get("thumbnail") and downloaded:
@@ -705,10 +847,13 @@ def scrape_and_process_item(item):
                     soup = BeautifulSoup(downloaded, "html.parser")
                     thumb_url = None
                     
-                    # 1. Tìm thẻ meta og:image, twitter:image, itemprop="image"
+                    # 1. Tìm thẻ meta og:image, og:image:secure_url, twitter:image, twitter:image:src, link[rel="image_src"]
                     meta_img = soup.find("meta", property="og:image") or \
+                               soup.find("meta", property="og:image:secure_url") or \
                                soup.find("meta", attrs={"name": "twitter:image"}) or \
+                               soup.find("meta", attrs={"name": "twitter:image:src"}) or \
                                soup.find("meta", property="twitter:image") or \
+                               soup.find("link", rel="image_src") or \
                                soup.find("meta", itemprop="image")
                     
                     if meta_img and meta_img.has_attr("content"):
@@ -827,12 +972,25 @@ def get_words(title):
 
 
 def title_similarity(words1, words2):
-    """Tính độ tương đồng Jaccard giữa hai tiêu đề."""
+    """Tính độ tương đồng Jaccard giữa hai tiêu đề kết hợp trọng số thực thể công nghệ."""
     if not words1 or not words2:
         return 0.0
     intersection = words1.intersection(words2)
     union = words1.union(words2)
-    return len(intersection) / len(union)
+    
+    # Danh từ thực thể công nghệ lớn làm tăng độ liên quan ngữ cảnh
+    tech_keywords = {
+        "openai", "google", "apple", "microsoft", "nvidia", "intel", "amd", "samsung", 
+        "gpt", "chatgpt", "gemini", "claude", "meta", "facebook", "tiktok", "youtube",
+        "windows", "ios", "android", "linux", "gpu", "cpu", "ai", "ps5", "nintendo"
+    }
+    
+    tech_intersection = intersection.intersection(tech_keywords)
+    bonus = 0.0
+    if tech_intersection:
+        bonus = 0.08 * len(tech_intersection)
+        
+    return min(1.0, (len(intersection) / len(union)) + bonus)
 
 
 def group_articles_into_topics(articles, api_key=None):
@@ -849,8 +1007,12 @@ def group_articles_into_topics(articles, api_key=None):
         titles_data = [{"id": a["id"], "title": a["title"]} for a in top_articles]
         
         prompt = f"""
-Bạn là AI chuyên gia phân tích tin tức. Hãy nhóm các bài báo nói về CÙNG MỘT SỰ KIỆN hoặc CÙNG MỘT CHỦ ĐỀ CỤ THỂ (tin đăng cùng nghĩa nhưng khác nội dung/từ ngữ).
-Chỉ nhóm các bài báo có nội dung cốt lõi giống hệt nhau (ví dụ: cùng một sự kiện ra mắt sản phẩm, cùng một vụ việc). Các tin tức độc lập không được nhóm.
+Bạn là AI chuyên gia phân tích và tổng hợp thông tin. Hãy phân cụm các bài viết nói về CÙNG MỘT SỰ KIỆN hoặc CÙNG MỘT CHỦ ĐỀ CỐT LÕI (tin đăng cùng một sự việc chính, nhưng có thể có tiêu đề khác nhau, góc tiếp cận hoặc ngữ cảnh đưa tin khác nhau).
+
+Yêu cầu phân tích thông minh:
+1. Nhóm các bài báo chia sẻ chung thực thể chính (primary entity) và sự kiện trung tâm (core event) - Ví dụ: Sự kiện OpenAI ra mắt GPT-5, vụ rò rỉ dữ liệu của AMD, Apple phát hành iOS mới.
+2. Cho phép nhóm các bài viết dù có góc nhìn hoặc ngữ cảnh đưa tin khác nhau (ví dụ: một bài viết phân tích thông số kỹ thuật, một bài viết đưa tin về giá bán, một bài viết bàn về phản ứng của người dùng, hoặc một bài dịch lại nguồn quốc tế) miễn là chúng đều xoay quanh cùng một sự kiện gốc.
+3. Không nhóm các tin tức độc lập, chung chung hoặc thuộc các chủ đề quá rộng (ví dụ: hai bài viết đánh giá hai chiếc điện thoại khác nhau không được nhóm).
 
 Danh sách bài báo:
 {json.dumps(titles_data, ensure_ascii=False)}
@@ -1052,6 +1214,9 @@ def export_recent_to_json(conn, active_sources=None, api_key=None):
         src_info = source_map.get(source, {})
         title_only = src_info.get("title_only", False)
         color = src_info.get("color", "")
+        custom_icon = src_info.get("custom_icon", "")
+        glow_intensity = src_info.get("glow_intensity", 0.5)
+        glow_fill = src_info.get("glow_fill", False)
 
         articles.append({
             "id": id_,
@@ -1073,7 +1238,10 @@ def export_recent_to_json(conn, active_sources=None, api_key=None):
             "has_ai_summary": bool(has_ai_summary),
             "type": source_type or "rss",
             "title_only": title_only,
-            "color": color
+            "color": color,
+            "custom_icon": custom_icon,
+            "glow_intensity": glow_intensity,
+            "glow_fill": glow_fill
         })
 
     # Thực hiện Topic Clustering

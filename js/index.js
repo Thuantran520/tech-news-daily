@@ -46,7 +46,16 @@ const ICON_SAVE_FILLED = `<svg width="22" height="22" viewBox="0 0 24 24" fill="
 
 async function loadNews() {
   try {
-    feedContainer.innerHTML = '<div class="loading"><div class="spinner"></div><p>Đang tải dữ liệu tin tức...</p></div>';
+    feedContainer.innerHTML = `
+      <div class="loading" style="padding: 100px 20px;">
+        <div class="loader-container" style="margin: 0 auto 24px;">
+          <div class="loader-ring loader-ring-outer"></div>
+          <div class="loader-ring loader-ring-inner"></div>
+          <div class="loader-icon"><i class="ph-fill ph-newspaper" style="color: var(--accent-primary)"></i></div>
+        </div>
+        <p class="loader-status" style="justify-content: center;"><span class="loader-dot"></span> ĐANG TẢI DỮ LIỆU TIN TỨC...</p>
+      </div>
+    `;
     const res = await fetch(`data/news.json?_=${Date.now()}`);
     if (!res.ok) throw new Error("Không thể tải tin tức");
     const data = await res.json();
@@ -94,9 +103,8 @@ async function loadNews() {
     // Hide splash screen
     const appLoader = document.getElementById('app-loader');
     if (appLoader) {
-      appLoader.style.opacity = '0';
-      appLoader.style.visibility = 'hidden';
-      setTimeout(() => appLoader.remove(), 500);
+      appLoader.classList.add('fade-out');
+      setTimeout(() => appLoader.remove(), 600);
     }
     
   } catch (e) {
@@ -104,9 +112,8 @@ async function loadNews() {
     // Hide splash screen on error too
     const appLoader = document.getElementById('app-loader');
     if (appLoader) {
-      appLoader.style.opacity = '0';
-      appLoader.style.visibility = 'hidden';
-      setTimeout(() => appLoader.remove(), 500);
+      appLoader.classList.add('fade-out');
+      setTimeout(() => appLoader.remove(), 600);
     }
   }
 }
@@ -199,7 +206,7 @@ function renderHotBanner() {
     <a href="article.html?id=${encodeURIComponent(topTrending.id)}" class="news-card sway-hover morph-up" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.2);">
       <div class="card-content" style="padding: 24px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
-          <span class="tag tag-hot" style="font-size: 14px; padding: 4px 10px;">🔥 ĐANG NÓNG</span>
+          <span class="tag tag-hot" style="font-size: 14px; padding: 4px 10px;"><span class="pulse-dot"></span> ĐANG NÓNG</span>
           <span style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Được ${topTrending.sources.length} nguồn đồng loạt đưa tin</span>
         </div>
         <h3 style="font-size: 22px; line-height: 1.4; margin-bottom: 12px; color: var(--text-primary); font-weight: 800;">${topTrending.title}</h3>
@@ -297,7 +304,7 @@ function renderFeed(searchQuery = '', append = false) {
       else if (['facebook.com','twitter.com','x.com','reddit.com','t.me','tiktok.com'].some(d => domain.includes(d))) { sourceTypeLabel = 'MXH'; typeClass = 'tag-intl'; }
       else if (item.type === 'html' || item.type === 'auto') { sourceTypeLabel = 'WEB'; typeClass = 'tag-intl'; }
       
-      const favicon = domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : '';
+      const favicon = item.custom_icon ? item.custom_icon : (domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : '');
       
       // Calculate delay based on original index to keep animation sequential
       const originalIdx = itemsToShow.indexOf(item);
@@ -310,7 +317,15 @@ function renderFeed(searchQuery = '', append = false) {
       
       let cardStyle = `animation-delay: ${delay}s;`;
       if (item.color) {
-        cardStyle += ` border: 1px solid color-mix(in srgb, ${item.color} 50%, transparent); box-shadow: 0 4px 12px color-mix(in srgb, ${item.color} 10%, transparent);`;
+        const intensity = item.glow_intensity !== undefined ? parseFloat(item.glow_intensity) : 0.5;
+        const fill = !!item.glow_fill;
+        const mixPercent = Math.round(intensity * 20); // 0% to 20%
+        
+        if (fill) {
+          cardStyle += ` background: linear-gradient(135deg, color-mix(in srgb, ${item.color} ${Math.round(mixPercent * 0.7)}%, var(--bg-card)), var(--bg-card));`;
+        }
+        cardStyle += ` border: 1px solid color-mix(in srgb, ${item.color} ${Math.round(25 + mixPercent * 0.5)}%, rgba(255,255,255,0.05));`;
+        cardStyle += ` box-shadow: 0 0 20px color-mix(in srgb, ${item.color} ${mixPercent}%, transparent), 0 4px 15px rgba(0, 0, 0, 0.4); --hover-glow-color: ${item.color};`;
       }
   
       return `
@@ -373,29 +388,96 @@ function renderTrending() {
     trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Chưa có chủ đề nổi bật.</p>';
     return;
   }
-  // Lấy 5 chủ đề nóng nhất/mới nhất (bỏ qua top 1 vì đã nằm trên banner)
-  const hotItems = trendingItems.slice(1, 6);
+
+  const isMobile = window.innerWidth <= 1024;
+  let html = '';
   
-  if (hotItems.length === 0) {
+  if (isMobile) {
+    // 1. Render Hero Card cho tin nóng số #1 trên điện thoại
+    const heroTopic = trendingItems[0];
+    if (heroTopic) {
+      const favIconsHtml = heroTopic.sources.map(s => `
+        <div style="display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.06); padding:4px 8px; border-radius:6px; font-size:11px; color:var(--text-secondary)">
+          <img src="${s.favicon}" style="width:12px; height:12px; border-radius:2px" onerror="this.style.display='none'">
+          ${s.name}
+        </div>
+      `).join('');
+
+      html += `
+        <div class="sway-hover morph-up" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(239, 68, 68, 0.35); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.25); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 24px; animation-delay: 0s;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+            <span class="tag tag-hot" style="font-size: 12px; padding: 4px 10px;"><span class="pulse-dot"></span> ĐANG NÓNG #1</span>
+            <span style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">${heroTopic.sources.length} nguồn đồng loạt đưa tin</span>
+          </div>
+          <a href="article.html?id=${encodeURIComponent(heroTopic.id)}" style="text-decoration:none; display:block;">
+            <h3 style="font-size: 18px; line-height: 1.4; margin-bottom: 10px; color: var(--text-primary); font-weight: 800; font-family: var(--font-tech);">${heroTopic.title}</h3>
+          </a>
+          <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; font-family: var(--font-sans);">${heroTopic.summary || ''}</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            ${favIconsHtml}
+          </div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin: 24px 0 16px 0; letter-spacing: 1px; font-family: var(--font-tech); border-bottom: 1px solid var(--border-strong); padding-bottom: 8px;">CÁC CHỦ ĐỀ NÓNG KHÁC</div>
+      `;
+    }
+  }
+
+  // Các bài tin tiếp theo (2 đến 6)
+  const displayItems = trendingItems.slice(1, 6);
+  
+  if (displayItems.length === 0 && !isMobile) {
     trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Chưa có chủ đề nổi bật khác.</p>';
     return;
   }
   
-  trendingContainer.innerHTML = hotItems.map((topic, idx) => `
-    <div class="sway-hover morph-left" style="animation-delay: ${idx * 0.1}s; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong); ${idx === hotItems.length - 1 ? 'border:none; padding:0' : ''}">
-      <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px; display:flex; align-items:center; gap:6px">
-        <span class="tag tag-hot">🔥 HOT</span>
-        <span>${topic.sources.length} nguồn đưa tin</span>
-      </div>
-      <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:15px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:6px">
-        ${topic.title}
-      </a>
-      <div style="display:flex; gap:6px">
-        ${topic.sources.slice(0,3).map(s => `<img src="${s.favicon}" style="width:16px; height:16px; border-radius:4px" title="${s.name}">`).join('')}
-        ${topic.sources.length > 3 ? `<span style="font-size:11px; color:var(--text-muted)">+${topic.sources.length - 3}</span>` : ''}
-      </div>
-    </div>
-  `).join('');
+  html += displayItems.map((topic, idx) => {
+    if (isMobile) {
+      // Bản hiển thị thẻ glassmorphism sang trọng trên điện thoại
+      const favIconsRow = topic.sources.slice(0, 4).map(s => `
+        <img src="${s.favicon}" style="width:16px; height:16px; border-radius:4px" title="${s.name}" onerror="this.style.display='none'">
+      `).join('');
+      const plusCount = topic.sources.length > 4 ? `<span style="font-size:11px; color:var(--text-muted); margin-left:4px">+${topic.sources.length - 4}</span>` : '';
+      const namesList = topic.sources.map(s => s.name).slice(0, 2).join(', ') + (topic.sources.length > 2 ? '...' : '');
+
+      return `
+        <div class="sway-hover morph-up" style="background: rgba(21, 31, 50, 0.45); border: 1px solid rgba(59, 130, 246, 0.15); box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4); border-radius: var(--radius-lg); padding: 16px; animation-delay: ${(idx + 1) * 0.08}s; margin-bottom: 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px; display:flex; align-items:center; gap:8px">
+            <span class="tag tag-hot" style="font-size:10px; padding: 2px 6px;"><span class="pulse-dot"></span> HOT #${idx + 2}</span>
+            <span>${topic.sources.length} nguồn đưa tin</span>
+          </div>
+          <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:16px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:10px; text-decoration:none; font-family: var(--font-tech);">
+            ${topic.title}
+          </a>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:4px; align-items:center;">
+              ${favIconsRow}
+              ${plusCount}
+            </div>
+            <span style="font-size:11px; color:var(--text-muted); font-style:italic;">(${namesList})</span>
+          </div>
+        </div>
+      `;
+    } else {
+      // Bản hiển thị sidebar nhỏ gọn truyền thống trên desktop
+      return `
+        <div class="sway-hover morph-left" style="animation-delay: ${idx * 0.1}s; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong); ${idx === displayItems.length - 1 ? 'border:none; padding:0' : ''}">
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px; display:flex; align-items:center; gap:6px">
+            <span class="tag tag-hot"><span class="pulse-dot"></span> HOT</span>
+            <span>${topic.sources.length} nguồn đưa tin</span>
+          </div>
+          <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:15px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:6px">
+            ${topic.title}
+          </a>
+          <div style="display:flex; gap:6px">
+            ${topic.sources.slice(0,3).map(s => `<img src="${s.favicon}" style="width:16px; height:16px; border-radius:4px">`).join('')}
+            ${topic.sources.length > 3 ? `<span style="font-size:11px; color:var(--text-muted)">+${topic.sources.length - 3}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }
+  }).join('');
+  
+  trendingContainer.innerHTML = html;
 }
 
 function renderSidebarSources(sourcesObj) {
@@ -436,6 +518,14 @@ window.filterBySource = function(sourceName) {
   currentFilter = 'all';
   renderFeed();
   window.scrollTo({top: 0, behavior: 'smooth'});
+  
+  // Tự động đóng Bottom Sheet bộ lọc trên mobile sau khi chọn nguồn
+  if (window.innerWidth <= 1024) {
+    const leftSidebar = document.getElementById('sidebar-left');
+    const overlay = document.getElementById('sidebar-overlay');
+    if (leftSidebar) leftSidebar.classList.remove('active');
+    if (overlay) overlay.classList.remove('active');
+  }
 };
 
 document.getElementById('btn-clear-filter').addEventListener('click', () => {
@@ -481,6 +571,8 @@ window.switchTab = function(tab) {
     if (tab === 'hot') {
       if (window.innerWidth <= 1024) {
         document.body.classList.add('mobile-hot-view-active');
+        renderTrending(); // Tái dựng danh sách theo dạng thẻ card di động sang xịn
+        window.scrollTo({top: 0, behavior: 'smooth'});
       } else {
         window.scrollTo({top: 0, behavior: 'smooth'});
       }
@@ -581,40 +673,6 @@ window.addEventListener('resize', () => {
 });
 
 
-// Global Bottom Nav Scroll Logic
-let lastScrollY = window.scrollY;
-window.addEventListener('scroll', () => {
-  const currentScrollY = window.scrollY;
-  const bottomNav = document.querySelector('.bottom-nav');
-  if (bottomNav) {
-    if (currentScrollY > lastScrollY && currentScrollY > 60) {
-      bottomNav.classList.add('nav-hidden');
-    } else {
-      bottomNav.classList.remove('nav-hidden');
-    }
-  }
-  lastScrollY = currentScrollY;
-}, { passive: true });
-
-
-
-
-// Tactile Feedback Logic for Bottom Nav (using Pointer Events for 100% reliability)
-document.querySelectorAll('.bottom-nav-item').forEach(item => {
-  item.addEventListener('pointerdown', (e) => {
-    item.classList.add('is-pressed');
-    item.setPointerCapture(e.pointerId);
-  }, {passive: true});
-  const removePress = (e) => {
-    item.classList.remove('is-pressed');
-    if (e && e.pointerId) {
-      try { item.releasePointerCapture(e.pointerId); } catch(err) {}
-    }
-  };
-  item.addEventListener('pointerup', removePress);
-  item.addEventListener('pointercancel', removePress);
-  item.addEventListener('pointerleave', removePress);
-});
 
 
 

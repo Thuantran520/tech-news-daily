@@ -47,6 +47,18 @@ function renderArticle() {
   document.getElementById('a-title').textContent = articleData.title;
   document.getElementById('btn-original-bottom').href = articleData.link;
   
+  // Update bookmark button status
+  updateSaveButtonUI();
+  
+  // Hide AI box for MXH or title_only articles
+  const domain = getDomain(articleData.link);
+  const isMXH = ['facebook.com','twitter.com','x.com','reddit.com','t.me','tiktok.com'].some(d => domain.includes(d));
+  const isDirect = articleData.title_only || isMXH;
+  const aiBox = document.querySelector('.ai-glass-box');
+  if (aiBox) {
+    aiBox.style.display = isDirect ? 'none' : 'block';
+  }
+  
   if (articleData.region === 'intl' && (articleData.original_content || articleData.original_summary)) {
     document.getElementById('lang-toggle-wrap').style.display = 'flex';
   }
@@ -198,7 +210,7 @@ function generateExtractiveSummary(text, lang, numSentences = 4) {
   scoredSentences.sort((a, b) => b.score - a.score);
   let topSentences = scoredSentences.slice(0, numSentences).sort((a, b) => a.index - b.index);
   
-  return `<ul style="padding-left: 24px; margin: 0; display: flex; flex-direction: column; gap: 10px;">` + topSentences.map(s => `<li style="line-height: 1.6;">${s.sentence.replace(/^[*-]\s*/, '')}</li>`).join('') + `</ul>`;
+  return `<ul class="ai-summary-list" style="margin: 0; padding-left: 20px;">` + topSentences.map(s => `<li>${s.sentence.replace(/^[*-]\s*/, '')}</li>`).join('') + `</ul>`;
 }
 
 function renderBodyContent(lang) {
@@ -239,14 +251,14 @@ function renderBodyContent(lang) {
     }
     
     summaryCardHtml = `
-      <div class="summary-card" style="box-sizing: border-box; background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 32px; border-top: 4px solid var(--accent-emerald); text-align: left; word-break: break-word; overflow-wrap: break-word;">
+      <div class="summary-card">
         <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; display: flex; align-items: center; gap: 8px;">${cardIcon} ${cardTitle}</h3>
         <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; margin-bottom: ${!isVideo && detailedSummary.length > 50 ? '16px' : '0'};">${mainSummary}</div>
         
         ${!isVideo && contentText && detailedSummary.length > 50 ? `
         <details style="background: rgba(0,0,0,0.15); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-light);">
           <summary style="padding: 12px 16px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text-primary); user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;">
-            <span style="display: flex; align-items: center; gap: 8px;"><i class="ph-bold ph-list-dashes"></i> Xem Tóm tắt chi tiết (Offline)</span>
+            <span style="display: flex; align-items: center; gap: 8px;"><i class="ph-bold ph-list-dashes"></i> Xem Tóm tắt chi tiết</span>
             <i class="ph-bold ph-caret-down"></i>
           </summary>
           <div style="padding: 16px; border-top: 1px solid var(--border-light); font-size: 15px; color: var(--text-secondary); line-height: 1.7;">
@@ -388,18 +400,17 @@ function renderBodyContent(lang) {
     
     html += `<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">Nguyên văn từ nguồn gốc</h3>`;
     
-    // Sử dụng CSS để cắt bớt nội dung thay vì string.substring() nhằm bảo toàn các HTML tags (đặc biệt là class lang-vi/lang-en)
     const isHtml = contentText.includes('<p>') || contentText.includes('<div');
     const renderedContent = isHtml ? contentText : marked.parse(contentText);
     
     html += `
-      <div style="max-height: 400px; overflow: hidden; position: relative;">
+      <div id="original-content-wrapper" style="position: relative; max-height: 420px; overflow: hidden; line-height: 1.7; font-size: 15px; color: var(--text-secondary);">
         ${renderedContent}
+        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 120px; background: linear-gradient(to bottom, transparent, var(--bg-dark) 95%); pointer-events: none;"></div>
       </div>
-      <div style="position: relative; margin-top: -120px; height: 120px; background: linear-gradient(to bottom, transparent, var(--bg-dark) 90%); pointer-events: none;"></div>
       <div style="text-align:center; margin-top: 16px;">
-        <span style="color: var(--text-muted); font-size: 14px; font-weight: 500; font-style: italic; background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 20px;">
-          Trích từ nguồn gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
+        <span style="color: var(--text-muted); font-size: 13px; font-style: italic;">
+          Bản xem trước nội dung gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
         </span>
       </div>
     `;
@@ -442,7 +453,15 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
   btn.disabled = true;
   
   const textToSummarize = (articleData.content || articleData.summary || articleData.title).substring(0, 8000);
-  const prompt = `Bạn là một trợ lý ảo chuyên gia công nghệ. Hãy tóm tắt bài viết sau đây một cách cực kỳ cuốn hút, súc tích, chia làm các gạch đầu dòng rõ ràng bằng tiếng Việt.\n\nTiêu đề: ${articleData.title}\n\nNội dung: ${textToSummarize}`;
+  const prompt = `Bạn là chuyên gia phân tích tin công nghệ. Hãy đọc bài viết dưới đây và trích xuất các ý chính cốt lõi (highlights) quan trọng nhất dưới dạng các câu độc lập súc tích, phản ánh chính xác số liệu, sự kiện và tên công nghệ. Yêu cầu: Viết chi tiết, bám sát thực tế nội dung gốc, mỗi ý viết trên một dòng mới. TUYỆT ĐỐI KHÔNG dùng ký tự gạch đầu dòng (như - hoặc *) hay đánh số thứ tự ở đầu dòng.\n\nTiêu đề: ${articleData.title}\n\nNội dung: ${textToSummarize}`;
+  
+  function formatAiResponse(text) {
+    const lines = text.split('\n')
+      .map(line => line.trim().replace(/^[\s\-\*•\d\.\)]+\s*/, '').trim())
+      .filter(line => line.length > 0);
+    if (lines.length === 0) return text;
+    return `<ul class="ai-summary-list">` + lines.map(line => `<li>${line}</li>`).join('') + `</ul>`;
+  }
   
   try {
     // 1. Cố gắng sử dụng mô hình AI siêu nhỏ gọn tích hợp sẵn trên trình duyệt (window.ai / Gemini Nano)
@@ -452,14 +471,14 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
       if (capabilities.available !== 'no') {
         const session = await window.ai.languageModel.create();
         const text = await session.prompt(prompt);
-        aiResContent.innerHTML = marked.parse(text) + '<br><small style="color:var(--text-muted); font-style:italic;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
+        aiResContent.innerHTML = formatAiResponse(text) + '<br><small style="color:var(--text-muted); font-style:italic; margin-top: 8px; display: block;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
         return; // Thành công, thoát hàm
       }
     } else if (window.ai && window.ai.createTextSession) {
       // API cũ của window.ai
       const session = await window.ai.createTextSession();
       const text = await session.prompt(prompt);
-      aiResContent.innerHTML = marked.parse(text) + '<br><small style="color:var(--text-muted); font-style:italic;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
+      aiResContent.innerHTML = formatAiResponse(text) + '<br><small style="color:var(--text-muted); font-style:italic; margin-top: 8px; display: block;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
       return;
     }
     
@@ -485,7 +504,7 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
     const data = await res.json();
     const text = data.candidates[0].content.parts[0].text;
     
-    aiResContent.innerHTML = marked.parse(text);
+    aiResContent.innerHTML = formatAiResponse(text);
   } catch(e) {
     aiResContent.innerHTML = `<span style="color:var(--accent-rose)">❌ Lỗi: ${e.message}</span>`;
   } finally {
@@ -493,43 +512,36 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
   }
 });
 
-loadArticle();
-
-
-// Global Bottom Nav Scroll Logic
-let lastScrollY = window.scrollY;
-window.addEventListener('scroll', () => {
-  const currentScrollY = window.scrollY;
-  const bottomNav = document.querySelector('.bottom-nav');
-  if (bottomNav) {
-    if (currentScrollY > lastScrollY && currentScrollY > 60) {
-      bottomNav.classList.add('nav-hidden');
+// Bookmark (Save) management for article page
+function updateSaveButtonUI() {
+  const savedArticles = JSON.parse(localStorage.getItem('saved_news') || '[]');
+  const isSaved = savedArticles.includes(articleId);
+  const btnSave = document.getElementById('btn-save');
+  if (btnSave) {
+    if (isSaved) {
+      btnSave.innerHTML = `<i class="ph-fill ph-bookmark" style="color:var(--accent-primary)"></i> <span id="save-text">Đã lưu</span>`;
+      btnSave.classList.add('active');
     } else {
-      bottomNav.classList.remove('nav-hidden');
+      btnSave.innerHTML = `<i class="ph-bold ph-bookmark"></i> <span id="save-text">Lưu tin</span>`;
+      btnSave.classList.remove('active');
     }
   }
-  lastScrollY = currentScrollY;
-}, { passive: true });
+}
 
+window.toggleSave = function() {
+  if (!articleId) return;
+  const savedArticles = JSON.parse(localStorage.getItem('saved_news') || '[]');
+  const idx = savedArticles.indexOf(articleId);
+  if (idx > -1) {
+    savedArticles.splice(idx, 1);
+  } else {
+    savedArticles.push(articleId);
+  }
+  localStorage.setItem('saved_news', JSON.stringify(savedArticles));
+  updateSaveButtonUI();
+};
 
-
-
-// Tactile Feedback Logic for Bottom Nav (using Pointer Events for 100% reliability)
-document.querySelectorAll('.bottom-nav-item').forEach(item => {
-  item.addEventListener('pointerdown', (e) => {
-    item.classList.add('is-pressed');
-    item.setPointerCapture(e.pointerId);
-  }, {passive: true});
-  const removePress = (e) => {
-    item.classList.remove('is-pressed');
-    if (e && e.pointerId) {
-      try { item.releasePointerCapture(e.pointerId); } catch(err) {}
-    }
-  };
-  item.addEventListener('pointerup', removePress);
-  item.addEventListener('pointercancel', removePress);
-  item.addEventListener('pointerleave', removePress);
-});
+loadArticle();
 
 
 

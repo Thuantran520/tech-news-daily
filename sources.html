@@ -145,6 +145,53 @@
     transform: none !important;
   }
   
+  /* Premium Toggles / Switches */
+  .switch-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #f8fafc;
+    width: 100%;
+  }
+  .switch-input {
+    display: none !important;
+  }
+  .switch-slider {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 22px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+  }
+  .switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #94a3b8;
+    border-radius: 50%;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .switch-input:checked + .switch-slider {
+    background-color: #10b981;
+    border-color: #10b981;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+  }
+  .switch-input:checked + .switch-slider::before {
+    transform: translateX(20px);
+    background-color: #fff;
+  }
+  
   /* Layout Grid */
   .sources-grid {
     display: grid;
@@ -483,6 +530,7 @@
     </div>
   </nav>
 
+  <script src="js/utils.js"></script>
   <script src="js/sources.js"></script>
   <script>
     console.log("%c🛑 HỆ THỐNG BẢO MẬT TECH NEWS DAILY", "color: #f43f5e; font-size: 24px; font-weight: 800;");
