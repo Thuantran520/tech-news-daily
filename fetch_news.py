@@ -82,6 +82,7 @@ def init_db():
             video_id TEXT,
             thumbnail TEXT,
             highlights TEXT,
+            highlights_en TEXT,
             has_ai_summary INTEGER NOT NULL DEFAULT 0,
             type TEXT DEFAULT 'rss'
         )
@@ -95,6 +96,7 @@ def init_db():
         ("video_id", "TEXT"),
         ("thumbnail", "TEXT"),
         ("highlights", "TEXT"),
+        ("highlights_en", "TEXT"),
         ("has_ai_summary", "INTEGER NOT NULL DEFAULT 0"),
         ("type", "TEXT DEFAULT 'rss'")
     ]
@@ -473,25 +475,30 @@ def batch_summarize_with_gemini(items, api_key):
         batch = valid_items[i:i+batch_size]
         
         prompt = (
-            "Bạn là chuyên gia tóm tắt tin tức công nghệ. Hãy phân tích các bài viết dưới đây "
-            "và trích xuất tóm tắt cốt lõi cùng các ý chính (highlights) thật chi tiết, bám sát nội dung gốc, "
-            "nêu rõ số liệu, tên sản phẩm/sự kiện chính nếu có, nhưng viết cực kỳ súc tích để tiết kiệm token.\n\n"
+            "Bạn là chuyên gia tóm tắt và dịch thuật tin tức công nghệ. Hãy phân tích các bài viết dưới đây "
+            "và trích xuất tóm tắt cốt lõi cùng các ý chính (highlights) bằng CẢ TIẾNG VIỆT VÀ TIẾNG ANH (tối đa 4 ý chính cho mỗi ngôn ngữ).\n"
+            "Yêu cầu dịch nghĩa chuẩn xác thuật ngữ công nghệ, tóm tắt súc tích, phản ánh trung thực số liệu, sự kiện trong bài gốc.\n\n"
         )
         for idx, item in enumerate(batch):
-             text_content = item.get("content") or item.get("summary") or ""
+             # Sử dụng nội dung gốc (tiếng Anh nếu có) để AI tóm tắt chuẩn xác nhất
+             text_content = item.get("original_content") or item.get("content") or item.get("summary") or ""
              clean_text = clean_content_text(text_content)[:2000]
-             prompt += f"--- Bài {idx} ---\nTiêu đề: {item['title']}\nNội dung: {clean_text}\n\n"
+             prompt += f"--- Bài {idx} ---\nTiêu đề gốc: {item.get('original_title') or item['title']}\nNội dung: {clean_text}\n\n"
              
         prompt += """Trả về ĐÚNG định dạng JSON array sau (không dùng markdown block, chỉ JSON thuần). Mảng JSON phải chứa danh sách tóm tắt tương ứng theo đúng thứ tự bài báo.
 [
   {
-    "summary": "Tóm tắt cốt lõi 1-2 câu ngắn gọn, súc tích và chứa thông tin đắt giá nhất.",
-    "highlights": [
-      "Ý chính cụ thể 1", "Ý chính cụ thể 2", "Ý chính cụ thể 3"
+    "summary_vi": "Tóm tắt cốt lõi bằng tiếng Việt (1-2 câu).",
+    "summary_en": "English core summary (1-2 sentences).",
+    "highlights_vi": [
+      "Ý chính tiếng Việt 1", "Ý chính tiếng Việt 2"
+    ],
+    "highlights_en": [
+      "English highlight 1", "English highlight 2"
     ]
   }
 ]
-Quy tắc: Không lặp lại tiêu đề, không mào đầu quảng cáo. Highlights phải phản ánh đúng sự thật và số liệu chính xác của bài báo. Không sử dụng ký tự gạch đầu dòng (như - hoặc *) hay đánh số thứ tự trong mảng highlights.
+Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng sự thật và số liệu chính xác của bài báo. Không sử dụng ký tự gạch đầu dòng (như - hoặc *) hay đánh số thứ tự trong mảng highlights.
 """
         data = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -519,8 +526,10 @@ Quy tắc: Không lặp lại tiêu đề, không mào đầu quảng cáo. High
                         # Ensure we don't index out of bounds if Gemini returns fewer items
                         for j, result in enumerate(parsed):
                             if j < len(batch):
-                                batch[j]["summary"] = result.get("summary", batch[j].get("summary", ""))
-                                batch[j]["highlights"] = json.dumps(result.get("highlights", []), ensure_ascii=False)
+                                batch[j]["summary"] = result.get("summary_vi", batch[j].get("summary", ""))
+                                batch[j]["original_summary"] = result.get("summary_en", batch[j].get("original_summary", ""))
+                                batch[j]["highlights"] = json.dumps(result.get("highlights_vi", []), ensure_ascii=False)
+                                batch[j]["highlights_en"] = json.dumps(result.get("highlights_en", []), ensure_ascii=False)
                                 batch[j]["has_ai_summary"] = 1
                         success = True
                         time.sleep(8)  # Ngủ 8s sau mỗi batch để tránh rate limit 10 RPM (Gemini 2.5 free tier)
@@ -754,6 +763,7 @@ def scrape_and_process_item(item):
         sum_text, _ = summarize_without_ai(item["title"], None, item["summary"])
         item["summary"] = sum_text
         item["highlights"] = json.dumps([], ensure_ascii=False)
+        item["highlights_en"] = json.dumps([], ensure_ascii=False)
         return item
 
     is_youtube = item.get("source_type") == "youtube" or "youtube.com" in item.get("link", "") or "youtu.be" in item.get("link", "")
@@ -774,6 +784,7 @@ def scrape_and_process_item(item):
     if item.get("title_only") or is_mxh:
         item["summary"] = item.get("summary", "")
         item["highlights"] = json.dumps([], ensure_ascii=False)
+        item["highlights_en"] = json.dumps([], ensure_ascii=False)
         item["content"] = ""
         item["original_content"] = ""
         return item
@@ -924,6 +935,7 @@ def scrape_and_process_item(item):
         sum_text, _ = summarize_without_ai(item["title"], None, item["summary"])
         item["summary"] = sum_text
         item["highlights"] = json.dumps([], ensure_ascii=False)
+        item["highlights_en"] = json.dumps([], ensure_ascii=False)
 
     return item
 
@@ -1179,7 +1191,7 @@ def export_recent_to_json(conn, active_sources=None, api_key=None):
             SELECT id, title, link, summary, content, source, region,
                    published_ts, published_is_estimated,
                    original_title, original_summary, original_content,
-                   video_id, thumbnail, highlights, has_ai_summary, type
+                   video_id, thumbnail, highlights, highlights_en, has_ai_summary, type
             FROM articles
             WHERE published_ts >= ? AND source IN ({placeholders})
             ORDER BY published_ts DESC
@@ -1189,7 +1201,7 @@ def export_recent_to_json(conn, active_sources=None, api_key=None):
             SELECT id, title, link, summary, content, source, region,
                    published_ts, published_is_estimated,
                    original_title, original_summary, original_content,
-                   video_id, thumbnail, highlights, has_ai_summary, type
+                   video_id, thumbnail, highlights, highlights_en, has_ai_summary, type
             FROM articles
             WHERE published_ts >= ?
             ORDER BY published_ts DESC
@@ -1200,7 +1212,7 @@ def export_recent_to_json(conn, active_sources=None, api_key=None):
         (id_, title, link, summary, content, source, region,
          published_ts, published_is_estimated,
          original_title, original_summary, original_content,
-         video_id, thumbnail, highlights_json, has_ai_summary, source_type) = row
+         video_id, thumbnail, highlights_json, highlights_en_json, has_ai_summary, source_type) = row
          
         published_dt = datetime.fromtimestamp(published_ts, tz=timezone.utc)
         
@@ -1208,6 +1220,13 @@ def export_recent_to_json(conn, active_sources=None, api_key=None):
         if highlights_json:
             try:
                 highlights = json.loads(highlights_json)
+            except Exception:
+                pass
+
+        highlights_en = []
+        if highlights_en_json:
+            try:
+                highlights_en = json.loads(highlights_en_json)
             except Exception:
                 pass
 
@@ -1235,6 +1254,7 @@ def export_recent_to_json(conn, active_sources=None, api_key=None):
             "video_id": video_id,
             "thumbnail": thumbnail,
             "highlights": highlights,
+            "highlights_en": highlights_en,
             "has_ai_summary": bool(has_ai_summary),
             "type": source_type or "rss",
             "title_only": title_only,
@@ -1345,7 +1365,7 @@ def main():
                 "id": r[0], "title": r[1], "link": r[2], "summary": r[3] or "", "content": None,
                 "source": r[4], "region": r[5], "published_ts": r[6], "published_is_estimated": bool(r[7]),
                 "original_title": r[8], "original_summary": r[9], "original_content": None,
-                "video_id": r[10], "thumbnail": r[11], "highlights": None, "has_ai_summary": 0, "type": r[12]
+                "video_id": r[10], "thumbnail": r[11], "highlights": None, "highlights_en": None, "has_ai_summary": 0, "type": r[12]
             })
 
         # Chạy cào dữ liệu song song (KHÔNG tóm tắt AI ở bước này)
@@ -1367,16 +1387,24 @@ def main():
                 sum_text, hi_list = summarize_without_ai(item["title"], item.get("content"), item.get("summary"))
                 item["summary"] = sum_text
                 item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+                
+                # Heuristics cho bài tiếng Anh
+                if item.get("region") != "vn":
+                    orig_sum, orig_hi = summarize_without_ai(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"))
+                    item["original_summary"] = orig_sum
+                    item["highlights_en"] = json.dumps(orig_hi, ensure_ascii=False)
+                else:
+                    item["highlights_en"] = json.dumps(hi_list, ensure_ascii=False)
 
         # Cập nhật kết quả vào DB
         for result in scraped_items:
             conn.execute("""
                 UPDATE articles 
-                SET content = ?, original_content = ?, summary = ?, highlights = ?, has_ai_summary = ?
+                SET content = ?, original_content = ?, summary = ?, original_summary = ?, highlights = ?, highlights_en = ?, has_ai_summary = ?
                 WHERE id = ?
             """, (
-                result.get("content"), result.get("original_content"), result.get("summary"),
-                result.get("highlights"), result.get("has_ai_summary"), result.get("id")
+                result.get("content"), result.get("original_content"), result.get("summary"), result.get("original_summary"),
+                result.get("highlights"), result.get("highlights_en"), result.get("has_ai_summary"), result.get("id")
             ))
         conn.commit()
 

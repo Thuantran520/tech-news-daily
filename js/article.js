@@ -105,25 +105,6 @@ function renderArticle() {
     img.style.display = 'none';
   }
   
-  // Highlights
-  if (articleData.highlights && Array.isArray(articleData.highlights) && articleData.highlights.length > 0) {
-    const hlBox = document.getElementById('article-highlights');
-    const hlList = document.getElementById('highlights-list');
-    
-    if (hlBox && hlList) {
-      hlList.innerHTML = articleData.highlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
-      hlBox.style.display = 'block';
-      
-      // If it's a video, customize the highlights box title and icon
-      if (articleData.type === 'youtube') {
-        const titleEl = hlBox.querySelector('h3');
-        if (titleEl) {
-          titleEl.innerHTML = `<i class="ph-fill ph-book-open"></i> Ý chính video`;
-        }
-      }
-    }
-  }
-  
   renderBodyContent('vn');
 }
 
@@ -226,6 +207,37 @@ function renderBodyContent(lang) {
   
   // Set Title
   titleEl.textContent = lang === 'en' ? (articleData.original_title || articleData.title) : articleData.title;
+  
+  // Render highlights block matching the selected language
+  const hlBox = document.getElementById('article-highlights');
+  const hlList = document.getElementById('highlights-list');
+  if (hlBox && hlList) {
+    const currentHighlights = lang === 'en' 
+      ? (articleData.highlights_en || []) 
+      : (articleData.highlights || []);
+      
+    if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
+      hlList.innerHTML = currentHighlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
+      hlBox.style.display = 'block';
+      
+      // Update highlights box header
+      const titleElHeader = hlBox.querySelector('h3');
+      if (titleElHeader) {
+        const isVideo = articleData.type === 'youtube';
+        if (lang === 'en') {
+          titleElHeader.innerHTML = isVideo 
+            ? `<i class="ph-fill ph-book-open"></i> Video Highlights` 
+            : `<i class="ph-fill ph-sparkle"></i> Key Highlights`;
+        } else {
+          titleElHeader.innerHTML = isVideo 
+            ? `<i class="ph-fill ph-book-open"></i> Ý chính video` 
+            : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
+        }
+      }
+    } else {
+      hlBox.style.display = 'none';
+    }
+  }
   
   // Get content and summary
   const contentText = lang === 'en' ? (articleData.original_content || articleData.content || '') : (articleData.content || '');
