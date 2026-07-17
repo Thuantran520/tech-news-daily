@@ -15,6 +15,7 @@ import hashlib
 import concurrent.futures
 import urllib.request
 import urllib.parse
+import urllib.error
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 import xml.etree.ElementTree as ET
@@ -433,10 +434,6 @@ def batch_summarize_with_gemini(items, api_key):
 
     batch_size = 10
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    import urllib.request
-    import urllib.error
-    import json
-    import time
 
     for i in range(0, len(valid_items), batch_size):
         batch = valid_items[i:i+batch_size]
@@ -471,7 +468,8 @@ Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén
         )
         
         success = False
-        for attempt in range(3):
+        max_attempts = 5
+        for attempt in range(max_attempts):
             try:
                 print(f"  [Gemini AI] Đang tóm tắt lô {i//batch_size + 1}/{(len(valid_items)-1)//batch_size + 1} ({len(batch)} bài)...")
                 with urllib.request.urlopen(req, timeout=60) as response:
@@ -487,22 +485,26 @@ Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén
                                 batch[j]["highlights"] = json.dumps(result.get("highlights", []), ensure_ascii=False)
                                 batch[j]["has_ai_summary"] = 1
                         success = True
-                        time.sleep(4)  # Ngủ 4s sau mỗi batch để tránh rate limit 15 RPM
+                        time.sleep(8)  # Ngủ 8s sau mỗi batch để tránh rate limit 10 RPM (Gemini 2.5 free tier)
                         break
             except urllib.error.HTTPError as e:
                 if e.code == 429:
-                    wait_time = (attempt + 1) * 15
-                    print(f"  [Gemini Lỗi 429] Quá tải lô {i//batch_size + 1}. Chờ {wait_time}s rồi thử lại ({attempt+1}/3)...")
+                    wait_time = (attempt + 1) * 20
+                    print(f"  [Gemini Lỗi 429] Quá tải lô {i//batch_size + 1}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
                     time.sleep(wait_time)
                 else:
                     print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: HTTP {e.code}")
                     break
+            except (urllib.error.URLError, TimeoutError) as e:
+                wait_time = (attempt + 1) * 15
+                print(f"  [Gemini Lỗi] {e}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
+                time.sleep(wait_time)
             except Exception as e:
                 print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: {e}")
                 break
                 
         if not success:
-            print(f"  [Gemini Thất bại] Lô {i//batch_size + 1} sau 3 lần thử.")
+            print(f"  [Gemini Thất bại] Lô {i//batch_size + 1} sau {max_attempts} lần thử.")
 
 def summarize_without_ai(title, content, rss_summary):
     """Tự động tóm tắt tin tức bằng Heuristics (extractive summarization) không cần AI."""
@@ -861,10 +863,9 @@ Yêu cầu đầu ra: Chỉ trả về JSON thuần túy, tuyệt đối không 
 ]
 Chỉ xuất các nhóm có từ 2 bài trở lên.
 """
-        import urllib.request
-        import urllib.error
         ai_clusters = None
-        for attempt in range(3):
+        max_attempts = 5
+        for attempt in range(max_attempts):
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
                 data = {
@@ -872,7 +873,7 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
                     "generationConfig": {"responseMimeType": "application/json"}
                 }
                 req = urllib.request.Request(url, data=json.dumps(data).encode("utf-8"), headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=15) as response:
+                with urllib.request.urlopen(req, timeout=60) as response:
                     res_data = json.loads(response.read().decode("utf-8"))
                     text_res = res_data["candidates"][0]["content"]["parts"][0]["text"]
                     text_res = text_res.replace('```json', '').replace('```', '').strip()
@@ -880,13 +881,17 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
                     break # Success
             except urllib.error.HTTPError as e:
                 if e.code == 429:
-                    wait_time = (attempt + 1) * 15
-                    print(f"  [Gemini Clustering Lỗi 429] Quá tải. Chờ {wait_time}s rồi thử lại ({attempt+1}/3)...")
+                    wait_time = (attempt + 1) * 20
+                    print(f"  [Gemini Clustering Lỗi 429] Quá tải. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
                     time.sleep(wait_time)
                 else:
                     print(f"  [Gemini Clustering Lỗi] {e}")
                     ai_clusters = None
                     break
+            except (urllib.error.URLError, TimeoutError) as e:
+                wait_time = (attempt + 1) * 15
+                print(f"  [Gemini Clustering Lỗi] {e}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
+                time.sleep(wait_time)
             except Exception as e:
                 print(f"  [Gemini Clustering Lỗi] {e}")
                 ai_clusters = None
