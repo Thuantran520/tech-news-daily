@@ -489,14 +489,14 @@ Quy tắc: Không lặp lại tiêu đề, không mào đầu, viết sắc bén
                         break
             except urllib.error.HTTPError as e:
                 if e.code == 429:
-                    wait_time = (attempt + 1) * 20
+                    wait_time = (attempt + 1) * 30
                     print(f"  [Gemini Lỗi 429] Quá tải lô {i//batch_size + 1}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
                     time.sleep(wait_time)
                 else:
                     print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: HTTP {e.code}")
                     break
             except (urllib.error.URLError, TimeoutError) as e:
-                wait_time = (attempt + 1) * 15
+                wait_time = (attempt + 1) * 30
                 print(f"  [Gemini Lỗi] {e}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
                 time.sleep(wait_time)
             except Exception as e:
@@ -881,7 +881,7 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
                     break # Success
             except urllib.error.HTTPError as e:
                 if e.code == 429:
-                    wait_time = (attempt + 1) * 20
+                    wait_time = (attempt + 1) * 30
                     print(f"  [Gemini Clustering Lỗi 429] Quá tải. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
                     time.sleep(wait_time)
                 else:
@@ -889,7 +889,7 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
                     ai_clusters = None
                     break
             except (urllib.error.URLError, TimeoutError) as e:
-                wait_time = (attempt + 1) * 15
+                wait_time = (attempt + 1) * 30
                 print(f"  [Gemini Clustering Lỗi] {e}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
                 time.sleep(wait_time)
             except Exception as e:
