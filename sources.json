@@ -85,7 +85,10 @@
     "url_hot_is_hot": false,
     "url_hot": "",
     "title_only": true,
-    "color": "#edbc07"
+    "color": "#edbc07",
+    "custom_icon": "https://th.bing.com/th/id/ODF.uSKbaPtURe55Mb_WSl2HUg?w=32&h=32&qlt=90&pcl=fffffc&o=6&pid=1.2",
+    "glow_intensity": 0.6,
+    "glow_fill": true
   },
   {
     "name": "Reddit Cybersecurity",
