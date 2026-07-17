@@ -380,7 +380,7 @@ a:hover {
     filter: blur(0);
   }
 }
-.app-container, .article-container, .page-container {
+.main-column, .article-container, .page-container {
   animation: pageLoadTransition 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
