@@ -123,5 +123,18 @@
     "type": "auto",
     "url_hot_is_hot": false,
     "url_hot": ""
+  },
+  {
+    "name": "Chương trình Infographic",
+    "url": "https://www.youtube.com/@TheInfographicsShow_vi",
+    "region": "vn",
+    "type": "youtube",
+    "url_hot_is_hot": false,
+    "url_hot": "",
+    "title_only": false,
+    "color": "#ff668c",
+    "custom_icon": "",
+    "glow_intensity": 0.5,
+    "glow_fill": false
   }
 ]
