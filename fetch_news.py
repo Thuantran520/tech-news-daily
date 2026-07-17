@@ -475,14 +475,15 @@ def batch_summarize_with_gemini(items, api_key):
         batch = valid_items[i:i+batch_size]
         
         prompt = (
-            "Bạn là chuyên gia tóm tắt và dịch thuật tin tức công nghệ. Hãy phân tích các bài viết dưới đây "
+            "Bạn là chuyên gia tóm tắt và dịch thuật tin tức công nghệ. Hãy phân tích toàn bộ nội dung của các bài viết dưới đây "
             "và trích xuất tóm tắt cốt lõi cùng các ý chính (highlights) bằng CẢ TIẾNG VIỆT VÀ TIẾNG ANH (tối đa 4 ý chính cho mỗi ngôn ngữ).\n"
-            "Yêu cầu dịch nghĩa chuẩn xác thuật ngữ công nghệ, tóm tắt súc tích, phản ánh trung thực số liệu, sự kiện trong bài gốc.\n\n"
+            "Các ý chính (highlights) phải bao quát toàn bộ các khía cạnh quan trọng của bài viết (gồm bối cảnh/nguyên nhân, các sự kiện/diễn biến chính, số liệu thống kê chi tiết, và giải pháp hoặc kết luận), tránh bỏ sót thông tin ở cuối bài viết.\n"
+            "Yêu cầu dịch nghĩa chuẩn xác thuật ngữ công nghệ, tóm tắt súc tích, phản ánh trung thực số liệu và sự kiện trong bài gốc.\n\n"
         )
         for idx, item in enumerate(batch):
              # Sử dụng nội dung gốc (tiếng Anh nếu có) để AI tóm tắt chuẩn xác nhất
              text_content = item.get("original_content") or item.get("content") or item.get("summary") or ""
-             clean_text = clean_content_text(text_content)[:2000]
+             clean_text = clean_content_text(text_content)[:6000]
              prompt += f"--- Bài {idx} ---\nTiêu đề gốc: {item.get('original_title') or item['title']}\nNội dung: {clean_text}\n\n"
              
         prompt += """Trả về ĐÚNG định dạng JSON array sau (không dùng markdown block, chỉ JSON thuần). Mảng JSON phải chứa danh sách tóm tắt tương ứng theo đúng thứ tự bài báo.
