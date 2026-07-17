@@ -175,5 +175,18 @@
     "custom_icon": "",
     "glow_intensity": 0.5,
     "glow_fill": false
+  },
+  {
+    "name": "CISA News",
+    "url": "https://www.cisa.gov/news.xml",
+    "region": "vn",
+    "type": "rss",
+    "url_hot_is_hot": true,
+    "url_hot": "https://www.cisa.gov/news.xml",
+    "title_only": false,
+    "color": "#3b82f6",
+    "custom_icon": "",
+    "glow_intensity": 0.5,
+    "glow_fill": false
   }
 ]
