@@ -4,12 +4,12 @@ Trang tĩnh tự động thu thập tin công nghệ (quốc tế + Việt Nam),
 
 ## 🌟 Các tính năng nổi bật
 - **Thu thập tự động (RSS & YouTube):** Tự động lấy bài báo từ RSS và phụ đề từ các video YouTube.
-- **Tóm tắt siêu tốc với AI:** Tích hợp Google Gemini AI để đọc toàn bộ nội dung dài và tóm tắt thành 2-3 câu cốt lõi (Highlights).
-- **Tự động dịch thuật (Nâng cao):** 
-  - Các bài báo nước ngoài (International) sẽ được dịch sang Tiếng Việt.
-  - Các video YouTube tiếng nước ngoài sẽ tự động trích xuất phụ đề (kể cả phụ đề do máy tự tạo) và **dịch ngầm sang Tiếng Việt** trực tiếp thông qua Youtube API cực chuẩn xác trước khi tóm tắt!
-- **Nhóm tin thông minh (Clustering):** AI tự động gom các bài báo viết về cùng một chủ đề/sự kiện lại thành 1 cụm.
-- **Giao diện đa nền tảng:** Hỗ trợ xem cực đẹp trên PC và có trang `hot.html` (Tin Hot) được tối ưu mượt mà riêng biệt cho màn hình điện thoại di động (Mobile).
+- **Tóm tắt Song ngữ Song hành (Highlights song ngữ):** Tích hợp Google Gemini AI tự động dịch thuật và tóm tắt ý chính của mọi bài viết ra **cả Tiếng Việt và Tiếng Anh** đồng thời ở hậu kỳ.
+- **Dịch chuyển Ngôn ngữ mượt mà:** Người đọc có thể dễ dàng chuyển đổi qua lại giữa Tiếng Việt và Tiếng Anh bằng nút chọn ngôn ngữ trực quan; tiêu đề, nội dung và cả bảng ý chính AI tóm tắt đều sẽ thay đổi theo ngôn ngữ tương ứng tức thì.
+- **Tự động dịch thuật Video YouTube:** Các video YouTube nước ngoài tự động trích xuất phụ đề và dịch trực tiếp trước khi AI tóm tắt.
+- **Nhóm tin thông minh (Clustering):** AI tự động gom các bài viết về cùng chủ đề thành cụm tin tức chính để người đọc tiện theo dõi luồng sự kiện.
+- **Giao diện di động cao cấp (Tab Tin Hot di động):** Nâng cấp trang chủ điện thoại với tab "Tin hot" hiển thị tin tức số #1 dưới dạng **Hero Card lấp lánh**, các tin tiếp theo dưới dạng khối **Glassmorphism mờ kính** hiện đại, kết hợp hoạt họa cascade Morph trượt nẩy mượt mà.
+- **Trải nghiệm tải trang Neon cực ngầu**: Hiệu ứng vòng tròn Neon đồng tâm quay ngược chiều nhau tạo cảm giác hiện đại và mượt mà khi chờ tải trang.
 
 ## 🗺️ Sơ đồ cơ chế hoạt động (Architecture)
 
@@ -65,15 +65,14 @@ Do hệ thống sử dụng API **Gemini AI phiên bản miễn phí** của Goo
 
 ## Cách hoạt động
 
-- Mỗi sáng lúc **6:00 giờ Việt Nam**, GitHub Actions tự động:
-  1. Chạy `fetch_news.py` → lấy tin mới từ các RSS feed
-  2. Ghi vào `data/news.json`
-  3. Commit dữ liệu mới + deploy lại trang
-- Bạn không cần làm gì cả, chỉ cần mở link trang mỗi sáng.
+- Tự động cập nhật 3 lần mỗi ngày lúc **5:00 sáng**, **12:00 trưa**, và **18:00 chiều** (giờ Việt Nam). GitHub Actions sẽ tự động:
+  1. Chạy `fetch_news.py` → lấy tin mới từ các nguồn RSS feed và kênh YouTube.
+  2. Phân tích nội dung gốc đầy đủ, dịch thuật và sinh tóm tắt ý chính song ngữ qua Gemini AI (được cấu hình gom lô và giãn cách an toàn để tiết kiệm Token/tránh lỗi Rate Limit 429 trên tài khoản miễn phí).
+  3. Cập nhật cơ sở dữ liệu `data/news.db`, kết xuất 3 ngày gần nhất ra `data/news.json` và deploy lại trang tĩnh.
 
 ## Muốn chạy tay ngay lập tức (không đợi lịch)
 
-Vào tab **Actions** trên GitHub → chọn workflow → **"Run workflow"**.
+Vào tab **Actions** trên GitHub → chọn workflow **🕷️ Auto Fetch News Daily** → **"Run workflow"**.
 
 ## Lưu trữ: SQLite thay vì chỉ ghi đè JSON
 
@@ -132,10 +131,17 @@ python -m http.server 8080
 
 ```
 tech-news-daily/
-├── fetch_news.py              # Script fetch + xử lý RSS
-├── requirements.txt
-├── index.html                  # Giao diện trang
-├── data/news.json              # Dữ liệu tin (tự động cập nhật)
+├── fetch_news.py              # Script cào dữ liệu, xử lý AI song ngữ & gom nhóm tin
+├── requirements.txt           # Thư viện phụ thuộc Python
+├── index.html                 # Giao diện trang chủ (PC + Di động)
+├── article.html               # Trang đọc bài viết chi tiết
+├── sources.html               # Trang quản lý nguồn báo
+├── css/                       # Bộ CSS giao diện và hoạt họa (index.css, theme.css, article.css)
+├── js/                        # Bộ điều khiển JS (index.js, article.js, sources.js, utils.js)
+├── data/
+│   ├── news.db                # Cơ sở dữ liệu SQLite chính (lưu trữ lịch sử)
+│   └── news.json              # File JSON xuất tin tức 3 ngày gần nhất
 └── .github/workflows/
-    └── update-news.yml         # Lịch chạy tự động + deploy
+    ├── fetch_daily.yml        # Lịch chạy tự động cập nhật tin (5:00, 12:00, 18:00 VN)
+    └── deploy.yml             # Cấu hình tự động triển khai trang GitHub Pages
 ```
