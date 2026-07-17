@@ -166,7 +166,7 @@
   {
     "name": "CISA",
     "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
-    "region": "vn",
+    "region": "intl",
     "type": "rss",
     "url_hot_is_hot": false,
     "url_hot": "",
