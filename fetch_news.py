@@ -1069,37 +1069,56 @@ def upsert_articles(conn, items):
 
 
 def get_words(title):
-    """Tách từ để so khớp tiêu đề."""
+    """Tách từ để so khớp tiêu đề, giữ nguyên các từ khóa đặc biệt như CVE."""
     title = title.lower()
+    # Tách mã CVE ra trước để không bị regex xóa mất gạch ngang
+    cves = set(re.findall(r'cve-\d{4}-\d+', title))
+    
     title = re.sub(r"[^\w\s]", " ", title)
     words = set(title.split())
-    # Các từ dừng phổ biến cần loại bỏ để phân cụm chính xác hơn
+    # Các từ dừng phổ biến
     stop_words = {
         "và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được",
         "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về",
-        "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các"
+        "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các",
+        "nóng", "công", "nghệ", "thế", "giới", "nhất", "bị", "ở", "cuối", "cùng"
     }
-    return {w for w in words if w not in stop_words and len(w) > 2}
+    cleaned_words = {w for w in words if w not in stop_words and len(w) > 2}
+    return cleaned_words.union(cves)
 
 
-def title_similarity(words1, words2):
-    """Tính độ tương đồng Jaccard giữa hai tiêu đề kết hợp trọng số thực thể công nghệ."""
+def title_similarity(title1, title2, words1, words2):
+    """Tính độ tương đồng Jaccard giữa hai tiêu đề kết hợp trọng số ngữ nghĩa mạnh."""
     if not words1 or not words2:
         return 0.0
+        
+    # 1. Trùng khớp mã CVE -> Chắc chắn 100% cùng cụm
+    cve1 = set(re.findall(r'cve-\d{4}-\d+', title1.lower()))
+    cve2 = set(re.findall(r'cve-\d{4}-\d+', title2.lower()))
+    if cve1 and cve2 and cve1.intersection(cve2):
+        return 1.0
+        
     intersection = words1.intersection(words2)
     union = words1.union(words2)
     
-    # Danh từ thực thể công nghệ lớn làm tăng độ liên quan ngữ cảnh
+    # 2. Danh từ thực thể công nghệ / tên riêng làm tăng độ liên quan ngữ cảnh cực mạnh
     tech_keywords = {
         "openai", "google", "apple", "microsoft", "nvidia", "intel", "amd", "samsung", 
         "gpt", "chatgpt", "gemini", "claude", "meta", "facebook", "tiktok", "youtube",
-        "windows", "ios", "android", "linux", "gpu", "cpu", "ai", "ps5", "nintendo"
+        "windows", "ios", "android", "linux", "gpu", "cpu", "ai", "ps5", "nintendo",
+        "starship", "spacex", "musk", "elon", "nasa", "boeing", "starliner", "cursor",
+        "crowdstrike", "kaspersky", "cisa", "ransomware", "malware", "hacker"
     }
     
     tech_intersection = intersection.intersection(tech_keywords)
     bonus = 0.0
     if tech_intersection:
-        bonus = 0.08 * len(tech_intersection)
+        bonus = 0.15 * len(tech_intersection) # Trọng số cao hơn cho tên riêng
+        
+    # 3. Phân tích ngữ nghĩa theo cụm từ (Heuristics cho tiếng Việt)
+    t1, t2 = title1.lower(), title2.lower()
+    if ("phóng" in intersection or "tên lửa" in t1 and "tên lửa" in t2) and "starship" in tech_intersection:
+        bonus += 0.2 # Chắc chắn nói về vụ phóng Starship
         
     return min(1.0, (len(intersection) / len(union)) + bonus)
 
@@ -1213,7 +1232,7 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
             for cluster in clusters:
                 lead_art = cluster["lead"]
                 lead_words = get_words(lead_art["title"])
-                sim = title_similarity(art_words, lead_words)
+                sim = title_similarity(art["title"], lead_art["title"], art_words, lead_words)
                 if sim > best_sim:
                     best_sim = sim
                     best_cluster = cluster
