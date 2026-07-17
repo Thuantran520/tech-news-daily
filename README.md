@@ -15,18 +15,18 @@ Trang tĩnh tự động thu thập tin công nghệ (quốc tế + Việt Nam),
 
 ```mermaid
 graph TD
-    A[Lịch GitHub Actions<br/>Chạy 6:00 AM mỗi ngày] -->|Kích hoạt| B(fetch_news.py)
+    A[Lịch GitHub Actions<br/>Cập nhật 3 lần/ngày] -->|Kích hoạt| B(fetch_news.py)
     B --> C{Nguồn tin}
     C -->|Báo chí RSS| D[Dùng trafilatura<br/>để cào nội dung bài viết]
-    C -->|Kênh YouTube| E[Dùng youtube-transcript-api<br/>Lấy phụ đề & Dịch tự động]
+    C -->|Kênh YouTube| E[Dùng youtube-transcript-api<br/>Lấy phụ đề]
     
     D --> F{Quốc tế hay VN?}
     E --> F
     
-    F -->|Nước ngoài| G[Dịch thuật tự động<br/>sang Tiếng Việt]
-    F -->|Tiếng Việt| H[Giữ nguyên văn bản]
+    F -->|Quốc tế| G[Dịch thuật sang Tiếng Việt<br/>& Giữ nội dung gốc Tiếng Anh]
+    F -->|Tiếng Việt| H[Giữ nguyên nội dung]
     
-    G --> I[Gemini AI Batching<br/>Tóm tắt siêu tốc Highlights]
+    G --> I[Gemini AI Batching<br/>Tóm tắt song ngữ Việt & Anh]
     H --> I
     
     I --> J[Gemini AI Clustering<br/>Phân nhóm Chủ đề]
