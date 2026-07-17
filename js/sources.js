@@ -224,6 +224,41 @@ formsContainer.addEventListener('click', (e) => {
                 const imgMatch = item.description.match(/<img[^>]+src=["']([^"']+)["']/i);
                 if (imgMatch && imgMatch[1]) thumb = imgMatch[1];
               }
+              let descHtml = '';
+              if (!titleOnly && item.description) {
+                  let descText = item.description.replace(/<[^>]+>/g, '');
+                  if (item.link && item.link.includes('cvefeed.io/vuln/detail/CVE-')) {
+                      let score = null;
+                      let level = null;
+                      const sevMatch = item.description.match(/Severity:\s*(?:<\/strong>\s*)?([\d.]+)\s*\|\s*([A-Z]+)/i);
+                      if (sevMatch) {
+                          score = parseFloat(sevMatch[1]);
+                          level = sevMatch[2].toUpperCase();
+                      }
+                      
+                      let cleanDesc = descText.replace(/CVE ID\s*:\s*CVE-[\d-]+/i, '')
+                                              .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/i, '')
+                                              .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/i, '')
+                                              .replace(/Visit the link for more details.*/i, '')
+                                              .replace(/Description\s*:\s*/i, '')
+                                              .trim();
+                      
+                      if (score !== null) {
+                          let sevColor = 'var(--accent-emerald)';
+                          if (score >= 9.0) sevColor = 'var(--accent-rose)';
+                          else if (score >= 7.0) sevColor = '#ff6600';
+                          else if (score >= 4.0) sevColor = 'var(--accent-amber)';
+                          
+                          descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-warning"></i> CVSS ${score} ${level}</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
+                      } else {
+                          descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc.substring(0,80)}...</span>`;
+                      }
+                  } else {
+                      descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${descText.substring(0, 80)}...</span>`;
+                  }
+                  descHtml = `<div class="card-summary" style="font-size: 12px; overflow:visible;">${descHtml}</div>`;
+              }
+              
               return `
               <div class="news-card" style="${cardStyle} opacity: 0.95; transform: none; margin: 0; min-height: 0;">
                 ${thumb ? `<img src="${thumb}" class="card-image" style="height: 130px; border-bottom: 1px solid rgba(255,255,255,0.05);" onerror="this.style.display='none'">` : ''}
@@ -236,7 +271,7 @@ formsContainer.addEventListener('click', (e) => {
                     <span>Vừa xong</span>
                   </div>
                   <h3 class="card-title" style="font-size: 14px; margin-bottom: 8px;">${item.title}</h3>
-                  ${!titleOnly ? `<div class="card-summary" style="font-size: 12px; -webkit-line-clamp: 2;">${item.description ? item.description.replace(/<[^>]+>/g, '').substring(0, 80) + '...' : ''}</div>` : ''}
+                  ${descHtml}
                   <div class="card-footer" style="margin-top: 10px;">
                     <div style="display:flex; gap:6px;">
                       <span class="tag ${region === 'vn' ? 'tag-vn' : 'tag-intl'}" style="font-size: 10px; padding: 2px 6px;">${region === 'vn' ? 'VN' : 'INTL'}</span>

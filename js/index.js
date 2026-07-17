@@ -328,6 +328,41 @@ function renderFeed(searchQuery = '', append = false) {
         cardStyle += ` box-shadow: 0 0 20px color-mix(in srgb, ${item.color} ${mixPercent}%, transparent), 0 4px 15px rgba(0, 0, 0, 0.4); --hover-glow-color: ${item.color};`;
       }
   
+      let displaySummary = (!item.title_only && item.summary) ? item.summary : '';
+      
+      // Định dạng riêng cho thẻ CVE
+      if (item.link.includes('cvefeed.io/vuln/detail/CVE-') && displaySummary) {
+          let score = null;
+          let level = null;
+          const sevMatch = displaySummary.match(/Severity:\s*([\d.]+)\s*\|\s*([A-Z]+)/i);
+          if (sevMatch) {
+              score = parseFloat(sevMatch[1]);
+              level = sevMatch[2].toUpperCase();
+          }
+          
+          let desc = displaySummary.replace(/<[^>]+>/g, '')
+                                 .replace(/CVE ID\s*:\s*CVE-[\d-]+/i, '')
+                                 .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/i, '')
+                                 .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/i, '')
+                                 .replace(/Visit the link for more details.*/i, '')
+                                 .replace(/Description\s*:\s*/i, '')
+                                 .trim();
+          
+          let badgeHtml = '';
+          if (score !== null) {
+              let sevColor = 'var(--accent-emerald)';
+              if (score >= 9.0) sevColor = 'var(--accent-rose)';
+              else if (score >= 7.0) sevColor = '#ff6600';
+              else if (score >= 4.0) sevColor = 'var(--accent-amber)';
+              
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-warning"></i> CVSS ${score} ${level}</div><br/>`;
+          }
+          
+          displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
+      } else if (displaySummary) {
+          displaySummary = `<div class="card-summary">${displaySummary}</div>`;
+      }
+  
       return `
       <a href="${cardHref}" ${cardTarget} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
         ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
@@ -340,11 +375,7 @@ function renderFeed(searchQuery = '', append = false) {
             <span>${timeAgo(item.published_ts * 1000)}</span>
           </div>
           <h3 class="card-title">${item.title}</h3>
-          ${(!item.title_only && item.summary) ? `
-          <div class="card-summary">
-            ${item.summary}
-          </div>
-          ` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
+          ${displaySummary ? (displaySummary.includes('CVSS') ? `<div class="card-summary" style="overflow:visible;">${displaySummary}</div>` : displaySummary) : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           <div class="card-footer">
             <div style="display:flex; gap:6px;">
               <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
