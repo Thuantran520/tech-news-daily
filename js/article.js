@@ -42,7 +42,14 @@ function renderArticle() {
   document.getElementById('a-source').className = `tag ${articleData.region === 'vn' ? 'tag-vn' : 'tag-intl'}`;
   
   const d = new Date(articleData.published_ts * 1000);
-  document.getElementById('a-date').textContent = d.toLocaleString('vi-VN');
+  document.getElementById('a-date').textContent = d.toLocaleString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric',
+    hour12: false
+  });
   
   document.getElementById('a-title').textContent = articleData.title;
   document.getElementById('btn-original-bottom').href = articleData.link;
@@ -446,14 +453,25 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
   const aiResBox = document.getElementById('ai-result');
   const aiResContent = document.getElementById('ai-result-content');
   const btn = document.getElementById('btn-summarize');
+  const isEn = (currentLang === 'en');
   
   aiResBox.style.display = 'block';
   aiSettingsPanel.style.display = 'none';
-  aiResContent.innerHTML = '<span class="animate-pulse">Đang dùng AI để đọc và phân tích bài viết...</span>';
+  aiResContent.innerHTML = isEn 
+    ? '<span class="animate-pulse">Using AI to read and analyze the article...</span>' 
+    : '<span class="animate-pulse">Đang dùng AI để đọc và phân tích bài viết...</span>';
   btn.disabled = true;
   
-  const textToSummarize = (articleData.content || articleData.summary || articleData.title).substring(0, 8000);
-  const prompt = `Bạn là chuyên gia phân tích tin công nghệ. Hãy đọc bài viết dưới đây và trích xuất các ý chính cốt lõi (highlights) quan trọng nhất dưới dạng các câu độc lập súc tích, phản ánh chính xác số liệu, sự kiện và tên công nghệ. Yêu cầu: Viết chi tiết, bám sát thực tế nội dung gốc, mỗi ý viết trên một dòng mới. TUYỆT ĐỐI KHÔNG dùng ký tự gạch đầu dòng (như - hoặc *) hay đánh số thứ tự ở đầu dòng.\n\nTiêu đề: ${articleData.title}\n\nNội dung: ${textToSummarize}`;
+  const titleToSummarize = isEn ? (articleData.original_title || articleData.title) : articleData.title;
+  const contentSource = isEn ? (articleData.original_content || articleData.content || '') : (articleData.content || articleData.summary || articleData.title || '');
+  const textToSummarize = contentSource.substring(0, 8000);
+  
+  let prompt = '';
+  if (isEn) {
+    prompt = `You are a technology news analyst. Read the following article and extract the most important core highlights as concise, independent sentences that accurately reflect statistics, events, and tech names. Requirements: Write in detail, stick close to the original content, write each point on a new line. ABSOLUTELY DO NOT use list characters (like - or *) or number sequences at the start of a line.\n\nTitle: ${titleToSummarize}\n\nContent: ${textToSummarize}`;
+  } else {
+    prompt = `Bạn là chuyên gia phân tích tin công nghệ. Hãy đọc bài viết dưới đây và trích xuất các ý chính cốt lõi (highlights) quan trọng nhất dưới dạng các câu độc lập súc tích, phản ánh chính xác số liệu, sự kiện và tên công nghệ. Yêu cầu: Viết chi tiết, bám sát thực tế nội dung gốc, mỗi ý viết trên một dòng mới. TUYỆT ĐỐI KHÔNG dùng ký tự gạch đầu dòng (như - hoặc *) hay đánh số thứ tự ở đầu dòng.\n\nTiêu đề: ${titleToSummarize}\n\nNội dung: ${textToSummarize}`;
+  }
   
   function formatAiResponse(text) {
     const lines = text.split('\n')
@@ -465,20 +483,24 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
   
   try {
     // 1. Cố gắng sử dụng mô hình AI siêu nhỏ gọn tích hợp sẵn trên trình duyệt (window.ai / Gemini Nano)
-    // Giúp tóm tắt miễn phí, không tốn API, chạy hoàn toàn offline trên máy tính/điện thoại
     if (window.ai && window.ai.languageModel) {
       const capabilities = await window.ai.languageModel.capabilities();
       if (capabilities.available !== 'no') {
         const session = await window.ai.languageModel.create();
         const text = await session.prompt(prompt);
-        aiResContent.innerHTML = formatAiResponse(text) + '<br><small style="color:var(--text-muted); font-style:italic; margin-top: 8px; display: block;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
+        const footnote = isEn 
+          ? '<br><small style="color:var(--text-muted); font-style:italic; margin-top: 8px; display: block;">⚡ Summarized using Chrome Local AI.</small>'
+          : '<br><small style="color:var(--text-muted); font-style:italic; margin-top: 8px; display: block;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
+        aiResContent.innerHTML = formatAiResponse(text) + footnote;
         return; // Thành công, thoát hàm
       }
     } else if (window.ai && window.ai.createTextSession) {
-      // API cũ của window.ai
       const session = await window.ai.createTextSession();
       const text = await session.prompt(prompt);
-      aiResContent.innerHTML = formatAiResponse(text) + '<br><small style="color:var(--text-muted); font-style:italic; margin-top: 8px; display: block;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
+      const footnote = isEn 
+        ? '<br><small style="color:var(--text-muted); font-style:italic; margin-top: 8px; display: block;">⚡ Summarized using Chrome Local AI.</small>'
+        : '<br><small style="color:var(--text-muted); font-style:italic; margin-top: 8px; display: block;">⚡ Đã tóm tắt bằng mô hình AI Local tích hợp trên trình duyệt.</small>';
+      aiResContent.innerHTML = formatAiResponse(text) + footnote;
       return;
     }
     
@@ -488,7 +510,10 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
       aiSettingsPanel.style.display = 'block';
       geminiKey.focus();
       aiResBox.style.display = 'none';
-      return alert('Máy của bạn không hỗ trợ Local AI. Vui lòng cấu hình Gemini API Key trước khi sử dụng tính năng này!');
+      const warningMsg = isEn 
+        ? 'Your device does not support Local AI. Please configure Gemini API Key before using this feature!'
+        : 'Máy của bạn không hỗ trợ Local AI. Vui lòng cấu hình Gemini API Key trước khi sử dụng tính năng này!';
+      return alert(warningMsg);
     }
     
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
@@ -499,14 +524,14 @@ document.getElementById('btn-summarize').addEventListener('click', async () => {
       })
     });
     
-    if (!res.ok) throw new Error("API Key không hợp lệ hoặc bị lỗi.");
+    if (!res.ok) throw new Error(isEn ? "Invalid API Key or API error." : "API Key không hợp lệ hoặc bị lỗi.");
     
     const data = await res.json();
     const text = data.candidates[0].content.parts[0].text;
     
     aiResContent.innerHTML = formatAiResponse(text);
   } catch(e) {
-    aiResContent.innerHTML = `<span style="color:var(--accent-rose)">❌ Lỗi: ${e.message}</span>`;
+    aiResContent.innerHTML = `<span style="color:var(--accent-rose)">❌ ${isEn ? 'Error' : 'Lỗi'}: ${e.message}</span>`;
   } finally {
     btn.disabled = false;
   }
