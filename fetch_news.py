@@ -475,10 +475,10 @@ def batch_summarize_with_gemini(items, api_key):
         batch = valid_items[i:i+batch_size]
         
         prompt = (
-            "Bạn là chuyên gia tóm tắt và dịch thuật tin tức công nghệ. Hãy phân tích toàn bộ nội dung của các bài viết dưới đây "
-            "và trích xuất tóm tắt cốt lõi cùng các ý chính (highlights) bằng CẢ TIẾNG VIỆT VÀ TIẾNG ANH (tối đa 4 ý chính cho mỗi ngôn ngữ).\n"
-            "Các ý chính (highlights) phải bao quát toàn bộ các khía cạnh quan trọng của bài viết (gồm bối cảnh/nguyên nhân, các sự kiện/diễn biến chính, số liệu thống kê chi tiết, và giải pháp hoặc kết luận), tránh bỏ sót thông tin ở cuối bài viết.\n"
-            "Yêu cầu dịch nghĩa chuẩn xác thuật ngữ công nghệ, tóm tắt súc tích, phản ánh trung thực số liệu và sự kiện trong bài gốc.\n\n"
+            "Bạn là chuyên gia tóm tắt và dịch thuật tin công nghệ. Hãy phân tích các bài viết dưới đây "
+            "và trích xuất tóm tắt cốt lõi cùng các ý chính (highlights) bằng CẢ TIẾNG VIỆT VÀ TIẾNG ANH (tối đa 4 ý chính/ngôn ngữ).\n"
+            "Các ý chính phải bao quát toàn bộ bài viết (bối cảnh, diễn biến, số liệu, kết luận), viết cực kỳ ngắn gọn, cô đọng, dưới 25 từ mỗi câu để tiết kiệm tối đa token đầu ra.\n"
+            "Yêu cầu dịch nghĩa chuẩn xác thuật ngữ, tóm tắt súc tích, bám sát số liệu thực tế.\n\n"
         )
         for idx, item in enumerate(batch):
              # Sử dụng nội dung gốc (tiếng Anh nếu có) để AI tóm tắt chuẩn xác nhất
