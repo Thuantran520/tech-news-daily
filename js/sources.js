@@ -253,6 +253,28 @@ formsContainer.addEventListener('click', (e) => {
                       } else {
                           descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc.substring(0,80)}...</span>`;
                       }
+                  } else if (item.link && item.link.includes('cisa.gov')) {
+                      let score = null;
+                      const scoreMatch = descText.match(/(?:v[234]\s+|CVSS[^\d]+)([\d.]+)/i);
+                      if (scoreMatch) {
+                          score = parseFloat(scoreMatch[1]);
+                      }
+                      
+                      let cleanDesc = descText.replace(/View CSAF/i, '')
+                                              .replace(/Summary/i, '')
+                                              .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/i, '')
+                                              .trim();
+                      
+                      if (score !== null && !isNaN(score)) {
+                          let sevColor = 'var(--accent-emerald)';
+                          if (score >= 9.0) sevColor = 'var(--accent-rose)';
+                          else if (score >= 7.0) sevColor = '#ff6600';
+                          else if (score >= 4.0) sevColor = 'var(--accent-amber)';
+                          
+                          descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA CVSS ${score}</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
+                      } else {
+                          descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:var(--accent-amber); color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA ALERT</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc.substring(0,80)}...</span>`;
+                      }
                   } else {
                       descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${descText.substring(0, 80)}...</span>`;
                   }

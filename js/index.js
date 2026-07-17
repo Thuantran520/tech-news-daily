@@ -330,7 +330,7 @@ function renderFeed(searchQuery = '', append = false) {
   
       let displaySummary = (!item.title_only && item.summary) ? item.summary : '';
       
-      // Định dạng riêng cho thẻ CVE
+      // Định dạng riêng cho thẻ bảo mật (CVE & CISA)
       if (item.link.includes('cvefeed.io/vuln/detail/CVE-') && displaySummary) {
           let score = null;
           let level = null;
@@ -356,6 +356,32 @@ function renderFeed(searchQuery = '', append = false) {
               else if (score >= 4.0) sevColor = 'var(--accent-amber)';
               
               badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-warning"></i> CVSS ${score} ${level}</div><br/>`;
+          }
+          
+          displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
+      } else if (item.link.includes('cisa.gov') && displaySummary) {
+          let score = null;
+          const scoreMatch = displaySummary.match(/(?:v[234]\s+|CVSS[^\d]+)([\d.]+)/i);
+          if (scoreMatch) {
+              score = parseFloat(scoreMatch[1]);
+          }
+          
+          let desc = displaySummary.replace(/<[^>]+>/g, '')
+                                 .replace(/View CSAF/i, '')
+                                 .replace(/Summary/i, '')
+                                 .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/i, '')
+                                 .trim();
+          
+          let badgeHtml = '';
+          if (score !== null && !isNaN(score)) {
+              let sevColor = 'var(--accent-emerald)';
+              if (score >= 9.0) sevColor = 'var(--accent-rose)';
+              else if (score >= 7.0) sevColor = '#ff6600';
+              else if (score >= 4.0) sevColor = 'var(--accent-amber)';
+              
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA CVSS ${score}</div><br/>`;
+          } else {
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:var(--accent-amber); color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA ALERT</div><br/>`;
           }
           
           displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
