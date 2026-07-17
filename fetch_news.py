@@ -375,9 +375,11 @@ def fetch_source(source):
             # 4. Fallback tìm ảnh đại diện trong RSS summary HTML
             if not thumbnail:
                 raw_summary = entry.get("summary", "") or entry.get("description", "")
-                img_match = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', raw_summary)
-                if img_match:
-                    thumbnail = img_match.group(1)
+                if raw_summary:
+                    raw_summary_unescaped = html.unescape(raw_summary)
+                    img_match = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', raw_summary_unescaped, re.IGNORECASE)
+                    if img_match:
+                        thumbnail = img_match.group(1)
 
         # Chuẩn bị thông tin dịch cho tin quốc tế (nếu không có AI)
         original_title = title
@@ -790,6 +792,102 @@ def scrape_and_process_item(item):
         item["original_content"] = ""
         return item
         
+    # Nâng cấp hiển thị riêng biệt chuyên sâu cho cvefeed.io
+    if "cvefeed.io/vuln/detail/CVE-" in item.get("link", ""):
+        print(f"  [CVEFeed] Đang bóc tách dữ liệu hiển thị riêng cho: {item['link']}")
+        try:
+            import requests
+            from bs4 import BeautifulSoup
+            import json, re
+            req_headers = {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept-Language": "vi,en-US;q=0.9,en;q=0.8"
+            }
+            resp = requests.get(item["link"], headers=req_headers, timeout=15)
+            if resp.status_code == 200:
+                soup = BeautifulSoup(resp.text, "html.parser")
+                cve_desc = ""
+                # Lấy Description
+                for script in soup.find_all("script", type="application/ld+json"):
+                    if script.string:
+                        try:
+                            ld_data = json.loads(script.string)
+                            if ld_data.get("@type") == "TechArticle":
+                                cve_desc = ld_data.get("articleBody", "")
+                                break
+                        except Exception:
+                            pass
+                            
+                # Lấy CVSS
+                cvss_score = ""
+                cvss_btn = soup.find("button", class_="cvss-tab-btn")
+                if cvss_btn and cvss_btn.has_attr("data-cvss-score"):
+                    cvss_score = cvss_btn["data-cvss-score"]
+                else:
+                    cvss_h5 = soup.find(lambda tag: tag.name == "h5" and "CVSS Score:" in tag.text)
+                    if cvss_h5:
+                        cvss_score = cvss_h5.text.split(":")[-1].strip()
+                        
+                # Lấy Vector
+                cvss_vector = ""
+                vector_inp = soup.find("input", attrs={"value": re.compile(r"^CVSS:")})
+                if vector_inp:
+                    cvss_vector = vector_inp["value"]
+                    
+                # Xử lý màu sắc
+                severity_html = ""
+                if cvss_score:
+                    try:
+                        score_val = float(cvss_score)
+                        if score_val >= 9.0:
+                            sev_color, sev_text = "var(--accent-rose)", "NGHIÊM TRỌNG (CRITICAL)"
+                        elif score_val >= 7.0:
+                            sev_color, sev_text = "#ff6600", "CAO (HIGH)"
+                        elif score_val >= 4.0:
+                            sev_color, sev_text = "var(--accent-amber)", "TRUNG BÌNH (MEDIUM)"
+                        else:
+                            sev_color, sev_text = "var(--accent-emerald)", "THẤP (LOW)"
+                            
+                        severity_html = f"""
+                        <div style="display:flex; gap: 16px; margin-bottom: 20px; align-items: center; flex-wrap: wrap;">
+                          <div style="background: {sev_color}; color: #fff; padding: 12px 20px; border-radius: 8px; font-weight: bold; font-size: 24px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                            {cvss_score} <span style="font-size: 14px; opacity: 0.9;">{sev_text}</span>
+                          </div>
+                          {f'<div style="font-family: monospace; font-size: 13px; color: var(--text-muted); background: rgba(0,0,0,0.2); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: 8px; word-break: break-all;">{cvss_vector}</div>' if cvss_vector else ''}
+                        </div>
+                        """
+                    except ValueError:
+                        pass
+                
+                # Nếu không có AI để dịch mà dùng translator thường
+                if item["region"] == "intl" and not GEMINI_API_KEY and HAS_TRANSLATOR and cve_desc:
+                    cve_desc_translated = translate_text(cve_desc)
+                    if cve_desc_translated:
+                        cve_desc = cve_desc_translated
+                
+                cve_desc_html = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc.replace(chr(10), '<br>')}</div>" if cve_desc else ""
+                
+                custom_html = f"""
+                <div class="cve-custom-box" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; margin-top: 16px;">
+                  <h3 style="color: var(--text-primary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px;">
+                    <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> BÁO CÁO LỖ HỔNG BẢO MẬT
+                  </h3>
+                  {severity_html}
+                  {cve_desc_html}
+                </div>
+                """
+                
+                item["original_content"] = custom_html
+                item["content"] = custom_html
+                
+                # Có thể gán luôn summary để tránh trafilatura chạy summary fallback.
+                if not item["summary"] and cve_desc:
+                    item["summary"] = cve_desc[:200] + "..."
+                    
+                return item
+        except Exception as e:
+            print(f"  [CVEFeed Error] {e}")
+
     has_youtube_transcript = False
     if is_youtube:
         print(f"  [YouTube] Đang trích xuất phụ đề: {item['title'][:40]}...")

@@ -37,7 +37,13 @@ function renderForms(count = 1) {
         
         <div style="margin-bottom:12px">
           <label style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Đường dẫn (URL/RSS)</label>
-          <input type="text" class="input inp-url" placeholder="VD: https://vnexpress.net">
+          <div style="display: flex; gap: 8px;">
+            <input type="text" class="input inp-url" placeholder="VD: https://vnexpress.net" style="flex: 1;">
+            <button type="button" class="btn btn-outline btn-demo" style="padding: 12px; margin: 0; border-radius: 8px; cursor: pointer; flex-shrink: 0; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; box-shadow: none;">
+              <i class="ph-bold ph-flask"></i> Kiểm tra
+            </button>
+          </div>
+          <div class="demo-result" style="display: none; margin-top: 8px; font-size: 12px; padding: 12px; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-strong); overflow: hidden; max-height: 200px; overflow-y: auto;"></div>
         </div>
         
         <div style="margin-bottom:12px">
@@ -82,7 +88,13 @@ function renderForms(count = 1) {
             </label>
             <div class="url-hot-container" style="display: none; margin-top: 8px; animation: fadeIn 0.3s ease;">
               <label style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; display: block">Link RSS/Mục chuyên biệt cho tin nóng (Tùy chọn)</label>
-              <input type="text" class="input inp-url-hot" placeholder="VD: https://vnexpress.net/tin-nong.rss" style="padding: 8px 12px; font-size: 13px;">
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="input inp-url-hot" placeholder="VD: https://vnexpress.net/tin-nong.rss" style="padding: 8px 12px; font-size: 13px; flex: 1;">
+                <button type="button" class="btn btn-outline btn-demo-hot" style="padding: 8px 12px; margin: 0; border-radius: 8px; cursor: pointer; flex-shrink: 0; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; box-shadow: none;">
+                  <i class="ph-bold ph-flask"></i> Test
+                </button>
+              </div>
+              <div class="demo-result-hot" style="display: none; margin-top: 8px; font-size: 11px; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-strong); overflow: hidden; max-height: 200px; overflow-y: auto;"></div>
             </div>
           </div>
 
@@ -157,6 +169,94 @@ document.getElementById('btn-count-dec').addEventListener('click', () => {
 
 // Khởi tạo form ban đầu
 renderForms(1);
+
+// Handle clicks on forms container (Demo button)
+formsContainer.addEventListener('click', (e) => {
+  const demoBtn = e.target.closest('.btn-demo') || e.target.closest('.btn-demo-hot');
+  if (demoBtn) {
+    const isHot = demoBtn.classList.contains('btn-demo-hot');
+    const formItem = demoBtn.closest('.source-form-item');
+    const url = formItem.querySelector(isHot ? '.inp-url-hot' : '.inp-url').value.trim();
+    const resultDiv = formItem.querySelector(isHot ? '.demo-result-hot' : '.demo-result');
+    if (!url) {
+      alert("Vui lòng nhập đường dẫn trước khi kiểm tra!");
+      return;
+    }
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = '<span style="color:var(--text-muted)"><i class="ph-bold ph-spinner ph-spin"></i> Đang kiểm tra...</span>';
+    
+    let isYoutube = url.includes('youtube.com') || url.includes('youtu.be');
+    if (isYoutube) {
+       resultDiv.innerHTML = '<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Định dạng YouTube hợp lệ. Tiến trình sẽ tự động lấy video mới nhất.</span>';
+       return;
+    }
+
+    fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'ok') {
+           const sourceName = formItem.querySelector('.inp-name').value.trim() || 'Tên Nguồn';
+           const color = formItem.querySelector('.inp-color').value;
+           const titleOnly = formItem.querySelector('.inp-title-only').checked;
+           const region = formItem.querySelector('input.inp-region:checked').value;
+           const intensity = parseFloat(formItem.querySelector('.inp-glow-intensity').value) || 0.5;
+           const fill = formItem.querySelector('.inp-glow-fill').checked;
+           const type = 'WEB'; // RSS usually means web
+           const typeClass = 'tag-intl';
+           const customIcon = formItem.querySelector('.inp-custom-icon').value.trim();
+           let domain = '';
+           try { domain = new URL(url).hostname; } catch(e){}
+           const favicon = customIcon || (domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : '');
+           
+           let cardStyle = '';
+           if (color) {
+             const mixPercent = Math.round(intensity * 20);
+             if (fill) {
+               cardStyle += ` background: linear-gradient(135deg, color-mix(in srgb, ${color} ${Math.round(mixPercent * 0.7)}%, var(--bg-card)), var(--bg-card));`;
+             }
+             cardStyle += ` border: 1px solid color-mix(in srgb, ${color} ${Math.round(25 + mixPercent * 0.5)}%, rgba(255,255,255,0.05));`;
+             cardStyle += ` box-shadow: 0 0 20px color-mix(in srgb, ${color} ${mixPercent}%, transparent), 0 4px 15px rgba(0, 0, 0, 0.4);`;
+           }
+           
+           let itemsHtml = `<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; pointer-events: none;">` + data.items.slice(0, 2).map(item => {
+              let thumb = item.thumbnail;
+              if (!thumb && item.description) {
+                const imgMatch = item.description.match(/<img[^>]+src=["']([^"']+)["']/i);
+                if (imgMatch && imgMatch[1]) thumb = imgMatch[1];
+              }
+              return `
+              <div class="news-card" style="${cardStyle} opacity: 0.95; transform: none; margin: 0; min-height: 0;">
+                ${thumb ? `<img src="${thumb}" class="card-image" style="height: 130px; border-bottom: 1px solid rgba(255,255,255,0.05);" onerror="this.style.display='none'">` : ''}
+                <div class="card-content" style="padding: 12px;">
+                  <div class="card-meta">
+                    <div class="card-source">
+                      ${favicon ? `<img src="${favicon}" alt="logo" style="width: 14px; height: 14px; border-radius: 2px;">` : ''}
+                      <span>${sourceName}</span>
+                    </div>
+                    <span>Vừa xong</span>
+                  </div>
+                  <h3 class="card-title" style="font-size: 14px; margin-bottom: 8px;">${item.title}</h3>
+                  ${!titleOnly ? `<div class="card-summary" style="font-size: 12px; -webkit-line-clamp: 2;">${item.description ? item.description.replace(/<[^>]+>/g, '').substring(0, 80) + '...' : ''}</div>` : ''}
+                  <div class="card-footer" style="margin-top: 10px;">
+                    <div style="display:flex; gap:6px;">
+                      <span class="tag ${region === 'vn' ? 'tag-vn' : 'tag-intl'}" style="font-size: 10px; padding: 2px 6px;">${region === 'vn' ? 'VN' : 'INTL'}</span>
+                      <span class="tag ${typeClass}" style="font-size: 10px; padding: 2px 6px; ${color ? `background: ${color}; color: #fff;` : ''}">${type}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+           `}).join('') + `</div>`;
+           
+           resultDiv.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Thành công! Lấy được ${data.items.length} bài viết. Bản xem trước giao diện thẻ tin:</span>${itemsHtml}`;
+        } else {
+           resultDiv.innerHTML = `<span style="color:var(--accent-rose)"><i class="ph-fill ph-warning-circle"></i> Không thể phân tích trực tiếp trên trình duyệt (CORS hoặc sai định dạng RSS). Tuy nhiên Backend (Python) có thể vẫn cào được nếu link hợp lệ.</span>`;
+        }
+      })
+      .catch(err => {
+         resultDiv.innerHTML = `<span style="color:var(--accent-rose)"><i class="ph-fill ph-warning-circle"></i> Lỗi kết nối (CORS block). Backend Python vẫn sẽ xử lý bình thường nếu link hợp lệ.</span>`;
+      });
+  }
+});
 
 // Handle file upload selection and manual URL input previews
 formsContainer.addEventListener('change', (e) => {
