@@ -1074,6 +1074,17 @@ def get_words(title):
     # Tách mã CVE ra trước để không bị regex xóa mất gạch ngang
     cves = set(re.findall(r'cve-\d{4}-\d+', title))
     
+    # Chuẩn hóa từ đồng nghĩa (Synonym Mapping) để hiểu ngữ nghĩa cơ bản mà không cần AI
+    synonyms = {
+        r'\bhoãn\b': 'hủy', r'\bdời\b': 'hủy', r'\bngừng\b': 'hủy',
+        r'\btrình làng\b': 'ra mắt', r'\bcông bố\b': 'ra mắt', r'\bgiới thiệu\b': 'ra mắt', r'\bphát hành\b': 'ra mắt',
+        r'\blỗ hổng\b': 'bảo mật', r'\bhacker\b': 'tấn công', r'\bmã độc\b': 'tấn công', r'\bvirus\b': 'tấn công',
+        r'\bsmartphone\b': 'điện thoại', r'\btrí tuệ nhân tạo\b': 'ai',
+        r'\bdoanh thu\b': 'tài chính', r'\blợi nhuận\b': 'tài chính', r'\bcổ phiếu\b': 'tài chính'
+    }
+    for k, v in synonyms.items():
+        title = re.sub(k, v, title)
+        
     title = re.sub(r"[^\w\s]", " ", title)
     words = set(title.split())
     # Các từ dừng phổ biến
