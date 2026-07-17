@@ -179,7 +179,7 @@
   {
     "name": "CISA News",
     "url": "https://www.cisa.gov/news.xml",
-    "region": "vn",
+    "region": "intl",
     "type": "rss",
     "url_hot_is_hot": true,
     "url_hot": "https://www.cisa.gov/news.xml",
