@@ -510,7 +510,7 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
         
         success = False
         max_attempts = 5
-        current_model = "gemini-2.5-flash"
+        current_model = "gemini-3.5-flash"
         
         for attempt in range(max_attempts):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{current_model}:generateContent?key={api_key}"
@@ -570,9 +570,9 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                         break
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 503, 504):
-                    if current_model == "gemini-2.5-flash":
-                        print(f"  [Gemini Lỗi {e.code}] 2.5 Flash quá tải lô {i//batch_size + 1}. Chuyển sang 2.0 Flash để thử lại...")
-                        current_model = "gemini-2.0-flash"
+                    if current_model == "gemini-3.5-flash":
+                        print(f"  [Gemini Lỗi {e.code}] 3.5 Flash quá tải lô {i//batch_size + 1}. Chuyển sang 3 Flash để thử lại...")
+                        current_model = "gemini-3-flash"
                         time.sleep(5)
                     else:
                         wait_time = (attempt + 1) * 30
