@@ -385,8 +385,6 @@ function renderFeed(searchQuery = '', append = false) {
           }
           
           displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
-      } else if (displaySummary) {
-          displaySummary = `<div class="card-summary">${displaySummary}</div>`;
       }
   
           let displayTitle = item.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -406,7 +404,7 @@ function renderFeed(searchQuery = '', append = false) {
             <span>${timeAgo(item.published_ts * 1000)}</span>
           </div>
           <h3 class="card-title">${displayTitle}</h3>
-          ${displaySummary ? (displaySummary.includes('CVSS') ? `<div class="card-summary" style="overflow:visible;">${displaySummary}</div>` : displaySummary) : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
+          ${displaySummary ? `<div class="card-summary" style="overflow:visible;">${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           <div class="card-footer">
             <div style="display:flex; gap:6px;">
               <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>

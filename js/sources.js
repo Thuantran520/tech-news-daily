@@ -251,7 +251,7 @@ formsContainer.addEventListener('click', (e) => {
                           
                           descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-warning"></i> CVSS ${score} ${level}</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
                       } else {
-                          descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc.substring(0,80)}...</span>`;
+                          descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
                       }
                   } else if (item.link && item.link.includes('cisa.gov')) {
                       let score = null;
@@ -273,10 +273,10 @@ formsContainer.addEventListener('click', (e) => {
                           
                           descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA CVSS ${score}</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
                       } else {
-                          descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:var(--accent-amber); color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA ALERT</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc.substring(0,80)}...</span>`;
+                          descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:var(--accent-amber); color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA ALERT</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
                       }
                   } else {
-                      descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${descText.substring(0, 80)}...</span>`;
+                      descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${descText}</span>`;
                   }
                   descHtml = `<div class="card-summary" style="font-size: 12px; overflow:visible;">${descHtml}</div>`;
               }
