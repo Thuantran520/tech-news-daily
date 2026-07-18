@@ -434,8 +434,8 @@ def summarize_with_gemini_single(title, content, rss_summary, api_key, max_retri
         raise ValueError("No API Key")
     import google.generativeai as genai
     genai.configure(api_key=api_key)
-    # Cấu hình model nhẹ để tránh rate limit
-    model = genai.GenerativeModel('gemini-1.5-flash-8b')
+    # Cấu hình model nhẹ để tránh rate limit (Nâng cấp lên Gemini 2.0 Flash)
+    model = genai.GenerativeModel('gemini-2.0-flash')
     
     prompt = f"""
     Hãy đóng vai một biên tập viên công nghệ.
