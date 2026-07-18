@@ -3,8 +3,8 @@ import json
 import html
 import sqlite3
 import uuid
-import time
 import random
+import unicodedata
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import defaultdict
@@ -572,17 +572,36 @@ def fetch_and_process_feeds(conn):
 # PHÂN CỤM TIN TỨC (TRENDING)
 # ============================================================
 def get_words(title):
-    """Tách từ để so khớp tiêu đề."""
-    title = title.lower()
+    """Trích xuất đặc trưng (Từ đơn + Cụm từ đôi) để so khớp tương đồng tiêu đề báo."""
+    if not title:
+        return set()
+        
+    # 1. Chuẩn hóa Unicode (NFC) để đồng nhất cách gõ dấu tiếng Việt
+    title = unicodedata.normalize("NFC", title.lower())
+    
+    # 2. Xóa ký tự đặc biệt, chỉ giữ lại chữ cái, số và khoảng trắng
     title = re.sub(r"[^\w\s]", " ", title)
-    words = set(title.split())
-    # Các từ dừng phổ biến cần loại bỏ để phân cụm chính xác hơn
+    raw_words = title.split()
+    
+    # 3. Stop words mở rộng
     stop_words = {
         "và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được",
         "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về",
-        "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các"
+        "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các",
+        "cơ", "sự", "lại", "đến", "theo", "sau", "qua", "như", "nhưng", "khi", "từ",
+        "nóng", "công", "nghệ", "thế", "giới", "nhất", "bị", "ở", "cuối", "cùng"
     }
-    return {w for w in words if w not in stop_words and len(w) > 2}
+    
+    # Hạ giới hạn độ dài xuống >= 2 để giữ lại: AI, IT, IP, OS, 5G, RCE, CVE...
+    filtered_words = [w for w in raw_words if w not in stop_words and len(w) >= 2]
+    
+    # 4. Tạo Bigrams (Cụm 2 từ liền kề)
+    bigrams = []
+    for i in range(len(filtered_words) - 1):
+        bigrams.append(f"{filtered_words[i]}_{filtered_words[i+1]}")
+        
+    # Trả về tập hợp gồm cả từ đơn chất lượng, cụm từ đôi
+    return set(filtered_words + bigrams)
 
 def title_similarity(words1, words2):
     """Tính độ tương đồng Jaccard giữa hai tiêu đề."""
