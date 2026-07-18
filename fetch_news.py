@@ -428,12 +428,43 @@ def clean_content_text(html_content):
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
+def clean_sentence(text):
+    """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa."""
+    import re
+    text = re.sub(r'\[\d+\]', '', text)
+    text = re.sub(r'\s+', ' ', text).strip()
+    # Nếu câu kết thúc bằng ký tự lạ, thêm dấu chấm
+    if text and text[-1] not in (".", "!", "?", '"', '”', '’'):
+        text += "."
+    return text
+
 def summarize_with_ml(title, content, rss_summary, lang="english"):
-    """Tóm tắt sử dụng máy học (thuật toán LSA của thư viện Sumy) làm phương án cuối cùng."""
+    """Phương án Tóm tắt Cải tiến (Hybrid): Kết hợp Sumy NLP (TextRank) và Heuristics Tech News."""
+    clean_text = clean_content_text(content or "")
+    if not clean_text or len(clean_text) < 150:
+        # Fallback về RSS summary
+        clean_sum = clean_html(rss_summary or "")
+        if clean_sum.endswith("…") or clean_sum.endswith("..."):
+            clean_sum = re.sub(r"\s*(\.\.\.|…)\s*$", "", clean_sum)
+        return clean_sentence(clean_sum), []
+
+    # 1. Tóm tắt (Summary): Ưu tiên đoạn Sapo (1-2 câu đầu tiên) theo nguyên tắc "Kim tự tháp ngược" của báo chí
+    sentences = re.split(r"(?<=[.!?])\s+", clean_text)
+    sentences = [clean_sentence(s) for s in sentences if len(s.strip()) > 15]
+    
+    if not sentences:
+        return clean_sentence(clean_html(rss_summary or "")), []
+        
+    summary = sentences[0]
+    if len(summary) < 100 and len(sentences) > 1:
+        summary += " " + sentences[1]
+
+    # 2. Rút trích Ý chính (Highlights): Kết hợp Sumy NLP + Chấm điểm từ khóa Tech
+    highlights = []
     try:
         from sumy.parsers.plaintext import PlaintextParser
         from sumy.nlp.tokenizers import Tokenizer
-        from sumy.summarizers.lsa import LsaSummarizer
+        from sumy.summarizers.text_rank import TextRankSummarizer
         import nltk
         
         try:
@@ -441,113 +472,71 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
         except LookupError:
             nltk.download('punkt', quiet=True)
             nltk.download('punkt_tab', quiet=True)
-        
-        clean_text = clean_content_text(content or "")
-        if not clean_text or len(clean_text) < 150:
-            return summarize_without_ai(title, content, rss_summary)
-
+            
         parser = PlaintextParser.from_string(clean_text, Tokenizer(lang))
-        summarizer = LsaSummarizer()
+        # TextRank (thuật toán gốc PageRank) thường cho kết quả trích xuất trọng tâm tốt hơn LSA
+        summarizer = TextRankSummarizer()
         
-        # Tóm tắt khoảng 2 câu đầu làm summary
-        summary_sentences = summarizer(parser.document, 2)
-        summary = " ".join(str(s) for s in summary_sentences)
-        
-        # Lấy thêm 3 câu làm highlights
-        from sumy.summarizers.lex_rank import LexRankSummarizer
-        lex_summarizer = LexRankSummarizer()
-        highlight_sentences = lex_summarizer(parser.document, 4)
-        highlights = [str(s) for s in highlight_sentences if str(s) not in summary][:3]
-
-        if not summary:
-            return summarize_without_ai(title, content, rss_summary)
-
-        return summary, highlights
-    except ImportError:
-        # Nếu chưa cài sumy, fallback về Heuristics
-        return summarize_without_ai(title, content, rss_summary)
+        # Lấy top 8 câu quan trọng nhất theo đồ thị NLP
+        nlp_sentences = [clean_sentence(str(s)) for s in summarizer(parser.document, 8)]
     except Exception as e:
         print(f"  [Sumy ML Error] {e}")
-        return summarize_without_ai(title, content, rss_summary)
+        nlp_sentences = sentences[2:10] # Fallback lấy các câu tiếp theo
 
-def summarize_without_ai(title, content, rss_summary):
-    """Tự động tóm tắt tin tức bằng Heuristics (extractive summarization) không cần AI."""
-    clean_text = clean_content_text(content or "")
-    if not clean_text or len(clean_text) < 100:
-        # Nếu không cào được nội dung bài viết đầy đủ, dùng chính RSS summary
-        clean_summary = clean_html(rss_summary or "")
-        # Tránh các chấm lửng cắt cụt do RSS feed tự cắt
-        if clean_summary.endswith("…") or clean_summary.endswith("..."):
-            # Lấy phần trước dấu chấm lửng
-            clean_summary = re.sub(r"\s*(\.\.\.|…)\s*$", "", clean_summary)
-            # Thêm dấu chấm nếu chưa có
-            if clean_summary and clean_summary[-1] not in (".", "!", "?"):
-                clean_summary += "."
-        return clean_summary, []
-
-    # Tách bài viết thành danh sách câu
-    sentences = re.split(r"(?<=[.!?])\s+", clean_text)
-    sentences = [s.strip() for s in sentences if len(s.strip()) > 15]
-
-    if not sentences:
-        return rss_summary, []
-
-    # Tóm tắt: Lấy 1-2 câu đầu tiên của bài viết (thường là Sapo đầy đủ)
-    summary = sentences[0]
-    if len(summary) < 100 and len(sentences) > 1:
-        summary += " " + sentences[1]
-
-    # Heuristics lấy Highlights: chấm điểm các câu trong bài viết
-    scored_sentences = []
+    # Chấm điểm thêm trên tập câu NLP để lọc ra 3 câu mang đậm tính thời sự / số liệu nhất
     keywords = [
         "đầu tiên", "phát hiện", "công bố", "kết quả", "giá bán", "ra mắt", 
         "thị phần", "kỷ lục", "triệu", "tỷ", "đô la", "tăng", "giảm", "nâng cấp", 
-        "hủy bỏ", "thông báo", "báo cáo", "nghiên cứu", "phát triển", "chính thức"
+        "hủy bỏ", "thông báo", "báo cáo", "nghiên cứu", "phát triển", "chính thức",
+        "cảnh báo", "lỗ hổng", "nghiêm trọng", "bảo mật", "nguy hiểm", "đột phá",
+        "tấn công", "khắc phục", "dự kiến", "cập nhật", "doanh thu", "lợi nhuận"
     ]
     
-    for idx, s in enumerate(sentences):
-        score = 0
-        s_lower = s.lower()
-        
-        words = s.split()
-        if len(words) < 8 or len(words) > 35:
+    scored_sentences = []
+    for s in nlp_sentences:
+        if s in summary: # Tránh trùng lặp với tóm tắt chính
             continue
             
-        # Cộng điểm từ khóa
+        score = 0
+        s_lower = s.lower()
+        words = s.split()
+        if len(words) < 8 or len(words) > 45: # Bỏ qua câu quá ngắn hoặc quá dài dòng
+            continue
+            
+        # Điểm nền NLP (câu nào lọt top NLP là đã có giá trị)
+        score += 2 
+        
+        # Cộng điểm từ khóa Tech
         for kw in keywords:
             if kw in s_lower:
                 score += 2
-                
-        # Cộng điểm nếu có số liệu, phần trăm hoặc tiền tệ
-        if re.search(r"\d+%|\d+\s*(triệu|tỷ|nghìn|đọc|đồng|usd|euro|cải thiện)", s_lower):
+        
+        # Rất ưu tiên câu chứa số liệu (phần trăm, tiền tệ, phiên bản...)
+        if re.search(r"\d+%|\d+\s*(triệu|tỷ|nghìn|đọc|đồng|usd|euro|cải thiện|nhân viên|thiết bị)", s_lower):
             score += 3
             
-        # Cộng điểm trích dẫn
+        # Ưu tiên câu có trích dẫn lời nhân vật
         if '"' in s or "“" in s or "”" in s:
-            score += 1.5
-            
-        # Ưu tiên các câu ở đầu bài viết (nhưng bỏ qua câu 1 vì đã dùng làm tóm tắt)
-        if 0 < idx < 6:
             score += 1.5
             
         scored_sentences.append((s, score))
         
+    # Sắp xếp theo điểm số ưu tiên cao nhất
     scored_sentences.sort(key=lambda x: x[1], reverse=True)
     
-    highlights = []
     seen = set()
     for s, score in scored_sentences:
         if len(highlights) >= 3:
             break
         s_trim = s[:30].lower()
-        if s_trim not in seen and s.lower() not in summary.lower():
+        if s_trim not in seen:
             seen.add(s_trim)
             highlights.append(s)
             
     if not highlights:
-        # Fallback lấy các câu tiếp theo làm highlights
-        highlights = sentences[2:5]
-
+        # Fallback nếu chấm điểm không ra gì
+        highlights = [s for s in nlp_sentences if s not in summary][:3]
+        
     return summary, highlights
 
 
