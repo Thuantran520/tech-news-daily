@@ -500,9 +500,9 @@ def summarize_with_openrouter_single(title, content, rss_summary, api_key, max_r
         "X-Title": "Tech News Daily"
     }
     
-    # Sử dụng model Gemini 2.0 Flash Lite Free của OpenRouter
+    # Sử dụng model Gemini 2.5 Flash Lite mới nhất của OpenRouter
     data = {
-        "model": "google/gemini-2.0-flash-lite-preview-02-05:free",
+        "model": "google/gemini-2.5-flash-lite",
         "messages": [{"role": "user", "content": prompt}],
         "response_format": {"type": "json_object"}
     }
