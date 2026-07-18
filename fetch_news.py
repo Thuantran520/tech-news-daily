@@ -10,6 +10,7 @@ import html
 import os
 import re
 import time
+import random
 import sqlite3
 import hashlib
 import unicodedata
@@ -428,6 +429,26 @@ def clean_content_text(html_content):
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
+def safe_gemini_call(api_func, *args, max_retries=6, base_delay=4, **kwargs):
+    """Hàm bọc gọi API Gemini an toàn với Exponential Backoff + Jitter."""
+    delay = base_delay
+    for attempt in range(max_retries):
+        try:
+            return api_func(*args, **kwargs)
+        except Exception as e:
+            error_msg = str(e).lower()
+            if "429" in error_msg or "exhausted" in error_msg or "too many requests" in error_msg or "500" in error_msg or "503" in error_msg or "504" in error_msg:
+                jitter = random.uniform(0.5, 1.5)
+                sleep_time = delay * jitter
+                print(f"  [Gemini 429] Đụng trần API. Thử lại lần {attempt + 1}/{max_retries} sau {sleep_time:.2f}s...")
+                time.sleep(sleep_time)
+                delay *= 2
+            elif "json" in error_msg:
+                print(f"  [Gemini Lỗi JSON] Thử lại lần {attempt + 1}/{max_retries} sau 5s...")
+                time.sleep(5)
+            else:
+                raise e
+    raise Exception(f"[Lỗi nặng] Thất bại hoàn toàn sau {max_retries} lần thử lại do nghẽn API.")
 
 def batch_summarize_with_gemini(items, api_key):
     """Sử dụng Gemini API để tóm tắt BATCH nhiều bài báo cùng lúc."""
@@ -510,93 +531,58 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
             "generationConfig": {"responseMimeType": "application/json"}
         }
         
-        success = False
-        max_attempts = 5
-        current_model = "gemini-2.5-flash"
-        
-        for attempt in range(max_attempts):
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{current_model}:generateContent?key={api_key}"
+        def _call_api():
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
             req = urllib.request.Request(
                 url,
                 data=json.dumps(data).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST"
             )
-            try:
-                print(f"  [{current_model}] Đang tóm tắt lô {i//batch_size + 1}/{(len(valid_items)-1)//batch_size + 1} ({len(batch)} bài)...")
-                with urllib.request.urlopen(req, timeout=180) as response:
-                    res_data = json.loads(response.read().decode("utf-8"))
-                    text_response = res_data['candidates'][0]['content']['parts'][0]['text']
-                    
-                    clean_text = text_response.strip()
-                    if clean_text.startswith("```json"):
-                        clean_text = clean_text[7:]
-                    elif clean_text.startswith("```"):
-                        clean_text = clean_text[3:]
-                    if clean_text.endswith("```"):
-                        clean_text = clean_text[:-3]
-                    clean_text = clean_text.strip()
-                    
-                    parsed = json.loads(clean_text)
-                    
-                    if isinstance(parsed, list):
-                        # Ensure we don't index out of bounds if Gemini returns fewer items
-                        for j, result in enumerate(parsed):
-                            if j < len(batch):
-                                orig_sum = batch[j].get("summary", "")
-                                
-                                # Lưu lại chuỗi CVSS của CVEFeed
-                                cvss_cve = re.search(r'(Severity:\s*[\d.]+\s*\|\s*[A-Z]+)', orig_sum, re.IGNORECASE)
-                                # Lưu lại chuỗi CVSS của CISA
-                                cvss_cisa = re.search(r'(CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+)', orig_sum, re.IGNORECASE) or re.search(r'(CVSS[^\d]+[\d.]+)', orig_sum, re.IGNORECASE)
-                                
-                                batch[j]["summary"] = result.get("summary_vi", orig_sum)
-                                batch[j]["original_summary"] = result.get("summary_en", batch[j].get("original_summary", ""))
-                                
-                                if "cvefeed.io" in batch[j]["link"] and cvss_cve:
-                                    batch[j]["summary"] += f" <br> {cvss_cve.group(1)}"
-                                    batch[j]["original_summary"] += f" <br> {cvss_cve.group(1)}"
-                                elif "cisa.gov" in batch[j]["link"] and cvss_cisa:
-                                    batch[j]["summary"] += f" <br> {cvss_cisa.group(1)}"
-                                    batch[j]["original_summary"] += f" <br> {cvss_cisa.group(1)}"
-                                    
-                                batch[j]["highlights"] = json.dumps(result.get("highlights_vi", []), ensure_ascii=False)
-                                batch[j]["highlights_en"] = json.dumps(result.get("highlights_en", []), ensure_ascii=False)
-                                batch[j]["has_ai_summary"] = 1
-                        success = True
-                        if attempt > 0:
-                            print(f"  [Gemini] Lô {i//batch_size + 1} thành công sau khi thử lại. Chờ 35s để API phục hồi...")
-                            time.sleep(35)
-                        else:
-                            # Tăng thời gian chờ lên 30s (~2 req/phút) để không chạm trần Free Tier
-                            time.sleep(30)
-                        break
-            except urllib.error.HTTPError as e:
-                if e.code in (429, 500, 503, 504):
-                    if current_model == "gemini-2.5-flash":
-                        print(f"  [Gemini Lỗi {e.code}] 2.5 Flash quá tải lô {i//batch_size + 1}. Chuyển sang 2.0 Flash để thử lại...")
-                        current_model = "gemini-2.0-flash"
-                        time.sleep(5)
-                    else:
-                        wait_time = (attempt + 1) * 30
-                        print(f"  [Gemini Lỗi {e.code}] {current_model} cũng bận lô {i//batch_size + 1}. Chờ {wait_time}s ({attempt+1}/{max_attempts})...")
-                        time.sleep(wait_time)
-                else:
-                    print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: HTTP {e.code}")
-                    break
-            except (urllib.error.URLError, TimeoutError) as e:
-                wait_time = (attempt + 1) * 30
-                print(f"  [Gemini Lỗi] {e}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
-                time.sleep(wait_time)
-            except json.JSONDecodeError as e:
-                print(f"  [Gemini Lỗi JSON] Lô {i//batch_size + 1}: {e}. Đang thử lại ({attempt+1}/{max_attempts})...")
-                time.sleep(5)
-            except Exception as e:
-                print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: {e}")
-                break
+            with urllib.request.urlopen(req, timeout=180) as response:
+                res_data = json.loads(response.read().decode("utf-8"))
+                text_response = res_data['candidates'][0]['content']['parts'][0]['text']
                 
-        if not success:
-            print(f"  [Gemini Thất bại] Lô {i//batch_size + 1} sau {max_attempts} lần thử.")
+                clean_text = text_response.strip()
+                if clean_text.startswith("```json"):
+                    clean_text = clean_text[7:]
+                elif clean_text.startswith("```"):
+                    clean_text = clean_text[3:]
+                if clean_text.endswith("```"):
+                    clean_text = clean_text[:-3]
+                clean_text = clean_text.strip()
+                
+                return json.loads(clean_text)
+
+        try:
+            print(f"  [Gemini AI] Đang tóm tắt lô {i//batch_size + 1}/{(len(valid_items)-1)//batch_size + 1} ({len(batch)} bài)...")
+            parsed = safe_gemini_call(_call_api)
+            
+            if isinstance(parsed, list):
+                for j, result in enumerate(parsed):
+                    if j < len(batch):
+                        orig_sum = batch[j].get("summary", "")
+                        
+                        cvss_cve = re.search(r'(Severity:\s*[\d.]+\s*\|\s*[A-Z]+)', orig_sum, re.IGNORECASE)
+                        cvss_cisa = re.search(r'(CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+)', orig_sum, re.IGNORECASE) or re.search(r'(CVSS[^\d]+[\d.]+)', orig_sum, re.IGNORECASE)
+                        
+                        batch[j]["summary"] = result.get("summary_vi", orig_sum)
+                        batch[j]["original_summary"] = result.get("summary_en", batch[j].get("original_summary", ""))
+                        
+                        if "cvefeed.io" in batch[j]["link"] and cvss_cve:
+                            batch[j]["summary"] += f" <br> {cvss_cve.group(1)}"
+                            batch[j]["original_summary"] += f" <br> {cvss_cve.group(1)}"
+                        elif "cisa.gov" in batch[j]["link"] and cvss_cisa:
+                            batch[j]["summary"] += f" <br> {cvss_cisa.group(1)}"
+                            batch[j]["original_summary"] += f" <br> {cvss_cisa.group(1)}"
+                            
+                        batch[j]["highlights"] = json.dumps(result.get("highlights_vi", []), ensure_ascii=False)
+                        batch[j]["highlights_en"] = json.dumps(result.get("highlights_en", []), ensure_ascii=False)
+                        batch[j]["has_ai_summary"] = 1
+            print(f"  [Gemini] Lô {i//batch_size + 1} thành công.")
+        except Exception as e:
+            print(f"  [Bỏ qua] Lô {i//batch_size + 1} thất bại: {e}")
+            continue
 
 def summarize_without_ai(title, content, rss_summary):
     """Tự động tóm tắt tin tức bằng Heuristics (extractive summarization) không cần AI."""
