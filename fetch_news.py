@@ -496,8 +496,8 @@ def summarize_with_openrouter_single(title, content, rss_summary, api_key, max_r
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://github.com/Thuantran520/tech-news-daily",
-        "X-Title": "Tech News Daily"
+        "HTTP-Referer": "https://Thuantran520.github.io/tech-news-daily",
+        "X-OpenRouter-Title": "Tech News Daily"
     }
     
     # Sử dụng model Gemini 2.5 Flash cao cấp nhưng sẽ bị giới hạn số lượng gọi để tiết kiệm
