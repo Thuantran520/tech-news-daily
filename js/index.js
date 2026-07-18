@@ -404,7 +404,7 @@ function renderFeed(searchQuery = '', append = false) {
             <span>${timeAgo(item.published_ts * 1000)}</span>
           </div>
           <h3 class="card-title">${displayTitle}</h3>
-          ${displaySummary ? `<div class="card-summary" style="overflow:visible;">${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
+          ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           <div class="card-footer">
             <div style="display:flex; gap:6px;">
               <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
