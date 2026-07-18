@@ -472,7 +472,6 @@ def batch_summarize_with_gemini(items, api_key):
         return
 
     batch_size = 8
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
 
     for i in range(0, len(valid_items), batch_size):
         batch = valid_items[i:i+batch_size]
@@ -509,18 +508,20 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
             "generationConfig": {"responseMimeType": "application/json"}
         }
         
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(data).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST"
-        )
-        
         success = False
         max_attempts = 5
+        current_model = "gemini-2.5-flash"
+        
         for attempt in range(max_attempts):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{current_model}:generateContent?key={api_key}"
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(data).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
             try:
-                print(f"  [Gemini AI] Đang tóm tắt lô {i//batch_size + 1}/{(len(valid_items)-1)//batch_size + 1} ({len(batch)} bài)...")
+                print(f"  [{current_model}] Đang tóm tắt lô {i//batch_size + 1}/{(len(valid_items)-1)//batch_size + 1} ({len(batch)} bài)...")
                 with urllib.request.urlopen(req, timeout=180) as response:
                     res_data = json.loads(response.read().decode("utf-8"))
                     text_response = res_data['candidates'][0]['content']['parts'][0]['text']
@@ -569,9 +570,14 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                         break
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 503, 504):
-                    wait_time = (attempt + 1) * 30
-                    print(f"  [Gemini Lỗi {e.code}] Bận/Quá tải lô {i//batch_size + 1}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
-                    time.sleep(wait_time)
+                    if current_model == "gemini-2.5-flash":
+                        print(f"  [Gemini Lỗi {e.code}] 2.5 Flash quá tải lô {i//batch_size + 1}. Chuyển sang 2.0 Flash để thử lại...")
+                        current_model = "gemini-2.0-flash"
+                        time.sleep(5)
+                    else:
+                        wait_time = (attempt + 1) * 30
+                        print(f"  [Gemini Lỗi {e.code}] {current_model} cũng bận lô {i//batch_size + 1}. Chờ {wait_time}s ({attempt+1}/{max_attempts})...")
+                        time.sleep(wait_time)
                 else:
                     print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: HTTP {e.code}")
                     break
