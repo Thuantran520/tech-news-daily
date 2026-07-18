@@ -430,21 +430,44 @@ def clean_content_text(html_content):
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
+GEMINI_QUOTA_EXHAUSTED = False
+
 def safe_gemini_call(api_func, *args, max_retries=6, base_delay=4, **kwargs):
     """Hàm bọc gọi API Gemini an toàn với Exponential Backoff + Jitter."""
+    global GEMINI_QUOTA_EXHAUSTED
+    if GEMINI_QUOTA_EXHAUSTED:
+        raise Exception("Gemini Quota đã hết.")
+
     delay = base_delay
     for attempt in range(max_retries):
         try:
             return api_func(*args, **kwargs)
-        except Exception as e:
-            error_msg = str(e).lower()
-            if "429" in error_msg or "exhausted" in error_msg or "too many requests" in error_msg or "500" in error_msg or "503" in error_msg or "504" in error_msg:
+        except urllib.error.HTTPError as e:
+            error_body = ""
+            try:
+                error_body = e.read().decode("utf-8").lower()
+            except:
+                pass
+            error_msg = str(e).lower() + " " + error_body
+            if "429" in error_msg or "exhausted" in error_msg:
+                if "quota" in error_msg:
+                    print("  [Gemini 429] Phát hiện hết Quota (ResourceExhausted). Dừng sử dụng Gemini.")
+                    GEMINI_QUOTA_EXHAUSTED = True
+                    raise Exception("Gemini Quota Exhausted")
+
                 jitter = random.uniform(0.5, 1.5)
                 sleep_time = delay * jitter
                 print(f"  [Gemini 429] Đụng trần API. Thử lại lần {attempt + 1}/{max_retries} sau {sleep_time:.2f}s...")
                 time.sleep(sleep_time)
                 delay *= 2
-            elif "json" in error_msg:
+            elif "50" in str(e.code): # 500, 503, 504
+                print(f"  [Gemini {e.code}] Lỗi server. Thử lại lần {attempt + 1}/{max_retries} sau 5s...")
+                time.sleep(5)
+            else:
+                raise e
+        except Exception as e:
+            error_msg = str(e).lower()
+            if "json" in error_msg:
                 print(f"  [Gemini Lỗi JSON] Thử lại lần {attempt + 1}/{max_retries} sau 5s...")
                 time.sleep(5)
             else:
@@ -588,7 +611,10 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                         current_batch[j]["has_ai_summary"] = 1
             print(f"  [Gemini] Lô {batch_index} thành công.")
         except Exception as e:
-            if len(current_batch) > 1:
+            if GEMINI_QUOTA_EXHAUSTED:
+                print(f"  [Ngừng tóm tắt AI] Bỏ qua lô {batch_index} vì đã hết Quota.")
+                # Không đưa lại vào queue
+            elif len(current_batch) > 1:
                 print(f"  [Tách lô] Lô {batch_index} thất bại ({e}). Đang chia nhỏ thành 2 phần và đưa lại vào cuối hàng đợi...")
                 mid = len(current_batch) // 2
                 queue.append(current_batch[:mid])
@@ -596,6 +622,48 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
             else:
                 title = current_batch[0].get('title', 'Không rõ')
                 print(f"  [Thất bại hoàn toàn] Bài viết '{title}' không thể tóm tắt do lỗi API/Nội dung. Bỏ qua bài.")
+
+def summarize_with_ml(title, content, rss_summary, lang="english"):
+    """Tóm tắt sử dụng máy học (thuật toán LSA của thư viện Sumy) làm phương án cuối cùng."""
+    try:
+        from sumy.parsers.plaintext import PlaintextParser
+        from sumy.nlp.tokenizers import Tokenizer
+        from sumy.summarizers.lsa import LsaSummarizer
+        import nltk
+        
+        try:
+            nltk.data.find('tokenizers/punkt')
+        except LookupError:
+            nltk.download('punkt', quiet=True)
+            nltk.download('punkt_tab', quiet=True)
+        
+        clean_text = clean_content_text(content or "")
+        if not clean_text or len(clean_text) < 150:
+            return summarize_without_ai(title, content, rss_summary)
+
+        parser = PlaintextParser.from_string(clean_text, Tokenizer(lang))
+        summarizer = LsaSummarizer()
+        
+        # Tóm tắt khoảng 2 câu đầu làm summary
+        summary_sentences = summarizer(parser.document, 2)
+        summary = " ".join(str(s) for s in summary_sentences)
+        
+        # Lấy thêm 3 câu làm highlights
+        from sumy.summarizers.lex_rank import LexRankSummarizer
+        lex_summarizer = LexRankSummarizer()
+        highlight_sentences = lex_summarizer(parser.document, 4)
+        highlights = [str(s) for s in highlight_sentences if str(s) not in summary][:3]
+
+        if not summary:
+            return summarize_without_ai(title, content, rss_summary)
+
+        return summary, highlights
+    except ImportError:
+        # Nếu chưa cài sumy, fallback về Heuristics
+        return summarize_without_ai(title, content, rss_summary)
+    except Exception as e:
+        print(f"  [Sumy ML Error] {e}")
+        return summarize_without_ai(title, content, rss_summary)
 
 def summarize_without_ai(title, content, rss_summary):
     """Tự động tóm tắt tin tức bằng Heuristics (extractive summarization) không cần AI."""
@@ -1587,16 +1655,17 @@ def main():
         if GEMINI_API_KEY:
             batch_summarize_with_gemini(scraped_items, GEMINI_API_KEY)
             
-        # Fallback Heuristics cho các bài chưa có AI summary
+        # Fallback Heuristics/ML cho các bài chưa có AI summary
         for item in scraped_items:
             if not item.get("has_ai_summary"):
-                sum_text, hi_list = summarize_without_ai(item["title"], item.get("content"), item.get("summary"))
+                # Dùng ML (Sumy) nếu được cài đặt
+                sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
                 item["summary"] = sum_text
                 item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
                 
                 # Heuristics cho bài tiếng Anh
                 if item.get("region") != "vn":
-                    orig_sum, orig_hi = summarize_without_ai(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"))
+                    orig_sum, orig_hi = summarize_with_ml(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"), lang="english")
                     item["original_summary"] = orig_sum
                     item["highlights_en"] = json.dumps(orig_hi, ensure_ascii=False)
                 else:

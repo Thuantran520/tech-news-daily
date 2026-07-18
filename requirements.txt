@@ -4,3 +4,5 @@ deep-translator==1.11.4
 beautifulsoup4==4.12.3
 requests==2.31.0
 youtube-transcript-api==1.2.4
+sumy==0.11.0
+nltk==3.8.1
