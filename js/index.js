@@ -358,7 +358,11 @@ function renderFeed(searchQuery = '', append = false) {
               badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-warning"></i> CVSS ${score} ${level}</div><br/>`;
           }
           
-          displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
+          if (badgeHtml) {
+              displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
+          } else {
+              displaySummary = desc;
+          }
       } else if (item.link.includes('cisa.gov') && displaySummary) {
           let score = null;
           const scoreMatch = displaySummary.match(/(?:v[234]\s+|CVSS[^\d]+)([\d.]+)/i);
@@ -384,7 +388,11 @@ function renderFeed(searchQuery = '', append = false) {
               badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:var(--accent-amber); color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA ALERT</div><br/>`;
           }
           
-          displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
+          if (badgeHtml) {
+              displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
+          } else {
+              displaySummary = desc;
+          }
       }
   
           let displayTitle = item.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -404,7 +412,7 @@ function renderFeed(searchQuery = '', append = false) {
             <span>${timeAgo(item.published_ts * 1000)}</span>
           </div>
           <h3 class="card-title">${displayTitle}</h3>
-          ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
+          ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           <div class="card-footer">
             <div style="display:flex; gap:6px;">
               <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>

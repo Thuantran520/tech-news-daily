@@ -278,7 +278,7 @@ formsContainer.addEventListener('click', (e) => {
                   } else {
                       descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${descText}</span>`;
                   }
-                  descHtml = `<div class="card-summary" style="font-size: 12px; overflow:visible;">${descHtml}</div>`;
+                  descHtml = `<div class="card-summary" style="font-size: 12px; overflow:visible; display:block;">${descHtml}</div>`;
               }
               
               return `
