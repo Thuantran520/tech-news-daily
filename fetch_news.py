@@ -500,9 +500,9 @@ def summarize_with_openrouter_single(title, content, rss_summary, api_key, max_r
         "X-Title": "Tech News Daily"
     }
     
-    # Sử dụng model Gemini 2.5 Flash Lite mới nhất của OpenRouter
+    # Sử dụng model Gemini 2.5 Flash cao cấp nhưng sẽ bị giới hạn số lượng gọi để tiết kiệm
     data = {
-        "model": "google/gemini-2.5-flash-lite",
+        "model": "google/gemini-2.5-flash",
         "messages": [{"role": "user", "content": prompt}],
         "response_format": {"type": "json_object"}
     }
@@ -1510,10 +1510,28 @@ def main():
         gemini_api_key = os.getenv("GEMINI_API_KEY")
         openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
         
+        # Lấy thông tin tài khoản OpenRouter
+        or_limit, or_usage = None, None
         if openrouter_api_key:
-            print("[INFO] Bật tích hợp OpenRouter API làm engine chính (Chỉ áp dụng cho bài đăng trong 1.5 ngày qua).")
+            try:
+                import requests
+                resp = requests.get("https://openrouter.ai/api/v1/auth/key", headers={"Authorization": f"Bearer {openrouter_api_key}"})
+                if resp.status_code == 200:
+                    key_data = resp.json().get('data', {})
+                    or_limit = key_data.get('limit')
+                    or_usage = key_data.get('usage')
+            except Exception as e:
+                print(f"[WARN] Không lấy được thông tin OpenRouter: {e}")
+                
+        # Giới hạn số lượng gọi AI mỗi lần chạy để tiết kiệm chi phí (ngân sách 10k/tháng)
+        # Giả sử 1 lần chạy tối đa 10 bài, 3 lần/ngày = 30 bài/ngày = ~900 bài/tháng
+        AI_QUOTA_PER_RUN = 12
+        ai_used_count = 0
+
+        if openrouter_api_key:
+            print(f"[INFO] Bật tích hợp OpenRouter API (Gemini 2.5 Flash). Tối đa {AI_QUOTA_PER_RUN} bài để đảm bảo ngân sách!")
         elif gemini_api_key:
-            print("[INFO] Bật tích hợp Gemini API làm engine chính (Chỉ áp dụng cho bài đăng trong 1.5 ngày qua).")
+            print(f"[INFO] Bật tích hợp Gemini API làm engine chính. Tối đa {AI_QUOTA_PER_RUN} bài.")
             
         for item in scraped_items:
             success_ai = False
@@ -1524,8 +1542,8 @@ def main():
                 age_days = (datetime.now(timezone.utc).timestamp() - item["published_ts"]) / 86400
                 is_recent_enough = age_days <= 1.5
                 
-            # Ưu tiên AI nếu có API key, có nội dung đủ dài, và bài mới
-            if (openrouter_api_key or gemini_api_key) and item.get("content") and is_recent_enough:
+            # Ưu tiên AI nếu có API key, bài mới, và CHƯA VƯỢT QUÁ QUOTA
+            if (openrouter_api_key or gemini_api_key) and item.get("content") and is_recent_enough and ai_used_count < AI_QUOTA_PER_RUN:
                 try:
                     if openrouter_api_key:
                         sum_text, hi_list = summarize_with_openrouter_single(item["title"], item["content"], item.get("summary"), openrouter_api_key)
@@ -1536,16 +1554,20 @@ def main():
                     item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
                     item["has_ai_summary"] = 1
                     success_ai = True
-                    print(f"  [AI OK] {item['title'][:40]}")
+                    ai_used_count += 1
+                    print(f"  [AI OK ({ai_used_count}/{AI_QUOTA_PER_RUN})] {item['title'][:40]}")
                     import time
-                    time.sleep(2.0) # Tránh rate limit
+                    time.sleep(1.0) # Nghỉ 1 giây
                 except Exception as e:
                     print(f"  [AI Fail] Fallback ML cho {item['title'][:40]} ({e})")
             
-            # Fallback ML nếu AI lỗi, bài quá cũ, hoặc không có API key
+            # Fallback ML nếu AI lỗi, bài quá cũ, hoặc hết Quota AI
             if not success_ai:
                 if (openrouter_api_key or gemini_api_key) and not is_recent_enough:
                     print(f"  [ML Fallback] Bài viết quá 1.5 ngày tuổi: {item['title'][:40]}")
+                elif (openrouter_api_key or gemini_api_key) and ai_used_count >= AI_QUOTA_PER_RUN:
+                    print(f"  [ML Fallback] Đã hết {AI_QUOTA_PER_RUN} lượt AI (Tiết kiệm tiền): {item['title'][:40]}")
+                    
                 sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
                 item["summary"] = sum_text
                 item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
@@ -1577,10 +1599,22 @@ def main():
 
     # Dọn dẹp dữ liệu quá cũ để tối ưu DB
     pruned = prune_old_articles(conn, keep_days=90)
-    if pruned:
-        print(f"Đã dọn {pruned} bài cũ hơn 90 ngày khỏi database.")
-
+    print(f"Đã xóa {pruned} bài viết quá cũ khỏi database.")
     conn.close()
+
+    # Ghi file thống kê để hiển thị lên Dashboard
+    stats_data = {
+        "last_updated": datetime.now(timezone.utc).isoformat(),
+        "total_scraped_this_run": len(scraped_items),
+        "ai_used_this_run": ai_used_count,
+        "ai_quota": AI_QUOTA_PER_RUN,
+        "openrouter_limit": or_limit,
+        "openrouter_usage": or_usage
+    }
+    os.makedirs("data", exist_ok=True)
+    with open("data/stats.json", "w", encoding="utf-8") as f:
+        json.dump(stats_data, f, ensure_ascii=False, indent=2)
+    print("Đã lưu báo cáo thống kê vào data/stats.json.")
 
     print(f"\nHoàn tất xuất dữ liệu -> {OUTPUT_PATH}:")
     print(f"  - {total} bài viết tổng cộng")

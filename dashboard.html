@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Dashboard - Tech News Daily</title>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --bg-elevated: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #3b82f6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --border-strong: #334155;
+    }
+    body {
+      margin: 0; padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .dashboard {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border-strong);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+    }
+    .stat-value.budget {
+      color: var(--accent-amber);
+    }
+    .stat-value.limit {
+      color: var(--accent-primary);
+    }
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-color);
+      border-radius: 4px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent-amber);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    .footer-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 24px;
+    }
+    #loading {
+      text-align: center;
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+    <h1><i class="ph-fill ph-chart-pie-slice" style="color: var(--accent-primary)"></i> OpenRouter Dashboard</h1>
+    
+    <div id="loading"><i class="ph-bold ph-spinner ph-spin"></i> Đang tải dữ liệu thời gian thực...</div>
+    
+    <div id="content" style="display: none;">
+      <div class="stat-card">
+        <div class="stat-label"><i class="ph-bold ph-coin"></i> Đã dùng (OpenRouter)</div>
+        <div class="stat-value budget" id="usage">$0.000</div>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="budget-progress"></div>
+        </div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Ngân sách tháng: <span id="limit">$0.400 (~10k VNĐ)</span></div>
+      </div>
+
+      <div class="stat-card" style="flex-direction: row; justify-content: space-between; align-items: center;">
+        <div>
+          <div class="stat-label"><i class="ph-bold ph-robot"></i> Lượt gọi AI (Lần chạy này)</div>
+          <div class="stat-value" id="ai-count">0/12</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="stat-label"><i class="ph-bold ph-article"></i> Tổng bài cào được</div>
+          <div class="stat-value limit" id="total-scraped">0</div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <i class="ph-bold ph-clock-counter-clockwise"></i> Cập nhật lần cuối: <span id="last-updated">--</span><br>
+        *Để đảm bảo chi phí dưới 10.000đ/tháng, AI chỉ tóm tắt tối đa 12 bài nóng nhất mỗi lần chạy.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function fetchStats() {
+      try {
+        const response = await fetch('data/stats.json?t=' + new Date().getTime());
+        if (!response.ok) throw new Error("Chưa có data/stats.json");
+        const data = await response.json();
+        
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+
+        const usage = data.openrouter_usage || 0;
+        const limit = data.openrouter_limit || 0.40; // Default budget $0.40
+        
+        document.getElementById('usage').innerText = '$' + usage.toFixed(3);
+        document.getElementById('limit').innerText = '$' + limit.toFixed(3);
+        
+        const percent = Math.min(100, (usage / limit) * 100);
+        document.getElementById('budget-progress').style.width = percent + '%';
+        if (percent > 90) document.getElementById('budget-progress').style.background = 'var(--accent-red)';
+
+        document.getElementById('ai-count').innerText = `${data.ai_used_this_run}/${data.ai_quota}`;
+        document.getElementById('total-scraped').innerText = data.total_scraped_this_run;
+        
+        const date = new Date(data.last_updated);
+        document.getElementById('last-updated').innerText = date.toLocaleString('vi-VN');
+      } catch (e) {
+        document.getElementById('loading').innerHTML = '<i class="ph-bold ph-warning-circle"></i> Đang chờ Workflow chạy lần đầu để có dữ liệu...';
+      }
+    }
+
+    // Tự động làm mới mỗi 15 giây
+    fetchStats();
+    setInterval(fetchStats, 15000);
+  </script>
+</body>
+</html>
