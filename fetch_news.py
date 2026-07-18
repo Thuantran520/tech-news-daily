@@ -1441,6 +1441,18 @@ def prune_old_articles(conn, keep_days=90):
 
 
 def main():
+    print("Bắt đầu lấy tin tức (Chế độ tự động/thủ công)...")
+    
+    # Tạm dừng cào tự động ngày hôm nay (19/07) theo yêu cầu, tiếp tục vào ngày mai
+    import sys
+    vn_tz = timezone(timedelta(hours=7))
+    current_date_vn = datetime.now(vn_tz).strftime("%Y-%m-%d")
+    is_schedule = os.getenv("GITHUB_EVENT_NAME") == "schedule"
+    
+    if current_date_vn == "2026-07-19" and is_schedule:
+        print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
+        sys.exit(0)
+
     print("[INFO] Hệ thống sẽ ưu tiên dùng Gemini API. Nếu chạm Rate Limit sẽ tự động Fallback sang Machine Learning (Sumy).")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
