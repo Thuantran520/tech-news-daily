@@ -331,25 +331,27 @@ function renderFeed(searchQuery = '', append = false) {
       let displaySummary = (!item.title_only && item.summary) ? item.summary : '';
       
       // Định dạng riêng cho thẻ bảo mật (CVE & CISA)
-      if (item.link.includes('cvefeed.io/vuln/detail/CVE-') && displaySummary) {
+      if ((item.link.includes('cvefeed.io') || displayTitle.match(/CVE-/i)) && (displaySummary || item.original_summary)) {
           let score = null;
           let level = null;
-          const sevMatch = displaySummary.match(/Severity:\s*([\d.]+)\s*\|\s*([A-Z]+)/i);
+          const textToParse = item.original_summary || displaySummary;
+          const sevMatch = textToParse.match(/(?:Severity|Mức độ|Nghiêm trọng)[^\d]*([\d.]+)\s*(?:\||-)?\s*([A-Za-z]+)?/i) || textToParse.match(/CVSS[^\d]+([\d.]+)/i);
           if (sevMatch) {
               score = parseFloat(sevMatch[1]);
-              level = sevMatch[2].toUpperCase();
+              level = sevMatch[2] ? sevMatch[2].toUpperCase() : '';
           }
           
           let desc = displaySummary.replace(/<[^>]+>/g, '')
                                  .replace(/CVE ID\s*:\s*CVE-[\d-]+/i, '')
                                  .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/i, '')
                                  .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/i, '')
+                                 .replace(/(?:Mức độ|Nghiêm trọng)[^\d]*[\d.]+\s*(?:\||-)?\s*[A-Za-z]*/i, '')
                                  .replace(/Visit the link for more details.*/i, '')
                                  .replace(/Description\s*:\s*/i, '')
                                  .trim();
           
           let badgeHtml = '';
-          if (score !== null) {
+          if (score !== null && !isNaN(score)) {
               let sevColor = 'var(--accent-emerald)';
               if (score >= 9.0) sevColor = 'var(--accent-rose)';
               else if (score >= 7.0) sevColor = '#ff6600';

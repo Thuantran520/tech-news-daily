@@ -428,6 +428,47 @@ def clean_content_text(html_content):
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
+def summarize_with_gemini_single(title, content, rss_summary, api_key, max_retries=1):
+    """Gọi Gemini API để tóm tắt 1 bài viết. Nếu lỗi sẽ văng exception để fallback sang ML."""
+    if not api_key:
+        raise ValueError("No API Key")
+    import google.generativeai as genai
+    genai.configure(api_key=api_key)
+    # Cấu hình model nhẹ để tránh rate limit
+    model = genai.GenerativeModel('gemini-1.5-flash-8b')
+    
+    prompt = f"""
+    Hãy đóng vai một biên tập viên công nghệ.
+    Tóm tắt bài viết sau theo định dạng JSON chuẩn.
+    
+    Tiêu đề: {title}
+    Nội dung: {content or rss_summary}
+    
+    Yêu cầu JSON đầu ra CHÍNH XÁC cấu trúc sau (không bọc trong markdown tick):
+    {{
+      "summary": "1 câu Sapo tóm tắt ngắn gọn nhất (khoảng 30-50 chữ)",
+      "highlights": [
+        "Ý chính 1 (chứa số liệu hoặc fact quan trọng)",
+        "Ý chính 2",
+        "Ý chính 3"
+      ]
+    }}
+    """
+    import time
+    for attempt in range(max_retries):
+        try:
+            resp = model.generate_content(prompt, generation_config=genai.types.GenerationConfig(
+                temperature=0.3,
+                response_mime_type="application/json"
+            ))
+            data = json.loads(resp.text)
+            return data["summary"], data["highlights"]
+        except Exception as e:
+            if attempt == max_retries - 1:
+                raise e
+            time.sleep(2)
+    raise ValueError("Gemini Failed")
+
 def clean_sentence(text):
     """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa, và credit ảnh/nguồn."""
     import re
@@ -1340,7 +1381,7 @@ def prune_old_articles(conn, keep_days=90):
 
 
 def main():
-    print("[INFO] Đã chuyển sang chế độ tóm tắt hoàn toàn bằng Machine Learning (Sumy). Không sử dụng Gemini API.")
+    print("[INFO] Hệ thống sẽ ưu tiên dùng Gemini API. Nếu chạm Rate Limit sẽ tự động Fallback sang Machine Learning (Sumy).")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
