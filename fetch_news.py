@@ -655,7 +655,8 @@ def get_youtube_transcript(url):
         if not video_id:
             return None
             
-        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+        # Lấy danh sách các loại phụ đề đang có của video này
+        transcript_list = YouTubeTranscriptApi().list(video_id)
         try:
             transcript = transcript_list.find_transcript(['vi'])
         except Exception:

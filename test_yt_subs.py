@@ -23,7 +23,7 @@ def test_get_transcript(url):
         print("[*] Đang kết nối lấy danh sách phụ đề...")
         
         # Lấy danh sách các loại phụ đề đang có của video này
-        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+        transcript_list = YouTubeTranscriptApi().list(video_id)
         
         print("\n--- DANH SÁCH PHỤ ĐỀ YOUTUBE CÓ SẴN ---")
         for t in transcript_list:
