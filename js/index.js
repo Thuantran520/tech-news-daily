@@ -402,6 +402,25 @@ function renderFeed(searchQuery = '', append = false) {
               displayTitle = displayTitle.replace(/^CVE-\d+-\d+\s*[-:]\s*/i, '');
           }
           
+          // Tự động quét và tạo các tag bảo mật (CVE, CWSS)
+          let extraTagsHtml = '';
+          const allTags = new Set();
+          const securityRegex = /(CVE-\d{4}-\d+)/ig;
+          const fullTextForTags = item.title + ' ' + (item.original_summary || '') + ' ' + (item.summary || '');
+          let mTag;
+          while ((mTag = securityRegex.exec(fullTextForTags)) !== null) {
+              allTags.add(`<i class="ph-bold ph-bug"></i> ${mTag[1].toUpperCase()}`);
+          }
+          
+          const cwssRegex = /CWSS:?\s*(\d+(\.\d+)?)/ig;
+          while ((mTag = cwssRegex.exec(fullTextForTags)) !== null) {
+              allTags.add(`<i class="ph-bold ph-shield-warning"></i> CWSS ${mTag[1]}`);
+          }
+          
+          allTags.forEach(tagContent => {
+              extraTagsHtml += `<span class="tag" style="background:var(--accent-red); color:#fff; font-weight:bold; padding:2px 6px; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent-red) 30%, transparent);">${tagContent}</span>`;
+          });
+          
           return `
       <a href="${cardHref}" ${cardTarget} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
         ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
@@ -416,9 +435,10 @@ function renderFeed(searchQuery = '', append = false) {
           <h3 class="card-title">${displayTitle}</h3>
           ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           <div class="card-footer">
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
               <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px color-mix(in srgb, ${item.color} 40%, transparent);` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
+              ${extraTagsHtml}
               ${item.has_ai_summary ? `<span class="ai-badge">✨ AI</span>` : ''}
             </div>
             <button onclick="toggleSave('${item.id}', event)" style="background:none; border:none; color:${isSaved ? 'var(--accent-primary)' : 'var(--text-muted)'}; cursor:pointer;" title="Lưu tin">
