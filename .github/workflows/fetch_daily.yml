@@ -1,9 +1,6 @@
 name: 🕷️ Auto Fetch News Daily
 
 on:
-  schedule:
-    # VN time: 5:00 (Sáng), 12:00 (Trưa), 18:00 (Chiều) -> UTC: 22:00, 5:00, 11:00
-    - cron: '0 22,5,11 * * *'
   workflow_dispatch:
     inputs:
       force_rescrape:
