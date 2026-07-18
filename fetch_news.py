@@ -498,13 +498,13 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
         "đầu tiên", "phát hiện", "công bố", "kết quả", "giá bán", "ra mắt", 
         "thị phần", "kỷ lục", "triệu", "tỷ", "đô la", "tăng", "giảm", "nâng cấp", 
         "hủy bỏ", "thông báo", "báo cáo", "nghiên cứu", "phát triển", "chính thức",
-        "cảnh báo", "lỗ hổng", "nghiêm trọng", "bảo mật", "nguy hiểm", "đột phá",
-        "tấn công", "khắc phục", "dự kiến", "cập nhật", "doanh thu", "lợi nhuận",
-        "ai", "trí tuệ nhân tạo", "chip", "bán dẫn", "chatgpt", "smartphone", "thuật toán",
+        "cảnh báo", "lỗ hổng", "nghiêm trọng", "bảo mật", "nguy hiểm", "đột phá", "mã độc", "phần mềm độc hại",
+        "tấn công", "khắc phục", "dự kiến", "cập nhật", "doanh thu", "lợi nhuận", "hacker", "tin tặc",
+        "ai", "trí tuệ nhân tạo", "chip", "bán dẫn", "chatgpt", "smartphone", "thuật toán", "cve", "cvss", "cwss", "zero-day", "rce",
         "first", "discover", "announce", "result", "price", "launch", "release",
         "market share", "record", "million", "billion", "dollar", "increase", "decrease", "upgrade",
         "cancel", "notice", "report", "research", "develop", "official",
-        "warning", "vulnerability", "critical", "security", "danger", "breakthrough",
+        "warning", "vulnerability", "critical", "security", "danger", "breakthrough", "malware", "ransomware",
         "attack", "fix", "expect", "update", "revenue", "profit",
         "artificial intelligence", "semiconductor", "algorithm"
     ]
@@ -540,9 +540,12 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
             if kw in s_lower:
                 score += 2
         
-        # 5. Cực kỳ ưu tiên câu chứa số liệu (phần trăm, tiền tệ, lượng người dùng...)
+        # 5. Cực kỳ ưu tiên câu chứa số liệu (phần trăm, tiền tệ, lượng người dùng...) HOẶC thông số bảo mật (CVE, CVSS)
         if re.search(r"\d+%|\d+\s*(triệu|tỷ|nghìn|đọc|đồng|usd|euro|cải thiện|nhân viên|thiết bị|million|billion|thousand|k)", s_lower):
             score += 4
+            
+        if re.search(r"cve-\d+-\d+|cvss\s*\d+(\.\d+)?|cwss", s_lower):
+            score += 5
             
         # Ưu tiên câu có trích dẫn lời nhân vật (nhà sáng lập, chuyên gia)
         if '"' in s or "“" in s or "”" in s:
