@@ -471,7 +471,8 @@ def batch_summarize_with_gemini(items, api_key):
     if not valid_items:
         return
 
-    batch_size = 8
+    # Tăng số lượng bài mỗi lô lên 15 để giảm số lần gọi API (tiết kiệm Request/Phút)
+    batch_size = 15
 
     for i in range(0, len(valid_items), batch_size):
         batch = valid_items[i:i+batch_size]
@@ -563,10 +564,11 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                                 batch[j]["has_ai_summary"] = 1
                         success = True
                         if attempt > 0:
-                            print(f"  [Gemini] Lô {i//batch_size + 1} thành công. Chờ 30s để API phục hồi token...")
-                            time.sleep(30)
+                            print(f"  [Gemini] Lô {i//batch_size + 1} thành công sau khi thử lại. Chờ 35s để API phục hồi...")
+                            time.sleep(35)
                         else:
-                            time.sleep(15)  # Tăng mặc định lên 15s (4 req/phút) để tránh cạn kiệt token
+                            # Tăng thời gian chờ lên 30s (~2 req/phút) để không chạm trần Free Tier
+                            time.sleep(30)
                         break
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 503, 504):
