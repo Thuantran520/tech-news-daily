@@ -706,7 +706,7 @@ def scrape_and_process_item(item):
     # Bỏ qua cào nội dung chi tiết đối với link GitHub, GitLab để tránh cào README rác
     is_code_repo = any(domain in item["link"].lower() for domain in ("github.com", "gist.github.com", "gitlab.com"))
     if is_code_repo:
-        sum_text, _ = summarize_without_ai(item["title"], None, item["summary"])
+        sum_text, _ = summarize_with_ml(item["title"], None, item["summary"])
         item["summary"] = sum_text
         item["highlights"] = json.dumps([], ensure_ascii=False)
         item["highlights_en"] = json.dumps([], ensure_ascii=False)
@@ -973,7 +973,7 @@ def scrape_and_process_item(item):
 
     # Xử lý dọn dẹp tạm thời (Tóm tắt AI sẽ chạy sau theo batch)
     if not item["content"]:
-        sum_text, _ = summarize_without_ai(item["title"], None, item["summary"])
+        sum_text, _ = summarize_with_ml(item["title"], None, item["summary"])
         item["summary"] = sum_text
         item["highlights"] = json.dumps([], ensure_ascii=False)
         item["highlights_en"] = json.dumps([], ensure_ascii=False)
