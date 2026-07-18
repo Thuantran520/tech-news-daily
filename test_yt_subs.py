@@ -46,7 +46,7 @@ def test_get_transcript(url):
         print("\n--- KẾT QUẢ TRÍCH XUẤT (5 câu đầu) ---")
         data = transcript.fetch()
         for i, line in enumerate(data[:5]):
-            print(f"{i+1}. {line['text']}")
+            print(f"{i+1}. {line.text}")
             
         print(f"\n[+] THÀNH CÔNG! Đã lấy được tổng cộng {len(data)} câu phụ đề.")
 

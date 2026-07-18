@@ -664,7 +664,7 @@ def get_youtube_transcript(url):
             available = [t.language_code for t in transcript_list]
             transcript = transcript_list.find_transcript(available)
                 
-        text = " ".join([t['text'] for t in transcript.fetch()])
+        text = " ".join([t.text for t in transcript.fetch()])
         return text
     except Exception as e:
         err_msg = str(e)
