@@ -469,6 +469,66 @@ def summarize_with_gemini_single(title, content, rss_summary, api_key, max_retri
             time.sleep(2)
     raise ValueError("Gemini Failed")
 
+def summarize_with_openrouter_single(title, content, rss_summary, api_key, max_retries=1):
+    """Gọi OpenRouter API để tóm tắt 1 bài viết."""
+    if not api_key:
+        raise ValueError("No API Key")
+    import requests
+    
+    prompt = f"""
+    Hãy đóng vai một biên tập viên công nghệ.
+    Tóm tắt bài viết sau theo định dạng JSON chuẩn.
+    
+    Tiêu đề: {title}
+    Nội dung: {content or rss_summary}
+    
+    Yêu cầu JSON đầu ra CHÍNH XÁC cấu trúc sau (không bọc trong markdown tick):
+    {{
+      "summary": "1 câu Sapo tóm tắt ngắn gọn nhất (khoảng 30-50 chữ)",
+      "highlights": [
+        "Ý chính 1 (chứa số liệu hoặc fact quan trọng)",
+        "Ý chính 2",
+        "Ý chính 3"
+      ]
+    }}
+    """
+    
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://github.com/Thuantran520/tech-news-daily",
+        "X-Title": "Tech News Daily"
+    }
+    
+    # Sử dụng model Gemini 2.0 Flash Lite Free của OpenRouter
+    data = {
+        "model": "google/gemini-2.0-flash-lite-preview-02-05:free",
+        "messages": [{"role": "user", "content": prompt}],
+        "response_format": {"type": "json_object"}
+    }
+    
+    import time
+    for attempt in range(max_retries):
+        try:
+            resp = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=data, timeout=30)
+            resp.raise_for_status()
+            resp_json = resp.json()
+            content_text = resp_json['choices'][0]['message']['content'].strip()
+            
+            # Xử lý nếu OpenRouter vẫn trả về bọc trong markdown
+            if content_text.startswith("```json"):
+                content_text = content_text[7:-3].strip()
+            elif content_text.startswith("```"):
+                content_text = content_text[3:-3].strip()
+                
+            parsed = json.loads(content_text)
+            return parsed["summary"], parsed["highlights"]
+        except Exception as e:
+            if attempt == max_retries - 1:
+                raise e
+            time.sleep(2)
+    raise ValueError("OpenRouter Failed")
+
 def clean_sentence(text):
     """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa, và credit ảnh/nguồn."""
     import re
@@ -1446,13 +1506,17 @@ def main():
                 if i % 10 == 0 or i == len(targets):
                     print(f"  đã scrape dữ liệu {i}/{len(targets)}")
 
-        # Chạy tóm tắt (Ưu tiên Gemini cho bài mới, fallback sang ML)
+        # Chạy tóm tắt (Ưu tiên OpenRouter hoặc Gemini cho bài mới, fallback sang ML)
         gemini_api_key = os.getenv("GEMINI_API_KEY")
-        if gemini_api_key:
+        openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
+        
+        if openrouter_api_key:
+            print("[INFO] Bật tích hợp OpenRouter API làm engine chính (Chỉ áp dụng cho bài đăng trong 1.5 ngày qua).")
+        elif gemini_api_key:
             print("[INFO] Bật tích hợp Gemini API làm engine chính (Chỉ áp dụng cho bài đăng trong 1.5 ngày qua).")
             
         for item in scraped_items:
-            success_gemini = False
+            success_ai = False
             
             # Kiểm tra bài đăng không quá cũ (dưới 1.5 ngày)
             is_recent_enough = True
@@ -1460,23 +1524,27 @@ def main():
                 age_days = (datetime.now(timezone.utc).timestamp() - item["published_ts"]) / 86400
                 is_recent_enough = age_days <= 1.5
                 
-            # Ưu tiên Gemini nếu có API key, có nội dung đủ dài, và bài mới
-            if gemini_api_key and item.get("content") and is_recent_enough:
+            # Ưu tiên AI nếu có API key, có nội dung đủ dài, và bài mới
+            if (openrouter_api_key or gemini_api_key) and item.get("content") and is_recent_enough:
                 try:
-                    sum_text, hi_list = summarize_with_gemini_single(item["title"], item["content"], item.get("summary"), gemini_api_key)
+                    if openrouter_api_key:
+                        sum_text, hi_list = summarize_with_openrouter_single(item["title"], item["content"], item.get("summary"), openrouter_api_key)
+                    else:
+                        sum_text, hi_list = summarize_with_gemini_single(item["title"], item["content"], item.get("summary"), gemini_api_key)
+                        
                     item["summary"] = sum_text
                     item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
                     item["has_ai_summary"] = 1
-                    success_gemini = True
-                    print(f"  [Gemini OK] {item['title'][:40]}")
+                    success_ai = True
+                    print(f"  [AI OK] {item['title'][:40]}")
                     import time
                     time.sleep(2.0) # Tránh rate limit
                 except Exception as e:
-                    print(f"  [Gemini Fail] Fallback ML cho {item['title'][:40]} ({e})")
+                    print(f"  [AI Fail] Fallback ML cho {item['title'][:40]} ({e})")
             
-            # Fallback ML nếu Gemini lỗi, bài quá cũ, hoặc không có API key
-            if not success_gemini:
-                if gemini_api_key and not is_recent_enough:
+            # Fallback ML nếu AI lỗi, bài quá cũ, hoặc không có API key
+            if not success_ai:
+                if (openrouter_api_key or gemini_api_key) and not is_recent_enough:
                     print(f"  [ML Fallback] Bài viết quá 1.5 ngày tuổi: {item['title'][:40]}")
                 sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
                 item["summary"] = sum_text
