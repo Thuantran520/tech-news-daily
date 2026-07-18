@@ -209,9 +209,11 @@ function renderBodyContent(lang) {
   const bodyEl = document.getElementById('a-body');
   const titleEl = document.getElementById('a-title');
   
-  // Set Title
-  titleEl.textContent = lang === 'en' ? (articleData.original_title || articleData.title) : articleData.title;
-  
+  let displayTitle = lang === 'en' ? (articleData.original_title || articleData.title) : articleData.title;
+  if (articleData.link.includes('cvefeed.io') || displayTitle.match(/^CVE-\d+-\d+\s*[-:]\s*/i)) {
+      displayTitle = displayTitle.replace(/^CVE-\d+-\d+\s*[-:]\s*/i, '');
+  }
+  titleEl.textContent = displayTitle;  
   // Render highlights block matching the selected language
   const hlBox = document.getElementById('article-highlights');
   const hlList = document.getElementById('highlights-list');

@@ -385,10 +385,11 @@ def fetch_source(source):
         original_title = title
         original_summary = summary
 
-        if source["region"] == "intl" and not GEMINI_API_KEY and HAS_TRANSLATOR:
+        if source["region"] == "intl" and HAS_TRANSLATOR:
             print(f"  [Dịch tiêu đề] {title[:40]}...")
             title = translate_text(title)
-            if summary and len(summary) < 500:
+            # Chỉ dịch summary nếu không dùng Gemini (Gemini sẽ dịch lại sau)
+            if not GEMINI_API_KEY and summary and len(summary) < 500:
                 summary = translate_text(summary)
 
         items.append({
