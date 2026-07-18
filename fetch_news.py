@@ -713,7 +713,13 @@ def scrape_video_metadata(html_content, url):
             soup.find("meta", attrs={"name": "twitter:description"})
         )
         if meta_desc and meta_desc.get("content"):
-            text_content.append(f"Mô tả video:\n{meta_desc['content'].strip()}")
+            desc_text = meta_desc['content'].strip()
+            # Bỏ qua mô tả mặc định của YouTube
+            if "youtube.com" in url or "youtu.be" in url:
+                if "Thưởng thức video và nhạc bạn yêu thích" in desc_text or "Enjoy the videos and music you love" in desc_text or "Share your videos with friends, family, and the world" in desc_text:
+                    desc_text = ""
+            if desc_text:
+                text_content.append(f"Mô tả video:\n{desc_text}")
             
         # Meta keywords
         meta_keywords = soup.find("meta", attrs={"name": "keywords"}) or soup.find("meta", attrs={"name": "video:tag"})

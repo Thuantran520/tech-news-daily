@@ -389,7 +389,12 @@ function renderFeed(searchQuery = '', append = false) {
           displaySummary = `<div class="card-summary">${displaySummary}</div>`;
       }
   
-      return `
+          let displayTitle = item.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          if (item.link.includes('cvefeed.io') || displayTitle.match(/^CVE-\d+-\d+\s*[-:]\s*/i)) {
+              displayTitle = displayTitle.replace(/^CVE-\d+-\d+\s*[-:]\s*/i, '');
+          }
+          
+          return `
       <a href="${cardHref}" ${cardTarget} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
         ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
         <div class="card-content">
@@ -400,7 +405,7 @@ function renderFeed(searchQuery = '', append = false) {
             </div>
             <span>${timeAgo(item.published_ts * 1000)}</span>
           </div>
-          <h3 class="card-title">${item.title}</h3>
+          <h3 class="card-title">${displayTitle}</h3>
           ${displaySummary ? (displaySummary.includes('CVSS') ? `<div class="card-summary" style="overflow:visible;">${displaySummary}</div>` : displaySummary) : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           <div class="card-footer">
             <div style="display:flex; gap:6px;">

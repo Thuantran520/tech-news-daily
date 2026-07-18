@@ -51,7 +51,11 @@ function renderArticle() {
     hour12: false
   });
   
-  document.getElementById('a-title').textContent = articleData.title;
+  let displayTitle = articleData.title;
+  if (articleData.link.includes('cvefeed.io') || displayTitle.match(/^CVE-\d+-\d+\s*[-:]\s*/i)) {
+      displayTitle = displayTitle.replace(/^CVE-\d+-\d+\s*[-:]\s*/i, '');
+  }
+  document.getElementById('a-title').textContent = displayTitle;
   document.getElementById('btn-original-bottom').href = articleData.link;
   
   // Update bookmark button status
