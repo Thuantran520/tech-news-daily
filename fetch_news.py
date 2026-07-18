@@ -530,8 +530,23 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                         # Ensure we don't index out of bounds if Gemini returns fewer items
                         for j, result in enumerate(parsed):
                             if j < len(batch):
-                                batch[j]["summary"] = result.get("summary_vi", batch[j].get("summary", ""))
+                                orig_sum = batch[j].get("summary", "")
+                                
+                                # Lưu lại chuỗi CVSS của CVEFeed
+                                cvss_cve = re.search(r'(Severity:\s*[\d.]+\s*\|\s*[A-Z]+)', orig_sum, re.IGNORECASE)
+                                # Lưu lại chuỗi CVSS của CISA
+                                cvss_cisa = re.search(r'(CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+)', orig_sum, re.IGNORECASE) or re.search(r'(CVSS[^\d]+[\d.]+)', orig_sum, re.IGNORECASE)
+                                
+                                batch[j]["summary"] = result.get("summary_vi", orig_sum)
                                 batch[j]["original_summary"] = result.get("summary_en", batch[j].get("original_summary", ""))
+                                
+                                if "cvefeed.io" in batch[j]["link"] and cvss_cve:
+                                    batch[j]["summary"] += f" <br> {cvss_cve.group(1)}"
+                                    batch[j]["original_summary"] += f" <br> {cvss_cve.group(1)}"
+                                elif "cisa.gov" in batch[j]["link"] and cvss_cisa:
+                                    batch[j]["summary"] += f" <br> {cvss_cisa.group(1)}"
+                                    batch[j]["original_summary"] += f" <br> {cvss_cisa.group(1)}"
+                                    
                                 batch[j]["highlights"] = json.dumps(result.get("highlights_vi", []), ensure_ascii=False)
                                 batch[j]["highlights_en"] = json.dumps(result.get("highlights_en", []), ensure_ascii=False)
                                 batch[j]["has_ai_summary"] = 1
