@@ -551,7 +551,11 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                                 batch[j]["highlights_en"] = json.dumps(result.get("highlights_en", []), ensure_ascii=False)
                                 batch[j]["has_ai_summary"] = 1
                         success = True
-                        time.sleep(8)  # Ngủ 8s sau mỗi batch để tránh rate limit 10 RPM (Gemini 2.5 free tier)
+                        if attempt > 0:
+                            print(f"  [Gemini] Lô {i//batch_size + 1} thành công. Chờ 30s để API phục hồi token...")
+                            time.sleep(30)
+                        else:
+                            time.sleep(15)  # Tăng mặc định lên 15s (4 req/phút) để tránh cạn kiệt token
                         break
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 503, 504):
