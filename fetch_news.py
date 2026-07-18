@@ -549,10 +549,33 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
     for s, score in scored_sentences:
         if len(highlights) >= 3:
             break
-        s_trim = s[:30].lower()
-        if s_trim not in seen:
-            seen.add(s_trim)
-            highlights.append(s)
+            
+        s_words = set(get_words(s))
+        if not s_words:
+            continue
+            
+        # Kiểm tra trùng lặp ý (MMR / Jaccard Similarity) với các highlight đã chọn
+        is_duplicate = False
+        for h in highlights:
+            h_words = set(get_words(h))
+            if not h_words:
+                continue
+            sim = len(s_words & h_words) / len(s_words | h_words)
+            if sim > 0.35: # Trùng lặp từ vựng hơn 35% thì bỏ qua để lấy ý khác
+                is_duplicate = True
+                break
+                
+        if not is_duplicate:
+            # Dọn dẹp từ thừa ở đầu câu
+            clean_s = re.sub(r'^(Theo đó|Tuy nhiên|Ngoài ra|Mặc dù vậy|Mặt khác|Bên cạnh đó|Đồng thời|Trong khi đó|Đáng chú ý|Nhìn chung|Thực tế|Ví dụ),\s*', '', s, flags=re.IGNORECASE)
+            if clean_s:
+                clean_s = clean_s[0].upper() + clean_s[1:]
+            
+            # Tránh câu quá giống nhau về phần mở đầu
+            s_trim = clean_s[:30].lower()
+            if s_trim not in seen:
+                seen.add(s_trim)
+                highlights.append(clean_s)
             
     if not highlights:
         # Fallback nếu chấm điểm không ra gì
