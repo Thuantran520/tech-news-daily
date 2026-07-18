@@ -459,8 +459,13 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
     if len(summary) < 100 and len(sentences) > 1:
         summary += " " + sentences[1]
 
-    # 2. Rút trích Ý chính (Highlights): Kết hợp Sumy NLP + Chấm điểm từ khóa Tech
+    # 2. Rút trích Ý chính (Highlights): Kết hợp Sumy NLP + Chấm điểm nâng cao
     highlights = []
+    
+    # Tập từ khóa của Tiêu đề để tính độ tương đồng (Title Similarity)
+    import string
+    title_words = set([w.lower().strip(string.punctuation) for w in title.split() if len(w) > 3])
+    
     try:
         from sumy.parsers.plaintext import PlaintextParser
         from sumy.nlp.tokenizers import Tokenizer
@@ -474,48 +479,64 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
             nltk.download('punkt_tab', quiet=True)
             
         parser = PlaintextParser.from_string(clean_text, Tokenizer(lang))
-        # TextRank (thuật toán gốc PageRank) thường cho kết quả trích xuất trọng tâm tốt hơn LSA
         summarizer = TextRankSummarizer()
         
-        # Lấy top 8 câu quan trọng nhất theo đồ thị NLP
-        nlp_sentences = [clean_sentence(str(s)) for s in summarizer(parser.document, 8)]
+        # Lấy top 12 câu để có không gian chấm điểm rộng hơn
+        nlp_sentences = [clean_sentence(str(s)) for s in summarizer(parser.document, 12)]
     except Exception as e:
         print(f"  [Sumy ML Error] {e}")
-        nlp_sentences = sentences[2:10] # Fallback lấy các câu tiếp theo
+        nlp_sentences = sentences[2:12]
 
-    # Chấm điểm thêm trên tập câu NLP để lọc ra 3 câu mang đậm tính thời sự / số liệu nhất
+    # Bộ từ khóa mở rộng song ngữ (Anh - Việt)
     keywords = [
         "đầu tiên", "phát hiện", "công bố", "kết quả", "giá bán", "ra mắt", 
         "thị phần", "kỷ lục", "triệu", "tỷ", "đô la", "tăng", "giảm", "nâng cấp", 
         "hủy bỏ", "thông báo", "báo cáo", "nghiên cứu", "phát triển", "chính thức",
         "cảnh báo", "lỗ hổng", "nghiêm trọng", "bảo mật", "nguy hiểm", "đột phá",
-        "tấn công", "khắc phục", "dự kiến", "cập nhật", "doanh thu", "lợi nhuận"
+        "tấn công", "khắc phục", "dự kiến", "cập nhật", "doanh thu", "lợi nhuận",
+        "first", "discover", "announce", "result", "price", "launch", "release",
+        "market share", "record", "million", "billion", "dollar", "increase", "decrease", "upgrade",
+        "cancel", "notice", "report", "research", "develop", "official",
+        "warning", "vulnerability", "critical", "security", "danger", "breakthrough",
+        "attack", "fix", "expect", "update", "revenue", "profit"
     ]
     
     scored_sentences = []
-    for s in nlp_sentences:
+    for idx, s in enumerate(nlp_sentences):
         if s in summary: # Tránh trùng lặp với tóm tắt chính
             continue
             
         score = 0
         s_lower = s.lower()
         words = s.split()
-        if len(words) < 8 or len(words) > 45: # Bỏ qua câu quá ngắn hoặc quá dài dòng
+        if len(words) < 8 or len(words) > 45: # Bỏ qua câu quá ngắn hoặc quá dài
             continue
             
-        # Điểm nền NLP (câu nào lọt top NLP là đã có giá trị)
-        score += 2 
+        # 1. Điểm nền NLP (TextRank)
+        # Giảm dần điểm theo thứ hạng của Sumy (câu top 1 được cộng nhiều điểm nhất)
+        score += (12 - idx) * 0.5 
         
-        # Cộng điểm từ khóa Tech
+        # 2. Độ tương đồng với Tiêu đề (Title Similarity)
+        # Câu nào giải thích cho tiêu đề sẽ được buff điểm rất mạnh
+        s_words = [w.strip(string.punctuation) for w in s_lower.split()]
+        shared_words = sum(1 for w in s_words if w in title_words)
+        score += shared_words * 2.0
+        
+        # 3. Thực thể Proper Nouns (Từ viết hoa giữa câu)
+        # Câu chứa nhiều tên riêng (công ty, sản phẩm, con người) thường chứa fact quan trọng
+        capitalized_words = sum(1 for w in words[1:] if w and w[0].isupper() and w[0].isalpha())
+        score += capitalized_words * 0.5
+        
+        # 4. Cộng điểm từ khóa Tech (Anh & Việt)
         for kw in keywords:
             if kw in s_lower:
                 score += 2
         
-        # Rất ưu tiên câu chứa số liệu (phần trăm, tiền tệ, phiên bản...)
-        if re.search(r"\d+%|\d+\s*(triệu|tỷ|nghìn|đọc|đồng|usd|euro|cải thiện|nhân viên|thiết bị)", s_lower):
-            score += 3
+        # 5. Cực kỳ ưu tiên câu chứa số liệu (phần trăm, tiền tệ, lượng người dùng...)
+        if re.search(r"\d+%|\d+\s*(triệu|tỷ|nghìn|đọc|đồng|usd|euro|cải thiện|nhân viên|thiết bị|million|billion|thousand|k)", s_lower):
+            score += 4
             
-        # Ưu tiên câu có trích dẫn lời nhân vật
+        # Ưu tiên câu có trích dẫn lời nhân vật (nhà sáng lập, chuyên gia)
         if '"' in s or "“" in s or "”" in s:
             score += 1.5
             
