@@ -36,19 +36,33 @@ def test_get_transcript(url):
             transcript = transcript_list.find_transcript(['vi'])
             print("[+] Tìm thấy phụ đề Tiếng Việt gốc!")
         except Exception:
-            # Nếu không có, lấy bất kỳ phụ đề nào có sẵn (ưu tiên tiếng Anh, kể cả Auto-generated)
-            available = [t.language_code for t in transcript_list]
-            transcript = transcript_list.find_transcript(available)
-            print(f"[-] Không có Tiếng Việt gốc. Đã lấy phụ đề: {transcript.language_code} ({'Auto-generated' if transcript.is_generated else 'Manual'})")
+            # Nếu không có, ưu tiên tìm Tiếng Anh trước
+            try:
+                transcript = transcript_list.find_transcript(['en'])
+                print(f"[-] Không có Tiếng Việt gốc. Đã lấy phụ đề: Tiếng Anh ({'Auto-generated' if transcript.is_generated else 'Manual'})")
+            except Exception:
+                # Cuối cùng mới lấy bừa bất kỳ ngôn ngữ nào có sẵn
+                available = [t.language_code for t in transcript_list]
+                transcript = transcript_list.find_transcript(available)
+                print(f"[-] Không có Tiếng Anh/Việt gốc. Đã lấy phụ đề: {transcript.language_code} ({'Auto-generated' if transcript.is_generated else 'Manual'})")
+                
             print("[+] Bỏ qua việc ép YouTube dịch sang Tiếng Việt (vì API của YouTube thỉnh thoảng sẽ chặn trả về dữ liệu nếu cố ép dịch). Gemini sẽ tự động đọc hiểu Tiếng Anh và tóm tắt ra Tiếng Việt!")
                 
         # In ra 5 câu đầu tiên để test
-        print("\n--- KẾT QUẢ TRÍCH XUẤT (5 câu đầu) ---")
+        print("\n--- KẾT QUẢ TRÍCH XUẤT (SAU KHI LÀM SẠCH) ---")
+        import re
         data = transcript.fetch()
-        for i, line in enumerate(data[:5]):
-            print(f"{i+1}. {line.text}")
+        raw_texts = []
+        for t in data:
+            line = t.text.replace('\n', ' ').strip()
+            line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
+            if line:
+                raw_texts.append(line)
+                
+        for i, text in enumerate(raw_texts[:5]):
+            print(f"{i+1}. {text}")
             
-        print(f"\n[+] THÀNH CÔNG! Đã lấy được tổng cộng {len(data)} câu phụ đề.")
+        print(f"\n[+] THÀNH CÔNG! Đã lấy được tổng cộng {len(raw_texts)} câu phụ đề sạch (đã lọc bỏ các đoạn nhạc [Music]).")
 
     except Exception as e:
         err_msg = str(e)

@@ -660,11 +660,25 @@ def get_youtube_transcript(url):
         try:
             transcript = transcript_list.find_transcript(['vi'])
         except Exception:
-            # Fallback to any available language (Gemini can read English/foreign languages natively)
-            available = [t.language_code for t in transcript_list]
-            transcript = transcript_list.find_transcript(available)
+            # Fallback to English first (since AI is best at English), then any available
+            try:
+                transcript = transcript_list.find_transcript(['en'])
+            except Exception:
+                available = [t.language_code for t in transcript_list]
+                transcript = transcript_list.find_transcript(available)
                 
-        text = " ".join([t.text for t in transcript.fetch()])
+        import re
+        raw_texts = []
+        for t in transcript.fetch():
+            # Thay thế dòng mới bằng khoảng trắng, xóa khoảng trắng thừa
+            line = t.text.replace('\n', ' ').strip()
+            # Bỏ qua các thẻ chú thích âm thanh rỗng như [Music], (applause)
+            line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
+            if line:
+                raw_texts.append(line)
+                
+        text = " ".join(raw_texts)
+        text = re.sub(r'\s+', ' ', text).strip()
         return text
     except Exception as e:
         err_msg = str(e)
