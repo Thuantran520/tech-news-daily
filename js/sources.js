@@ -292,7 +292,7 @@ formsContainer.addEventListener('click', (e) => {
                     </div>
                     <span>Vừa xong</span>
                   </div>
-                  <h3 class="card-title" style="font-size: 14px; margin-bottom: 8px;">${item.title}</h3>
+                  <h3 class="card-title" style="font-size: 14px; margin-bottom: 8px;">${item.title.replace(/^CVE-\d+-\d+\s*[-:]\s*/i, '')}</h3>
                   ${descHtml}
                   <div class="card-footer" style="margin-top: 10px;">
                     <div style="display:flex; gap:6px;">
