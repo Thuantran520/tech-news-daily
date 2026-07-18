@@ -42,8 +42,6 @@ MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗ
 MAX_SCRAPE_WORKERS = 8             # số luồng scrape song song
 EXPORT_WINDOW_DAYS = 3             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
-
 # Cấu hình User-Agent giống Chrome để tăng tỷ lệ scrape thành công
 SCRAPE_CONFIG = use_config()
 SCRAPE_CONFIG.set(
@@ -391,8 +389,8 @@ def fetch_source(source):
         if source["region"] == "intl" and HAS_TRANSLATOR:
             print(f"  [Dịch tiêu đề] {title[:40]}...")
             title = translate_text(title)
-            # Chỉ dịch summary nếu không dùng Gemini (Gemini sẽ dịch lại sau)
-            if not GEMINI_API_KEY and summary and len(summary) < 500:
+            # Luôn dịch summary vì đã bỏ Gemini
+            if summary and len(summary) < 500:
                 summary = translate_text(summary)
 
         items.append({
@@ -429,206 +427,6 @@ def clean_content_text(html_content):
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\s+", " ", text)
     return text.strip()
-
-GEMINI_QUOTA_EXHAUSTED = False
-
-def safe_gemini_call(api_func, *args, max_retries=6, base_delay=4, **kwargs):
-    """Hàm bọc gọi API Gemini an toàn với Exponential Backoff + Jitter."""
-    global GEMINI_QUOTA_EXHAUSTED
-    if GEMINI_QUOTA_EXHAUSTED:
-        raise Exception("Gemini Quota đã hết.")
-
-    delay = base_delay
-    for attempt in range(max_retries):
-        try:
-            return api_func(*args, **kwargs)
-        except urllib.error.HTTPError as e:
-            error_body = ""
-            try:
-                error_body = e.read().decode("utf-8").lower()
-            except:
-                pass
-            error_msg = str(e).lower() + " " + error_body
-            if "429" in error_msg or "exhausted" in error_msg:
-                if "quota" in error_msg:
-                    print("  [Gemini 429] Phát hiện hết Quota (ResourceExhausted). Dừng sử dụng Gemini.")
-                    GEMINI_QUOTA_EXHAUSTED = True
-                    raise Exception("Gemini Quota Exhausted")
-
-                jitter = random.uniform(0.5, 1.5)
-                sleep_time = delay * jitter
-                print(f"  [Gemini 429] Đụng trần API. Thử lại lần {attempt + 1}/{max_retries} sau {sleep_time:.2f}s...")
-                time.sleep(sleep_time)
-                delay *= 2
-            elif "50" in str(e.code): # 500, 503, 504
-                print(f"  [Gemini {e.code}] Lỗi server. Thử lại lần {attempt + 1}/{max_retries} sau 5s...")
-                time.sleep(5)
-            else:
-                raise e
-        except Exception as e:
-            error_msg = str(e).lower()
-            if "json" in error_msg:
-                print(f"  [Gemini Lỗi JSON] Thử lại lần {attempt + 1}/{max_retries} sau 5s...")
-                time.sleep(5)
-            else:
-                raise e
-    
-    # Nếu hết vòng lặp mà vẫn không thành công -> API đang bị block / rate limit nặng
-    print("  [Gemini] Thất bại hoàn toàn sau nhiều lần thử. Khả năng cao do Rate Limit / Bot Protection.")
-    GEMINI_QUOTA_EXHAUSTED = True
-    raise Exception(f"[Lỗi nặng] Thất bại hoàn toàn sau {max_retries} lần thử lại do nghẽn API.")
-
-def batch_summarize_with_gemini(items, api_key):
-    """Sử dụng Gemini API để tóm tắt BATCH nhiều bài báo cùng lúc."""
-    if not api_key or not items:
-        return
-
-    # Load sources config to inspect properties like title_only
-    try:
-        with open("sources.json", "r", encoding="utf-8") as f:
-            sources = json.load(f)
-    except Exception:
-        sources = []
-
-    source_map = {s["name"]: s for s in sources}
-
-    # Lọc bài viết hợp lệ cần tóm tắt (Bỏ qua tin MXH hoặc nguồn Chỉ xem tựa đề/Direct)
-    valid_items = []
-    for i in items:
-        if i.get("title_only"):
-            continue
-            
-        src_name = i.get("source")
-        src_info = source_map.get(src_name, {})
-        if src_info.get("title_only"):
-            continue
-            
-        # Kiểm tra mạng xã hội dựa trên link
-        link = i.get("link", "")
-        is_mxh = False
-        try:
-            domain = urllib.parse.urlparse(link).netloc.lower()
-            if any(d in domain for d in ['facebook.com', 'twitter.com', 'x.com', 'reddit.com', 't.me', 'tiktok.com', 'instagram.com']):
-                is_mxh = True
-        except Exception:
-            pass
-            
-        if is_mxh:
-            continue
-            
-        valid_items.append(i)
-
-    if not valid_items:
-        return
-
-    # Tăng số lượng bài mỗi lô lên 15 để giảm số lần gọi API (tiết kiệm Request/Phút)
-    batch_size = 15
-    queue = deque()
-    
-    for i in range(0, len(valid_items), batch_size):
-        queue.append(valid_items[i:i+batch_size])
-        
-    batch_index = 0
-    while queue:
-        batch_index += 1
-        current_batch = queue.popleft()
-        
-        prompt = (
-            "Bạn là chuyên gia tóm tắt và dịch thuật tin công nghệ. Hãy phân tích các bài viết dưới đây "
-            "và trích xuất tóm tắt cốt lõi cùng các ý chính (highlights) bằng CẢ TIẾNG VIỆT VÀ TIẾNG ANH (tối đa 4 ý chính/ngôn ngữ).\n"
-            "Các ý chính phải bao quát toàn bộ bài viết (bối cảnh, diễn biến, số liệu, kết luận), viết cực kỳ ngắn gọn, cô đọng, dưới 25 từ mỗi câu để tiết kiệm tối đa token đầu ra.\n"
-            "Yêu cầu dịch nghĩa chuẩn xác thuật ngữ, tóm tắt súc tích, bám sát số liệu thực tế.\n\n"
-        )
-        for idx, item in enumerate(current_batch):
-             # Sử dụng nội dung gốc (tiếng Anh nếu có) để AI tóm tắt chuẩn xác nhất
-             text_content = item.get("original_content") or item.get("content") or item.get("summary") or ""
-             clean_text = clean_content_text(text_content)[:6000]
-             prompt += f"--- Bài {idx} ---\nTiêu đề gốc: {item.get('original_title') or item['title']}\nNội dung: {clean_text}\n\n"
-             
-        prompt += """Trả về ĐÚNG định dạng JSON array sau (không dùng markdown block, chỉ JSON thuần). Mảng JSON phải chứa danh sách tóm tắt tương ứng theo đúng thứ tự bài báo.
-[
-  {
-    "summary_vi": "Tóm tắt cốt lõi bằng tiếng Việt (1-2 câu).",
-    "summary_en": "English core summary (1-2 sentences).",
-    "highlights_vi": [
-      "Ý chính tiếng Việt 1", "Ý chính tiếng Việt 2"
-    ],
-    "highlights_en": [
-      "English highlight 1", "English highlight 2"
-    ]
-  }
-]
-Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng sự thật và số liệu chính xác của bài báo. Không sử dụng ký tự gạch đầu dòng (như - hoặc *) hay đánh số thứ tự trong mảng highlights.
-"""
-        data = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json"}
-        }
-        
-        def _call_api():
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(data).encode("utf-8"),
-                headers={
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-                },
-                method="POST"
-            )
-            with urllib.request.urlopen(req, timeout=180) as response:
-                res_data = json.loads(response.read().decode("utf-8"))
-                text_response = res_data['candidates'][0]['content']['parts'][0]['text']
-                
-                clean_text = text_response.strip()
-                if clean_text.startswith("```json"):
-                    clean_text = clean_text[7:]
-                elif clean_text.startswith("```"):
-                    clean_text = clean_text[3:]
-                if clean_text.endswith("```"):
-                    clean_text = clean_text[:-3]
-                clean_text = clean_text.strip()
-                
-                return json.loads(clean_text)
-
-        try:
-            print(f"  [Gemini AI] Đang tóm tắt lô {batch_index} ({len(current_batch)} bài)...")
-            parsed = safe_gemini_call(_call_api)
-            
-            if isinstance(parsed, list):
-                for j, result in enumerate(parsed):
-                    if j < len(current_batch):
-                        orig_sum = current_batch[j].get("summary", "")
-                        
-                        cvss_cve = re.search(r'(Severity:\s*[\d.]+\s*\|\s*[A-Z]+)', orig_sum, re.IGNORECASE)
-                        cvss_cisa = re.search(r'(CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+)', orig_sum, re.IGNORECASE) or re.search(r'(CVSS[^\d]+[\d.]+)', orig_sum, re.IGNORECASE)
-                        
-                        current_batch[j]["summary"] = result.get("summary_vi", orig_sum)
-                        current_batch[j]["original_summary"] = result.get("summary_en", current_batch[j].get("original_summary", ""))
-                        
-                        if "cvefeed.io" in current_batch[j]["link"] and cvss_cve:
-                            current_batch[j]["summary"] += f" <br> {cvss_cve.group(1)}"
-                            current_batch[j]["original_summary"] += f" <br> {cvss_cve.group(1)}"
-                        elif "cisa.gov" in current_batch[j]["link"] and cvss_cisa:
-                            current_batch[j]["summary"] += f" <br> {cvss_cisa.group(1)}"
-                            current_batch[j]["original_summary"] += f" <br> {cvss_cisa.group(1)}"
-                            
-                        current_batch[j]["highlights"] = json.dumps(result.get("highlights_vi", []), ensure_ascii=False)
-                        current_batch[j]["highlights_en"] = json.dumps(result.get("highlights_en", []), ensure_ascii=False)
-                        current_batch[j]["has_ai_summary"] = 1
-            print(f"  [Gemini] Lô {batch_index} thành công.")
-        except Exception as e:
-            if GEMINI_QUOTA_EXHAUSTED:
-                print(f"  [Ngừng tóm tắt AI] Bỏ qua lô {batch_index} vì đã hết Quota.")
-                # Không đưa lại vào queue
-            elif len(current_batch) > 1:
-                print(f"  [Tách lô] Lô {batch_index} thất bại ({e}). Đang chia nhỏ thành 2 phần và đưa lại vào cuối hàng đợi...")
-                mid = len(current_batch) // 2
-                queue.append(current_batch[:mid])
-                queue.append(current_batch[mid:])
-            else:
-                title = current_batch[0].get('title', 'Không rõ')
-                print(f"  [Thất bại hoàn toàn] Bài viết '{title}' không thể tóm tắt do lỗi API/Nội dung. Bỏ qua bài.")
 
 def summarize_with_ml(title, content, rss_summary, lang="english"):
     """Tóm tắt sử dụng máy học (thuật toán LSA của thư viện Sumy) làm phương án cuối cùng."""
@@ -993,8 +791,8 @@ def scrape_and_process_item(item):
                     except ValueError:
                         pass
                 
-                # Nếu không có AI để dịch mà dùng translator thường
-                if item["region"] == "intl" and not GEMINI_API_KEY and HAS_TRANSLATOR and cve_desc:
+                # Nếu không có trình dịch Gemini mà dùng translator thường
+                if item["region"] == "intl" and HAS_TRANSLATOR and cve_desc:
                     cve_desc_translated = translate_text(cve_desc)
                     if cve_desc_translated:
                         cve_desc = cve_desc_translated
@@ -1458,7 +1256,7 @@ Chỉ xuất các nhóm có từ 2 bài trở lên.
     return trending_topics
 
 
-def export_recent_to_json(conn, active_sources=None, api_key=None):
+def export_recent_to_json(conn, active_sources=None):
     """Xuất bài viết trong 3 ngày gần nhất ra JSON kèm theo thông tin Tin Nóng phân cụm."""
     cutoff_ts = (datetime.now(timezone.utc) - timedelta(days=EXPORT_WINDOW_DAYS)).timestamp()
     
@@ -1545,8 +1343,8 @@ def export_recent_to_json(conn, active_sources=None, api_key=None):
             "glow_fill": glow_fill
         })
 
-    # Thực hiện Topic Clustering
-    trending = group_articles_into_topics(articles, api_key)
+    # Thực hiện Topic Clustering bằng thuật toán Jaccard
+    trending = group_articles_into_topics(articles)
 
     scraped_count = sum(1 for item in articles if item.get("content"))
     estimated_count = sum(1 for item in articles if item["published_is_estimated"])
@@ -1590,12 +1388,9 @@ def prune_old_articles(conn, keep_days=90):
 
 
 def main():
-    if GEMINI_API_KEY:
-        print("[INFO] Đã phát hiện GEMINI_API_KEY. Sẽ sử dụng Gemini AI để tóm tắt & phân tích bài viết.")
-    else:
-        print("[WARN] Không có GEMINI_API_KEY. Sẽ tự động tóm tắt bằng Heuristics (không AI).")
-        if not HAS_TRANSLATOR:
-            print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
+    print("[INFO] Đã chuyển sang chế độ tóm tắt hoàn toàn bằng Machine Learning (Sumy). Không sử dụng Gemini API.")
+    if not HAS_TRANSLATOR:
+        print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
     sources = load_sources()
     conn = init_db()
@@ -1649,7 +1444,7 @@ def main():
                 "video_id": r[10], "thumbnail": r[11], "highlights": None, "highlights_en": None, "has_ai_summary": 0, "type": r[12]
             })
 
-        # Chạy cào dữ liệu song song (KHÔNG tóm tắt AI ở bước này)
+        # Chạy cào dữ liệu song song
         with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_SCRAPE_WORKERS) as executor:
             futures = [executor.submit(scrape_and_process_item, item) for item in targets]
             scraped_items = []
@@ -1658,25 +1453,21 @@ def main():
                 if i % 10 == 0 or i == len(targets):
                     print(f"  đã scrape dữ liệu {i}/{len(targets)}")
 
-        # Chạy tóm tắt AI theo batch để tránh bị Rate Limit 429
-        if GEMINI_API_KEY:
-            batch_summarize_with_gemini(scraped_items, GEMINI_API_KEY)
-            
-        # Fallback Heuristics/ML cho các bài chưa có AI summary
+        # Chạy tóm tắt ML cục bộ cho các bài chưa có summary
         for item in scraped_items:
-            if not item.get("has_ai_summary"):
-                # Dùng ML (Sumy) nếu được cài đặt
-                sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
-                item["summary"] = sum_text
-                item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
-                
-                # Heuristics cho bài tiếng Anh
-                if item.get("region") != "vn":
-                    orig_sum, orig_hi = summarize_with_ml(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"), lang="english")
-                    item["original_summary"] = orig_sum
-                    item["highlights_en"] = json.dumps(orig_hi, ensure_ascii=False)
-                else:
-                    item["highlights_en"] = json.dumps(hi_list, ensure_ascii=False)
+            # Dùng ML (Sumy) nếu được cài đặt
+            sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
+            item["summary"] = sum_text
+            item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+            
+            # Heuristics cho bài tiếng Anh
+            if item.get("region") != "vn":
+                orig_sum, orig_hi = summarize_with_ml(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"), lang="english")
+                item["original_summary"] = orig_sum
+                item["highlights_en"] = json.dumps(orig_hi, ensure_ascii=False)
+            else:
+                item["original_summary"] = ""
+                item["highlights_en"] = "[]"
 
         # Cập nhật kết quả vào DB
         for result in scraped_items:
@@ -1691,7 +1482,7 @@ def main():
         conn.commit()
 
     # Bước 3: Xuất dữ liệu bản tin hoàn chỉnh ra JSON (chỉ bao gồm các nguồn đang hoạt động)
-    total, scraped, estimated, topics = export_recent_to_json(conn, sources, GEMINI_API_KEY)
+    total, scraped, estimated, topics = export_recent_to_json(conn, sources)
 
     # Dọn dẹp dữ liệu quá cũ để tối ưu DB
     pruned = prune_old_articles(conn, keep_days=90)

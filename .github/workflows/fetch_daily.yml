@@ -44,7 +44,6 @@ jobs:
         run: python fetch_news.py
         env:
           PYTHONUNBUFFERED: 1
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         timeout-minutes: 15
 
       - name: 💾 Commit & Push
