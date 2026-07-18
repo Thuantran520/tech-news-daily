@@ -12,6 +12,7 @@ import re
 import time
 import sqlite3
 import hashlib
+import unicodedata
 import concurrent.futures
 import urllib.request
 import urllib.parse
@@ -1128,12 +1129,17 @@ def upsert_articles(conn, items):
 
 
 def get_words(title):
-    """Tách từ để so khớp tiêu đề, giữ nguyên các từ khóa đặc biệt như CVE."""
-    title = title.lower()
+    """Trích xuất đặc trưng (Từ đơn + Cụm từ đôi) để so khớp tương đồng tiêu đề báo."""
+    if not title:
+        return set()
+        
+    # 1. Chuẩn hóa Unicode (NFC) để đồng nhất cách gõ dấu tiếng Việt
+    title = unicodedata.normalize("NFC", title.lower())
+    
     # Tách mã CVE ra trước để không bị regex xóa mất gạch ngang
     cves = set(re.findall(r'cve-\d{4}-\d+', title))
     
-    # Chuẩn hóa từ đồng nghĩa (Synonym Mapping) để hiểu ngữ nghĩa cơ bản mà không cần AI
+    # Chuẩn hóa từ đồng nghĩa (Synonym Mapping)
     synonyms = {
         r'\bhoãn\b': 'hủy', r'\bdời\b': 'hủy', r'\bngừng\b': 'hủy',
         r'\btrình làng\b': 'ra mắt', r'\bcông bố\b': 'ra mắt', r'\bgiới thiệu\b': 'ra mắt', r'\bphát hành\b': 'ra mắt',
@@ -1144,17 +1150,30 @@ def get_words(title):
     for k, v in synonyms.items():
         title = re.sub(k, v, title)
         
+    # 2. Xóa ký tự đặc biệt, chỉ giữ lại chữ cái, số và khoảng trắng
     title = re.sub(r"[^\w\s]", " ", title)
-    words = set(title.split())
-    # Các từ dừng phổ biến
+    raw_words = title.split()
+    
+    # 3. Stop words mở rộng
     stop_words = {
         "và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được",
         "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về",
         "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các",
+        "cơ", "sự", "lại", "đến", "theo", "sau", "qua", "như", "nhưng", "khi", "từ",
         "nóng", "công", "nghệ", "thế", "giới", "nhất", "bị", "ở", "cuối", "cùng"
     }
-    cleaned_words = {w for w in words if w not in stop_words and len(w) > 2}
-    return cleaned_words.union(cves)
+    
+    # Hạ giới hạn độ dài xuống >= 2 để giữ lại: AI, IT, IP, OS, 5G, RCE, CVE...
+    filtered_words = [w for w in raw_words if w not in stop_words and len(w) >= 2]
+    
+    # 4. Tạo Bigrams (Cụm 2 từ liền kề)
+    bigrams = []
+    for i in range(len(filtered_words) - 1):
+        bigrams.append(f"{filtered_words[i]}_{filtered_words[i+1]}")
+        
+    # Trả về tập hợp gồm cả từ đơn chất lượng, cụm từ đôi và CVE
+    features = set(filtered_words + bigrams)
+    return features.union(cves)
 
 
 def title_similarity(title1, title2, words1, words2):
