@@ -331,7 +331,7 @@ function renderFeed(searchQuery = '', append = false) {
       let displaySummary = (!item.title_only && item.summary) ? item.summary : '';
       
       // Định dạng riêng cho thẻ bảo mật (CVE & CISA)
-      if ((item.link.includes('cvefeed.io') || displayTitle.match(/CVE-/i)) && (displaySummary || item.original_summary)) {
+      if ((item.link.includes('cvefeed.io') || item.title.match(/CVE-/i)) && (displaySummary || item.original_summary)) {
           let score = null;
           let level = null;
           const textToParse = item.original_summary || displaySummary;
