@@ -472,6 +472,10 @@ def safe_gemini_call(api_func, *args, max_retries=6, base_delay=4, **kwargs):
                 time.sleep(5)
             else:
                 raise e
+    
+    # Nếu hết vòng lặp mà vẫn không thành công -> API đang bị block / rate limit nặng
+    print("  [Gemini] Thất bại hoàn toàn sau nhiều lần thử. Khả năng cao do Rate Limit / Bot Protection.")
+    GEMINI_QUOTA_EXHAUSTED = True
     raise Exception(f"[Lỗi nặng] Thất bại hoàn toàn sau {max_retries} lần thử lại do nghẽn API.")
 
 def batch_summarize_with_gemini(items, api_key):
@@ -566,7 +570,10 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
             req = urllib.request.Request(
                 url,
                 data=json.dumps(data).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+                },
                 method="POST"
             )
             with urllib.request.urlopen(req, timeout=180) as response:
