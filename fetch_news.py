@@ -524,7 +524,17 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                 with urllib.request.urlopen(req, timeout=180) as response:
                     res_data = json.loads(response.read().decode("utf-8"))
                     text_response = res_data['candidates'][0]['content']['parts'][0]['text']
-                    parsed = json.loads(text_response.strip())
+                    
+                    clean_text = text_response.strip()
+                    if clean_text.startswith("```json"):
+                        clean_text = clean_text[7:]
+                    elif clean_text.startswith("```"):
+                        clean_text = clean_text[3:]
+                    if clean_text.endswith("```"):
+                        clean_text = clean_text[:-3]
+                    clean_text = clean_text.strip()
+                    
+                    parsed = json.loads(clean_text)
                     
                     if isinstance(parsed, list):
                         # Ensure we don't index out of bounds if Gemini returns fewer items
@@ -569,6 +579,9 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                 wait_time = (attempt + 1) * 30
                 print(f"  [Gemini Lỗi] {e}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
                 time.sleep(wait_time)
+            except json.JSONDecodeError as e:
+                print(f"  [Gemini Lỗi JSON] Lô {i//batch_size + 1}: {e}. Đang thử lại ({attempt+1}/{max_attempts})...")
+                time.sleep(5)
             except Exception as e:
                 print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: {e}")
                 break
