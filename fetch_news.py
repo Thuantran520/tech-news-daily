@@ -429,9 +429,12 @@ def clean_content_text(html_content):
     return text.strip()
 
 def clean_sentence(text):
-    """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa."""
+    """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa, và credit ảnh/nguồn."""
     import re
     text = re.sub(r'\[\d+\]', '', text)
+    text = re.sub(r'\(Ảnh:.*?\)', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'\(Nguồn:.*?\)', '', text, flags=re.IGNORECASE)
+    text = re.sub(r'(?i)>>>.*?xem thêm:?.*', '', text)
     text = re.sub(r'\s+', ' ', text).strip()
     # Nếu câu kết thúc bằng ký tự lạ, thêm dấu chấm
     if text and text[-1] not in (".", "!", "?", '"', '”', '’'):
@@ -458,6 +461,9 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
     summary = sentences[0]
     if len(summary) < 100 and len(sentences) > 1:
         summary += " " + sentences[1]
+        
+    # Lọc tiền tố tòa soạn thừa thãi trong Sapo (ví dụ: "VTV.vn - ")
+    summary = re.sub(r'^(VietNamNet|VTV\.vn|Dân trí|Tuổi Trẻ|Thanh Niên|GenK)\s*-\s*', '', summary, flags=re.IGNORECASE)
 
     # 2. Rút trích Ý chính (Highlights): Kết hợp Sumy NLP + Chấm điểm nâng cao
     highlights = []
@@ -487,18 +493,20 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
         print(f"  [Sumy ML Error] {e}")
         nlp_sentences = sentences[2:12]
 
-    # Bộ từ khóa mở rộng song ngữ (Anh - Việt)
+    # Bộ từ khóa mở rộng song ngữ (Anh - Việt) chuyên sâu công nghệ / AI
     keywords = [
         "đầu tiên", "phát hiện", "công bố", "kết quả", "giá bán", "ra mắt", 
         "thị phần", "kỷ lục", "triệu", "tỷ", "đô la", "tăng", "giảm", "nâng cấp", 
         "hủy bỏ", "thông báo", "báo cáo", "nghiên cứu", "phát triển", "chính thức",
         "cảnh báo", "lỗ hổng", "nghiêm trọng", "bảo mật", "nguy hiểm", "đột phá",
         "tấn công", "khắc phục", "dự kiến", "cập nhật", "doanh thu", "lợi nhuận",
+        "ai", "trí tuệ nhân tạo", "chip", "bán dẫn", "chatgpt", "smartphone", "thuật toán",
         "first", "discover", "announce", "result", "price", "launch", "release",
         "market share", "record", "million", "billion", "dollar", "increase", "decrease", "upgrade",
         "cancel", "notice", "report", "research", "develop", "official",
         "warning", "vulnerability", "critical", "security", "danger", "breakthrough",
-        "attack", "fix", "expect", "update", "revenue", "profit"
+        "attack", "fix", "expect", "update", "revenue", "profit",
+        "artificial intelligence", "semiconductor", "algorithm"
     ]
     
     scored_sentences = []
@@ -545,9 +553,13 @@ def summarize_with_ml(title, content, rss_summary, lang="english"):
     # Sắp xếp theo điểm số ưu tiên cao nhất
     scored_sentences.sort(key=lambda x: x[1], reverse=True)
     
+    total_words = len(clean_text.split())
+    # Tính số lượng highlight tối đa (từ 3 đến 5 câu dựa trên độ dài bài báo)
+    max_highlights = min(5, max(3, total_words // 200))
+    
     seen = set()
     for s, score in scored_sentences:
-        if len(highlights) >= 3:
+        if len(highlights) >= max_highlights:
             break
             
         s_words = set(get_words(s))
