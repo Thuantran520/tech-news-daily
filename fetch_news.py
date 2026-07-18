@@ -12,6 +12,7 @@ import re
 import time
 import random
 import sqlite3
+from collections import deque
 import hashlib
 import unicodedata
 import concurrent.futures
@@ -495,9 +496,15 @@ def batch_summarize_with_gemini(items, api_key):
 
     # Tăng số lượng bài mỗi lô lên 15 để giảm số lần gọi API (tiết kiệm Request/Phút)
     batch_size = 15
-
+    queue = deque()
+    
     for i in range(0, len(valid_items), batch_size):
-        batch = valid_items[i:i+batch_size]
+        queue.append(valid_items[i:i+batch_size])
+        
+    batch_index = 0
+    while queue:
+        batch_index += 1
+        current_batch = queue.popleft()
         
         prompt = (
             "Bạn là chuyên gia tóm tắt và dịch thuật tin công nghệ. Hãy phân tích các bài viết dưới đây "
@@ -505,7 +512,7 @@ def batch_summarize_with_gemini(items, api_key):
             "Các ý chính phải bao quát toàn bộ bài viết (bối cảnh, diễn biến, số liệu, kết luận), viết cực kỳ ngắn gọn, cô đọng, dưới 25 từ mỗi câu để tiết kiệm tối đa token đầu ra.\n"
             "Yêu cầu dịch nghĩa chuẩn xác thuật ngữ, tóm tắt súc tích, bám sát số liệu thực tế.\n\n"
         )
-        for idx, item in enumerate(batch):
+        for idx, item in enumerate(current_batch):
              # Sử dụng nội dung gốc (tiếng Anh nếu có) để AI tóm tắt chuẩn xác nhất
              text_content = item.get("original_content") or item.get("content") or item.get("summary") or ""
              clean_text = clean_content_text(text_content)[:6000]
@@ -555,34 +562,40 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                 return json.loads(clean_text)
 
         try:
-            print(f"  [Gemini AI] Đang tóm tắt lô {i//batch_size + 1}/{(len(valid_items)-1)//batch_size + 1} ({len(batch)} bài)...")
+            print(f"  [Gemini AI] Đang tóm tắt lô {batch_index} ({len(current_batch)} bài)...")
             parsed = safe_gemini_call(_call_api)
             
             if isinstance(parsed, list):
                 for j, result in enumerate(parsed):
-                    if j < len(batch):
-                        orig_sum = batch[j].get("summary", "")
+                    if j < len(current_batch):
+                        orig_sum = current_batch[j].get("summary", "")
                         
                         cvss_cve = re.search(r'(Severity:\s*[\d.]+\s*\|\s*[A-Z]+)', orig_sum, re.IGNORECASE)
                         cvss_cisa = re.search(r'(CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+)', orig_sum, re.IGNORECASE) or re.search(r'(CVSS[^\d]+[\d.]+)', orig_sum, re.IGNORECASE)
                         
-                        batch[j]["summary"] = result.get("summary_vi", orig_sum)
-                        batch[j]["original_summary"] = result.get("summary_en", batch[j].get("original_summary", ""))
+                        current_batch[j]["summary"] = result.get("summary_vi", orig_sum)
+                        current_batch[j]["original_summary"] = result.get("summary_en", current_batch[j].get("original_summary", ""))
                         
-                        if "cvefeed.io" in batch[j]["link"] and cvss_cve:
-                            batch[j]["summary"] += f" <br> {cvss_cve.group(1)}"
-                            batch[j]["original_summary"] += f" <br> {cvss_cve.group(1)}"
-                        elif "cisa.gov" in batch[j]["link"] and cvss_cisa:
-                            batch[j]["summary"] += f" <br> {cvss_cisa.group(1)}"
-                            batch[j]["original_summary"] += f" <br> {cvss_cisa.group(1)}"
+                        if "cvefeed.io" in current_batch[j]["link"] and cvss_cve:
+                            current_batch[j]["summary"] += f" <br> {cvss_cve.group(1)}"
+                            current_batch[j]["original_summary"] += f" <br> {cvss_cve.group(1)}"
+                        elif "cisa.gov" in current_batch[j]["link"] and cvss_cisa:
+                            current_batch[j]["summary"] += f" <br> {cvss_cisa.group(1)}"
+                            current_batch[j]["original_summary"] += f" <br> {cvss_cisa.group(1)}"
                             
-                        batch[j]["highlights"] = json.dumps(result.get("highlights_vi", []), ensure_ascii=False)
-                        batch[j]["highlights_en"] = json.dumps(result.get("highlights_en", []), ensure_ascii=False)
-                        batch[j]["has_ai_summary"] = 1
-            print(f"  [Gemini] Lô {i//batch_size + 1} thành công.")
+                        current_batch[j]["highlights"] = json.dumps(result.get("highlights_vi", []), ensure_ascii=False)
+                        current_batch[j]["highlights_en"] = json.dumps(result.get("highlights_en", []), ensure_ascii=False)
+                        current_batch[j]["has_ai_summary"] = 1
+            print(f"  [Gemini] Lô {batch_index} thành công.")
         except Exception as e:
-            print(f"  [Bỏ qua] Lô {i//batch_size + 1} thất bại: {e}")
-            continue
+            if len(current_batch) > 1:
+                print(f"  [Tách lô] Lô {batch_index} thất bại ({e}). Đang chia nhỏ thành 2 phần và đưa lại vào cuối hàng đợi...")
+                mid = len(current_batch) // 2
+                queue.append(current_batch[:mid])
+                queue.append(current_batch[mid:])
+            else:
+                title = current_batch[0].get('title', 'Không rõ')
+                print(f"  [Thất bại hoàn toàn] Bài viết '{title}' không thể tóm tắt do lỗi API/Nội dung. Bỏ qua bài.")
 
 def summarize_without_ai(title, content, rss_summary):
     """Tự động tóm tắt tin tức bằng Heuristics (extractive summarization) không cần AI."""
