@@ -798,7 +798,6 @@ def scrape_and_process_item(item):
         try:
             import requests
             from bs4 import BeautifulSoup
-            import json, re
             req_headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
                 "Accept-Language": "vi,en-US;q=0.9,en;q=0.8"
