@@ -659,11 +659,9 @@ def get_youtube_transcript(url):
         try:
             transcript = transcript_list.find_transcript(['vi'])
         except Exception:
-            # Fallback to any available language and translate to Vietnamese
+            # Fallback to any available language (Gemini can read English/foreign languages natively)
             available = [t.language_code for t in transcript_list]
             transcript = transcript_list.find_transcript(available)
-            if transcript.is_translatable:
-                transcript = transcript.translate('vi')
                 
         text = " ".join([t['text'] for t in transcript.fetch()])
         return text
