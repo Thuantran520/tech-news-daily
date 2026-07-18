@@ -1536,11 +1536,11 @@ def main():
         for item in scraped_items:
             success_ai = False
             
-            # Kiểm tra bài đăng không quá cũ (dưới 1 ngày)
+            # Kiểm tra bài đăng không quá cũ (dưới 1.5 ngày)
             is_recent_enough = True
             if item.get("published_ts"):
                 age_days = (datetime.now(timezone.utc).timestamp() - item["published_ts"]) / 86400
-                is_recent_enough = age_days <= 1.0
+                is_recent_enough = age_days <= 1.5
                 
             # Ưu tiên AI nếu có API key, bài mới, và CHƯA VƯỢT QUÁ QUOTA
             if (openrouter_api_key or gemini_api_key) and item.get("content") and is_recent_enough and ai_used_count < AI_QUOTA_PER_RUN:
@@ -1564,7 +1564,7 @@ def main():
             # Fallback ML nếu AI lỗi, bài quá cũ, hoặc hết Quota AI
             if not success_ai:
                 if (openrouter_api_key or gemini_api_key) and not is_recent_enough:
-                    print(f"  [ML Fallback] Bài viết quá 1 ngày tuổi: {item['title'][:40]}")
+                    print(f"  [ML Fallback] Bài viết quá 1.5 ngày tuổi: {item['title'][:40]}")
                 elif (openrouter_api_key or gemini_api_key) and ai_used_count >= AI_QUOTA_PER_RUN:
                     print(f"  [ML Fallback] Đã hết {AI_QUOTA_PER_RUN} lượt AI (Tiết kiệm tiền): {item['title'][:40]}")
                     
