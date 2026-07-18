@@ -470,7 +470,7 @@ def batch_summarize_with_gemini(items, api_key):
     if not valid_items:
         return
 
-    batch_size = 10
+    batch_size = 8
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
 
     for i in range(0, len(valid_items), batch_size):
@@ -520,7 +520,7 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
         for attempt in range(max_attempts):
             try:
                 print(f"  [Gemini AI] Đang tóm tắt lô {i//batch_size + 1}/{(len(valid_items)-1)//batch_size + 1} ({len(batch)} bài)...")
-                with urllib.request.urlopen(req, timeout=60) as response:
+                with urllib.request.urlopen(req, timeout=180) as response:
                     res_data = json.loads(response.read().decode("utf-8"))
                     text_response = res_data['candidates'][0]['content']['parts'][0]['text']
                     parsed = json.loads(text_response.strip())
@@ -538,9 +538,9 @@ Quy tắc: Không lặp lại tiêu đề. Highlights phải phản ánh đúng 
                         time.sleep(8)  # Ngủ 8s sau mỗi batch để tránh rate limit 10 RPM (Gemini 2.5 free tier)
                         break
             except urllib.error.HTTPError as e:
-                if e.code == 429:
+                if e.code in (429, 500, 503, 504):
                     wait_time = (attempt + 1) * 30
-                    print(f"  [Gemini Lỗi 429] Quá tải lô {i//batch_size + 1}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
+                    print(f"  [Gemini Lỗi {e.code}] Bận/Quá tải lô {i//batch_size + 1}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
                     time.sleep(wait_time)
                 else:
                     print(f"  [Gemini Lỗi] Lô {i//batch_size + 1}: HTTP {e.code}")
@@ -928,7 +928,7 @@ def scrape_and_process_item(item):
                 if video_details and len(video_details.strip()) > 50:
                     item["original_content"] = video_details.strip()
                     if item["region"] == "intl":
-                        item["content"] = translate_content(video_details.strip())
+                        item["content"] = translate_text(video_details.strip())
                     else:
                         item["content"] = video_details.strip()
 
