@@ -1446,12 +1446,42 @@ def main():
                 if i % 10 == 0 or i == len(targets):
                     print(f"  đã scrape dữ liệu {i}/{len(targets)}")
 
-        # Chạy tóm tắt ML cục bộ cho các bài chưa có summary
+        # Chạy tóm tắt (Ưu tiên Gemini cho bài mới, fallback sang ML)
+        gemini_api_key = os.getenv("GEMINI_API_KEY")
+        if gemini_api_key:
+            print("[INFO] Bật tích hợp Gemini API làm engine chính (Chỉ áp dụng cho bài đăng trong 1.5 ngày qua).")
+            
         for item in scraped_items:
-            # Dùng ML (Sumy) nếu được cài đặt
-            sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
-            item["summary"] = sum_text
-            item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+            success_gemini = False
+            
+            # Kiểm tra bài đăng không quá cũ (dưới 1.5 ngày)
+            is_recent_enough = True
+            if item.get("published_ts"):
+                age_days = (datetime.now(timezone.utc).timestamp() - item["published_ts"]) / 86400
+                is_recent_enough = age_days <= 1.5
+                
+            # Ưu tiên Gemini nếu có API key, có nội dung đủ dài, và bài mới
+            if gemini_api_key and item.get("content") and is_recent_enough:
+                try:
+                    sum_text, hi_list = summarize_with_gemini_single(item["title"], item["content"], item.get("summary"), gemini_api_key)
+                    item["summary"] = sum_text
+                    item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+                    item["has_ai_summary"] = 1
+                    success_gemini = True
+                    print(f"  [Gemini OK] {item['title'][:40]}")
+                    import time
+                    time.sleep(2.0) # Tránh rate limit
+                except Exception as e:
+                    print(f"  [Gemini Fail] Fallback ML cho {item['title'][:40]} ({e})")
+            
+            # Fallback ML nếu Gemini lỗi, bài quá cũ, hoặc không có API key
+            if not success_gemini:
+                if gemini_api_key and not is_recent_enough:
+                    print(f"  [ML Fallback] Bài viết quá 1.5 ngày tuổi: {item['title'][:40]}")
+                sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
+                item["summary"] = sum_text
+                item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+                item["has_ai_summary"] = 0
             
             # Heuristics cho bài tiếng Anh
             if item.get("region") != "vn":
