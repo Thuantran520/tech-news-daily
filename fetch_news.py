@@ -1094,131 +1094,35 @@ def title_similarity(title1, title2, words1, words2):
     return min(1.0, (len(intersection) / len(union)) + bonus)
 
 
-def group_articles_into_topics(articles, api_key=None):
+def group_articles_into_topics(articles):
     """Phân cụm các bài viết liên quan (Topic Clustering) cùng một sự kiện."""
     clusters = []
     
     # Sắp xếp theo ngày mới nhất lên trước
     sorted_articles = sorted(articles, key=lambda x: x.get("published_ts", 0), reverse=True)
     
-    if api_key and len(sorted_articles) > 0:
-        # Sử dụng Gemini để phân cụm thông minh (dựa trên ngữ nghĩa)
-        # Lấy top 80 bài mới nhất để tránh quá tải token
-        top_articles = sorted_articles[:80]
-        titles_data = [{"id": a["id"], "title": a["title"]} for a in top_articles]
+    # Thuật toán Jaccard truyền thống
+    for art in sorted_articles:
+        art_words = get_words(art["title"])
+        best_cluster = None
+        best_sim = 0.0
         
-        prompt = f"""
-Bạn là AI chuyên gia phân tích và tổng hợp thông tin. Hãy phân cụm các bài viết nói về CÙNG MỘT SỰ KIỆN hoặc CÙNG MỘT CHỦ ĐỀ CỐT LÕI (tin đăng cùng một sự việc chính, nhưng có thể có tiêu đề khác nhau, góc tiếp cận hoặc ngữ cảnh đưa tin khác nhau).
-
-Yêu cầu phân tích thông minh:
-1. Nhóm các bài báo chia sẻ chung thực thể chính (primary entity) và sự kiện trung tâm (core event) - Ví dụ: Sự kiện OpenAI ra mắt GPT-5, vụ rò rỉ dữ liệu của AMD, Apple phát hành iOS mới.
-2. Cho phép nhóm các bài viết dù có góc nhìn hoặc ngữ cảnh đưa tin khác nhau (ví dụ: một bài viết phân tích thông số kỹ thuật, một bài viết đưa tin về giá bán, một bài viết bàn về phản ứng của người dùng, hoặc một bài dịch lại nguồn quốc tế) miễn là chúng đều xoay quanh cùng một sự kiện gốc.
-3. Không nhóm các tin tức độc lập, chung chung hoặc thuộc các chủ đề quá rộng (ví dụ: hai bài viết đánh giá hai chiếc điện thoại khác nhau không được nhóm).
-
-Danh sách bài báo:
-{json.dumps(titles_data, ensure_ascii=False)}
-
-Yêu cầu đầu ra: Chỉ trả về JSON thuần túy, tuyệt đối không dùng code block ```json.
-Định dạng: Mảng các mảng ID bài báo. Ví dụ:
-[
-  ["id_bai_1", "id_bai_2"],
-  ["id_bai_3", "id_bai_4", "id_bai_5"]
-]
-Chỉ xuất các nhóm có từ 2 bài trở lên.
-"""
-        ai_clusters = None
-        max_attempts = 5
-        for attempt in range(max_attempts):
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-                data = {
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"responseMimeType": "application/json"}
-                }
-                req = urllib.request.Request(url, data=json.dumps(data).encode("utf-8"), headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=60) as response:
-                    res_data = json.loads(response.read().decode("utf-8"))
-                    text_res = res_data["candidates"][0]["content"]["parts"][0]["text"]
-                    text_res = text_res.replace('```json', '').replace('```', '').strip()
-                    ai_clusters = json.loads(text_res)
-                    break # Success
-            except urllib.error.HTTPError as e:
-                if e.code == 429:
-                    wait_time = (attempt + 1) * 30
-                    print(f"  [Gemini Clustering Lỗi 429] Quá tải. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
-                    time.sleep(wait_time)
-                else:
-                    print(f"  [Gemini Clustering Lỗi] {e}")
-                    ai_clusters = None
-                    break
-            except (urllib.error.URLError, TimeoutError) as e:
-                wait_time = (attempt + 1) * 30
-                print(f"  [Gemini Clustering Lỗi] {e}. Chờ {wait_time}s rồi thử lại ({attempt+1}/{max_attempts})...")
-                time.sleep(wait_time)
-            except Exception as e:
-                print(f"  [Gemini Clustering Lỗi] {e}")
-                ai_clusters = None
-                break
+        for cluster in clusters:
+            lead_art = cluster["lead"]
+            lead_words = get_words(lead_art["title"])
+            sim = title_similarity(art["title"], lead_art["title"], art_words, lead_words)
+            if sim > best_sim:
+                best_sim = sim
+                best_cluster = cluster
                 
-        if ai_clusters:
-                
-                # Tạo lookup từ ID sang bài viết
-                article_dict = {a["id"]: a for a in sorted_articles}
-                used_ids = set()
-                
-                for group in ai_clusters:
-                    if not isinstance(group, list) or len(group) < 2:
-                        continue
-                    group_articles = []
-                    for aid in group:
-                        if aid in article_dict and aid not in used_ids:
-                            group_articles.append(article_dict[aid])
-                            used_ids.add(aid)
-                    
-                    if len(group_articles) > 0:
-                        # Bài mới nhất làm lead
-                        group_articles.sort(key=lambda x: x.get("published_ts", 0), reverse=True)
-                        clusters.append({
-                            "id": group_articles[0]["id"],
-                            "lead": group_articles[0],
-                            "articles": group_articles
-                        })
-                
-                # Những bài chưa được nhóm thì tự làm thành 1 cụm riêng
-                for art in sorted_articles:
-                    if art["id"] not in used_ids:
-                        clusters.append({
-                            "id": art["id"],
-                            "lead": art,
-                            "articles": [art]
-                        })
-
-    if not clusters:
-        # Fallback thuật toán Jaccard truyền thống
-        for art in sorted_articles:
-            art_words = get_words(art["title"])
-            best_cluster = None
-            best_sim = 0.0
-            
-            for cluster in clusters:
-                lead_art = cluster["lead"]
-                lead_words = get_words(lead_art["title"])
-                sim = title_similarity(art["title"], lead_art["title"], art_words, lead_words)
-                if sim > best_sim:
-                    best_sim = sim
-                    best_cluster = cluster
-                    
-            if best_sim >= 0.22:
-                best_cluster["articles"].append(art)
-            else:
-                clusters.append({
-                    "id": art["id"],
-                    "lead": art,
-                    "articles": [art]
-                })
-                
-    trending_topics = []
-    trending_topics = []
+        if best_sim >= 0.22:
+            best_cluster["articles"].append(art)
+        else:
+            clusters.append({
+                "id": art["id"],
+                "lead": art,
+                "articles": [art]
+            })
             
     trending_topics = []
     for c in clusters:
