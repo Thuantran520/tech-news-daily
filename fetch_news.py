@@ -32,119 +32,48 @@ import trafilatura
 
 from trafilatura.settings import use_config
 
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 import os
 import time
 
-# Khởi tạo Session dùng chung để giữ kết nối (Keep-Alive), tránh lỗi DNS NameResolutionError khi gọi API liên tục
-hf_session = requests.Session()
-retry_strategy = Retry(
-    total=3,
-    backoff_factor=1,
-    status_forcelist=[429, 500, 502, 503, 504]
-)
-adapter = HTTPAdapter(max_retries=retry_strategy)
-hf_session.mount("https://", adapter)
-hf_session.mount("http://", adapter)
-
-def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-7B-Instruct"):
+def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-3B-Instruct"):
     """
-    Tóm tắt văn bản và đưa ra dẫn chứng bằng Hugging Face Serverless Chat API (Miễn phí).
-    Xử lý tự động lỗi 503 (Cold Start) khi mô hình đang được nạp vào bộ nhớ.
+    Tóm tắt văn bản bằng Hugging Face InferenceClient chính chủ.
+    Tự động xử lý routing, cold-start (503) và định dạng chuẩn Chat.
     """
     hf_token = os.environ.get("HF_TOKEN")
     if not hf_token:
-        print("  [HF API] CẢNH BÁO: Không tìm thấy biến môi trường HF_TOKEN.")
+        print("  [HF API] CẢNH BÁO: Không tìm thấy HF_TOKEN.")
         return None
         
     if not text or len(text.strip()) < 50:
-        return None
+        return "Nội dung quá ngắn không thể tóm tắt."
 
-    # BYPASS LỖI DNS BẰNG CÁCH GỌI IP TRỰC TIẾP
-    api_url = f"https://18.235.123.51/models/{repo_id}"
-    headers = {
-        "Authorization": f"Bearer {hf_token}",
-        "Content-Type": "application/json",
-        "Host": "api-inference.huggingface.co" # Ép header Host để Server HF nhận diện
-    }
+    safe_text = text[:3000] # Giới hạn token
     
-    # Cắt text khoảng 3000 ký tự để vừa với context window của các mô hình LLM Free
-    safe_text = text[:3000]
-    prompt = (
-        "Đóng vai một biên tập viên tin tức công nghệ. Hãy đọc bài báo sau và trả lời bằng Tiếng Việt. Bạn BẮT BUỘC phải trả về đúng format sau:\n"
-        "[TÓM_TẮT]\n(Tóm tắt nội dung chính trong 1-3 câu)\n"
-        "[DẪN_CHỨNG]\n(Trích dẫn ngắn gọn 1-2 câu nguyên văn từ bài báo để làm bằng chứng cho bản tóm tắt trên)\n\n"
-        f"Nội dung bài báo:\n{safe_text}"
-    )
-    
-    payload = {
-        "model": repo_id,
-        "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": 500,
-        "temperature": 0.5
-    }
-    
-    max_retries = 3
-    for attempt in range(max_retries):
-        try:
-            import urllib3
-            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-            # Thêm verify=False vì SSL Cert cấp cho domain huggingface.co chứ không cấp cho IP 18.235.123.51
-            response = hf_session.post(api_url, headers=headers, json=payload, timeout=30, verify=False)
-            
-            # Xử lý thành công
-            if response.status_code == 200:
-                result = response.json()
-                if 'choices' in result and len(result['choices']) > 0:
-                    output = result['choices'][0]['message']['content'].strip()
-                    # Tách phần tóm tắt và phần dẫn chứng
-                    summary = output
-                    evidence = ""
-                    if "[DẪN_CHỨNG]" in output:
-                        parts = output.split("[DẪN_CHỨNG]")
-                        summary = parts[0].replace("[TÓM_TẮT]", "").replace("[TÓM TẮT]", "").strip()
-                        evidence = parts[1].strip()
-                    elif "2. Dẫn chứng" in output:
-                        parts = output.split("2. Dẫn chứng")
-                        summary = parts[0].replace("1. Tóm tắt", "").strip()
-                        evidence = parts[1].strip()
-                        
-                    # Loại bỏ các ký tự thừa như ":" hoặc "-" ở đầu dòng
-                    summary = summary.lstrip(":- \n")
-                    evidence = evidence.lstrip(":- \n")
-                    
-                    return {"summary": summary, "evidence": evidence}
-                else:
-                    print(f"  [HF API Lỗi] Dữ liệu trả về không đúng định dạng: {result}")
-                    return None
-                    
-            # Xử lý lỗi 503 (Model is loading)
-            elif response.status_code == 503:
-                try:
-                    result = response.json()
-                    estimated_time = result.get('estimated_time', 20)
-                except Exception:
-                    estimated_time = 20
-                print(f"  [HF API] Mô hình đang ngủ. Chờ {estimated_time} giây để model thức dậy (Lần thử {attempt + 1}/{max_retries})...")
-                import time
-                time.sleep(estimated_time)
-                continue
-                
-            # Xử lý các mã lỗi khác (401, 429...)
-            else:
-                print(f"  [HF API Lỗi {response.status_code}] {response.text}")
-                return None
-                
-        except requests.exceptions.RequestException as e:
-            print(f"  [HF API Lỗi Mạng] Mất kết nối. Đang thử lại (Lần thử {attempt + 1}/{max_retries})... Chi tiết: {e}")
-            import time # Đảm bảo time đã được import ở đầu file
-            time.sleep(5)
-            continue
-            
-    print("  [HF API] Đã thử nhiều lần nhưng máy chủ mạng vẫn lỗi, bỏ qua AI cho bài này.")
-    return None
+    try:
+        from huggingface_hub import InferenceClient
+        # Khởi tạo client với timeout rộng rãi để chờ mô hình thức dậy
+        client = InferenceClient(model=repo_id, token=hf_token, timeout=120)
+        
+        messages = [
+            {"role": "system", "content": "Bạn là một biên tập viên công nghệ xuất sắc."},
+            {"role": "user", "content": f"Tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn, đi thẳng vào trọng tâm. Không giải thích gì thêm, không dùng từ ngữ thừa:\n\n{safe_text}"}
+        ]
+        
+        # InferenceClient sẽ tự động gọi API và chờ nếu gặp 503
+        response = client.chat_completion(
+            messages=messages, 
+            max_tokens=150, 
+            temperature=0.1
+        )
+        
+        # Bóc tách kết quả
+        summary = response.choices[0].message.content.strip()
+        return summary
+
+    except Exception as e:
+        print(f"  [HF API Lỗi SDK] {e}")
+        return None
 
 
 # Thử import deep-translator để dịch tin quốc tế khi không dùng AI
@@ -1564,17 +1493,22 @@ def main():
             if item.get("content") and is_recent_enough:
                 print(f"  [HF API] Đang tóm tắt: {item['title'][:40]}")
                 ai_result = hf_api_summarize(item["content"])
-                if ai_result and isinstance(ai_result, dict) and ai_result["summary"]:
-                    item["summary"] = ai_result["summary"]
-                    # Ghi đè content gốc dài ngoằng bằng phần Dẫn chứng (để UI frontend đưa vào original-content-wrapper)
-                    if ai_result["evidence"]:
-                        evidence_text = f"💡 **Lý do AI tóm tắt như trên:**\n{ai_result['evidence']}"
-                        item["content"] = evidence_text
-                        item["original_content"] = evidence_text
-                        
-                    item["highlights"] = json.dumps([], ensure_ascii=False)
-                    item["has_ai_summary"] = 1
-                    success_ai = True
+                if ai_result:
+                    if isinstance(ai_result, dict) and ai_result.get("summary"):
+                        item["summary"] = ai_result["summary"]
+                        # Ghi đè content gốc dài ngoằng bằng phần Dẫn chứng
+                        if ai_result.get("evidence"):
+                            evidence_text = f"💡 **Lý do AI tóm tắt như trên:**\n{ai_result['evidence']}"
+                            item["content"] = evidence_text
+                            item["original_content"] = evidence_text
+                        item["highlights"] = json.dumps([], ensure_ascii=False)
+                        item["has_ai_summary"] = 1
+                        success_ai = True
+                    elif isinstance(ai_result, str):
+                        item["summary"] = ai_result
+                        item["highlights"] = json.dumps([], ensure_ascii=False)
+                        item["has_ai_summary"] = 1
+                        success_ai = True
                 else:
                     print(f"  [HF API Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
             
