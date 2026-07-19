@@ -744,7 +744,7 @@ document.getElementById('btn-trigger-action').addEventListener('click', async ()
   statusEl.innerText = 'Đang gửi lệnh...';
   
   try {
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/scrape.yml/dispatches`, {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/fetch_daily.yml/dispatches`, {
       method: 'POST',
       headers: {
         'Accept': 'application/vnd.github.v3+json',
