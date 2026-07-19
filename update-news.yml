@@ -32,6 +32,8 @@ jobs:
 
       - name: Fetch tin tức mới nhất
         run: python fetch_news.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
       - name: Commit dữ liệu mới (nếu có thay đổi)
         run: |
