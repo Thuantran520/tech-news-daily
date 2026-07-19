@@ -611,14 +611,15 @@ window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, 
   event.stopPropagation();
   event.preventDefault();
   
+  const btn = event.currentTarget;
+  const originalText = btn.innerHTML;
+  
   let reason = null;
   if (rating === 'down') {
     reason = await window.promptFeedbackReason();
     if (!reason) return; // cancelled
   }
   
-  const btn = event.currentTarget;
-  const originalText = btn.innerHTML;
   btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin"></i>';
   btn.style.opacity = 0.5;
   btn.style.pointerEvents = "none";
