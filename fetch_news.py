@@ -54,7 +54,7 @@ except ImportError as _e:
     print(f"[SmartSummarizer] ⚠️  Không tìm thấy smart_summarizer.py ({_e}). Dùng heuristics cũ.")
 
 AI_MODEL_NAME = "gemini-2.0-flash"
-ENABLE_GEMINI_API = False # Tạm tắt Gemini trong 5 ngày theo yêu cầu để reset quota
+ENABLE_GEMINI_API = False # Tắt vĩnh viễn Gemini API để tiết kiệm token (chạy 100% Local ML)
 
 def gemini_api_summarize(text, is_international=False):
     """
@@ -1672,7 +1672,7 @@ def main():
         print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
         sys.exit(0)
 
-    print(f"[INFO] Hệ thống sẽ ưu tiên dùng Gemini API ({AI_MODEL_NAME}). Hết token sẽ fallback trực tiếp sang Heuristics (Sumy).")
+    print("[INFO] Hệ thống đang chạy 100% bằng Máy học cục bộ (Neural Engine & Heuristics) để tiết kiệm token.")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
