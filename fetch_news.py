@@ -62,7 +62,7 @@ def gemini_api_summarize(text, is_international=False):
             {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"}
         ]
         
-        model = genai.GenerativeModel('gemini-1.5-flash', safety_settings=safety_settings)
+        model = genai.GenerativeModel('gemini-2.0-flash', safety_settings=safety_settings)
         
         if is_international:
             prompt_content = (
@@ -1435,7 +1435,7 @@ def main():
         print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
         sys.exit(0)
 
-    print("[INFO] Hệ thống sẽ ưu tiên dùng Gemini API (gemini-1.5-flash). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
+    print("[INFO] Hệ thống sẽ ưu tiên dùng Gemini API (gemini-2.0-flash). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
