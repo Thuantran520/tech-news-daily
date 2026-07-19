@@ -1414,7 +1414,7 @@ def main():
         print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
         sys.exit(0)
 
-    print("[INFO] Hệ thống sẽ ưu tiên dùng Local ML (ViT5). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
+    print("[INFO] Hệ thống sẽ ưu tiên dùng Hugging Face API (Qwen2.5). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
@@ -1479,7 +1479,7 @@ def main():
                 if i % 10 == 0 or i == len(targets):
                     print(f"  đã scrape dữ liệu {i}/{len(targets)}")
 
-        # Chạy tóm tắt (Ưu tiên ViT5 Local ML)
+        # Chạy tóm tắt (Ưu tiên Hugging Face API Qwen2.5)
         for item in scraped_items:
             success_ai = False
             
@@ -1512,7 +1512,7 @@ def main():
                 else:
                     print(f"  [HF API Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
             
-            # Fallback heuristics nếu ViT5 lỗi hoặc bài quá cũ
+            # Fallback heuristics nếu gọi HF API lỗi hoặc bài quá cũ
             if not success_ai:
                 sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
                 item["summary"] = sum_text
