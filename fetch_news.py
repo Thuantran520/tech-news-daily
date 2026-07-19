@@ -35,7 +35,7 @@ from trafilatura.settings import use_config
 import os
 import time
 
-def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-7B-Instruct", is_international=False):
+def hf_api_summarize(text, repo_id="google/gemma-2-2b-it", is_international=False):
     """
     Tóm tắt văn bản bằng Hugging Face InferenceClient chính chủ.
     Tự động xử lý routing, cold-start (503) và định dạng chuẩn Chat.
@@ -65,7 +65,6 @@ def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-7B-Instruct", is_international=
             prompt_content = f"Tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn, đi thẳng vào trọng tâm. Không giải thích gì thêm, không dùng từ ngữ thừa:\n\n{safe_text}"
             
         messages = [
-            {"role": "system", "content": "Bạn là một biên tập viên công nghệ xuất sắc, trả về đúng định dạng yêu cầu."},
             {"role": "user", "content": prompt_content}
         ]
         
