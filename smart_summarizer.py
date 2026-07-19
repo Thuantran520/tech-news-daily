@@ -315,24 +315,29 @@ def is_ad_or_noise(sentence: str, article_url: str = '', title_words: set = None
     if any(re.match(p, s_lower.strip()) for p in auth_patterns):
         return True
         
-    if title_words:
+    if title_words and len(words) > 15:
         s_words_set = set(words)
-        if jaccard(s_words_set, title_words) < 0.05:
-            return True
+        # Chỉ check jaccard nếu title khá dài và câu khá ngắn, nếu không thì hay bị false positive
+        if len(title_words) >= 4 and jaccard(s_words_set, title_words) == 0.0:
+            # Nếu một câu quá dài mà hoàn toàn không chung 1 từ nào với tiêu đề thì khả năng là noise
+            pass # Tạm thời bỏ qua rule này vì quá khắt khe gây mất hết câu hay
             
     return False
 
 def is_quality_sentence(sentence: str, title_words: set, top_keywords: set) -> bool:
     words = get_words(sentence)
     word_count = len(words)
-    if not (12 <= word_count <= 60):
+    if not (8 <= word_count <= 80): # Nới lỏng số chữ
         return False
         
     s_words_set = set(words)
     kw_set = set(top_keywords) if top_keywords else set()
     tw_set = set(title_words) if title_words else set()
+    
+    # Một câu là tốt nếu nó có keywords, HOẶC title_words, HOẶC nó đủ dài (trên 15 chữ)
     if not (s_words_set & kw_set or s_words_set & tw_set):
-        return False
+        if word_count < 15:
+            return False
         
     s_lower = sentence.lower().strip()
     q_words = ('why', 'what', 'who', 'how', 'when', 'where', 'tại sao', 'cái gì', 'ai', 'làm sao', 'thế nào', 'khi nào', 'ở đâu')
