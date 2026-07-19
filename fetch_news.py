@@ -35,7 +35,7 @@ from trafilatura.settings import use_config
 import os
 import time
 
-def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-3B-Instruct"):
+def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
     """
     Tóm tắt văn bản bằng Hugging Face InferenceClient chính chủ.
     Tự động xử lý routing, cold-start (503) và định dạng chuẩn Chat.
