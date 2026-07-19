@@ -1,27 +1,29 @@
 {
   "TextRank": {
-    "alpha": 18.0,
-    "beta": 5.0,
-    "last_updated": "2026-07-20T00:00:00Z"
+    "alpha": 18,
+    "beta": 5,
+    "last_updated": "2026-07-20T00:00:00Z",
+    "reasons": {},
+    "up": null
   },
   "LSA": {
-    "alpha": 2.0,
-    "beta": 1.0,
+    "alpha": 2,
+    "beta": 1,
     "last_updated": "2026-07-19T00:00:00Z"
   },
   "LexRank": {
-    "alpha": 2.0,
-    "beta": 1.0,
+    "alpha": 2,
+    "beta": 1,
     "last_updated": "2026-07-19T00:00:00Z"
   },
   "Luhn": {
-    "alpha": 1.0,
-    "beta": 1.0,
+    "alpha": 1,
+    "beta": 1,
     "last_updated": "2026-07-19T00:00:00Z"
   },
   "SumBasic": {
-    "alpha": 1.0,
-    "beta": 1.0,
+    "alpha": 1,
+    "beta": 1,
     "last_updated": "2026-07-19T00:00:00Z"
   },
   "_meta": {
