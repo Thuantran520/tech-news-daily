@@ -1,7 +1,8 @@
 {
   "TextRank": {
-    "up": 9,
-    "down": 2
+    "up": 10,
+    "down": 2,
+    "reasons": {}
   },
   "LSA": {
     "up": 1,
