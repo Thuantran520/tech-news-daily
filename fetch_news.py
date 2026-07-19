@@ -551,7 +551,7 @@ def clean_sentence(text):
         text += "."
     return text
 
-def summarize_with_ml(title, content, rss_summary, lang="english"):
+def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRank"):
     """Phương án Tóm tắt Cải tiến (Hybrid): Kết hợp Sumy NLP (TextRank) và Heuristics Tech News."""
     clean_text = clean_content_text(content or "")
     if not clean_text or len(clean_text) < 150:
