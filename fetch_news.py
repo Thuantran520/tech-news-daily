@@ -728,7 +728,8 @@ def get_youtube_transcript(url):
         if "Subtitles are disabled" in err_msg:
             print(f"  [YouTube] Video không bật phụ đề: {url}")
         else:
-            print(f"  [YouTube Transcript] Lỗi: {err_msg.split(chr(10))[0][:100]}")
+            clean_err = err_msg.replace(chr(10), ' ').strip()
+            print(f"  [YouTube Transcript] Lỗi: {clean_err[:150]}...")
         return None
 
 
