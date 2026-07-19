@@ -83,10 +83,12 @@ def hf_api_summarize(text, repo_id="VietAI/vit5-base-vietnamese-summarization"):
                 return None
                 
         except requests.exceptions.RequestException as e:
-            print(f"  [HF API Lỗi Kết Nối] {e}")
-            return None
+            print(f"  [HF API Lỗi Mạng] Mất kết nối. Đang thử lại (Lần thử {attempt + 1}/{max_retries})... Chi tiết: {e}")
+            import time # Đảm bảo time đã được import ở đầu file
+            time.sleep(5)
+            continue
             
-    print("  [HF API] Hết số lần thử, bỏ qua tóm tắt AI cho bài viết này.")
+    print("  [HF API] Đã thử nhiều lần nhưng máy chủ mạng vẫn lỗi, bỏ qua AI cho bài này.")
     return None
 
 
