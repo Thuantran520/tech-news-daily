@@ -132,7 +132,7 @@ DB_PATH = "data/news.db"
 OUTPUT_PATH = "data/news.json"
 
 MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
-MAX_SCRAPE_WORKERS = 2             # số luồng scrape song song
+MAX_SCRAPE_WORKERS = 5             # Tăng số luồng scrape song song để tăng tốc
 EXPORT_WINDOW_DAYS = 2             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
 # Cấu hình User-Agent giống Chrome để tăng tỷ lệ scrape thành công
@@ -1686,15 +1686,21 @@ def main():
     all_items = []
     seen_ids = set()
 
-    # Bước 1: Fetch các tin tức mới từ RSS và YouTube
-    for source in sources:
-        print(f"Đang fetch: {source['name']} ({source['url']})")
-        items = fetch_source(source)
-        for item in items:
-            if item["id"] not in seen_ids:
-                seen_ids.add(item["id"])
-                all_items.append(item)
-        print(f"  -> lấy được {len(items)} bài")
+    # Bước 1: Fetch các tin tức mới từ RSS và YouTube bằng ĐA LUỒNG (Multithreading)
+    print(f"\n[1/3] Đang fetch đa luồng từ {len(sources)} nguồn...")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+        future_to_source = {executor.submit(fetch_source, source): source for source in sources}
+        for future in concurrent.futures.as_completed(future_to_source):
+            source = future_to_source[future]
+            try:
+                items = future.result()
+                for item in items:
+                    if item["id"] not in seen_ids:
+                        seen_ids.add(item["id"])
+                        all_items.append(item)
+                print(f"  ✅ [OK] {source['name']} ({source['type']}): {len(items)} bài")
+            except Exception as exc:
+                print(f"  ❌ [LỖI] {source['name']}: {exc}")
 
     # Lưu tạm bài viết thô vào DB (trùng lặp sẽ bị bỏ qua)
     new_count = upsert_articles(conn, all_items)
