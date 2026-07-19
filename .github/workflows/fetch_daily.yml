@@ -37,6 +37,15 @@ jobs:
       - name: 📦 Install yt-dlp
         run: pip install yt-dlp
 
+      - name: 🔍 Download NLTK data
+        run: |
+          python -c "
+          import nltk
+          nltk.download('punkt', quiet=True)
+          nltk.download('punkt_tab', quiet=True)
+          print('NLTK data ready.')
+          "
+
       - name: 🗑️ Reset DB nếu được yêu cầu
         if: ${{ github.event.inputs.force_rescrape == 'true' }}
         run: |
