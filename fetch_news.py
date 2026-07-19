@@ -62,13 +62,12 @@ def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-7B-Instruct"):
     if not text or len(text.strip()) < 50:
         return None
 
-    # BYPASS LỖI DNS CỦA GITHUB ACTIONS BẰNG CÁCH GỌI IP TRỰC TIẾP
-    # api_url = f"https://api-inference.huggingface.co/models/{repo_id}/v1/chat/completions"
-    api_url = f"https://18.235.123.51/models/{repo_id}/v1/chat/completions"
+    # BYPASS LỖI DNS BẰNG CÁCH GỌI IP TRỰC TIẾP
+    api_url = f"https://18.235.123.51/models/{repo_id}"
     headers = {
         "Authorization": f"Bearer {hf_token}",
         "Content-Type": "application/json",
-        "Host": "api-inference.huggingface.co" # Ép header Host để qua mặt kiểm duyệt
+        "Host": "api-inference.huggingface.co" # Ép header Host để Server HF nhận diện
     }
     
     # Cắt text khoảng 3000 ký tự để vừa với context window của các mô hình LLM Free
@@ -1631,14 +1630,7 @@ def main():
     if hf_token:
         print("\n[Hugging Face] Đang đồng bộ thư mục data lên Dataset...")
         try:
-            from huggingface_hub import upload_folder, create_repo
-            
-            # Đảm bảo Repo (Dataset) đã được tạo trên Hugging Face trước khi push
-            try:
-                create_repo(repo_id="MinhThuan/tech-news-data", repo_type="dataset", token=hf_token, exist_ok=True)
-            except Exception as e:
-                print(f"  -> Lưu ý khi tạo repo: {e}")
-                
+            from huggingface_hub import upload_folder
             upload_folder(
                 folder_path="data",
                 repo_id="MinhThuan/tech-news-data",
