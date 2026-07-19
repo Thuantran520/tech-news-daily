@@ -158,6 +158,7 @@
     "url_hot_is_hot": false,
     "url_hot": "",
     "title_only": false,
+    "skip_translate_title": true,
     "color": "#3b82f6",
     "custom_icon": "",
     "glow_intensity": 0.5,
