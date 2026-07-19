@@ -35,7 +35,7 @@ from trafilatura.settings import use_config
 import os
 import time
 
-def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct", is_international=False):
+def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-7B-Instruct", is_international=False):
     """
     Tóm tắt văn bản bằng Hugging Face InferenceClient chính chủ.
     Tự động xử lý routing, cold-start (503) và định dạng chuẩn Chat.
@@ -1478,7 +1478,7 @@ def main():
         FROM articles
         WHERE source IN ({placeholders}) AND (
             (content IS NULL AND type = 'rss' AND published_ts >= ?)
-            OR (highlights IS NULL AND published_ts >= ?)
+            OR (has_ai_summary = 0 AND published_ts >= ?)
         )
         ORDER BY first_seen_ts DESC
     """, query_params).fetchall()
