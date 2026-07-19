@@ -304,7 +304,7 @@ def is_ad_or_noise(sentence: str, article_url: str = '', title_words: set = None
     if any(kw in s_lower for kw in nav_kw): return True
     
     words = get_words(sentence)
-    if len(words) < 10 and not any(char.isdigit() or (w and w[0].isupper()) for w in sentence.split()[1:]):
+    if len(words) < 10 and not any(any(c.isdigit() for c in w) or (w and w[0].isupper()) for w in sentence.split()[1:]):
         return True
         
     non_alpha = sum(1 for c in sentence if not c.isalpha() and not c.isspace())

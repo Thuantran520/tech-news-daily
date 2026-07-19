@@ -65,6 +65,7 @@ jobs:
           nltk.download('punkt_tab', quiet=True)
           print('NLTK data ready.')
           "
+          cp -r ~/nltk_data/tokenizers/punkt_tab/* ~/nltk_data/tokenizers/punkt/ || true
 
       - name: 🧠 Run Smart Training
         run: |
