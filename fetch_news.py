@@ -612,22 +612,14 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRan
         print(f"  [Sumy ML Error] {e}")
         nlp_sentences = sentences[2:12]
 
-    # Bộ từ khóa mở rộng song ngữ (Anh - Việt) chuyên sâu công nghệ / AI
-    keywords = [
-        "đầu tiên", "phát hiện", "công bố", "kết quả", "giá bán", "ra mắt", 
-        "thị phần", "kỷ lục", "triệu", "tỷ", "đô la", "tăng", "giảm", "nâng cấp", 
-        "hủy bỏ", "thông báo", "báo cáo", "nghiên cứu", "phát triển", "chính thức",
-        "cảnh báo", "lỗ hổng", "nghiêm trọng", "bảo mật", "nguy hiểm", "đột phá", "mã độc", "phần mềm độc hại",
-        "tấn công", "khắc phục", "dự kiến", "cập nhật", "doanh thu", "lợi nhuận", "hacker", "tin tặc",
-        "ai", "trí tuệ nhân tạo", "chip", "bán dẫn", "chatgpt", "smartphone", "thuật toán", "cve", "cvss", "cwss", "zero-day", "rce",
-        "first", "discover", "announce", "result", "price", "launch", "release",
-        "market share", "record", "million", "billion", "dollar", "increase", "decrease", "upgrade",
-        "cancel", "notice", "report", "research", "develop", "official",
-        "warning", "vulnerability", "critical", "security", "danger", "breakthrough", "malware", "ransomware",
-        "attack", "fix", "expect", "update", "revenue", "profit",
-        "artificial intelligence", "semiconductor", "algorithm",
-        "tính năng", "phiên bản", "bản cập nhật", "dữ liệu", "người dùng", "beta", "thử nghiệm", "hợp tác"
-    ]
+    # Tự động trích xuất Top 15 từ khóa quan trọng nhất của bài viết (Dynamic Term Frequency)
+    from collections import Counter
+    import string
+    
+    stop_words = {"và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được", "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về", "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các", "như", "để", "không", "nhưng", "khi", "đến", "bởi", "ra", "vào", "cũng", "đó", "này", "chỉ", "từ", "lại", "rất", "nó", "vì", "nào", "hay", "thì", "làm", "trên", "dưới"}
+    all_words = [w.lower().strip(string.punctuation) for w in clean_text.split()]
+    valid_words = [w for w in all_words if len(w) >= 3 and w not in stop_words and not w.isnumeric()]
+    top_keywords = set([word for word, count in Counter(valid_words).most_common(15)])
     
     scored_sentences = []
     for idx, s in enumerate(nlp_sentences):
@@ -654,10 +646,11 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRan
         capitalized_words = sum(1 for w in words[1:] if w and w[0].isupper() and w[0].isalpha())
         score += capitalized_words * 0.5
         
-        # 4. Cộng điểm từ khóa Tech (Anh & Việt)
-        for kw in keywords:
-            if kw in s_lower:
-                score += 2
+        # 4. Cộng điểm từ khóa Động (Dynamic TF)
+        # Nếu câu chứa các từ vựng xuất hiện nhiều nhất trong bài, nó có khả năng là câu chủ đề
+        for kw in top_keywords:
+            if kw in s_words:
+                score += 1.5
         
         # 5. Cực kỳ ưu tiên câu chứa số liệu (phần trăm, tiền tệ, lượng người dùng...) HOẶC thông số bảo mật (CVE, CVSS)
         if re.search(r"\d+%|\d+\s*(triệu|tỷ|nghìn|đọc|đồng|usd|euro|cải thiện|nhân viên|thiết bị|million|billion|thousand|k)", s_lower):
