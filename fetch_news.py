@@ -35,7 +35,7 @@ from trafilatura.settings import use_config
 import os
 import time
 
-DEFAULT_HF_MODEL = "google/gemma-2-2b-it"
+DEFAULT_HF_MODEL = "HuggingFaceH4/zephyr-7b-beta"
 
 def hf_api_summarize(text, repo_id=DEFAULT_HF_MODEL, is_international=False):
     """
