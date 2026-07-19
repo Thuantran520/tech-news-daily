@@ -35,7 +35,9 @@ from trafilatura.settings import use_config
 import os
 import time
 
-def hf_api_summarize(text, repo_id="google/gemma-2-2b-it", is_international=False):
+DEFAULT_HF_MODEL = "google/gemma-2-2b-it"
+
+def hf_api_summarize(text, repo_id=DEFAULT_HF_MODEL, is_international=False):
     """
     Tóm tắt văn bản bằng Hugging Face InferenceClient chính chủ.
     Tự động xử lý routing, cold-start (503) và định dạng chuẩn Chat.
@@ -1438,7 +1440,7 @@ def main():
         print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
         sys.exit(0)
 
-    print("[INFO] Hệ thống sẽ ưu tiên dùng Hugging Face API (Qwen2.5). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
+    print(f"[INFO] Hệ thống sẽ ưu tiên dùng Hugging Face API ({DEFAULT_HF_MODEL}). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
