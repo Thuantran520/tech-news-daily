@@ -209,23 +209,41 @@ def init_db():
     return conn
 
 
-def parse_entry_time(entry):
+def parse_entry_time(entry, is_vn=False):
     """Lấy thời gian đăng bài từ RSS."""
+    import calendar
     for field in ("published", "updated"):
         raw = entry.get(field)
         if raw:
             try:
                 dt = parsedate_to_datetime(raw)
                 if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                return dt.astimezone(timezone.utc), False
+                    # Báo VN thường quên ghi múi giờ, mặc định là +0700
+                    if is_vn:
+                        dt = dt.replace(tzinfo=timezone(timedelta(hours=7)))
+                    else:
+                        dt = dt.replace(tzinfo=timezone.utc)
+                
+                utc_dt = dt.astimezone(timezone.utc)
+                # Nếu thời gian vẫn ở tương lai (do feed bị cấu hình sai giờ hệ thống của báo), cap nó lại
+                now_utc = datetime.now(timezone.utc)
+                if utc_dt > now_utc + timedelta(minutes=5):
+                    # Nếu báo VN hiển thị tương lai đúng 7 tiếng, khả năng cao là feed đã ghi giờ UTC thành giờ VN
+                    # Hoặc hệ thống của họ bị lệch. Giải pháp an toàn nhất là lấy giờ hiện tại.
+                    utc_dt = now_utc
+                return utc_dt, False
             except Exception:
                 pass
     for field in ("published_parsed", "updated_parsed"):
         raw = entry.get(field)
         if raw:
             try:
-                return datetime.fromtimestamp(time.mktime(raw), tz=timezone.utc), False
+                # Dùng calendar.timegm vì feedparser luôn trả về mảng tuple chuẩn UTC
+                utc_dt = datetime.fromtimestamp(calendar.timegm(raw), tz=timezone.utc)
+                now_utc = datetime.now(timezone.utc)
+                if utc_dt > now_utc + timedelta(minutes=5):
+                    utc_dt = now_utc
+                return utc_dt, False
             except Exception:
                 pass
     return datetime.now(timezone.utc), True
@@ -431,7 +449,7 @@ def fetch_source(source):
         if not title or not link:
             continue
 
-        published_dt, is_estimated = parse_entry_time(entry)
+        published_dt, is_estimated = parse_entry_time(entry, is_vn=(source.get("region") == "vn"))
 
         video_id = None
         thumbnail = None
@@ -1641,7 +1659,11 @@ def export_recent_to_json(conn, active_sources=None):
 
 
 def prune_old_articles(conn, keep_days=90):
-    cutoff_ts = (datetime.now(timezone.utc) - timedelta(days=keep_days)).timestamp()
+    # 3. Xoá các bài viết cũ (quá hạn)
+    # Và sửa lỗi các bài bị kẹt ở tương lai (do lỗi múi giờ cũ)
+    cutoff_ts = int(datetime.now(timezone.utc).timestamp()) - (keep_days * 86400)
+    now_ts_utc = int(datetime.now(timezone.utc).timestamp())
+    conn.execute("UPDATE articles SET published_ts = ? WHERE published_ts > ?", (now_ts_utc, now_ts_utc))
     cur = conn.execute("DELETE FROM articles WHERE published_ts < ?", (cutoff_ts,))
     
     # Xóa các bài viết thuộc nguồn đã bị xóa khỏi sources.json
