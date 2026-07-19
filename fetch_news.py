@@ -36,9 +36,9 @@ import requests
 import os
 import time
 
-def hf_api_summarize(text, repo_id="VietAI/vit5-base-vietnamese-summarization"):
+def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
     """
-    Tóm tắt văn bản bằng cách gọi API miễn phí của Hugging Face.
+    Tóm tắt văn bản và đưa ra dẫn chứng bằng Hugging Face Serverless Chat API (Miễn phí).
     Xử lý tự động lỗi 503 (Cold Start) khi mô hình đang được nạp vào bộ nhớ.
     """
     hf_token = os.environ.get("HF_TOKEN")
@@ -49,37 +49,57 @@ def hf_api_summarize(text, repo_id="VietAI/vit5-base-vietnamese-summarization"):
     if not text or len(text.strip()) < 50:
         return "Nội dung quá ngắn không thể tóm tắt."
 
-    api_url = f"https://api-inference.huggingface.co/models/{repo_id}"
-    headers = {"Authorization": f"Bearer {hf_token}"}
+    api_url = f"https://api-inference.huggingface.co/models/{repo_id}/v1/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {hf_token}",
+        "Content-Type": "application/json"
+    }
     
-    # Cắt ngắn text để tránh lỗi quá token của API (khoảng 2000 ký tự là an toàn)
-    safe_text = text[:2000]
-    payload = {"inputs": "summarize: " + safe_text}
+    # Cắt text khoảng 3000 ký tự để vừa với context window của các mô hình LLM Free
+    safe_text = text[:3000]
+    prompt = (
+        "Đóng vai một biên tập viên tin tức công nghệ. Hãy đọc bài báo sau và trả lời bằng Tiếng Việt theo format 2 phần:\n"
+        "1. Tóm tắt: Tóm tắt nội dung chính (1-3 câu).\n"
+        "2. Dẫn chứng: Trích dẫn ngắn gọn 1-2 câu nguyên văn từ bài báo để làm bằng chứng cho bản tóm tắt trên.\n\n"
+        f"Nội dung bài báo:\n{safe_text}"
+    )
+    
+    payload = {
+        "model": repo_id,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": 500,
+        "temperature": 0.5
+    }
     
     max_retries = 2
     for attempt in range(max_retries):
         try:
             response = requests.post(api_url, headers=headers, json=payload, timeout=30)
-            result = response.json()
             
             # Xử lý thành công
             if response.status_code == 200:
-                if isinstance(result, list) and len(result) > 0 and 'generated_text' in result[0]:
-                    return result[0]['generated_text']
+                result = response.json()
+                if 'choices' in result and len(result['choices']) > 0:
+                    return result['choices'][0]['message']['content'].strip()
                 else:
                     print(f"  [HF API Lỗi] Dữ liệu trả về không đúng định dạng: {result}")
                     return None
                     
             # Xử lý lỗi 503 (Model is loading)
             elif response.status_code == 503:
-                estimated_time = result.get('estimated_time', 20)
+                try:
+                    result = response.json()
+                    estimated_time = result.get('estimated_time', 20)
+                except Exception:
+                    estimated_time = 20
                 print(f"  [HF API] Mô hình đang ngủ. Chờ {estimated_time} giây để model thức dậy (Lần thử {attempt + 1}/{max_retries})...")
+                import time
                 time.sleep(estimated_time)
                 continue
                 
             # Xử lý các mã lỗi khác (401, 429...)
             else:
-                print(f"  [HF API Lỗi {response.status_code}] {result.get('error', 'Lỗi không xác định')}")
+                print(f"  [HF API Lỗi {response.status_code}] {response.text}")
                 return None
                 
         except requests.exceptions.RequestException as e:
