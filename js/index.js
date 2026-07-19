@@ -440,9 +440,11 @@ function renderFeed(searchQuery = '', append = false) {
           ${!item.has_ai_summary && displaySummary && !item.title_only ? `
               <div style="margin-top: 12px; margin-bottom: 12px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px;">
                 <span>Thuật toán: <strong style="color:var(--accent-primary)">${item.heuristic_algo || 'TextRank'}</strong></span>
-                <div style="display:flex; gap:8px;">
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event)" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 8px;" title="Tốt">👍</button>
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event)" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 8px;" title="Tệ">👎</button>
+                <div style="display:flex; gap:8px;" id="rating-group-home-${item.id}">
+                  ${localStorage.getItem('heuristics_voted_' + item.id) ? `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>` : `
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 8px;" title="Tốt">👍</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event, '${item.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 8px;" title="Tệ">👎</button>
+                  `}
                 </div>
               </div>` : ''}
           <div class="card-footer">
@@ -774,20 +776,21 @@ window.addEventListener('resize', () => {
 });
 
 
-
-
-
-
-
-window.rateHeuristic = async function(algo, rating, event) {
-  event.preventDefault();
+window.rateHeuristic = async function rateHeuristic(algo, rating, event, articleId) {
   event.stopPropagation();
+  event.preventDefault();
   
-  const btn = event.target;
-  const originalText = btn.innerText;
-  btn.innerText = "Đang gửi...";
+  const btn = event.currentTarget;
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin"></i>';
   btn.style.opacity = 0.5;
   btn.style.pointerEvents = "none";
+  
+  // Vô hiệu hóa nút còn lại
+  const group = document.getElementById(`rating-group-home-${articleId}`);
+  if (group) {
+      group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "none");
+  }
   
   let token = '';
   let owner = 'Thuantran520';
@@ -846,13 +849,43 @@ window.rateHeuristic = async function(algo, rating, event) {
     });
     
     if(putRes.ok) {
-        btn.innerText = "Đã gửi!";
+        localStorage.setItem('heuristics_voted_' + articleId, rating);
+        if (group) {
+            group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>`;
+        }
+        showToast("Cảm ơn bạn đã đóng góp! Phản hồi đã được ghi nhận.");
     } else {
-        btn.innerText = "Lỗi!";
+        btn.innerHTML = originalText;
+        if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
+        btn.style.opacity = 1;
+        alert("Lỗi khi lưu đánh giá. Vui lòng thử lại!");
     }
     
   } catch (e) {
     console.error(e);
-    btn.innerText = "Lỗi!";
+    btn.innerHTML = originalText;
+    if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
+    btn.style.opacity = 1;
   }
+}
+
+function showToast(message) {
+    let toast = document.getElementById('toast-notification');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast-notification';
+        toast.style.cssText = `
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.9); color: white; padding: 10px 20px;
+            border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-size: 14px; font-weight: 600; z-index: 10000;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        `;
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.style.opacity = 1;
+    setTimeout(() => {
+        toast.style.opacity = 0;
+    }, 3000);
 }

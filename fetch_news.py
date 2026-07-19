@@ -625,7 +625,8 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRan
         "cancel", "notice", "report", "research", "develop", "official",
         "warning", "vulnerability", "critical", "security", "danger", "breakthrough", "malware", "ransomware",
         "attack", "fix", "expect", "update", "revenue", "profit",
-        "artificial intelligence", "semiconductor", "algorithm"
+        "artificial intelligence", "semiconductor", "algorithm",
+        "tính năng", "phiên bản", "bản cập nhật", "dữ liệu", "người dùng", "beta", "thử nghiệm", "hợp tác"
     ]
     
     scored_sentences = []
@@ -639,15 +640,14 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRan
         if len(words) < 8 or len(words) > 45: # Bỏ qua câu quá ngắn hoặc quá dài
             continue
             
-        # 1. Điểm nền NLP (TextRank)
-        # Giảm dần điểm theo thứ hạng của Sumy (câu top 1 được cộng nhiều điểm nhất)
-        score += (12 - idx) * 0.5 
+        # 1. Điểm nền NLP (TextRank/LSA/LexRank)
+        # Tăng mạnh điểm cho các câu được Sumy đánh giá cao ở top đầu
+        score += (12 - idx) * 1.2
         
         # 2. Độ tương đồng với Tiêu đề (Title Similarity)
-        # Câu nào giải thích cho tiêu đề sẽ được buff điểm rất mạnh
         s_words = [w.strip(string.punctuation) for w in s_lower.split()]
         shared_words = sum(1 for w in s_words if w in title_words)
-        score += shared_words * 2.0
+        score += shared_words * 2.5
         
         # 3. Thực thể Proper Nouns (Từ viết hoa giữa câu)
         # Câu chứa nhiều tên riêng (công ty, sản phẩm, con người) thường chứa fact quan trọng
@@ -665,6 +665,10 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRan
             
         if re.search(r"cve-\d+-\d+|cvss\s*\d+(\.\d+)?|cwss", s_lower):
             score += 5
+            
+        # Thưởng thêm cho các câu nói về phát hành, tính năng mới
+        if re.search(r"tính năng|phiên bản|bản cập nhật|ra mắt|phát hành", s_lower):
+            score += 3
             
         # Ưu tiên câu có trích dẫn lời nhân vật (nhà sáng lập, chuyên gia)
         if '"' in s or "“" in s or "”" in s:

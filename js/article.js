@@ -223,13 +223,31 @@ function renderBodyContent(lang) {
       : (articleData.highlights || []);
       
     if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
+      const isVideo = articleData.type === 'youtube';
+      let ratingHtml = '';
+      if (!articleData.has_ai_summary && !isDirect && !isVideo) {
+          const algo = articleData.heuristic_algo || 'TextRank';
+          const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
+          if (votedData) {
+              ratingHtml = `<div style="margin-top: 16px; font-size: 13px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
+                <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span> <span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>
+              </div>`;
+          } else {
+              ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span>
+                <div style="display:flex; gap:8px;">
+                  <button onclick="rateHeuristicArticle('${algo}', 'up', event, '${articleData.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 12px;" title="Tốt">👍 Tốt</button>
+                  <button onclick="rateHeuristicArticle('${algo}', 'down', event, '${articleData.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 12px;" title="Tệ">👎 Tệ</button>
+                </div>
+              </div>`;
+          }
+      }
+      
       hlList.innerHTML = currentHighlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
-      hlBox.style.display = 'block';
       
       // Update highlights box header
       const titleElHeader = hlBox.querySelector('h3');
       if (titleElHeader) {
-        const isVideo = articleData.type === 'youtube';
         if (lang === 'en') {
           titleElHeader.innerHTML = isVideo 
             ? `<i class="ph-fill ph-book-open"></i> Video Highlights` 
@@ -240,6 +258,9 @@ function renderBodyContent(lang) {
             : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
         }
       }
+      
+      hlBox.innerHTML = titleElHeader.outerHTML + `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${hlList.innerHTML}</ul>` + ratingHtml;
+      hlBox.style.display = 'block';
     } else {
       hlBox.style.display = 'none';
     }
@@ -586,5 +607,114 @@ window.toggleSave = function() {
 
 loadArticle();
 
+window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, event, articleId) {
+  event.stopPropagation();
+  event.preventDefault();
+  
+  const btn = event.currentTarget;
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin"></i>';
+  btn.style.opacity = 0.5;
+  btn.style.pointerEvents = "none";
+  
+  const group = document.getElementById(`rating-group-article-${articleId}`);
+  if (group) {
+      group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "none");
+  }
+  
+  let token = '';
+  let owner = 'Thuantran520';
+  let repo = 'tech-news-daily';
+  
+  try {
+    const creds = JSON.parse(localStorage.getItem('gh_creds') || '{}');
+    if (creds.token) token = creds.token;
+    if (creds.owner) owner = creds.owner;
+    if (creds.repo) repo = creds.repo;
+  } catch (e) {}
+  
+  if (!token) {
+    alert("Vui lòng cấu hình GitHub Token trong mục Quản Lý (Nguồn tin) để hệ thống có quyền lưu đánh giá.");
+    btn.innerHTML = originalText;
+    btn.style.opacity = 1;
+    if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
+    return;
+  }
+  
+  try {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
+      headers: { 'Authorization': `token ${token}` }
+    });
+    
+    let feedbackData = { "TextRank": {"up":0,"down":0}, "LSA": {"up":0,"down":0}, "LexRank": {"up":0,"down":0} };
+    let sha = null;
+    
+    if (res.ok) {
+        const data = await res.json();
+        sha = data.sha;
+        feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+    }
+    
+    if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0};
+    feedbackData[algo][rating] += 1;
+    
+    const contentStr = JSON.stringify(feedbackData, null, 2);
+    const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
+    
+    const putBody = {
+        message: `Đánh giá Heuristics từ Bài viết: ${algo} ${rating}`,
+        content: encodedContent
+    };
+    if (sha) putBody.sha = sha;
+    
+    const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
+      method: 'PUT',
+      headers: {
+        'Accept': 'application/vnd.github.v3+json',
+        'Authorization': `token ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(putBody)
+    });
+    
+    if(putRes.ok) {
+        localStorage.setItem('heuristics_voted_' + articleId, rating);
+        if (group) {
+            group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>`;
+        }
+        showToastArticle("Cảm ơn bạn đã đóng góp! Phản hồi đã được ghi nhận.");
+    } else {
+        btn.innerHTML = originalText;
+        if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
+        btn.style.opacity = 1;
+        alert("Lỗi khi lưu đánh giá. Vui lòng thử lại!");
+    }
+    
+  } catch (e) {
+    console.error(e);
+    btn.innerHTML = originalText;
+    if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
+    btn.style.opacity = 1;
+  }
+}
 
-
+function showToastArticle(message) {
+    let toast = document.getElementById('toast-notification-article');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast-notification-article';
+        toast.style.cssText = `
+            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.9); color: white; padding: 10px 20px;
+            border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-size: 14px; font-weight: 600; z-index: 10000;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        `;
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.style.opacity = 1;
+    setTimeout(() => {
+        toast.style.opacity = 0;
+    }, 3000);
+}
