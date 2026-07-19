@@ -3,8 +3,11 @@
     "alpha": 18,
     "beta": 5,
     "last_updated": "2026-07-20T00:00:00Z",
-    "reasons": {},
-    "up": 1
+    "reasons": {
+      "Nội dung sai lệch/Không liên quan": 1
+    },
+    "up": 1,
+    "down": null
   },
   "LSA": {
     "alpha": 2,
