@@ -1601,7 +1601,7 @@ def main():
                 is_recent_enough = age_days <= 1.5
                 
             # Chạy Gemini API
-            if item.get("content") and is_recent_enough:
+            if ENABLE_GEMINI_API and item.get("content") and is_recent_enough:
                 print(f"  [Gemini API] Đang tóm tắt: {item['title'][:40]}")
                 is_intl = item.get("region") != "vn"
                 ai_result = gemini_api_summarize(item["content"], is_international=is_intl)
@@ -1621,6 +1621,9 @@ def main():
                         success_ai = True
                 else:
                     print(f"  [Gemini API Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
+            elif not ENABLE_GEMINI_API and item.get("content") and is_recent_enough:
+                # Chạy im lặng khi Gemini đang tắt
+                pass
             
             # Fallback heuristics nếu gọi Gemini API lỗi hoặc bài quá cũ
             if not success_ai:
