@@ -25,7 +25,34 @@ import xml.etree.ElementTree as ET
 
 import feedparser
 import trafilatura
+
 from trafilatura.settings import use_config
+
+import torch
+from transformers import T5ForConditionalGeneration, T5Tokenizer
+print("[ML System] Đang tải mô hình ViT5...")
+try:
+    tokenizer = T5Tokenizer.from_pretrained("VietAI/vit5-base-vietnamese-summarization")
+    model = T5ForConditionalGeneration.from_pretrained("VietAI/vit5-base-vietnamese-summarization")
+    torch.set_num_threads(2) # Tối ưu cho GitHub Actions 2 vCPU
+    model.eval()
+except Exception as e:
+    print(f"[ML System] Lỗi tải ViT5: {e}")
+    tokenizer = None
+    model = None
+
+def local_ml_summarize(text):
+    if not tokenizer or not model: return None
+    if not text or len(text) < 50: return "Nội dung quá ngắn."
+    try:
+        inputs = tokenizer("summarize: " + text, return_tensors="pt", max_length=1024, truncation=True)
+        with torch.no_grad():
+            outputs = model.generate(inputs["input_ids"], max_length=150, min_length=30, early_stopping=True)
+        return tokenizer.decode(outputs[0], skip_special_tokens=True)
+    except Exception as e:
+        print(f"Lỗi: {e}")
+        return None
+
 
 # Thử import deep-translator để dịch tin quốc tế khi không dùng AI
 try:
@@ -39,7 +66,7 @@ DB_PATH = "data/news.db"
 OUTPUT_PATH = "data/news.json"
 
 MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
-MAX_SCRAPE_WORKERS = 8             # số luồng scrape song song
+MAX_SCRAPE_WORKERS = 2             # số luồng scrape song song
 EXPORT_WINDOW_DAYS = 3             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
 # Cấu hình User-Agent giống Chrome để tăng tỷ lệ scrape thành công
@@ -85,7 +112,9 @@ def init_db():
             highlights TEXT,
             highlights_en TEXT,
             has_ai_summary INTEGER NOT NULL DEFAULT 0,
-            type TEXT DEFAULT 'rss'
+            type TEXT DEFAULT 'rss',
+            human_feedback INTEGER DEFAULT 0,
+            is_trained INTEGER DEFAULT 0
         )
     """)
 
@@ -99,7 +128,9 @@ def init_db():
         ("highlights", "TEXT"),
         ("highlights_en", "TEXT"),
         ("has_ai_summary", "INTEGER NOT NULL DEFAULT 0"),
-        ("type", "TEXT DEFAULT 'rss'")
+        ("type", "TEXT DEFAULT 'rss'"),
+        ("human_feedback", "INTEGER DEFAULT 0"),
+        ("is_trained", "INTEGER DEFAULT 0")
     ]
     for col_name, col_type in new_cols:
         try:
@@ -428,106 +459,9 @@ def clean_content_text(html_content):
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
-def summarize_with_gemini_single(title, content, rss_summary, api_key, max_retries=1):
-    """Gọi Gemini API để tóm tắt 1 bài viết. Nếu lỗi sẽ văng exception để fallback sang ML."""
-    if not api_key:
-        raise ValueError("No API Key")
-    import google.generativeai as genai
-    genai.configure(api_key=api_key)
-    # Cấu hình model nhẹ để tránh rate limit (Nâng cấp lên Gemini 2.0 Flash)
-    model = genai.GenerativeModel('gemini-2.0-flash')
-    
-    prompt = f"""
-    Hãy đóng vai một biên tập viên công nghệ.
-    Tóm tắt bài viết sau theo định dạng JSON chuẩn.
-    
-    Tiêu đề: {title}
-    Nội dung: {content or rss_summary}
-    
-    Yêu cầu JSON đầu ra CHÍNH XÁC cấu trúc sau (không bọc trong markdown tick):
-    {{
-      "summary": "1 câu Sapo tóm tắt ngắn gọn nhất (khoảng 30-50 chữ)",
-      "highlights": [
-        "Ý chính 1 (chứa số liệu hoặc fact quan trọng)",
-        "Ý chính 2",
-        "Ý chính 3"
-      ]
-    }}
-    """
-    import time
-    for attempt in range(max_retries):
-        try:
-            resp = model.generate_content(prompt, generation_config=genai.types.GenerationConfig(
-                temperature=0.3,
-                response_mime_type="application/json"
-            ))
-            data = json.loads(resp.text)
-            return data["summary"], data["highlights"]
-        except Exception as e:
-            if attempt == max_retries - 1:
-                raise e
-            time.sleep(2)
-    raise ValueError("Gemini Failed")
 
-def summarize_with_openrouter_single(title, content, rss_summary, api_key, max_retries=1):
-    """Gọi OpenRouter API để tóm tắt 1 bài viết."""
-    if not api_key:
-        raise ValueError("No API Key")
-    import requests
-    
-    prompt = f"""
-    Hãy đóng vai một biên tập viên công nghệ.
-    Tóm tắt bài viết sau theo định dạng JSON chuẩn.
-    
-    Tiêu đề: {title}
-    Nội dung: {content or rss_summary}
-    
-    Yêu cầu JSON đầu ra CHÍNH XÁC cấu trúc sau (không bọc trong markdown tick):
-    {{
-      "summary": "1 câu Sapo tóm tắt ngắn gọn nhất (khoảng 30-50 chữ)",
-      "highlights": [
-        "Ý chính 1 (chứa số liệu hoặc fact quan trọng)",
-        "Ý chính 2",
-        "Ý chính 3"
-      ]
-    }}
-    """
-    
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://Thuantran520.github.io/tech-news-daily",
-        "X-OpenRouter-Title": "Tech News Daily"
-    }
-    
-    # Sử dụng model Gemini 2.5 Flash cao cấp nhưng sẽ bị giới hạn số lượng gọi để tiết kiệm
-    data = {
-        "model": "google/gemini-2.5-flash",
-        "messages": [{"role": "user", "content": prompt}],
-        "response_format": {"type": "json_object"}
-    }
-    
-    import time
-    for attempt in range(max_retries):
-        try:
-            resp = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=data, timeout=30)
-            resp.raise_for_status()
-            resp_json = resp.json()
-            content_text = resp_json['choices'][0]['message']['content'].strip()
-            
-            # Xử lý nếu OpenRouter vẫn trả về bọc trong markdown
-            if content_text.startswith("```json"):
-                content_text = content_text[7:-3].strip()
-            elif content_text.startswith("```"):
-                content_text = content_text[3:-3].strip()
-                
-            parsed = json.loads(content_text)
-            return parsed["summary"], parsed["highlights"]
-        except Exception as e:
-            if attempt == max_retries - 1:
-                raise e
-            time.sleep(2)
-    raise ValueError("OpenRouter Failed")
+
+
 
 def clean_sentence(text):
     """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa, và credit ảnh/nguồn."""
@@ -1323,7 +1257,8 @@ def export_recent_to_json(conn, active_sources=None):
             SELECT id, title, link, summary, content, source, region,
                    published_ts, published_is_estimated,
                    original_title, original_summary, original_content,
-                   video_id, thumbnail, highlights, highlights_en, has_ai_summary, type
+                   video_id, thumbnail, highlights, highlights_en, has_ai_summary, type,
+                   human_feedback, is_trained
             FROM articles
             WHERE published_ts >= ? AND source IN ({placeholders})
             ORDER BY published_ts DESC
@@ -1333,7 +1268,8 @@ def export_recent_to_json(conn, active_sources=None):
             SELECT id, title, link, summary, content, source, region,
                    published_ts, published_is_estimated,
                    original_title, original_summary, original_content,
-                   video_id, thumbnail, highlights, highlights_en, has_ai_summary, type
+                   video_id, thumbnail, highlights, highlights_en, has_ai_summary, type,
+                   human_feedback, is_trained
             FROM articles
             WHERE published_ts >= ?
             ORDER BY published_ts DESC
@@ -1344,7 +1280,8 @@ def export_recent_to_json(conn, active_sources=None):
         (id_, title, link, summary, content, source, region,
          published_ts, published_is_estimated,
          original_title, original_summary, original_content,
-         video_id, thumbnail, highlights_json, highlights_en_json, has_ai_summary, source_type) = row
+         video_id, thumbnail, highlights_json, highlights_en_json, has_ai_summary, source_type,
+         human_feedback, is_trained) = row
          
         published_dt = datetime.fromtimestamp(published_ts, tz=timezone.utc)
         
@@ -1393,7 +1330,9 @@ def export_recent_to_json(conn, active_sources=None):
             "color": color,
             "custom_icon": custom_icon,
             "glow_intensity": glow_intensity,
-            "glow_fill": glow_fill
+            "glow_fill": glow_fill,
+            "human_feedback": human_feedback or 0,
+            "is_trained": bool(is_trained)
         })
 
     # Thực hiện Topic Clustering bằng thuật toán Jaccard
@@ -1453,7 +1392,7 @@ def main():
         print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
         sys.exit(0)
 
-    print("[INFO] Hệ thống sẽ ưu tiên dùng Gemini API. Nếu chạm Rate Limit sẽ tự động Fallback sang Machine Learning (Sumy).")
+    print("[INFO] Hệ thống sẽ ưu tiên dùng Local ML (ViT5). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
@@ -1518,33 +1457,7 @@ def main():
                 if i % 10 == 0 or i == len(targets):
                     print(f"  đã scrape dữ liệu {i}/{len(targets)}")
 
-        # Chạy tóm tắt (Ưu tiên OpenRouter hoặc Gemini cho bài mới, fallback sang ML)
-        gemini_api_key = os.getenv("GEMINI_API_KEY")
-        openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
-        
-        # Lấy thông tin tài khoản OpenRouter
-        or_limit, or_usage = None, None
-        if openrouter_api_key:
-            try:
-                import requests
-                resp = requests.get("https://openrouter.ai/api/v1/auth/key", headers={"Authorization": f"Bearer {openrouter_api_key}"})
-                if resp.status_code == 200:
-                    key_data = resp.json().get('data', {})
-                    or_limit = key_data.get('limit')
-                    or_usage = key_data.get('usage')
-            except Exception as e:
-                print(f"[WARN] Không lấy được thông tin OpenRouter: {e}")
-                
-        # Giới hạn số lượng gọi AI mỗi lần chạy để tiết kiệm chi phí (ngân sách 10k/tháng)
-        # Giả sử 1 lần chạy tối đa 10 bài, 3 lần/ngày = 30 bài/ngày = ~900 bài/tháng
-        AI_QUOTA_PER_RUN = 12
-        ai_used_count = 0
-
-        if openrouter_api_key:
-            print(f"[INFO] Bật tích hợp OpenRouter API (Gemini 2.5 Flash). Tối đa {AI_QUOTA_PER_RUN} bài để đảm bảo ngân sách!")
-        elif gemini_api_key:
-            print(f"[INFO] Bật tích hợp Gemini API làm engine chính. Tối đa {AI_QUOTA_PER_RUN} bài.")
-            
+        # Chạy tóm tắt (Ưu tiên ViT5 Local ML)
         for item in scraped_items:
             success_ai = False
             
@@ -1554,32 +1467,20 @@ def main():
                 age_days = (datetime.now(timezone.utc).timestamp() - item["published_ts"]) / 86400
                 is_recent_enough = age_days <= 1.5
                 
-            # Ưu tiên AI nếu có API key, bài mới, và CHƯA VƯỢT QUÁ QUOTA
-            if (openrouter_api_key or gemini_api_key) and item.get("content") and is_recent_enough and ai_used_count < AI_QUOTA_PER_RUN:
-                try:
-                    if openrouter_api_key:
-                        sum_text, hi_list = summarize_with_openrouter_single(item["title"], item["content"], item.get("summary"), openrouter_api_key)
-                    else:
-                        sum_text, hi_list = summarize_with_gemini_single(item["title"], item["content"], item.get("summary"), gemini_api_key)
-                        
+            # Chạy ViT5
+            if item.get("content") and is_recent_enough:
+                print(f"  [ViT5] Đang tóm tắt: {item['title'][:40]}")
+                sum_text = local_ml_summarize(item["content"])
+                if sum_text and sum_text != "Nội dung quá ngắn.":
                     item["summary"] = sum_text
-                    item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
+                    item["highlights"] = json.dumps([], ensure_ascii=False)
                     item["has_ai_summary"] = 1
                     success_ai = True
-                    ai_used_count += 1
-                    print(f"  [AI OK ({ai_used_count}/{AI_QUOTA_PER_RUN})] {item['title'][:40]}")
-                    import time
-                    time.sleep(1.0) # Nghỉ 1 giây
-                except Exception as e:
-                    print(f"  [AI Fail] Fallback ML cho {item['title'][:40]} ({e})")
+                else:
+                    print(f"  [ViT5 Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
             
-            # Fallback ML nếu AI lỗi, bài quá cũ, hoặc hết Quota AI
+            # Fallback heuristics nếu ViT5 lỗi hoặc bài quá cũ
             if not success_ai:
-                if (openrouter_api_key or gemini_api_key) and not is_recent_enough:
-                    print(f"  [ML Fallback] Bài viết quá 1.5 ngày tuổi: {item['title'][:40]}")
-                elif (openrouter_api_key or gemini_api_key) and ai_used_count >= AI_QUOTA_PER_RUN:
-                    print(f"  [ML Fallback] Đã hết {AI_QUOTA_PER_RUN} lượt AI (Tiết kiệm tiền): {item['title'][:40]}")
-                    
                 sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
                 item["summary"] = sum_text
                 item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
@@ -1618,10 +1519,7 @@ def main():
     stats_data = {
         "last_updated": datetime.now(timezone.utc).isoformat(),
         "total_scraped_this_run": len(scraped_items),
-        "ai_used_this_run": ai_used_count,
-        "ai_quota": AI_QUOTA_PER_RUN,
-        "openrouter_limit": or_limit,
-        "openrouter_usage": or_usage
+        "ml_used_this_run": len([i for i in scraped_items if i.get("has_ai_summary")])
     }
     os.makedirs("data", exist_ok=True)
     with open("data/stats.json", "w", encoding="utf-8") as f:
