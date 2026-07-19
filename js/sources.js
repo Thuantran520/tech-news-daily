@@ -108,6 +108,16 @@ function renderForms(count = 1) {
             <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">Mở trực tiếp link bài gốc khi bấm vào card (dành cho PUBG, Reddit, Facebook, v.v.)</div>
           </div>
 
+          <!-- Toggle Bỏ qua dịch tựa đề -->
+          <div style="padding: 12px; background: rgba(139, 92, 246, 0.03); border: 1px solid rgba(139, 92, 246, 0.1); border-radius: 10px; display: flex; flex-direction: column; gap: 6px;">
+            <label class="switch-label">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 13px;"><i class="ph-bold ph-translate" style="color:#a855f7; font-size: 16px;"></i> Bỏ qua dịch tựa đề (Tiếng Anh) 🚫</span>
+              <input type="checkbox" class="switch-input inp-skip-translate">
+              <span class="switch-slider"></span>
+            </label>
+            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">Giữ nguyên tựa đề tiếng Anh gốc (rất hữu ích cho các nguồn tin Bảo mật CVE/CISA)</div>
+          </div>
+
           <!-- Chọn màu thẻ & Độ phát sáng -->
           <div style="padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); border-radius: 10px; display: flex; flex-direction: column; gap: 12px;">
             <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -560,6 +570,7 @@ window.editSource = function(idx) {
     hotContainer.style.display = s.url_hot_is_hot ? 'block' : 'none';
   }
   form.querySelector('.inp-title-only').checked = !!s.title_only;
+  form.querySelector('.inp-skip-translate').checked = !!s.skip_translate_title;
   form.querySelector('.inp-color').value = s.color || '#3b82f6';
   
   const intensity = s.glow_intensity !== undefined ? s.glow_intensity : 0.5;
@@ -610,6 +621,7 @@ btnSave.addEventListener('click', () => {
     const isHot = form.querySelector('.inp-is-hot').checked;
     const urlHot = form.querySelector('.inp-url-hot').value.trim();
     const titleOnly = form.querySelector('.inp-title-only').checked;
+    const skipTranslateTitle = form.querySelector('.inp-skip-translate').checked;
     const color = form.querySelector('.inp-color').value;
     const glowIntensity = parseFloat(form.querySelector('.inp-glow-intensity').value);
     const glowFill = form.querySelector('.inp-glow-fill').checked;
@@ -629,6 +641,7 @@ btnSave.addEventListener('click', () => {
       url_hot_is_hot: isHot,
       url_hot: urlHot,
       title_only: titleOnly,
+      skip_translate_title: skipTranslateTitle,
       color: color,
       custom_icon: customIcon,
       glow_intensity: glowIntensity,

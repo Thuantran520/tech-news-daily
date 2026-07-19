@@ -35,6 +35,66 @@ from trafilatura.settings import use_config
 import os
 import time
 
+AI_MODEL_NAME = "gemini-2.0-flash"
+
+HF_MODEL_NAME = "Qwen/Qwen2.5-7B-Instruct"
+
+def hf_api_summarize(text, is_international=False):
+    hf_token = os.environ.get("HF_TOKEN")
+    if not hf_token:
+        print("  [HF API] CẢNH BÁO: Không tìm thấy HF_TOKEN.")
+        return None
+        
+    if not text or len(text.strip()) < 50:
+        return "Nội dung quá ngắn không thể tóm tắt."
+
+    safe_text = text[:3000]
+    
+    try:
+        from huggingface_hub import InferenceClient
+        client = InferenceClient(model=HF_MODEL_NAME, token=hf_token, timeout=120)
+        
+        if is_international:
+            prompt_content = (
+                "Đóng vai một biên tập viên công nghệ. Hãy tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn.\n"
+                "Bạn BẮT BUỘC phải trả về bằng định dạng JSON với 2 key là 'vi' (bản tóm tắt tiếng Việt) và 'en' (bản tóm tắt tiếng Anh gốc). Không giải thích thêm.\n\n"
+                f"Nội dung:\n{safe_text}"
+            )
+        else:
+            prompt_content = f"Tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn, đi thẳng vào trọng tâm. Không giải thích gì thêm, không dùng từ ngữ thừa:\n\n{safe_text}"
+            
+        messages = [
+            {"role": "user", "content": prompt_content}
+        ]
+        
+        response = client.chat_completion(
+            messages=messages, 
+            max_tokens=150, 
+            temperature=0.1
+        )
+        
+        summary = response.choices[0].message.content.strip()
+        
+        if is_international:
+            try:
+                import json
+                start = summary.find("{")
+                end = summary.rfind("}") + 1
+                if start != -1 and end != -1:
+                    json_str = summary[start:end]
+                    data = json.loads(json_str)
+                    return {"vi": data.get("vi", ""), "en": data.get("en", "")}
+            except Exception as e:
+                print(f"  [HF API Lỗi Parse JSON] {e} - Raw: {summary}")
+                return summary
+
+        return summary
+
+    except Exception as e:
+        print(f"  [HF API Lỗi SDK] {e}")
+        return None
+
+
 def gemini_api_summarize(text, is_international=False):
     """
     Tóm tắt văn bản bằng Gemini API chính chủ của Google.
@@ -62,7 +122,7 @@ def gemini_api_summarize(text, is_international=False):
             {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"}
         ]
         
-        model = genai.GenerativeModel('gemini-2.0-flash', safety_settings=safety_settings)
+        model = genai.GenerativeModel(AI_MODEL_NAME, safety_settings=safety_settings)
         
         if is_international:
             prompt_content = (
@@ -460,8 +520,12 @@ def fetch_source(source):
         original_summary = summary
 
         if source["region"] == "intl" and HAS_TRANSLATOR:
-            print(f"  [Dịch tiêu đề] {title[:40]}...")
-            title = translate_text(title)
+            is_technical_source = source.get("skip_translate_title", False) or source["name"].startswith("CVE") or source["name"].startswith("CISA")
+            if not is_technical_source:
+                print(f"  [Dịch tiêu đề] {title[:40]}...")
+                title = translate_text(title)
+            else:
+                print(f"  [Bỏ qua dịch tiêu đề] {title[:40]}...")
             # Luôn dịch summary vì đã bỏ Gemini
             if summary and len(summary) < 500:
                 summary = translate_text(summary)
@@ -1435,7 +1499,7 @@ def main():
         print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
         sys.exit(0)
 
-    print("[INFO] Hệ thống sẽ ưu tiên dùng Gemini API (gemini-2.0-flash). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
+    print(f"[INFO] Hệ thống sẽ ưu tiên dùng Gemini API ({AI_MODEL_NAME}). Hết token sẽ fallback sang HF API ({HF_MODEL_NAME}) -> Heuristics (Sumy).")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
@@ -1516,10 +1580,15 @@ def main():
                 is_intl = item.get("region") != "vn"
                 ai_result = gemini_api_summarize(item["content"], is_international=is_intl)
                 
+                # NẾU GEMINI LỖI -> FALLBACK SANG HF API
+                if not ai_result:
+                    print(f"  [Gemini API Lỗi/Hết Token] Thử Fallback sang HF API ({HF_MODEL_NAME}) cho: {item['title'][:40]}")
+                    ai_result = hf_api_summarize(item["content"], is_international=is_intl)
+                
                 if ai_result:
                     if isinstance(ai_result, dict):
                         item["summary"] = ai_result.get("vi", "")
-                        item["original_summary"] = ai_result.get("en", "")
+                        # Bỏ dòng ghi đè original_summary để giữ lại nguyên gốc (chứa điểm CVSS)
                         item["highlights"] = json.dumps([], ensure_ascii=False)
                         item["highlights_en"] = json.dumps([], ensure_ascii=False)
                         item["has_ai_summary"] = 1
@@ -1543,10 +1612,10 @@ def main():
             if item.get("region") != "vn":
                 if not success_ai or not item.get("original_summary"):
                     orig_sum, orig_hi = summarize_with_ml(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"), lang="english")
-                    item["original_summary"] = orig_sum
+                    # Không ghi đè original_summary để giữ lại các thông số kỹ thuật (CVE, CVSS)
                     item["highlights_en"] = json.dumps(orig_hi, ensure_ascii=False)
             else:
-                item["original_summary"] = ""
+                # Vẫn giữ nguyên original_summary (chứa HTML gốc để js parse badge)
                 item["highlights_en"] = "[]"
 
         # Cập nhật kết quả vào DB
@@ -1573,7 +1642,8 @@ def main():
     stats_data = {
         "last_updated": datetime.now(timezone.utc).isoformat(),
         "total_scraped_this_run": len(scraped_items),
-        "ml_used_this_run": len([i for i in scraped_items if i.get("has_ai_summary")])
+        "ml_used_this_run": len([i for i in scraped_items if i.get("has_ai_summary")]),
+        "model_name": f"{AI_MODEL_NAME} / {HF_MODEL_NAME}"
     }
     os.makedirs("data", exist_ok=True)
     with open("data/stats.json", "w", encoding="utf-8") as f:

@@ -329,6 +329,7 @@ function renderFeed(searchQuery = '', append = false) {
       }
   
       let displaySummary = (!item.title_only && item.summary) ? item.summary : '';
+      let mainSevColor = 'var(--accent-red)';
       
       // Định dạng riêng cho thẻ bảo mật (CVE & CISA)
       if ((item.link.includes('cvefeed.io') || item.title.match(/CVE-/i)) && (displaySummary || item.original_summary)) {
@@ -356,6 +357,7 @@ function renderFeed(searchQuery = '', append = false) {
               if (score >= 9.0) sevColor = 'var(--accent-rose)';
               else if (score >= 7.0) sevColor = '#ff6600';
               else if (score >= 4.0) sevColor = 'var(--accent-amber)';
+              mainSevColor = sevColor;
               
               badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-warning"></i> CVSS ${score} ${level}</div><br/>`;
           }
@@ -384,6 +386,7 @@ function renderFeed(searchQuery = '', append = false) {
               if (score >= 9.0) sevColor = 'var(--accent-rose)';
               else if (score >= 7.0) sevColor = '#ff6600';
               else if (score >= 4.0) sevColor = 'var(--accent-amber)';
+              mainSevColor = sevColor;
               
               badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA CVSS ${score}</div><br/>`;
           } else {
@@ -418,7 +421,7 @@ function renderFeed(searchQuery = '', append = false) {
           }
           
           allTags.forEach(tagContent => {
-              extraTagsHtml += `<span class="tag" style="background:var(--accent-red); color:#fff; font-weight:bold; padding:2px 6px; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent-red) 30%, transparent);">${tagContent}</span>`;
+              extraTagsHtml += `<span class="tag" style="background:${mainSevColor}; color:#fff; font-weight:bold; padding:2px 6px; box-shadow: 0 2px 8px color-mix(in srgb, ${mainSevColor} 30%, transparent);">${tagContent}</span>`;
           });
           
           return `

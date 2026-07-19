@@ -3,135 +3,288 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>API Dashboard - Tech News Daily</title>
+  <title>Trạng Thái Hệ Thống AI - Tech News Daily</title>
   <!-- Phosphor Icons -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-color: #0f172a;
-      --bg-elevated: #1e293b;
+      --bg-gradient: linear-gradient(135deg, #09090b 0%, #18181b 100%);
+      --card-bg: rgba(24, 24, 27, 0.6);
+      --card-border: rgba(255, 255, 255, 0.08);
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-muted: #a1a1aa;
       --accent-primary: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.4);
       --accent-emerald: #10b981;
-      --accent-amber: #f59e0b;
-      --border-strong: #334155;
+      --accent-emerald-glow: rgba(16, 185, 129, 0.3);
+      --accent-purple: #8b5cf6;
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      margin: 0; padding: 0;
-      background-color: var(--bg-color);
+      background: var(--bg-gradient);
       color: var(--text-main);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Outfit', sans-serif;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
+      overflow: hidden;
     }
+
+    /* Ambient Background Glows */
+    .ambient-glow {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: 0;
+      opacity: 0.5;
+      animation: float 10s infinite alternate ease-in-out;
+    }
+    .glow-1 { top: -100px; left: -100px; background: var(--accent-glow); }
+    .glow-2 { bottom: -100px; right: -100px; background: rgba(139, 92, 246, 0.2); animation-delay: -5s; }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 30px) scale(1.1); }
+    }
+
     .dashboard {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 24px;
+      position: relative;
+      z-index: 1;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 32px;
       width: 100%;
-      max-width: 400px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      max-width: 420px;
+      box-shadow: var(--glass-shadow);
+      transform: translateY(0);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
+
+    .dashboard:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+    }
+
     h1 {
-      margin-top: 0;
-      font-size: 20px;
+      font-size: 24px;
+      font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid var(--border-strong);
-      padding-bottom: 16px;
-      margin-bottom: 24px;
+      gap: 12px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+      letter-spacing: -0.5px;
     }
+
+    h1 i {
+      font-size: 28px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 8px var(--accent-glow));
+    }
+
     .stat-card {
-      background: rgba(0,0,0,0.2);
-      border: 1px solid var(--border-strong);
-      padding: 16px;
-      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 20px;
+      border-radius: 16px;
       margin-bottom: 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
     }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .stat-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      transform: scale(1.02);
+    }
+
+    .stat-card:hover::before {
+      opacity: 1;
+    }
+
     .stat-label {
       color: var(--text-muted);
       font-size: 13px;
       font-weight: 500;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
+
+    .stat-label i {
+      font-size: 16px;
+    }
+
     .stat-value {
-      font-size: 24px;
+      font-size: 28px;
       font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      text-shadow: 0 0 20px rgba(255,255,255,0.1);
+    }
+
+    .stat-value.primary {
+      background: linear-gradient(to right, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-value.success {
       color: var(--accent-emerald);
+      text-shadow: 0 0 15px var(--accent-emerald-glow);
     }
-    .stat-value.budget {
-      color: var(--accent-amber);
+
+    .flex-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
     }
-    .stat-value.limit {
-      color: var(--accent-primary);
+
+    .flex-col {
+      flex: 1;
     }
-    .progress-bar-container {
-      width: 100%;
-      height: 8px;
-      background: var(--bg-color);
-      border-radius: 4px;
-      margin-top: 8px;
-      overflow: hidden;
+    
+    .flex-col:last-child {
+      text-align: right;
     }
-    .progress-bar {
-      height: 100%;
-      background: var(--accent-amber);
-      width: 0%;
-      transition: width 0.5s ease;
+    .flex-col:last-child .stat-label {
+      justify-content: flex-end;
     }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      backdrop-filter: blur(4px);
+    }
+
     .footer-note {
       font-size: 12px;
       color: var(--text-muted);
       text-align: center;
-      margin-top: 24px;
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.8;
     }
+
     #loading {
       text-align: center;
       color: var(--accent-primary);
-      font-weight: 600;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 40px 0;
+    }
+    #loading i {
+      font-size: 32px;
+      filter: drop-shadow(0 0 10px var(--accent-glow));
+    }
+
+    /* Micro-animations */
+    @keyframes pulse-subtle {
+      0% { opacity: 0.8; }
+      50% { opacity: 1; }
+      100% { opacity: 0.8; }
+    }
+    .live-indicator {
+      width: 8px; height: 8px;
+      background-color: var(--accent-emerald);
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 10px var(--accent-emerald);
+      animation: pulse-subtle 2s infinite;
+      margin-right: 6px;
     }
   </style>
 </head>
 <body>
 
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
   <div class="dashboard">
-    <h1><i class="ph-fill ph-cpu" style="color: var(--accent-primary)"></i> Trạng Thái Hệ Thống AI</h1>
+    <h1>
+      <i class="ph-fill ph-cpu"></i> 
+      Trạng Thái Hệ Thống
+    </h1>
     
-    <div id="loading"><i class="ph-bold ph-spinner ph-spin"></i> Đang tải dữ liệu thời gian thực...</div>
+    <div id="loading">
+      <i class="ph-bold ph-spinner-gap ph-spin"></i> 
+      <span>Đang kết nối hệ thống...</span>
+    </div>
     
     <div id="content" style="display: none;">
       <div class="stat-card">
-        <div class="stat-label"><i class="ph-bold ph-brain"></i> Mô hình AI Đang Dùng</div>
-        <div class="stat-value" style="color: var(--accent-primary);">ViT5 (Serverless)</div>
-        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Chi phí API: <span style="color: var(--accent-emerald); font-weight: bold;">Hoàn toàn Miễn Phí</span></div>
+        <div class="stat-label">
+          <i class="ph-bold ph-brain"></i> Mô hình AI
+        </div>
+        <div class="stat-value primary" id="model-name" style="font-size: 20px;">Đang tải...</div>
+        <div style="margin-top: 6px;">
+          <span class="badge"><i class="ph-bold ph-check-circle" style="margin-right:4px;"></i> Hoạt động tốt</span>
+        </div>
       </div>
 
-      <div class="stat-card" style="flex-direction: row; justify-content: space-between; align-items: center;">
-        <div>
-          <div class="stat-label"><i class="ph-bold ph-magic-wand"></i> AI đã tóm tắt (Lần này)</div>
-          <div class="stat-value" id="ai-count">0</div>
+      <div class="stat-card flex-row">
+        <div class="flex-col">
+          <div class="stat-label"><i class="ph-bold ph-magic-wand"></i> Đã xử lý (AI)</div>
+          <div class="stat-value success" id="ai-count">0</div>
         </div>
-        <div style="text-align: right;">
-          <div class="stat-label"><i class="ph-bold ph-article"></i> Tổng bài cào được</div>
-          <div class="stat-value limit" id="total-scraped">0</div>
+        <div class="flex-col">
+          <div class="stat-label"><i class="ph-bold ph-article"></i> Tổng bài cào</div>
+          <div class="stat-value" id="total-scraped">0</div>
         </div>
       </div>
 
       <div class="footer-note">
-        <i class="ph-bold ph-clock-counter-clockwise"></i> Cập nhật lần cuối: <span id="last-updated">--</span><br>
-        *Hệ thống hiện tại đang sử dụng Hugging Face Inference API để chạy mô hình ViT5.
+        <span class="live-indicator"></span> Cập nhật lần cuối: <span id="last-updated" style="font-weight: 500; color: var(--text-main);">--</span>
       </div>
     </div>
   </div>
@@ -144,21 +297,47 @@
         const data = await response.json();
         
         document.getElementById('loading').style.display = 'none';
-        document.getElementById('content').style.display = 'block';
+        
+        const contentEl = document.getElementById('content');
+        if(contentEl.style.display === 'none') {
+            contentEl.style.display = 'block';
+            contentEl.style.animation = 'fadeIn 0.5s ease forwards';
+        }
 
-        document.getElementById('ai-count').innerText = `${data.ml_used_this_run || 0} bài`;
-        document.getElementById('total-scraped').innerText = data.total_scraped_this_run || 0;
+        // Animate numbers if they change
+        const aiCountEl = document.getElementById('ai-count');
+        const oldAiCount = parseInt(aiCountEl.innerText) || 0;
+        const newAiCount = data.ml_used_this_run || 0;
+        if(oldAiCount !== newAiCount) aiCountEl.innerText = newAiCount;
+
+        const totalScrapedEl = document.getElementById('total-scraped');
+        const oldTotalScraped = parseInt(totalScrapedEl.innerText) || 0;
+        const newTotalScraped = data.total_scraped_this_run || 0;
+        if(oldTotalScraped !== newTotalScraped) totalScrapedEl.innerText = newTotalScraped;
+        
+        if (data.model_name) {
+          document.getElementById('model-name').innerText = data.model_name;
+        }
         
         const date = new Date(data.last_updated);
-        document.getElementById('last-updated').innerText = date.toLocaleString('vi-VN');
+        document.getElementById('last-updated').innerText = date.toLocaleTimeString('vi-VN') + " - " + date.toLocaleDateString('vi-VN');
       } catch (e) {
-        document.getElementById('loading').innerHTML = '<i class="ph-bold ph-warning-circle"></i> Đang chờ Workflow chạy lần đầu để có dữ liệu...';
+        document.getElementById('loading').innerHTML = '<i class="ph-bold ph-warning-circle" style="color:#f59e0b;"></i> <span style="color:var(--text-muted)">Đang chờ Workflow chạy...</span>';
       }
     }
 
-    // Tự động làm mới mỗi 15 giây
+    // Add keyframes for fade in
+    const style = document.createElement('style');
+    style.innerHTML = `
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    `;
+    document.head.appendChild(style);
+
     fetchStats();
-    setInterval(fetchStats, 15000);
+    setInterval(fetchStats, 10000);
   </script>
 </body>
 </html>
