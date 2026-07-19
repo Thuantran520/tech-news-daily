@@ -35,7 +35,7 @@ from trafilatura.settings import use_config
 import os
 import time
 
-def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
+def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct", is_international=False):
     """
     Tóm tắt văn bản bằng Hugging Face InferenceClient chính chủ.
     Tự động xử lý routing, cold-start (503) và định dạng chuẩn Chat.
@@ -55,9 +55,18 @@ def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
         # Khởi tạo client với timeout rộng rãi để chờ mô hình thức dậy
         client = InferenceClient(model=repo_id, token=hf_token, timeout=120)
         
+        if is_international:
+            prompt_content = (
+                "Đóng vai một biên tập viên công nghệ. Hãy tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn.\n"
+                "Bạn BẮT BUỘC phải trả về bằng định dạng JSON với 2 key là 'vi' (bản tóm tắt tiếng Việt) và 'en' (bản tóm tắt tiếng Anh gốc). Không giải thích thêm.\n\n"
+                f"Nội dung:\n{safe_text}"
+            )
+        else:
+            prompt_content = f"Tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn, đi thẳng vào trọng tâm. Không giải thích gì thêm, không dùng từ ngữ thừa:\n\n{safe_text}"
+            
         messages = [
-            {"role": "system", "content": "Bạn là một biên tập viên công nghệ xuất sắc."},
-            {"role": "user", "content": f"Tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn, đi thẳng vào trọng tâm. Không giải thích gì thêm, không dùng từ ngữ thừa:\n\n{safe_text}"}
+            {"role": "system", "content": "Bạn là một biên tập viên công nghệ xuất sắc, trả về đúng định dạng yêu cầu."},
+            {"role": "user", "content": prompt_content}
         ]
         
         # InferenceClient sẽ tự động gọi API và chờ nếu gặp 503
@@ -69,6 +78,21 @@ def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
         
         # Bóc tách kết quả
         summary = response.choices[0].message.content.strip()
+        
+        if is_international:
+            try:
+                import json
+                # Tìm chuỗi JSON trong trường hợp LLM bọc bằng ```json
+                start = summary.find("{")
+                end = summary.rfind("}") + 1
+                if start != -1 and end != -1:
+                    json_str = summary[start:end]
+                    data = json.loads(json_str)
+                    return {"vi": data.get("vi", ""), "en": data.get("en", "")}
+            except Exception as e:
+                print(f"  [HF API Lỗi Parse JSON] {e} - Raw: {summary}")
+                return summary # Fallback trả về chuỗi nguyên gốc nếu lỗi parse
+
         return summary
 
     except Exception as e:
@@ -1492,16 +1516,15 @@ def main():
             # Chạy HF API
             if item.get("content") and is_recent_enough:
                 print(f"  [HF API] Đang tóm tắt: {item['title'][:40]}")
-                ai_result = hf_api_summarize(item["content"])
+                is_intl = item.get("region") != "vn"
+                ai_result = hf_api_summarize(item["content"], is_international=is_intl)
+                
                 if ai_result:
-                    if isinstance(ai_result, dict) and ai_result.get("summary"):
-                        item["summary"] = ai_result["summary"]
-                        # Ghi đè content gốc dài ngoằng bằng phần Dẫn chứng
-                        if ai_result.get("evidence"):
-                            evidence_text = f"💡 **Lý do AI tóm tắt như trên:**\n{ai_result['evidence']}"
-                            item["content"] = evidence_text
-                            item["original_content"] = evidence_text
+                    if isinstance(ai_result, dict):
+                        item["summary"] = ai_result.get("vi", "")
+                        item["original_summary"] = ai_result.get("en", "")
                         item["highlights"] = json.dumps([], ensure_ascii=False)
+                        item["highlights_en"] = json.dumps([], ensure_ascii=False)
                         item["has_ai_summary"] = 1
                         success_ai = True
                     elif isinstance(ai_result, str):
@@ -1519,11 +1542,12 @@ def main():
                 item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
                 item["has_ai_summary"] = 0
             
-            # Heuristics cho bài tiếng Anh
+            # Heuristics cho bài tiếng Anh (nếu chưa có AI xử lý)
             if item.get("region") != "vn":
-                orig_sum, orig_hi = summarize_with_ml(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"), lang="english")
-                item["original_summary"] = orig_sum
-                item["highlights_en"] = json.dumps(orig_hi, ensure_ascii=False)
+                if not success_ai or not item.get("original_summary"):
+                    orig_sum, orig_hi = summarize_with_ml(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"), lang="english")
+                    item["original_summary"] = orig_sum
+                    item["highlights_en"] = json.dumps(orig_hi, ensure_ascii=False)
             else:
                 item["original_summary"] = ""
                 item["highlights_en"] = "[]"
