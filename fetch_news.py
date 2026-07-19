@@ -33,8 +33,21 @@ import trafilatura
 from trafilatura.settings import use_config
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import os
 import time
+
+# Khởi tạo Session dùng chung để giữ kết nối (Keep-Alive), tránh lỗi DNS NameResolutionError khi gọi API liên tục
+hf_session = requests.Session()
+retry_strategy = Retry(
+    total=3,
+    backoff_factor=1,
+    status_forcelist=[429, 500, 502, 503, 504]
+)
+adapter = HTTPAdapter(max_retries=retry_strategy)
+hf_session.mount("https://", adapter)
+hf_session.mount("http://", adapter)
 
 def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-7B-Instruct"):
     """
@@ -74,7 +87,7 @@ def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-7B-Instruct"):
     max_retries = 2
     for attempt in range(max_retries):
         try:
-            response = requests.post(api_url, headers=headers, json=payload, timeout=30)
+            response = hf_session.post(api_url, headers=headers, json=payload, timeout=30)
             
             # Xử lý thành công
             if response.status_code == 200:
@@ -1612,7 +1625,14 @@ def main():
     if hf_token:
         print("\n[Hugging Face] Đang đồng bộ thư mục data lên Dataset...")
         try:
-            from huggingface_hub import upload_folder
+            from huggingface_hub import upload_folder, create_repo
+            
+            # Đảm bảo Repo (Dataset) đã được tạo trên Hugging Face trước khi push
+            try:
+                create_repo(repo_id="MinhThuan/tech-news-data", repo_type="dataset", token=hf_token, exist_ok=True)
+            except Exception as e:
+                print(f"  -> Lưu ý khi tạo repo: {e}")
+                
             upload_folder(
                 folder_path="data",
                 repo_id="MinhThuan/tech-news-data",
