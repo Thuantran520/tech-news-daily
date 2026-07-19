@@ -439,10 +439,10 @@ function renderFeed(searchQuery = '', append = false) {
           ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           ${!item.has_ai_summary && displaySummary && !item.title_only ? `
               <div style="margin-top: 12px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;">
-                <span>Thuật toán: <strong style="color:var(--accent-primary)">${item.heuristic_algo || 'TextRank'}</strong> (Đang học hỏi)</span>
+                <span>Thuật toán: <strong style="color:var(--accent-primary)">${item.heuristic_algo || 'TextRank'}</strong></span>
                 <div style="display:flex; gap:8px;">
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event)" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:2px 6px;">👍 Tốt</button>
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event)" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:2px 6px;">👎 Tệ</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event)" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:2px 6px;" title="Tốt">👍</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event)" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:2px 6px;" title="Tệ">👎</button>
                 </div>
               </div>` : ''}
           <div class="card-footer">
