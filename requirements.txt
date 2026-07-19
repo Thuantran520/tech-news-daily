@@ -9,3 +9,4 @@ sumy==0.11.0
 nltk==3.8.1
 numpy==1.26.4
 python-dotenv
+huggingface_hub
