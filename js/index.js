@@ -71,8 +71,8 @@ async function loadNews() {
         topic.articles.forEach(art => hotIds.add(art.id));
       }
     });
-    const newNews = allItems.slice(0, 9); // Giữ 9 tin mới nhất ở đầu (tương đương 3 hàng ngang trên giao diện 3 cột)
-    const remaining = allItems.slice(9);
+    const newNews = allItems.slice(0, 3); // Giữ 3 tin mới nhất ở đầu (đúng 1 hàng ngang trên Desktop)
+    const remaining = allItems.slice(3);
     const hotNews = remaining.filter(item => hotIds.has(item.id));
     const oldNews = remaining.filter(item => !hotIds.has(item.id));
     allItems = [...newNews, ...hotNews, ...oldNews];
