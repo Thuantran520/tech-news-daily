@@ -225,7 +225,7 @@ function renderBodyContent(lang) {
     if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
       const isVideo = articleData.type === 'youtube';
       let ratingHtml = '';
-      if (!articleData.has_ai_summary && !isDirect && !isVideo) {
+      if (!articleData.has_ai_summary && !articleData.title_only && !isVideo) {
           const algo = articleData.heuristic_algo || 'TextRank';
           const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
           if (votedData) {
