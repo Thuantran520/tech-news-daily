@@ -47,7 +47,7 @@ def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
         return None
         
     if not text or len(text.strip()) < 50:
-        return "Nội dung quá ngắn không thể tóm tắt."
+        return None
 
     api_url = f"https://api-inference.huggingface.co/models/{repo_id}/v1/chat/completions"
     headers = {
@@ -58,9 +58,9 @@ def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
     # Cắt text khoảng 3000 ký tự để vừa với context window của các mô hình LLM Free
     safe_text = text[:3000]
     prompt = (
-        "Đóng vai một biên tập viên tin tức công nghệ. Hãy đọc bài báo sau và trả lời bằng Tiếng Việt theo format 2 phần:\n"
-        "1. Tóm tắt: Tóm tắt nội dung chính (1-3 câu).\n"
-        "2. Dẫn chứng: Trích dẫn ngắn gọn 1-2 câu nguyên văn từ bài báo để làm bằng chứng cho bản tóm tắt trên.\n\n"
+        "Đóng vai một biên tập viên tin tức công nghệ. Hãy đọc bài báo sau và trả lời bằng Tiếng Việt. Bạn BẮT BUỘC phải trả về đúng format sau:\n"
+        "[TÓM_TẮT]\n(Tóm tắt nội dung chính trong 1-3 câu)\n"
+        "[DẪN_CHỨNG]\n(Trích dẫn ngắn gọn 1-2 câu nguyên văn từ bài báo để làm bằng chứng cho bản tóm tắt trên)\n\n"
         f"Nội dung bài báo:\n{safe_text}"
     )
     
@@ -80,7 +80,24 @@ def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
             if response.status_code == 200:
                 result = response.json()
                 if 'choices' in result and len(result['choices']) > 0:
-                    return result['choices'][0]['message']['content'].strip()
+                    output = result['choices'][0]['message']['content'].strip()
+                    # Tách phần tóm tắt và phần dẫn chứng
+                    summary = output
+                    evidence = ""
+                    if "[DẪN_CHỨNG]" in output:
+                        parts = output.split("[DẪN_CHỨNG]")
+                        summary = parts[0].replace("[TÓM_TẮT]", "").replace("[TÓM TẮT]", "").strip()
+                        evidence = parts[1].strip()
+                    elif "2. Dẫn chứng" in output:
+                        parts = output.split("2. Dẫn chứng")
+                        summary = parts[0].replace("1. Tóm tắt", "").strip()
+                        evidence = parts[1].strip()
+                        
+                    # Loại bỏ các ký tự thừa như ":" hoặc "-" ở đầu dòng
+                    summary = summary.lstrip(":- \n")
+                    evidence = evidence.lstrip(":- \n")
+                    
+                    return {"summary": summary, "evidence": evidence}
                 else:
                     print(f"  [HF API Lỗi] Dữ liệu trả về không đúng định dạng: {result}")
                     return None
@@ -1528,9 +1545,15 @@ def main():
             # Chạy HF API
             if item.get("content") and is_recent_enough:
                 print(f"  [HF API] Đang tóm tắt: {item['title'][:40]}")
-                sum_text = hf_api_summarize(item["content"])
-                if sum_text and sum_text != "Nội dung quá ngắn.":
-                    item["summary"] = sum_text
+                ai_result = hf_api_summarize(item["content"])
+                if ai_result and isinstance(ai_result, dict) and ai_result["summary"]:
+                    item["summary"] = ai_result["summary"]
+                    # Ghi đè content gốc dài ngoằng bằng phần Dẫn chứng (để UI frontend đưa vào original-content-wrapper)
+                    if ai_result["evidence"]:
+                        evidence_text = f"💡 **Lý do AI tóm tắt như trên:**\n{ai_result['evidence']}"
+                        item["content"] = evidence_text
+                        item["original_content"] = evidence_text
+                        
                     item["highlights"] = json.dumps([], ensure_ascii=False)
                     item["has_ai_summary"] = 1
                     success_ai = True
