@@ -789,7 +789,17 @@ window.rateHeuristic = async function(algo, rating, event) {
   btn.style.opacity = 0.5;
   btn.style.pointerEvents = "none";
   
-  const token = localStorage.getItem('ghToken') || (window.savedCreds && window.savedCreds.token);
+  let token = '';
+  let owner = 'Thuantran520';
+  let repo = 'tech-news-daily';
+  
+  try {
+    const creds = JSON.parse(localStorage.getItem('gh_creds') || '{}');
+    if (creds.token) token = creds.token;
+    if (creds.owner) owner = creds.owner;
+    if (creds.repo) repo = creds.repo;
+  } catch (e) {}
+  
   if (!token) {
     alert("Vui lòng cấu hình GitHub Token trong mục Quản Lý (Nguồn tin) để hệ thống có quyền lưu đánh giá.");
     btn.innerText = originalText;
@@ -799,8 +809,6 @@ window.rateHeuristic = async function(algo, rating, event) {
   }
   
   try {
-    const owner = 'Thuantran520';
-    const repo = 'tech-news-daily';
     
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
       headers: { 'Authorization': `token ${token}` }
