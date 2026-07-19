@@ -107,24 +107,21 @@
 <body>
 
   <div class="dashboard">
-    <h1><i class="ph-fill ph-chart-pie-slice" style="color: var(--accent-primary)"></i> OpenRouter Dashboard</h1>
+    <h1><i class="ph-fill ph-cpu" style="color: var(--accent-primary)"></i> Trạng Thái Hệ Thống AI</h1>
     
     <div id="loading"><i class="ph-bold ph-spinner ph-spin"></i> Đang tải dữ liệu thời gian thực...</div>
     
     <div id="content" style="display: none;">
       <div class="stat-card">
-        <div class="stat-label"><i class="ph-bold ph-coin"></i> Đã dùng (OpenRouter)</div>
-        <div class="stat-value budget" id="usage">$0.000</div>
-        <div class="progress-bar-container">
-          <div class="progress-bar" id="budget-progress"></div>
-        </div>
-        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Ngân sách tháng: <span id="limit">$0.400 (~10k VNĐ)</span></div>
+        <div class="stat-label"><i class="ph-bold ph-brain"></i> Mô hình AI Đang Dùng</div>
+        <div class="stat-value" style="color: var(--accent-primary);">ViT5 (Serverless)</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Chi phí API: <span style="color: var(--accent-emerald); font-weight: bold;">Hoàn toàn Miễn Phí</span></div>
       </div>
 
       <div class="stat-card" style="flex-direction: row; justify-content: space-between; align-items: center;">
         <div>
-          <div class="stat-label"><i class="ph-bold ph-robot"></i> Lượt gọi AI (Lần chạy này)</div>
-          <div class="stat-value" id="ai-count">0/12</div>
+          <div class="stat-label"><i class="ph-bold ph-magic-wand"></i> AI đã tóm tắt (Lần này)</div>
+          <div class="stat-value" id="ai-count">0</div>
         </div>
         <div style="text-align: right;">
           <div class="stat-label"><i class="ph-bold ph-article"></i> Tổng bài cào được</div>
@@ -134,7 +131,7 @@
 
       <div class="footer-note">
         <i class="ph-bold ph-clock-counter-clockwise"></i> Cập nhật lần cuối: <span id="last-updated">--</span><br>
-        *Để đảm bảo chi phí dưới 10.000đ/tháng, AI chỉ tóm tắt tối đa 12 bài nóng nhất mỗi lần chạy.
+        *Hệ thống hiện tại đang sử dụng Hugging Face Inference API để chạy mô hình ViT5.
       </div>
     </div>
   </div>
@@ -149,18 +146,8 @@
         document.getElementById('loading').style.display = 'none';
         document.getElementById('content').style.display = 'block';
 
-        const usage = data.openrouter_usage || 0;
-        const limit = data.openrouter_limit || 0.40; // Default budget $0.40
-        
-        document.getElementById('usage').innerText = '$' + usage.toFixed(3);
-        document.getElementById('limit').innerText = '$' + limit.toFixed(3);
-        
-        const percent = Math.min(100, (usage / limit) * 100);
-        document.getElementById('budget-progress').style.width = percent + '%';
-        if (percent > 90) document.getElementById('budget-progress').style.background = 'var(--accent-red)';
-
-        document.getElementById('ai-count').innerText = `${data.ai_used_this_run}/${data.ai_quota}`;
-        document.getElementById('total-scraped').innerText = data.total_scraped_this_run;
+        document.getElementById('ai-count').innerText = `${data.ml_used_this_run || 0} bài`;
+        document.getElementById('total-scraped').innerText = data.total_scraped_this_run || 0;
         
         const date = new Date(data.last_updated);
         document.getElementById('last-updated').innerText = date.toLocaleString('vi-VN');
