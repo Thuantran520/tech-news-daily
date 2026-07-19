@@ -113,7 +113,7 @@ OUTPUT_PATH = "data/news.json"
 
 MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
 MAX_SCRAPE_WORKERS = 2             # số luồng scrape song song
-EXPORT_WINDOW_DAYS = 3             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
+EXPORT_WINDOW_DAYS = 2             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
 # Cấu hình User-Agent giống Chrome để tăng tỷ lệ scrape thành công
 SCRAPE_CONFIG = use_config()
