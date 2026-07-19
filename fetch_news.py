@@ -12,6 +12,10 @@ import re
 import time
 import random
 import sqlite3
+from dotenv import load_dotenv
+
+# Tải biến môi trường từ file .env (nếu có)
+load_dotenv()
 from collections import deque
 import hashlib
 import unicodedata
@@ -28,30 +32,62 @@ import trafilatura
 
 from trafilatura.settings import use_config
 
-import torch
-from transformers import T5ForConditionalGeneration, T5Tokenizer
-print("[ML System] Đang tải mô hình ViT5...")
-try:
-    tokenizer = T5Tokenizer.from_pretrained("VietAI/vit5-base-vietnamese-summarization")
-    model = T5ForConditionalGeneration.from_pretrained("VietAI/vit5-base-vietnamese-summarization")
-    torch.set_num_threads(2) # Tối ưu cho GitHub Actions 2 vCPU
-    model.eval()
-except Exception as e:
-    print(f"[ML System] Lỗi tải ViT5: {e}")
-    tokenizer = None
-    model = None
+import requests
+import os
+import time
 
-def local_ml_summarize(text):
-    if not tokenizer or not model: return None
-    if not text or len(text) < 50: return "Nội dung quá ngắn."
-    try:
-        inputs = tokenizer("summarize: " + text, return_tensors="pt", max_length=1024, truncation=True)
-        with torch.no_grad():
-            outputs = model.generate(inputs["input_ids"], max_length=150, min_length=30, early_stopping=True)
-        return tokenizer.decode(outputs[0], skip_special_tokens=True)
-    except Exception as e:
-        print(f"Lỗi: {e}")
+def hf_api_summarize(text, repo_id="VietAI/vit5-base-vietnamese-summarization"):
+    """
+    Tóm tắt văn bản bằng cách gọi API miễn phí của Hugging Face.
+    Xử lý tự động lỗi 503 (Cold Start) khi mô hình đang được nạp vào bộ nhớ.
+    """
+    hf_token = os.environ.get("HF_TOKEN")
+    if not hf_token:
+        print("  [HF API] CẢNH BÁO: Không tìm thấy biến môi trường HF_TOKEN.")
         return None
+        
+    if not text or len(text.strip()) < 50:
+        return "Nội dung quá ngắn không thể tóm tắt."
+
+    api_url = f"https://api-inference.huggingface.co/models/{repo_id}"
+    headers = {"Authorization": f"Bearer {hf_token}"}
+    
+    # Cắt ngắn text để tránh lỗi quá token của API (khoảng 2000 ký tự là an toàn)
+    safe_text = text[:2000]
+    payload = {"inputs": "summarize: " + safe_text}
+    
+    max_retries = 2
+    for attempt in range(max_retries):
+        try:
+            response = requests.post(api_url, headers=headers, json=payload, timeout=30)
+            result = response.json()
+            
+            # Xử lý thành công
+            if response.status_code == 200:
+                if isinstance(result, list) and len(result) > 0 and 'generated_text' in result[0]:
+                    return result[0]['generated_text']
+                else:
+                    print(f"  [HF API Lỗi] Dữ liệu trả về không đúng định dạng: {result}")
+                    return None
+                    
+            # Xử lý lỗi 503 (Model is loading)
+            elif response.status_code == 503:
+                estimated_time = result.get('estimated_time', 20)
+                print(f"  [HF API] Mô hình đang ngủ. Chờ {estimated_time} giây để model thức dậy (Lần thử {attempt + 1}/{max_retries})...")
+                time.sleep(estimated_time)
+                continue
+                
+            # Xử lý các mã lỗi khác (401, 429...)
+            else:
+                print(f"  [HF API Lỗi {response.status_code}] {result.get('error', 'Lỗi không xác định')}")
+                return None
+                
+        except requests.exceptions.RequestException as e:
+            print(f"  [HF API Lỗi Kết Nối] {e}")
+            return None
+            
+    print("  [HF API] Hết số lần thử, bỏ qua tóm tắt AI cho bài viết này.")
+    return None
 
 
 # Thử import deep-translator để dịch tin quốc tế khi không dùng AI
@@ -1467,17 +1503,17 @@ def main():
                 age_days = (datetime.now(timezone.utc).timestamp() - item["published_ts"]) / 86400
                 is_recent_enough = age_days <= 1.5
                 
-            # Chạy ViT5
+            # Chạy HF API
             if item.get("content") and is_recent_enough:
-                print(f"  [ViT5] Đang tóm tắt: {item['title'][:40]}")
-                sum_text = local_ml_summarize(item["content"])
+                print(f"  [HF API] Đang tóm tắt: {item['title'][:40]}")
+                sum_text = hf_api_summarize(item["content"])
                 if sum_text and sum_text != "Nội dung quá ngắn.":
                     item["summary"] = sum_text
                     item["highlights"] = json.dumps([], ensure_ascii=False)
                     item["has_ai_summary"] = 1
                     success_ai = True
                 else:
-                    print(f"  [ViT5 Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
+                    print(f"  [HF API Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
             
             # Fallback heuristics nếu ViT5 lỗi hoặc bài quá cũ
             if not success_ai:
