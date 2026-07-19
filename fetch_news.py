@@ -35,27 +35,34 @@ from trafilatura.settings import use_config
 import os
 import time
 
-DEFAULT_HF_MODEL = "HuggingFaceH4/zephyr-7b-beta"
-
-def hf_api_summarize(text, repo_id=DEFAULT_HF_MODEL, is_international=False):
+def gemini_api_summarize(text, is_international=False):
     """
-    Tóm tắt văn bản bằng Hugging Face InferenceClient chính chủ.
-    Tự động xử lý routing, cold-start (503) và định dạng chuẩn Chat.
+    Tóm tắt văn bản bằng Gemini API chính chủ của Google.
+    Tự động xử lý và định dạng chuẩn Chat.
     """
-    hf_token = os.environ.get("HF_TOKEN")
-    if not hf_token:
-        print("  [HF API] CẢNH BÁO: Không tìm thấy HF_TOKEN.")
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        print("  [Gemini API] CẢNH BÁO: Không tìm thấy GEMINI_API_KEY.")
         return None
         
     if not text or len(text.strip()) < 50:
         return "Nội dung quá ngắn không thể tóm tắt."
 
-    safe_text = text[:3000] # Giới hạn token
+    safe_text = text[:10000] # Gemini có giới hạn token rất lớn, cho phép 10k ký tự
     
     try:
-        from huggingface_hub import InferenceClient
-        # Khởi tạo client với timeout rộng rãi để chờ mô hình thức dậy
-        client = InferenceClient(model=repo_id, token=hf_token, timeout=120)
+        import google.generativeai as genai
+        genai.configure(api_key=api_key)
+        
+        # Cấu hình safety settings để tránh bị chặn những từ khóa công nghệ nhạy cảm
+        safety_settings = [
+            {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+            {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+            {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+            {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"}
+        ]
+        
+        model = genai.GenerativeModel('gemini-1.5-flash', safety_settings=safety_settings)
         
         if is_international:
             prompt_content = (
@@ -66,24 +73,12 @@ def hf_api_summarize(text, repo_id=DEFAULT_HF_MODEL, is_international=False):
         else:
             prompt_content = f"Tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn, đi thẳng vào trọng tâm. Không giải thích gì thêm, không dùng từ ngữ thừa:\n\n{safe_text}"
             
-        messages = [
-            {"role": "user", "content": prompt_content}
-        ]
-        
-        # InferenceClient sẽ tự động gọi API và chờ nếu gặp 503
-        response = client.chat_completion(
-            messages=messages, 
-            max_tokens=150, 
-            temperature=0.1
-        )
-        
-        # Bóc tách kết quả
-        summary = response.choices[0].message.content.strip()
+        response = model.generate_content(prompt_content)
+        summary = response.text.strip()
         
         if is_international:
             try:
                 import json
-                # Tìm chuỗi JSON trong trường hợp LLM bọc bằng ```json
                 start = summary.find("{")
                 end = summary.rfind("}") + 1
                 if start != -1 and end != -1:
@@ -91,13 +86,13 @@ def hf_api_summarize(text, repo_id=DEFAULT_HF_MODEL, is_international=False):
                     data = json.loads(json_str)
                     return {"vi": data.get("vi", ""), "en": data.get("en", "")}
             except Exception as e:
-                print(f"  [HF API Lỗi Parse JSON] {e} - Raw: {summary}")
-                return summary # Fallback trả về chuỗi nguyên gốc nếu lỗi parse
+                print(f"  [Gemini API Lỗi Parse JSON] {e} - Raw: {summary}")
+                return summary
 
         return summary
 
     except Exception as e:
-        print(f"  [HF API Lỗi SDK] {e}")
+        print(f"  [Gemini API Lỗi SDK] {e}")
         return None
 
 
@@ -1440,7 +1435,7 @@ def main():
         print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
         sys.exit(0)
 
-    print(f"[INFO] Hệ thống sẽ ưu tiên dùng Hugging Face API ({DEFAULT_HF_MODEL}). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
+    print("[INFO] Hệ thống sẽ ưu tiên dùng Gemini API (gemini-1.5-flash). Nếu lỗi sẽ tự động Fallback sang Heuristics (Sumy).")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
@@ -1515,11 +1510,11 @@ def main():
                 age_days = (datetime.now(timezone.utc).timestamp() - item["published_ts"]) / 86400
                 is_recent_enough = age_days <= 1.5
                 
-            # Chạy HF API
+            # Chạy Gemini API
             if item.get("content") and is_recent_enough:
-                print(f"  [HF API] Đang tóm tắt: {item['title'][:40]}")
+                print(f"  [Gemini API] Đang tóm tắt: {item['title'][:40]}")
                 is_intl = item.get("region") != "vn"
-                ai_result = hf_api_summarize(item["content"], is_international=is_intl)
+                ai_result = gemini_api_summarize(item["content"], is_international=is_intl)
                 
                 if ai_result:
                     if isinstance(ai_result, dict):
@@ -1535,9 +1530,9 @@ def main():
                         item["has_ai_summary"] = 1
                         success_ai = True
                 else:
-                    print(f"  [HF API Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
+                    print(f"  [Gemini API Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
             
-            # Fallback heuristics nếu gọi HF API lỗi hoặc bài quá cũ
+            # Fallback heuristics nếu gọi Gemini API lỗi hoặc bài quá cũ
             if not success_ai:
                 sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"))
                 item["summary"] = sum_text
