@@ -36,7 +36,7 @@ import requests
 import os
 import time
 
-def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-72B-Instruct"):
+def hf_api_summarize(text, repo_id="Qwen/Qwen2.5-7B-Instruct"):
     """
     Tóm tắt văn bản và đưa ra dẫn chứng bằng Hugging Face Serverless Chat API (Miễn phí).
     Xử lý tự động lỗi 503 (Cold Start) khi mô hình đang được nạp vào bộ nhớ.
