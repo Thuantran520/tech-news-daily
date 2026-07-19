@@ -1,37 +1,22 @@
 {
   "TextRank": {
-    "alpha": 18,
-    "beta": 5,
-    "last_updated": "2026-07-20T00:00:00Z",
-    "reasons": {
-      "Nội dung sai lệch/Không liên quan": 1
-    },
-    "up": 3,
-    "down": null
+    "alpha": 1.0,
+    "beta": 1.0
   },
   "LSA": {
-    "alpha": 2,
-    "beta": 1,
-    "last_updated": "2026-07-19T00:00:00Z"
+    "alpha": 1.0,
+    "beta": 1.0
   },
   "LexRank": {
-    "alpha": 2,
-    "beta": 1,
-    "last_updated": "2026-07-19T00:00:00Z"
+    "alpha": 1.0,
+    "beta": 1.0
   },
   "Luhn": {
-    "alpha": 1,
-    "beta": 1,
-    "last_updated": "2026-07-19T00:00:00Z"
+    "alpha": 1.0,
+    "beta": 1.0
   },
   "SumBasic": {
-    "alpha": 1,
-    "beta": 1,
-    "last_updated": "2026-07-19T00:00:00Z"
-  },
-  "_meta": {
-    "version": "2.0",
-    "description": "Thompson Sampling Beta distribution params (alpha=successes+1, beta=failures+1)",
-    "migrated_from": "heuristics_feedback.json v1"
+    "alpha": 1.0,
+    "beta": 1.0
   }
 }
