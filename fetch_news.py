@@ -1625,25 +1625,6 @@ def main():
         json.dump(stats_data, f, ensure_ascii=False, indent=2)
     print("Đã lưu báo cáo thống kê vào data/stats.json.")
 
-    # Tự động đẩy thư mục data lên Hugging Face Dataset
-    hf_token = os.environ.get("HF_TOKEN")
-    if hf_token:
-        print("\n[Hugging Face] Đang đồng bộ thư mục data lên Dataset...")
-        try:
-            from huggingface_hub import upload_folder
-            upload_folder(
-                folder_path="data",
-                repo_id="MinhThuan/tech-news-data",
-                repo_type="dataset",
-                token=hf_token,
-                commit_message="🌅 Auto-sync data from GitHub Actions"
-            )
-            print("  -> Đồng bộ thành công!")
-        except Exception as e:
-            print(f"  -> Lỗi đồng bộ Hugging Face: {e}")
-    else:
-        print("\n[Hugging Face] Bỏ qua đồng bộ vì không tìm thấy HF_TOKEN.")
-
     print(f"\nHoàn tất xuất dữ liệu -> {OUTPUT_PATH}:")
     print(f"  - {total} bài viết tổng cộng")
     print(f"  - {scraped} bài viết cào được nội dung đầy đủ và tóm tắt")
