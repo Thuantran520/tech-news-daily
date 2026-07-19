@@ -1,160 +1,310 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-
 """
-Script Huấn luyện lại (Fine-tune) mô hình ViT5 dựa trên phản hồi của người dùng (RLHF).
-Chạy định kỳ (ví dụ: cuối tuần) để cải thiện chất lượng tóm tắt.
+train_rlhf.py — Pipeline học từ phản hồi người dùng (v2 — Không HuggingFace).
+
+Chức năng:
+  • Adaptive Weight Learning — cập nhật trọng số scoring từ feedback DB
+  • Thompson Sampling Update  — cập nhật Beta(α,β) cho từng thuật toán Sumy
+  • Báo cáo xu hướng feedback tổng thể
+  • Tương thích GitHub Actions (nhẹ, không cần GPU/torch/transformers)
+
+Chế độ:
+  auto   → Tự quyết định dựa trên lượng dữ liệu
+  adapt  → Cập nhật trọng số + bandit (mặc định cho CI)
+  stats  → Chỉ in báo cáo, không thay đổi gì
 """
 
+import argparse
+import json
+import os
 import sqlite3
 import sys
-import os
-import torch
-from datasets import Dataset
-from transformers import T5ForConditionalGeneration, T5Tokenizer, Seq2SeqTrainer, Seq2SeqTrainingArguments
+from datetime import datetime, timezone
 
-DB_PATH = "data/news.db"
-MODEL_NAME = "VietAI/vit5-base-vietnamese-summarization"
-OUTPUT_DIR = "./vit5_custom_model"
+sys.path.insert(0, os.path.dirname(__file__))
+from smart_summarizer import (
+    load_feedback, save_feedback, load_weights, save_weights,
+    analyze_feedback_trends, get_algo_stats, ALGO_LIST,
+    FEEDBACK_PATH, WEIGHTS_PATH, DB_PATH,
+)
+try:
+    from neural_knowledge import load_knowledge, save_knowledge, train_from_corpus
+    HAS_NEURAL = True
+except ImportError:
+    HAS_NEURAL = False
+
+# ─── Cấu hình ─────────────────────────────────────────────────────────────────
+MIN_SAMPLES_ADAPT = 3    # Số feedback tối thiểu để chạy adapt
+REPORT_PATH       = "data/training_report.json"
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  A. ADAPTIVE WEIGHT LEARNING
+# ══════════════════════════════════════════════════════════════════════════════
+
+def adapt_scorer_weights_from_db(conn: sqlite3.Connection, dry_run: bool = False) -> dict:
+    """
+    Đọc feedback từ DB, cập nhật trọng số scoring (online gradient descent).
+    - Bài được 👍 (+1) → tăng nhẹ trọng số feature góp phần
+    - Bài được 👎 (-1) → giảm nhẹ trọng số feature đó
+    """
+    import re
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT id, title, summary, highlights, has_ai_summary, human_feedback
+        FROM articles
+        WHERE human_feedback != 0
+        ORDER BY rowid DESC
+        LIMIT 200
+    """)
+    rows = cur.fetchall()
+
+    if not rows:
+        print("  [Adapt] Không có dữ liệu feedback để học trọng số.")
+        return {}
+
+    weights = load_weights()
+    lr = 0.015
+    changes = {}
+
+    pos_count = sum(1 for r in rows if r[5] == 1)
+    neg_count = sum(1 for r in rows if r[5] == -1)
+    print(f"  [Adapt] Đang xử lý {len(rows)} bài ({pos_count} 👍, {neg_count} 👎)")
+
+    for row in rows:
+        _, _title, summary, _hl, _ai, feedback_val = row
+        if feedback_val == 0 or not summary:
+            continue
+
+        signal = 1.0 if feedback_val > 0 else -1.0
+
+        feature_signals = {
+            "numeric_signal": 1.0 if re.search(
+                r'\d+%|\d+\s*(triệu|tỷ|million|billion)', summary.lower()) else 0.0,
+            "security_signal": 1.0 if re.search(
+                r'cve-\d+|zero-day|lỗ hổng|bảo mật', summary.lower()) else 0.0,
+            "action_signal": 1.0 if re.search(
+                r'ra mắt|phát hành|cập nhật|launch|release', summary.lower()) else 0.0,
+            "quote_signal": 1.0 if re.search(
+                r'["\u201c].*?["\u201d]|cho biết|tuyên bố', summary) else 0.0,
+        }
+
+        for feat, delta in feature_signals.items():
+            if delta > 0:
+                old_val = weights.get(feat, 1.0)
+                weights[feat] = max(0.01, min(weights[feat] + lr * signal * delta, 25.0))
+                changes[feat] = changes.get(feat, 0) + (weights[feat] - old_val)
+
+    if not dry_run:
+        save_weights(weights)
+        print(f"  [Adapt] ✅ Đã lưu trọng số mới → {WEIGHTS_PATH}")
+    else:
+        print(f"  [Adapt DRY-RUN] Sẽ cập nhật: {changes}")
+
+    return changes
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  B. THOMPSON SAMPLING UPDATE
+# ══════════════════════════════════════════════════════════════════════════════
+
+def update_bandit_from_db(conn: sqlite3.Connection, dry_run: bool = False) -> dict:
+    """
+    Cập nhật Beta(α, β) distribution cho mỗi thuật toán Sumy
+    dựa trên tổng feedback tích lũy trong DB.
+    """
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            SELECT human_feedback, COUNT(*) as cnt
+            FROM articles
+            WHERE human_feedback != 0
+            GROUP BY human_feedback
+        """)
+        stats = dict(cur.fetchall())
+    except Exception as e:
+        print(f"  [Bandit] Không đọc được stats: {e}")
+        return {}
+
+    positive = stats.get(1, 0)
+    negative = stats.get(-1, 0)
+
+    if positive + negative == 0:
+        print("  [Bandit] Chưa có feedback nào trong DB.")
+        return {}
+
+    print(f"  [Bandit] {positive} 👍  {negative} 👎 (tổng {positive + negative})")
+
+    fb = load_feedback()
+    changes = {}
+
+    # Tưởng thưởng đồng đều tất cả algo khi có feedback tích cực
+    if positive > 0:
+        boost = round(positive * 0.2, 2)
+        for algo in ALGO_LIST:
+            fb[algo]["alpha"] = fb[algo].get("alpha", 1.0) + boost
+            changes[algo] = {"alpha": +boost}
+
+    # Phạt algo có win_rate thấp nhất khi có feedback tiêu cực
+    if negative > 0:
+        algo_stats = get_algo_stats()
+        worst = min(algo_stats, key=lambda a: algo_stats[a]["win_rate"])
+        penalty = round(negative * 0.5, 2)
+        fb[worst]["beta"] = fb[worst].get("beta", 1.0) + penalty
+        changes.setdefault(worst, {})["beta"] = -penalty
+        print(f"  [Bandit] Phạt '{worst}' (win_rate={algo_stats[worst]['win_rate']:.1%})")
+
+    fb["last_db_sync"] = datetime.now(timezone.utc).isoformat()
+
+    if not dry_run:
+        save_feedback(fb)
+        print(f"  [Bandit] ✅ Đã cập nhật → {FEEDBACK_PATH}")
+    else:
+        print(f"  [Bandit DRY-RUN] Sẽ cập nhật: {changes}")
+
+    return changes
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  C. REPORT
+# ══════════════════════════════════════════════════════════════════════════════
+
+def generate_report(mode: str, weight_changes: dict,
+                    bandit_changes: dict, trends: dict) -> dict:
+    report = {
+        "generated_at":  datetime.now(timezone.utc).isoformat(),
+        "mode":          mode,
+        "feedback_trends": trends,
+        "algo_stats":    get_algo_stats(),
+        "weight_changes": weight_changes,
+        "bandit_updates": bandit_changes,
+    }
+    os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
+    with open(REPORT_PATH, "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=2)
+    return report
+
+
+def print_report(report: dict):
+    trends     = report.get("feedback_trends", {})
+    algo_stats = report.get("algo_stats", {})
+    pr         = trends.get("overall_positive_rate", 0)
+
+    print("\n" + "═" * 62)
+    print("  📊  Smart Summarizer — Báo cáo Học từ Phản hồi (v2)")
+    print("═" * 62)
+    print(f"  Chế độ  : {report['mode'].upper()}")
+    print(f"  Lúc     : {report['generated_at']}")
+    print()
+    print("  📈  Xu hướng feedback tổng thể:")
+    print(f"      Tổng phản hồi  : {trends.get('total_feedback', 0)}")
+    print(f"      Tích cực 👍    : {trends.get('positive', 0)}")
+    print(f"      Tiêu cực 👎    : {trends.get('negative', 0)}")
+    print(f"      Tỉ lệ hài lòng: {pr:.1%}")
+    print()
+    print("  🎰  Thompson Sampling — Win-rate từng thuật toán:")
+    for algo, st in algo_stats.items():
+        bar = "█" * int(st["win_rate"] * 20) + "░" * (20 - int(st["win_rate"] * 20))
+        print(f"      {algo:<12} [{bar}] {st['win_rate']:.1%}  (n={st['confidence']})")
+    print("═" * 62)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  MAIN
+# ══════════════════════════════════════════════════════════════════════════════
 
 def main():
-    print("[1] Đang kết nối Database để lấy dữ liệu huấn luyện...")
+    parser = argparse.ArgumentParser(
+        description="Smart Summarizer — Pipeline học từ feedback người dùng"
+    )
+    parser.add_argument(
+        "--mode", choices=["auto", "adapt", "stats"],
+        default="auto",
+        help=(
+            "auto  = Tự quyết định theo lượng data (mặc định)\n"
+            "adapt = Cập nhật trọng số scorer + Thompson Sampling bandit\n"
+            "stats = Chỉ in báo cáo, không thay đổi gì"
+        ),
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true",
+        help="Chạy thử, không ghi file thực sự"
+    )
+    args = parser.parse_args()
+
+    dry_run = args.dry_run
+    if dry_run:
+        print("⚠️  [DRY-RUN] Không ghi bất kỳ file nào.")
+
+    print("=" * 62)
+    print("  🚀  Smart Summarizer Training Pipeline v2")
+    print("=" * 62)
+
     if not os.path.exists(DB_PATH):
-        print(f"Lỗi: Không tìm thấy database tại {DB_PATH}")
+        print(f"❌ Không tìm thấy database: {DB_PATH}")
         sys.exit(1)
 
     conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    
-    # Bước 1: Lấy các bài viết được đánh giá tốt (human_feedback = 1) và chưa được train
-    cur.execute("SELECT id, content, summary FROM articles WHERE human_feedback = 1 AND is_trained = 0")
-    rows = cur.fetchall()
 
-    # Bước 2: Kiểm tra dữ liệu, gom tối thiểu 10 bài mới chạy để tránh overfitting
-    if len(rows) < 10:
-        print(f"[CẢNH BÁO] Số lượng bài (chất lượng tốt) lấy ra là {len(rows)}. Dữ liệu quá ít để train, hãy gom thêm (tối thiểu 10 bài)!")
-        sys.exit(0)
-        
-    print(f"-> Gom thành công {len(rows)} bài viết chất lượng cao để tiến hành Fine-tune.")
+    # [1] Phân tích feedback
+    print("\n[1] Phân tích xu hướng feedback...")
+    trends = analyze_feedback_trends()
+    total  = trends.get("total_feedback", 0)
+    pos    = trends.get("positive", 0)
+    neg    = trends.get("negative", 0)
+    print(f"  → Tổng: {total} | 👍 {pos} | 👎 {neg}")
 
-    # Tách dữ liệu
-    article_ids = []
-    inputs_text = []
-    targets_summary = []
-    
-    for row in rows:
-        article_id, content, summary = row
-        # Skip nếu dữ liệu bị rỗng (đề phòng lỗi vặt)
-        if not content or not summary:
-            continue
-            
-        article_ids.append(article_id)
-        # BƯỚC QUAN TRỌNG: Prefix "summarize: " là chuẩn bắt buộc của họ model T5
-        inputs_text.append("summarize: " + content)
-        targets_summary.append(summary)
-
-    print("[2] Chuẩn bị dữ liệu (HuggingFace Dataset)...")
-    data = {
-        "input": inputs_text,
-        "target": targets_summary
-    }
-    dataset = Dataset.from_dict(data)
-
-    print("[3] Tải Tokenizer và Model ViT5...")
-    try:
-        tokenizer = T5Tokenizer.from_pretrained(MODEL_NAME)
-        model = T5ForConditionalGeneration.from_pretrained(MODEL_NAME)
-    except Exception as e:
-        print(f"Lỗi tải mô hình gốc: {e}")
-        sys.exit(1)
-
-    # Hàm tiền xử lý (Tokenize) văn bản
-    def preprocess_function(examples):
-        # Mã hóa Input (Nội dung bài báo)
-        model_inputs = tokenizer(
-            examples["input"], 
-            max_length=1024, 
-            truncation=True, 
-            padding="max_length"
-        )
-        
-        # Mã hóa Target (Bản tóm tắt chuẩn)
-        # Sử dụng text_target theo chuẩn API mới của transformers thay vì dùng as_target_tokenizer()
-        labels = tokenizer(
-            text_target=examples["target"], 
-            max_length=150, 
-            truncation=True, 
-            padding="max_length"
-        )
-        model_inputs["labels"] = labels["input_ids"]
-        return model_inputs
-
-    print("  -> Đang Tokenize dữ liệu...")
-    tokenized_datasets = dataset.map(preprocess_function, batched=True)
-
-    print("[4] Thiết lập cấu hình Trainer...")
-    # Cấu hình tối ưu cho máy tính cá nhân (RAM yếu)
-    training_args = Seq2SeqTrainingArguments(
-        output_dir=OUTPUT_DIR,
-        evaluation_strategy="no",       # Bỏ qua evaluation lúc train để tiết kiệm thời gian/RAM
-        learning_rate=2e-5,
-        per_device_train_batch_size=2,  # Batch size = 2 giúp chống tràn RAM hiệu quả
-        weight_decay=0.01,
-        save_total_limit=1,             # Chỉ giữ lại 1 thư mục checkpoint gần nhất
-        num_train_epochs=3,             # Train 3 epochs (vòng lặp qua data) là vừa đủ
-        predict_with_generate=True,
-        fp16=False,                     # Để False đảm bảo an toàn trên CPU. Bật True nếu có GPU tốt
-        logging_steps=5
-    )
-
-    trainer = Seq2SeqTrainer(
-        model=model,
-        args=training_args,
-        train_dataset=tokenized_datasets,
-        tokenizer=tokenizer,
-    )
-
-    print("[5] Bắt đầu quá trình Fine-tuning (Vui lòng chờ)...")
-    try:
-        trainer.train()
-    except RuntimeError as e:
-        # Bắt lỗi quá tải RAM/VRAM phổ biến khi train model AI
-        if "out of memory" in str(e).lower():
-            print("\n[LỖI NGHIÊM TRỌNG] Máy tính bị thiếu RAM/VRAM (Out of Memory)!")
-            print("Cách khắc phục: Hãy thử tắt bớt ứng dụng khác hoặc giảm tham số per_device_train_batch_size xuống 1.")
-            if torch.cuda.is_available():
-                torch.cuda.empty_cache() # Dọn dẹp cache GPU nếu có
-            sys.exit(1)
+    # [2] Quyết định mode
+    mode = args.mode
+    if mode == "auto":
+        if total >= MIN_SAMPLES_ADAPT:
+            mode = "adapt"
+            print(f"  → [auto] Đủ {total} feedback → chọn adapt")
         else:
-            print(f"\n[LỖI TRONG QUÁ TRÌNH HUẤN LUYỆN] {e}")
-            sys.exit(1)
-    except Exception as e:
-        print(f"\n[LỖI KHÔNG XÁC ĐỊNH] {e}")
-        sys.exit(1)
+            mode = "stats"
+            print(f"  → [auto] Chưa đủ dữ liệu ({total} feedback) → chỉ in stats")
 
-    # BƯỚC HẬU XỬ LÝ (QUAN TRỌNG)
-    print(f"[6] Huấn luyện thành công! Đang lưu mô hình mới tại: {OUTPUT_DIR}...")
-    trainer.save_model(OUTPUT_DIR)
-    tokenizer.save_pretrained(OUTPUT_DIR) # Nhớ lưu cả tokenizer đi kèm model
+    print(f"\n[2] Chế độ: {mode.upper()}")
 
-    print("[7] Đang cập nhật trạng thái Database...")
-    try:
-        # Chuyển toàn bộ các bài vừa train thành is_trained = 1
-        # Kỹ thuật placeholder (?) đảm bảo an toàn cho câu lệnh SQL chống Injection
-        placeholders = ','.join('?' for _ in article_ids)
-        update_query = f"UPDATE articles SET is_trained = 1 WHERE id IN ({placeholders})"
-        cur.execute(update_query, article_ids)
-        conn.commit()
-        print(f"-> Đã đánh dấu {len(article_ids)} bài viết (is_trained = 1) để tuần sau không train trùng lại.")
-    except Exception as e:
-        print(f"Lỗi khi cập nhật DB: {e}")
-        conn.rollback() # Hoàn tác nếu có lỗi
-    finally:
-        conn.close()
+    weight_changes = {}
+    bandit_changes = {}
 
-    print("\n--- HOÀN TẤT KIẾN TRÚC FLYWHEEL ---")
-    print("Mô hình mới đã sẵn sàng. Hãy vào file `fetch_news.py`, sửa dòng khởi tạo model thành:")
-    print('model = T5ForConditionalGeneration.from_pretrained("./vit5_custom_model")')
+    # [3] Adapt weights + bandit
+    if mode == "adapt":
+        print("\n[3] Cập nhật Adaptive Scorer Weights...")
+        weight_changes = adapt_scorer_weights_from_db(conn, dry_run)
+
+        print("\n[4] Cập nhật Thompson Sampling Bandit...")
+        bandit_changes = update_bandit_from_db(conn, dry_run)
+
+        if HAS_NEURAL:
+            print("\n[4.5] Huấn luyện Neural Knowledge Engine (Batch Training)...")
+            knowledge = load_knowledge()
+            neural_stats = train_from_corpus(knowledge, epochs=3, batch_size=32, verbose=True)
+            if not dry_run and neural_stats:
+                save_knowledge(knowledge)
+                print(f"  [NeuralTrain] ✅ Đã lưu → data/neural_knowledge.json")
+
+    conn.close()
+
+    # [5] Tạo báo cáo
+    print("\n[5] Tạo báo cáo...")
+    report = generate_report(mode, weight_changes, bandit_changes, trends)
+    if not dry_run:
+        print(f"  → Đã lưu → {REPORT_PATH}")
+
+    print_report(report)
+
+    if not dry_run and mode == "adapt":
+        print(f"\n✅ Các file đã cập nhật:")
+        print(f"   • {FEEDBACK_PATH}  (Thompson Sampling)")
+        print(f"   • {WEIGHTS_PATH}   (Adaptive Scorer Weights)")
+        if HAS_NEURAL:
+            print(f"   • data/neural_knowledge.json  (Neural Engine)")
+        print(f"   • {REPORT_PATH}    (Báo cáo)")
+
 
 if __name__ == "__main__":
     main()

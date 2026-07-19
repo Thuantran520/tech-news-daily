@@ -141,6 +141,38 @@ async function loadNews() {
     renderSidebarSources(uniqueSources);
     renderHotBanner();
     renderFeed();
+    
+    // Restore state if navigating back
+    const savedScroll = sessionStorage.getItem('feed_scroll');
+    const savedFilter = sessionStorage.getItem('feed_filter');
+    const savedSource = sessionStorage.getItem('feed_source_filter');
+    const savedPage = sessionStorage.getItem('feed_page');
+    const savedSearch = sessionStorage.getItem('feed_search');
+
+    if (savedScroll && performance.navigation?.type === 2) {
+      // Back navigation detected (type 2 = back/forward)
+      if (savedFilter && savedFilter !== currentFilter) {
+        currentFilter = savedFilter;
+      }
+      if (savedSource) currentSourceFilter = savedSource || null;
+      if (savedPage) currentPage = parseInt(savedPage) || 1;
+      
+      renderFeed(savedSearch || '');
+      
+      // Restore vote button states without re-render
+      restoreVoteStates();
+      
+      // Restore scroll after DOM settles
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          window.scrollTo(0, parseInt(savedScroll));
+        });
+      });
+      
+      // Clear saved state after restoring
+      sessionStorage.removeItem('feed_scroll');
+    }
+    
     renderTrending();
     
     // Hide splash screen
@@ -471,8 +503,9 @@ function renderFeed(searchQuery = '', append = false) {
               extraTagsHtml += `<span class="tag" style="background:${mainSevColor}; color:#fff; font-weight:bold; padding:2px 6px; box-shadow: 0 2px 8px color-mix(in srgb, ${mainSevColor} 30%, transparent);">${tagContent}</span>`;
           });
           
+          const onClickSave = !isDirectLink ? `onclick="savePageState()"` : '';
           return `
-      <a href="${cardHref}" ${cardTarget} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
+      <a href="${cardHref}" ${cardTarget} ${onClickSave} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
         ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
         <div class="card-content">
           <div class="card-meta">
@@ -512,6 +545,31 @@ function renderFeed(searchQuery = '', append = false) {
 
   // Always fully re-render to support Masonry column wrappers cleanly
   feedContainer.innerHTML = html;
+  
+  // Save current state to sessionStorage for back-navigation restore
+  function savePageState() {
+    sessionStorage.setItem('feed_scroll', window.scrollY.toString());
+    sessionStorage.setItem('feed_filter', currentFilter);
+    sessionStorage.setItem('feed_source_filter', currentSourceFilter || '');
+    sessionStorage.setItem('feed_page', currentPage.toString());
+    sessionStorage.setItem('feed_search', document.getElementById('search-box')?.value || '');
+  }
+  window.savePageState = savePageState;
+
+  // Push history state for back-navigation
+  if (!append) {
+    history.replaceState(
+      { feed: {
+          filter: currentFilter,
+          sourceFilter: currentSourceFilter,
+          page: currentPage,
+          scroll: window.scrollY,
+          search: document.getElementById('search-box')?.value || ''
+      }},
+      '',
+      window.location.href
+    );
+  }
   
   const loadMoreContainer = document.getElementById('load-more-container');
   if (currentPage * ITEMS_PER_PAGE < filtered.length) {
@@ -800,6 +858,31 @@ if(savedCreds.owner) document.getElementById('gh-owner').value = savedCreds.owne
 if(savedCreds.repo) document.getElementById('gh-repo').value = savedCreds.repo;
 if(savedCreds.token) document.getElementById('gh-token').value = '********';
 
+// Handle browser back/forward navigation
+window.addEventListener('popstate', (e) => {
+  if (e.state && e.state.feed) {
+    const { filter, sourceFilter, page, scroll, search } = e.state.feed;
+    currentFilter = filter || 'all';
+    currentSourceFilter = sourceFilter || null;
+    currentPage = page || 1;
+    renderFeed(search || '');
+    restoreVoteStates();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        window.scrollTo(0, scroll || 0);
+      });
+    });
+  }
+});
+
+window.addEventListener('scroll', () => {
+  const state = history.state;
+  if (state && state.feed) {
+    state.feed.scroll = window.scrollY;
+    history.replaceState(state, '', window.location.href);
+  }
+}, { passive: true });
+
 loadNews().then(() => {
   if (new URLSearchParams(window.location.search).get('hot') === '1') {
     setTimeout(() => window.switchTab('hot'), 300);
@@ -823,33 +906,57 @@ window.addEventListener('resize', () => {
 });
 
 
+function restoreVoteStates() {
+  // Update all vote button groups based on localStorage without full re-render
+  document.querySelectorAll('[id^="rating-group-home-"]').forEach(group => {
+    const articleId = group.id.replace('rating-group-home-', '');
+    const voted = localStorage.getItem('heuristics_voted_' + articleId);
+    if (voted) {
+      group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>`;
+    }
+  });
+  // Restore save button states
+  document.querySelectorAll('.news-card').forEach(card => {
+    const href = card.getAttribute('href') || '';
+    const idMatch = href.match(/id=([^&]+)/);
+    if (idMatch) {
+      const id = decodeURIComponent(idMatch[1]);
+      const saveBtn = card.querySelector('button[title="Lưu tin"]');
+      if (saveBtn && savedArticles.includes(id)) {
+        saveBtn.style.color = 'var(--accent-primary)';
+        saveBtn.innerHTML = ICON_SAVE_FILLED;
+      }
+    }
+  });
+}
+window.restoreVoteStates = restoreVoteStates;
+
 window.rateHeuristic = async function rateHeuristic(algo, rating, event, articleId) {
   event.stopPropagation();
   event.preventDefault();
   
   const btn = event.currentTarget;
-  const originalText = btn.innerHTML;
-  
   let reason = null;
   if (rating === 'down') {
     reason = await window.promptFeedbackReason();
-    if (!reason) return; // cancelled
+    if (!reason) return;
   }
   
   btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin"></i>';
   btn.style.opacity = 0.5;
   btn.style.pointerEvents = "none";
   
-  // Vô hiệu hóa nút còn lại
   const group = document.getElementById(`rating-group-home-${articleId}`);
-  if (group) {
-      group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "none");
-  }
+  if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "none");
   
-  let token = '';
-  let owner = 'Thuantran520';
-  let repo = 'tech-news-daily';
+  // Lưu vote vào localStorage ngay (offline-first)
+  localStorage.setItem('heuristics_voted_' + articleId, rating);
   
+  const markDone = () => {
+    if (group) group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>`;
+  };
+  
+  let owner = 'Thuantran520', repo = 'tech-news-daily', token = '';
   try {
     const creds = JSON.parse(localStorage.getItem('gh_creds') || '{}');
     if (creds.token) token = creds.token;
@@ -858,93 +965,124 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
   } catch (e) {}
   
   if (!token) {
-    alert("Vui lòng cấu hình GitHub Token trong mục Quản Lý (Nguồn tin) để hệ thống có quyền lưu đánh giá.");
-    btn.innerText = originalText;
-    btn.style.opacity = 1;
-    btn.style.pointerEvents = "auto";
+    // Không có token → lưu queue local để sync sau
+    const queue = JSON.parse(localStorage.getItem('vote_queue') || '[]');
+    queue.push({ algo, rating, articleId, reason, ts: Date.now() });
+    localStorage.setItem('vote_queue', JSON.stringify(queue.slice(-50)));
+    markDone();
+    showToast("💾 Đã lưu đánh giá cục bộ. Thêm GitHub Token để đồng bộ lên server.");
     return;
   }
   
   try {
+    // Đọc feedback hiện tại từ GitHub
+    const res = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`,
+      { headers: { 'Authorization': `token ${token}` } }
+    );
     
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
-      headers: { 'Authorization': `token ${token}` }
+    let feedbackData = {};
+    let sha = null;
+    if (res.ok) {
+      const data = await res.json();
+      sha = data.sha;
+      feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+    }
+    
+    // Cập nhật theo format Thompson Sampling mới (alpha/beta)
+    const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic'];
+    ALL_ALGOS.forEach(a => {
+      if (!feedbackData[a]) feedbackData[a] = { alpha: 1.0, beta: 1.0 };
+      // Migrate format cũ (up/down) → mới (alpha/beta)
+      if ('up' in feedbackData[a] && !('alpha' in feedbackData[a])) {
+        feedbackData[a] = {
+          alpha: (feedbackData[a].up || 0) + 1.0,
+          beta: (feedbackData[a].down || 0) + 1.0
+        };
+      }
     });
     
-    let feedbackData = { "TextRank": {"up":0,"down":0}, "LSA": {"up":0,"down":0}, "LexRank": {"up":0,"down":0} };
-    let sha = null;
-    
-    if (res.ok) {
-        const data = await res.json();
-        sha = data.sha;
-        feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+    if (!feedbackData[algo]) feedbackData[algo] = { alpha: 1.0, beta: 1.0 };
+    if (rating === 'up') {
+      feedbackData[algo].alpha = (feedbackData[algo].alpha || 1.0) + 1.0;
+    } else {
+      feedbackData[algo].beta = (feedbackData[algo].beta || 1.0) + 1.0;
+      if (reason) {
+        feedbackData[algo].history = feedbackData[algo].history || {};
+        feedbackData[algo].history[reason] = (feedbackData[algo].history[reason] || 0) + 1;
+      }
     }
+    feedbackData[algo].last_updated = new Date().toISOString();
+    feedbackData._last_vote = { articleId, algo, rating, ts: new Date().toISOString() };
     
-    if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
-    if (!feedbackData[algo].reasons) feedbackData[algo].reasons = {};
-    feedbackData[algo][rating] += 1;
-    if (rating === 'down' && reason) {
-        if (!feedbackData[algo].reasons[reason]) feedbackData[algo].reasons[reason] = 0;
-        feedbackData[algo].reasons[reason] += 1;
-    }
-    
+    // Commit lên GitHub
     const contentStr = JSON.stringify(feedbackData, null, 2);
     const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
-    
     const putBody = {
-        message: `Đánh giá Heuristics: ${algo} ${rating}${reason ? ' - ' + reason : ''}`,
-        content: encodedContent
+      message: `\uD83D\uDDF3️ Feedback: ${algo} ${rating === 'up' ? '👍' : '👎'}${reason ? ' — ' + reason : ''}`,
+      content: encodedContent,
+      ...(sha && { sha })
     };
-    if (sha) putBody.sha = sha;
     
-    const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
-      method: 'PUT',
-      headers: {
-        'Accept': 'application/vnd.github.v3+json',
-        'Authorization': `token ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(putBody)
-    });
+    const putRes = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`,
+      {
+        method: 'PUT',
+        headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(putBody)
+      }
+    );
     
-    if(putRes.ok) {
-        localStorage.setItem('heuristics_voted_' + articleId, rating);
-        if (group) {
-            group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>`;
-        }
-        showToast("Cảm ơn bạn đã đóng góp! Phản hồi đã được ghi nhận.");
+    if (putRes.ok) {
+      markDone();
+      showToast(`✅ Phản hồi đã lưu — hệ thống sẽ tự học từ đánh giá này.`);
+      
+      // Auto-trigger training sau mỗi 5 vote
+      const voteCount = parseInt(localStorage.getItem('vote_count_since_train') || '0') + 1;
+      localStorage.setItem('vote_count_since_train', voteCount.toString());
+      if (voteCount >= 5) {
+        localStorage.setItem('vote_count_since_train', '0');
+        try {
+          await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/train_weekly.yml/dispatches`, {
+            method: 'POST',
+            headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ref: 'main', inputs: { mode: 'adapt' } })
+          });
+          showToast("🧠 Auto-Training kích hoạt! Mô hình đang học từ phản hồi.");
+        } catch (_) {}
+      }
     } else {
-        btn.innerHTML = originalText;
-        if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
-        btn.style.opacity = 1;
-        alert("Lỗi khi lưu đánh giá. Vui lòng thử lại!");
+      throw new Error('PUT failed: ' + putRes.status);
     }
     
   } catch (e) {
-    console.error(e);
-    btn.innerHTML = originalText;
-    if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
-    btn.style.opacity = 1;
+    console.error('[rateHeuristic]', e);
+    const queue = JSON.parse(localStorage.getItem('vote_queue') || '[]');
+    queue.push({ algo, rating, articleId, reason, ts: Date.now() });
+    localStorage.setItem('vote_queue', JSON.stringify(queue.slice(-50)));
+    markDone();
+    showToast("⚠️ Lỗi kết nối. Đánh giá đã lưu cục bộ và sẽ đồng bộ sau.");
   }
 }
 
-function showToast(message) {
-    let toast = document.getElementById('toast-notification');
-    if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'toast-notification';
-        toast.style.cssText = `
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: rgba(16, 185, 129, 0.9); color: white; padding: 10px 20px;
-            border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            font-size: 14px; font-weight: 600; z-index: 10000;
-            opacity: 0; transition: opacity 0.3s; pointer-events: none;
-        `;
-        document.body.appendChild(toast);
-    }
-    toast.textContent = message;
-    toast.style.opacity = 1;
-    setTimeout(() => {
-        toast.style.opacity = 0;
-    }, 3000);
+function showToast(message, type = 'success') {
+  let toast = document.getElementById('toast-notification');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast-notification';
+    document.body.appendChild(toast);
+  }
+  const colors = { success: 'rgba(16, 185, 129, 0.92)', warn: 'rgba(245, 158, 11, 0.92)', error: 'rgba(239, 68, 68, 0.92)' };
+  toast.style.cssText = `
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: ${colors[type] || colors.success}; color: white; padding: 12px 24px;
+    border-radius: 99px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    font-size: 14px; font-weight: 600; z-index: 10000; max-width: 90vw; text-align: center;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none; backdrop-filter: blur(8px);
+  `;
+  toast.textContent = message;
+  toast.style.opacity = 1;
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.style.opacity = 0; }, 3500);
 }
+window.showToast = showToast;

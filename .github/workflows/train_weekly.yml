@@ -1,0 +1,122 @@
+name: 🧠 Smart Summarizer — Auto Training
+
+on:
+  # Chạy mỗi Chủ nhật 2:00 UTC (9:00 SA giờ VN)
+  schedule:
+    - cron: '0 2 * * 0'
+
+  # Kích hoạt thủ công
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Chế độ huấn luyện'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto   # Tự quyết định dựa trên lượng data
+          - adapt  # Cập nhật trọng số scorer + Thompson Sampling
+          - stats  # Chỉ in báo cáo, không thay đổi gì
+      dry_run:
+        description: 'Dry-run (không ghi file thực sự)'
+        required: false
+        default: 'false'
+        type: boolean
+
+  # Tự động trigger sau khi fetch_daily hoàn tất
+  workflow_run:
+    workflows: ["🕷️ Auto Fetch News Daily"]
+    types: [completed]
+    branches: [main, master]
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    # Chỉ chạy khi trigger thủ công, theo lịch, hoặc fetch_daily thành công
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: 📦 Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: 🔍 Download NLTK data
+        run: |
+          python -c "
+          import nltk
+          nltk.download('punkt', quiet=True)
+          nltk.download('punkt_tab', quiet=True)
+          print('NLTK data ready.')
+          "
+
+      - name: 🧠 Run Smart Training
+        run: |
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
+
+          CMD="python train_rlhf.py --mode $MODE"
+          if [ "$DRY_RUN" = "true" ]; then
+            CMD="$CMD --dry-run"
+          fi
+
+          echo "▶ Chạy: $CMD"
+          $CMD
+        env:
+          PYTHONUNBUFFERED: "1"
+          CI: "true"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        timeout-minutes: 10
+
+      - name: 📋 In báo cáo training
+        if: always()
+        run: |
+          if [ -f data/training_report.json ]; then
+            python - <<'EOF'
+          import json
+          with open("data/training_report.json") as f:
+              r = json.load(f)
+          t = r.get("feedback_trends", {})
+          print(f"Mode: {r['mode']}  |  {r['generated_at'][:19]}")
+          print(f"Feedback: 👍 {t.get('positive',0)}  👎 {t.get('negative',0)}  "
+                f"(tỉ lệ hài lòng: {t.get('overall_positive_rate',0):.1%})")
+          print()
+          print("Thompson Sampling Win-rates:")
+          for algo, st in r.get("algo_stats", {}).items():
+              bar = "█" * int(st["win_rate"] * 20) + "░" * (20 - int(st["win_rate"] * 20))
+              print(f"  {algo:<12} [{bar}] {st['win_rate']:.1%} (n={st['confidence']})")
+          EOF
+          else
+            echo "Không tìm thấy báo cáo."
+          fi
+
+      - name: 💾 Commit model files đã cập nhật
+        if: github.event.inputs.dry_run != 'true'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "🧠 Auto-update: Smart Summarizer weights & feedback store"
+          file_pattern: |
+            data/heuristics_feedback.json
+            data/scorer_weights.json
+            data/neural_knowledge.json
+            data/training_report.json
+          commit_user_name: "github-actions[bot]"
+          commit_user_email: "github-actions[bot]@users.noreply.github.com"
+          skip_dirty_check: false
+          push_options: '--force-with-lease'

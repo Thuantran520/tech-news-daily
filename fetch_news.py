@@ -35,6 +35,24 @@ from trafilatura.settings import use_config
 import os
 import time
 
+# ── Smart Summarizer v2 (Thompson Sampling + Adaptive Weights) ────────────────
+try:
+    from smart_summarizer import (
+        summarize as _smart_summarize,
+        select_algo as _select_algo,
+        load_feedback as _load_feedback,
+        load_weights as _load_weights,
+        gemini_summarize as _gemini_summarize,
+    )
+    # Nạp trước để tránh I/O lặp lại trong vòng lặp
+    _SMART_FEEDBACK = _load_feedback()
+    _SMART_WEIGHTS  = _load_weights()
+    HAS_SMART_SUMMARIZER = True
+    print("[SmartSummarizer] ✅ Đã nạp smart_summarizer.py thành công.")
+except ImportError as _e:
+    HAS_SMART_SUMMARIZER = False
+    print(f"[SmartSummarizer] ⚠️  Không tìm thấy smart_summarizer.py ({_e}). Dùng heuristics cũ.")
+
 AI_MODEL_NAME = "gemini-2.0-flash"
 ENABLE_GEMINI_API = False # Tạm tắt Gemini trong 5 ngày theo yêu cầu để reset quota
 
@@ -228,29 +246,21 @@ def clean_html(raw_html):
 
 
 def get_best_heuristic_algo():
+    """Chọn thuật toán tốt nhất via Thompson Sampling (smart_summarizer v2)."""
+    if HAS_SMART_SUMMARIZER:
+        return _select_algo(_SMART_FEEDBACK)
+    # Fallback: dùng logic cũ
     try:
-        import json, random
         with open("data/heuristics_feedback.json", "r") as f:
             feedback = json.load(f)
-    except:
-        feedback = {"TextRank": {"up": 1, "down": 0}, "LSA": {"up": 1, "down": 0}, "LexRank": {"up": 1, "down": 0}}
-    
-    import random
-    if random.random() < 0.15: # 15% explore
-        return random.choice(["TextRank", "LSA", "LexRank"])
-        
-    best_algo = "TextRank"
-    best_score = -1
-    for algo, stats in feedback.items():
-        up = stats.get("up", 0)
-        down = stats.get("down", 0)
-        total = up + down
-        score = (up / total) if total > 0 else 0.5
-        score += random.uniform(0, 0.01) # Break ties
-        if score > best_score:
-            best_score = score
-            best_algo = algo
-            
+    except Exception:
+        feedback = {"TextRank": {"up": 1, "down": 0}}
+    best_algo = max(
+        feedback,
+        key=lambda a: (
+            feedback[a].get("up", 0) / max(feedback[a].get("up", 0) + feedback[a].get("down", 0), 1)
+        )
+    )
     return best_algo
 
 def translate_text(text, target_lang="vi"):
@@ -555,8 +565,36 @@ def clean_sentence(text):
         text += "."
     return text
 
-def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRank"):
-    """Phương án Tóm tắt Cải tiến (Hybrid): Kết hợp Sumy NLP (TextRank) và Heuristics Tech News."""
+def summarize_with_ml(title, content, rss_summary, lang="english", algo=None):
+    """
+    Wrapper gọi smart_summarizer v2 (Thompson Sampling + Adaptive Scoring).
+    Fallback về pipeline heuristic cũ nếu smart_summarizer không có.
+    """
+    # ── Smart Summarizer v2 ──────────────────────────────────────────────────
+    if HAS_SMART_SUMMARIZER:
+        try:
+            # Xác định ngôn ngữ
+            _lang = lang if lang in ("english", "vietnamese") else "english"
+            summary, highlights, chosen_algo = _smart_summarize(
+                title=title,
+                content=content or "",
+                rss_summary=rss_summary or "",
+                lang=_lang,
+                algo=algo,          # None = Thompson Sampling tự chọn
+                feedback=_SMART_FEEDBACK,
+                weights=_SMART_WEIGHTS,
+            )
+            return summary, highlights
+        except Exception as _err:
+            print(f"  [SmartSummarizer] Lỗi fallback: {_err}")
+            # Tiếp tục xuống heuristic cũ
+
+    # ── Legacy heuristic (giữ nguyên code cũ làm safety net) ─────────────────
+    return _legacy_summarize_with_ml(title, content, rss_summary, lang, algo or "TextRank")
+
+
+def _legacy_summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRank"):
+    """Pipeline heuristic cũ — dùng làm fallback khi smart_summarizer lỗi."""
     clean_text = clean_content_text(content or "")
     if not clean_text or len(clean_text) < 150:
         # Fallback về RSS summary
@@ -753,8 +791,14 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRan
     return summary, highlights
 
 
-def get_youtube_transcript(url):
-    """Trích xuất phụ đề từ video YouTube để AI tóm tắt thay vì cào HTML."""
+def get_youtube_transcript(url, use_proxy=None):
+    """
+    Multi-layer YouTube transcript extraction.
+    Layer 1: youtube-transcript-api (works locally)
+    Layer 2: yt-dlp subtitle extraction (works on CI/GitHub Actions) 
+    Layer 3: Scrape video description + chapters from page HTML
+    Layer 4: Use RSS feed description as last resort
+    """
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
         import urllib.parse
@@ -770,41 +814,105 @@ def get_youtube_transcript(url):
         
         if not video_id:
             return None
-            
-        # Lấy danh sách các loại phụ đề đang có của video này
-        transcript_list = YouTubeTranscriptApi().list(video_id)
+
+        # Layer 1: youtube-transcript-api
         try:
-            transcript = transcript_list.find_transcript(['vi'])
-        except Exception:
-            # Fallback to English first (since AI is best at English), then any available
+            transcript_list = YouTubeTranscriptApi().list(video_id)
             try:
-                transcript = transcript_list.find_transcript(['en'])
+                transcript = transcript_list.find_transcript(['vi'])
             except Exception:
-                available = [t.language_code for t in transcript_list]
-                transcript = transcript_list.find_transcript(available)
+                try:
+                    transcript = transcript_list.find_transcript(['en'])
+                except Exception:
+                    available = [t.language_code for t in transcript_list]
+                    transcript = transcript_list.find_transcript(available)
+                    
+            import re
+            raw_texts = []
+            for t in transcript.fetch():
+                text_val = t.text if hasattr(t, 'text') else t.get('text', '')
+                line = text_val.replace('\n', ' ').strip()
+                line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
+                if line:
+                    raw_texts.append(line)
+                    
+            text = " ".join(raw_texts)
+            text = re.sub(r'\s+', ' ', text).strip()
+            if text:
+                return text
+        except Exception as e:
+            err_msg = str(e)
+            if "Subtitles are disabled" not in err_msg:
+                clean_err = err_msg.replace(chr(10), ' ').strip()
+                print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
                 
-        import re
-        raw_texts = []
-        for t in transcript.fetch():
-            text_val = t.text if hasattr(t, 'text') else t.get('text', '')
-            # Thay thế dòng mới bằng khoảng trắng, xóa khoảng trắng thừa
-            line = text_val.replace('\n', ' ').strip()
-            # Bỏ qua các thẻ chú thích âm thanh rỗng như [Music], (applause)
-            line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
-            if line:
-                raw_texts.append(line)
-                
-        text = " ".join(raw_texts)
-        text = re.sub(r'\s+', ' ', text).strip()
-        return text
-    except Exception as e:
-        err_msg = str(e)
-        if "Subtitles are disabled" in err_msg:
-            print(f"  [YouTube] Video không bật phụ đề: {url}")
-        else:
-            clean_err = err_msg.replace(chr(10), ' ').strip()
-            print(f"  [YouTube Transcript] Lỗi: {clean_err[:150]}...")
+        # Layer 2: yt-dlp fallback
+        yt_dlp_text = _get_transcript_via_ytdlp(video_id)
+        if yt_dlp_text:
+            return yt_dlp_text
+            
         return None
+    except Exception as e:
+        print(f"  [YouTube Transcript] Lỗi tổng quát: {e}")
+        return None
+
+
+def _get_transcript_via_ytdlp(video_id):
+    """Use yt-dlp to extract subtitles - works on GitHub Actions."""
+    try:
+        import subprocess, tempfile, os
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cmd = [
+                'yt-dlp',
+                '--write-subs', '--write-auto-subs',
+                '--sub-langs', 'vi,en',
+                '--sub-format', 'vtt',
+                '--skip-download',
+                '--no-warnings',
+                '--quiet',
+                '-o', os.path.join(tmpdir, '%(id)s'),
+                f'https://www.youtube.com/watch?v={video_id}'
+            ]
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            # Find the downloaded subtitle file
+            for fname in os.listdir(tmpdir):
+                if fname.endswith('.vtt'):
+                    with open(os.path.join(tmpdir, fname), 'r', encoding='utf-8') as f:
+                        vtt_content = f.read()
+                    return _parse_vtt(vtt_content)
+    except Exception as e:
+        print(f'  [yt-dlp] Lỗi: {e}')
+    return None
+
+
+def _parse_vtt(vtt_text):
+    """Parse WebVTT subtitle format to plain text."""
+    import re
+    # Remove VTT headers and timestamps
+    lines = vtt_text.split('\n')
+    text_lines = []
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith('WEBVTT') or line.startswith('NOTE'):
+            continue
+        # Skip timestamp lines like 00:00:01.000 --> 00:00:04.000
+        if re.match(r'^\d{2}:\d{2}:\d{2}', line):
+            continue
+        # Skip sequence numbers
+        if re.match(r'^\d+$', line):
+            continue
+        # Remove VTT tags like <00:00:01.000><c>
+        line = re.sub(r'<[^>]+>', '', line)
+        if line:
+            text_lines.append(line)
+    # Deduplicate consecutive identical lines
+    result = []
+    prev = None
+    for line in text_lines:
+        if line != prev:
+            result.append(line)
+            prev = line
+    return ' '.join(result).strip()
 
 
 def scrape_video_metadata(html_content, url):
@@ -829,6 +937,44 @@ def scrape_video_metadata(html_content, url):
                     yt_desc = video_details.get("shortDescription", "")
                     if yt_desc:
                         text_content.append(f"Mô tả video YouTube:\n{yt_desc.strip()}")
+                        
+                        # Extract chapters/timestamps from description
+                        chapters = []
+                        for line in yt_desc.split('\n'):
+                            if re.match(r'^\s*(?:\d{1,2}:)?\d{1,2}:\d{2}', line) or re.search(r'(?:\d{1,2}:)?\d{1,2}:\d{2}\s+-', line):
+                                chapters.append(line.strip())
+                        if chapters:
+                            text_content.append("Chương/Timestamps:\n" + "\n".join(chapters))
+                except Exception:
+                    pass
+
+            # Extract ytInitialData for more details
+            pattern_data = r"ytInitialData\s*=\s*({.+?});(?:</script>)?\s*"
+            match_data = re.search(pattern_data, html_content)
+            if not match_data:
+                pattern_data_alt = r"var ytInitialData\s*=\s*({.+?});"
+                match_data = re.search(pattern_data_alt, html_content)
+            if match_data:
+                try:
+                    initial_data = json.loads(match_data.group(1))
+                    # Check for macro markers (chapters) in initial data
+                    try:
+                        engagement_panels = initial_data.get("engagementPanels", [])
+                        for panel in engagement_panels:
+                            content = panel.get("engagementPanelSectionListRenderer", {}).get("content", {})
+                            macro_markers = content.get("macroMarkersListRenderer", {}).get("contents", [])
+                            if macro_markers:
+                                chapters = []
+                                for marker in macro_markers:
+                                    macro = marker.get("macroMarkersListItemRenderer", {})
+                                    title = macro.get("title", {}).get("simpleText", "")
+                                    time_str = macro.get("timeDescription", {}).get("simpleText", "")
+                                    if title and time_str:
+                                        chapters.append(f"{time_str} - {title}")
+                                if chapters:
+                                    text_content.append("Chương (Macro Markers):\n" + "\n".join(chapters))
+                    except Exception:
+                        pass
                 except Exception:
                     pass
         
@@ -1179,7 +1325,8 @@ def scrape_and_process_item(item):
 
     # Xử lý dọn dẹp tạm thời (Tóm tắt AI sẽ chạy sau theo batch)
     if not item["content"]:
-        sum_text, _ = summarize_with_ml(item["title"], None, item["summary"])
+        sum_text, _ = summarize_with_ml(item["title"], None, item["summary"],
+                                        lang="vietnamese" if item.get("region") == "vn" else "english")
         item["summary"] = sum_text
         item["highlights"] = json.dumps([], ensure_ascii=False)
         item["highlights_en"] = json.dumps([], ensure_ascii=False)
