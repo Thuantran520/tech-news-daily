@@ -611,6 +611,12 @@ window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, 
   event.stopPropagation();
   event.preventDefault();
   
+  let reason = null;
+  if (rating === 'down') {
+    reason = await window.promptFeedbackReason();
+    if (!reason) return; // cancelled
+  }
+  
   const btn = event.currentTarget;
   const originalText = btn.innerHTML;
   btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin"></i>';
@@ -655,14 +661,19 @@ window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, 
         feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
     }
     
-    if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0};
+    if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
+    if (!feedbackData[algo].reasons) feedbackData[algo].reasons = {};
     feedbackData[algo][rating] += 1;
+    if (rating === 'down' && reason) {
+        if (!feedbackData[algo].reasons[reason]) feedbackData[algo].reasons[reason] = 0;
+        feedbackData[algo].reasons[reason] += 1;
+    }
     
     const contentStr = JSON.stringify(feedbackData, null, 2);
     const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
     
     const putBody = {
-        message: `Đánh giá Heuristics từ Bài viết: ${algo} ${rating}`,
+        message: `Đánh giá Heuristics từ Bài viết: ${algo} ${rating}${reason ? ' - ' + reason : ''}`,
         content: encodedContent
     };
     if (sha) putBody.sha = sha;

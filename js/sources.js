@@ -240,26 +240,29 @@ formsContainer.addEventListener('click', (e) => {
                   if (item.link && item.link.includes('cvefeed.io/vuln/detail/CVE-')) {
                       let score = null;
                       let level = null;
-                      const sevMatch = item.description.match(/Severity:\s*(?:<\/strong>\s*)?([\d.]+)\s*\|\s*([A-Z]+)/i);
+                      const sevMatch = item.description.match(/Severity:\s*(?:<\/strong>\s*)?([\d.]+)\s*\|\s*([A-Z]+)/i) || item.description.match(/(?:Severity|Mức độ|Nghiêm trọng)[^\d]*([\d.]+)\s*(?:\||-)?\s*([A-Za-z]+)?/i);
                       if (sevMatch) {
                           score = parseFloat(sevMatch[1]);
-                          level = sevMatch[2].toUpperCase();
+                          level = sevMatch[2] ? sevMatch[2].toUpperCase() : '';
                       }
                       
-                      let cleanDesc = descText.replace(/CVE ID\s*:\s*CVE-[\d-]+/i, '')
-                                              .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/i, '')
-                                              .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/i, '')
-                                              .replace(/Visit the link for more details.*/i, '')
-                                              .replace(/Description\s*:\s*/i, '')
+                      const descMatch = descText.match(/(?:Description|Nội dung|Summary)\s*:\s*([\s\S]+)/i);
+                      let cleanDescText = descMatch ? descMatch[1] : descText;
+                      
+                      let cleanDesc = cleanDescText.replace(/CVE ID\s*:\s*CVE-[\d-]+/ig, '')
+                                              .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/ig, '')
+                                              .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/ig, '')
+                                              .replace(/(?:Mức độ|Nghiêm trọng)[^\d]*[\d.]+\s*(?:\||-)?\s*[A-Za-z]*/ig, '')
+                                              .replace(/Visit the link for more details.*/ig, '')
                                               .trim();
                       
-                      if (score !== null) {
+                      if (score !== null && !isNaN(score)) {
                           let sevColor = 'var(--accent-emerald)';
                           if (score >= 9.0) sevColor = 'var(--accent-rose)';
                           else if (score >= 7.0) sevColor = '#ff6600';
                           else if (score >= 4.0) sevColor = 'var(--accent-amber)';
                           
-                          descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-warning"></i> CVSS ${score} ${level}</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
+                          descHtml = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-shield-warning" style="font-size:16px;"></i> CVSS ${score} ${level ? ' - ' + level : ''}</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
                       } else {
                           descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
                       }
@@ -270,9 +273,9 @@ formsContainer.addEventListener('click', (e) => {
                           score = parseFloat(scoreMatch[1]);
                       }
                       
-                      let cleanDesc = descText.replace(/View CSAF/i, '')
-                                              .replace(/Summary/i, '')
-                                              .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/i, '')
+                      let cleanDesc = descText.replace(/View CSAF/ig, '')
+                                              .replace(/Summary/ig, '')
+                                              .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/ig, '')
                                               .trim();
                       
                       if (score !== null && !isNaN(score)) {
@@ -281,9 +284,10 @@ formsContainer.addEventListener('click', (e) => {
                           else if (score >= 7.0) sevColor = '#ff6600';
                           else if (score >= 4.0) sevColor = 'var(--accent-amber)';
                           
-                          descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA CVSS ${score}</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
+                          descHtml = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-shield-check" style="font-size:16px;"></i> CISA CVSS ${score}</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
                       } else {
-                          descHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:var(--accent-amber); color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA ALERT</div><br/><span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
+                          let sevColor = 'var(--accent-amber)';
+                          descHtml = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:var(--accent-amber); padding:4px 10px; border-radius:6px; border: 1px solid rgba(245,158,11,0.3); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-warning-circle" style="font-size:16px;"></i> CISA ALERT</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
                       }
                   } else {
                       descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${descText}</span>`;

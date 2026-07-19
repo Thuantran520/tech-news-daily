@@ -342,13 +342,16 @@ function renderFeed(searchQuery = '', append = false) {
               level = sevMatch[2] ? sevMatch[2].toUpperCase() : '';
           }
           
-          let desc = displaySummary.replace(/<[^>]+>/g, '')
-                                 .replace(/CVE ID\s*:\s*CVE-[\d-]+/i, '')
-                                 .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/i, '')
-                                 .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/i, '')
-                                 .replace(/(?:Mức độ|Nghiêm trọng)[^\d]*[\d.]+\s*(?:\||-)?\s*[A-Za-z]*/i, '')
-                                 .replace(/Visit the link for more details.*/i, '')
-                                 .replace(/Description\s*:\s*/i, '')
+          let descText = (displaySummary || '').replace(/<[^>]+>/g, ' ');
+          const descMatch = descText.match(/(?:Description|Nội dung|Summary)\s*:\s*([\s\S]+)/i);
+          if (descMatch) descText = descMatch[1];
+          
+          let desc = descText
+                                 .replace(/CVE ID\s*:\s*CVE-[\d-]+/ig, '')
+                                 .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/ig, '')
+                                 .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/ig, '')
+                                 .replace(/(?:Mức độ|Nghiêm trọng)[^\d]*[\d.]+\s*(?:\||-)?\s*[A-Za-z]*/ig, '')
+                                 .replace(/Visit the link for more details.*/ig, '')
                                  .trim();
           
           let badgeHtml = '';
@@ -359,11 +362,11 @@ function renderFeed(searchQuery = '', append = false) {
               else if (score >= 4.0) sevColor = 'var(--accent-amber)';
               mainSevColor = sevColor;
               
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-warning"></i> CVSS ${score} ${level}</div><br/>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-shield-warning" style="font-size:18px;"></i> CVSS ${score} ${level ? ' - ' + level : ''}</div>`;
           }
           
           if (badgeHtml) {
-              displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
+              displaySummary = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${mainSevColor}; border-radius:0 8px 8px 0; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
           } else {
               displaySummary = desc;
           }
@@ -374,10 +377,11 @@ function renderFeed(searchQuery = '', append = false) {
               score = parseFloat(scoreMatch[1]);
           }
           
-          let desc = displaySummary.replace(/<[^>]+>/g, '')
-                                 .replace(/View CSAF/i, '')
-                                 .replace(/Summary/i, '')
-                                 .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/i, '')
+          let descText = displaySummary.replace(/<[^>]+>/g, ' ');
+          let desc = descText
+                                 .replace(/View CSAF/ig, '')
+                                 .replace(/Summary/ig, '')
+                                 .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/ig, '')
                                  .trim();
           
           let badgeHtml = '';
@@ -388,13 +392,13 @@ function renderFeed(searchQuery = '', append = false) {
               else if (score >= 4.0) sevColor = 'var(--accent-amber)';
               mainSevColor = sevColor;
               
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:${sevColor}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA CVSS ${score}</div><br/>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-shield-check" style="font-size:18px;"></i> CISA CVSS ${score}</div>`;
           } else {
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:4px; background:var(--accent-amber); color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px; margin-bottom:8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="ph-bold ph-shield-check"></i> CISA ALERT</div><br/>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:var(--accent-amber); padding:4px 10px; border-radius:6px; border: 1px solid rgba(245,158,11,0.3); font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-warning-circle" style="font-size:18px;"></i> CISA ALERT</div>`;
           }
           
           if (badgeHtml) {
-              displaySummary = badgeHtml + `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${desc}</span>`;
+              displaySummary = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${mainSevColor}; border-radius:0 8px 8px 0; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
           } else {
               displaySummary = desc;
           }
@@ -780,6 +784,12 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
   event.stopPropagation();
   event.preventDefault();
   
+  let reason = null;
+  if (rating === 'down') {
+    reason = await window.promptFeedbackReason();
+    if (!reason) return; // cancelled
+  }
+  
   const btn = event.currentTarget;
   const originalText = btn.innerHTML;
   btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin"></i>';
@@ -826,14 +836,19 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
         feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
     }
     
-    if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0};
+    if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
+    if (!feedbackData[algo].reasons) feedbackData[algo].reasons = {};
     feedbackData[algo][rating] += 1;
+    if (rating === 'down' && reason) {
+        if (!feedbackData[algo].reasons[reason]) feedbackData[algo].reasons[reason] = 0;
+        feedbackData[algo].reasons[reason] += 1;
+    }
     
     const contentStr = JSON.stringify(feedbackData, null, 2);
     const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
     
     const putBody = {
-        message: `Đánh giá Heuristics: ${algo} ${rating}`,
+        message: `Đánh giá Heuristics: ${algo} ${rating}${reason ? ' - ' + reason : ''}`,
         content: encodedContent
     };
     if (sha) putBody.sha = sha;

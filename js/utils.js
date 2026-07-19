@@ -98,3 +98,96 @@ function initBottomNav() {
 document.addEventListener('DOMContentLoaded', () => {
   initBottomNav();
 });
+
+// Feedback Reason Modal
+window.promptFeedbackReason = function() {
+  return new Promise((resolve) => {
+    // create overlay
+    const overlay = document.createElement('div');
+    overlay.style.position = 'fixed';
+    overlay.style.top = '0'; overlay.style.left = '0';
+    overlay.style.width = '100vw'; overlay.style.height = '100vh';
+    overlay.style.backgroundColor = 'rgba(0,0,0,0.6)';
+    overlay.style.backdropFilter = 'blur(4px)';
+    overlay.style.display = 'flex';
+    overlay.style.alignItems = 'center';
+    overlay.style.justifyContent = 'center';
+    overlay.style.zIndex = '99999';
+    overlay.style.opacity = '0';
+    overlay.style.transition = 'opacity 0.2s';
+    
+    // modal container
+    const modal = document.createElement('div');
+    modal.style.background = 'var(--bg-card, #1f2937)';
+    modal.style.padding = '24px';
+    modal.style.borderRadius = '16px';
+    modal.style.width = '90%';
+    modal.style.maxWidth = '400px';
+    modal.style.boxShadow = '0 10px 25px rgba(0,0,0,0.5)';
+    modal.style.transform = 'translateY(20px)';
+    modal.style.transition = 'transform 0.2s, opacity 0.2s';
+    modal.style.opacity = '0';
+    
+    modal.innerHTML = `
+      <h3 style="margin-top:0; font-size:18px; color:var(--text-main, #f3f4f6); display:flex; align-items:center; gap:8px;">
+        <i class="ph-bold ph-robot" style="color:var(--accent-primary)"></i> Đóng góp cho AI
+      </h3>
+      <p style="font-size:14px; color:var(--text-secondary, #9ca3af); line-height:1.5; margin-bottom:20px;">
+        Phản hồi của bạn giúp huấn luyện và cải thiện độ chính xác của hệ thống Máy học (Machine Learning). Vui lòng cho biết lý do bạn đánh giá bài viết này tệ:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <button class="feedback-reason-btn" data-reason="Nội dung sai lệch/Không liên quan" style="background:var(--bg-hover, #374151); color:var(--text-main, #f3f4f6); border:1px solid var(--border-color, #4b5563); padding:12px; border-radius:8px; text-align:left; cursor:pointer; font-size:14px; display:flex; align-items:center; gap:10px; transition:all 0.2s;">
+           <i class="ph-bold ph-warning-circle" style="font-size:18px; color:var(--accent-rose, #ef4444);"></i> Nội dung sai lệch hoặc không liên quan
+        </button>
+        <button class="feedback-reason-btn" data-reason="Thiếu thông tin quan trọng" style="background:var(--bg-hover, #374151); color:var(--text-main, #f3f4f6); border:1px solid var(--border-color, #4b5563); padding:12px; border-radius:8px; text-align:left; cursor:pointer; font-size:14px; display:flex; align-items:center; gap:10px; transition:all 0.2s;">
+           <i class="ph-bold ph-info" style="font-size:18px; color:var(--accent-amber, #f59e0b);"></i> Thiếu thông tin quan trọng
+        </button>
+        <button class="feedback-reason-btn" data-reason="Văn phong lủng củng/Khó hiểu" style="background:var(--bg-hover, #374151); color:var(--text-main, #f3f4f6); border:1px solid var(--border-color, #4b5563); padding:12px; border-radius:8px; text-align:left; cursor:pointer; font-size:14px; display:flex; align-items:center; gap:10px; transition:all 0.2s;">
+           <i class="ph-bold ph-text-aa" style="font-size:18px; color:var(--accent-emerald, #10b981);"></i> Văn phong lủng củng, khó hiểu
+        </button>
+      </div>
+      <div style="margin-top:20px; text-align:right;">
+        <button id="feedback-cancel-btn" style="background:transparent; color:var(--text-secondary, #9ca3af); border:none; padding:8px 16px; cursor:pointer; font-size:14px; transition:color 0.2s;">Hủy bỏ</button>
+      </div>
+    `;
+    
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    
+    // Animate in
+    requestAnimationFrame(() => {
+      overlay.style.opacity = '1';
+      modal.style.opacity = '1';
+      modal.style.transform = 'translateY(0)';
+    });
+
+    // Add hover effects via JS
+    modal.querySelectorAll('.feedback-reason-btn').forEach(btn => {
+      btn.addEventListener('mouseenter', () => { btn.style.borderColor = 'var(--accent-primary, #3b82f6)'; btn.style.background = 'rgba(59,130,246,0.1)'; });
+      btn.addEventListener('mouseleave', () => { btn.style.borderColor = 'var(--border-color, #4b5563)'; btn.style.background = 'var(--bg-hover, #374151)'; });
+      btn.addEventListener('click', () => {
+        closeModal(btn.getAttribute('data-reason'));
+      });
+    });
+
+    modal.querySelector('#feedback-cancel-btn').addEventListener('click', () => {
+      closeModal(null);
+    });
+    
+    overlay.addEventListener('click', (e) => {
+      if(e.target === overlay) closeModal(null);
+    });
+
+    function closeModal(result) {
+      overlay.style.opacity = '0';
+      modal.style.opacity = '0';
+      modal.style.transform = 'translateY(20px)';
+      setTimeout(() => {
+        if(document.body.contains(overlay)) {
+          document.body.removeChild(overlay);
+        }
+        resolve(result);
+      }, 200);
+    }
+  });
+};

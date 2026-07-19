@@ -36,12 +36,16 @@ import os
 import time
 
 AI_MODEL_NAME = "gemini-2.0-flash"
+ENABLE_GEMINI_API = False # Tạm tắt Gemini trong 5 ngày theo yêu cầu để reset quota
 
 def gemini_api_summarize(text, is_international=False):
     """
     Tóm tắt văn bản bằng Gemini API chính chủ của Google.
     Tự động xử lý và định dạng chuẩn Chat.
     """
+    if not ENABLE_GEMINI_API:
+        return None
+        
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         print("  [Gemini API] CẢNH BÁO: Không tìm thấy GEMINI_API_KEY.")
@@ -617,10 +621,28 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRan
     import string
     
     stop_words = {"và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được", "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về", "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các", "như", "để", "không", "nhưng", "khi", "đến", "bởi", "ra", "vào", "cũng", "đó", "này", "chỉ", "từ", "lại", "rất", "nó", "vì", "nào", "hay", "thì", "làm", "trên", "dưới"}
-    all_words = [w.lower().strip(string.punctuation) for w in clean_text.split()]
-    valid_words = [w for w in all_words if len(w) >= 3 and w not in stop_words and not w.isnumeric()]
-    top_keywords = set([word for word, count in Counter(valid_words).most_common(15)])
     
+    # Kỹ thuật NLP: Tách từ theo ngữ cảnh (Contextual Word Segmentation)
+    # Nếu cài đặt 'underthesea', máy sẽ giữ nguyên cụm "trí_tuệ_nhân_tạo" thay vì cắt nát thành 4 từ.
+    try:
+        from underthesea import word_tokenize
+        all_words = [w.lower().strip(string.punctuation) for w in word_tokenize(clean_text) if "_" in w or len(w) > 2]
+    except ImportError:
+        all_words = [w.lower().strip(string.punctuation) for w in clean_text.split()]
+        
+    valid_words = [w for w in all_words if len(w) >= 3 and w not in stop_words and not w.isnumeric()]
+    
+    # Lấy Core Entity (Từ khóa thống trị toàn bài)
+    word_freq = Counter(valid_words).most_common(15)
+    top_keywords = set([word for word, count in word_freq])
+    core_entity = word_freq[0][0] if word_freq else ""
+    
+    # Phân tích Lead Paragraph (Đoạn mở đầu - Nơi chứa trọng tâm Inverted Pyramid)
+    lead_sentences = sentences[:3]
+    lead_words = set()
+    for ls in lead_sentences:
+        lead_words.update([w.lower().strip(string.punctuation) for w in ls.split() if len(w) >= 3 and w not in stop_words])
+        
     scored_sentences = []
     for idx, s in enumerate(nlp_sentences):
         if s in summary: # Tránh trùng lặp với tóm tắt chính
@@ -633,39 +655,55 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo="TextRan
             continue
             
         # 1. Điểm nền NLP (TextRank/LSA/LexRank)
-        # Tăng mạnh điểm cho các câu được Sumy đánh giá cao ở top đầu
-        score += (12 - idx) * 1.2
+        # Giảm dần theo cấp số nhân (để tránh các câu rank thấp bị cộng điểm quá nhiều)
+        score += (15 / (idx + 1)) * 0.8
         
-        # 2. Độ tương đồng với Tiêu đề (Title Similarity)
+        # 2. Độ tương đồng với Tiêu đề (Title Similarity) - Tỷ lệ phần trăm thay vì đếm số lượng tuyệt đối
         s_words = [w.strip(string.punctuation) for w in s_lower.split()]
-        shared_words = sum(1 for w in s_words if w in title_words)
-        score += shared_words * 2.5
+        shared_words = sum(1 for w in set(s_words) if w in title_words)
+        title_sim_ratio = shared_words / len(title_words) if title_words else 0
+        score += title_sim_ratio * 12.0
         
         # 3. Thực thể Proper Nouns (Từ viết hoa giữa câu)
-        # Câu chứa nhiều tên riêng (công ty, sản phẩm, con người) thường chứa fact quan trọng
         capitalized_words = sum(1 for w in words[1:] if w and w[0].isupper() and w[0].isalpha())
-        score += capitalized_words * 0.5
+        # Phạt nhẹ nếu 1 câu có QUÁ NHIỀU từ viết hoa (thường là danh sách liệt kê rác)
+        if capitalized_words > 8:
+            score -= 2
+        else:
+            score += capitalized_words * 0.6
         
         # 4. Cộng điểm từ khóa Động (Dynamic TF)
-        # Nếu câu chứa các từ vựng xuất hiện nhiều nhất trong bài, nó có khả năng là câu chủ đề
-        for kw in top_keywords:
-            if kw in s_words:
-                score += 1.5
+        kw_hits = sum(1 for kw in top_keywords if kw in set(s_words))
+        score += kw_hits * 1.2
         
-        # 5. Cực kỳ ưu tiên câu chứa số liệu (phần trăm, tiền tệ, lượng người dùng...) HOẶC thông số bảo mật (CVE, CVSS)
+        # 5. Thông số định lượng và Bảo mật cực kỳ quan trọng
         if re.search(r"\d+%|\d+\s*(triệu|tỷ|nghìn|đọc|đồng|usd|euro|cải thiện|nhân viên|thiết bị|million|billion|thousand|k)", s_lower):
-            score += 4
+            score += 4.5
             
-        if re.search(r"cve-\d+-\d+|cvss\s*\d+(\.\d+)?|cwss", s_lower):
-            score += 5
+        if re.search(r"cve-\d+-\d+|cvss\s*\d+(\.\d+)?|cwss|cisa|zero-day|rce", s_lower):
+            score += 6.0
             
-        # Thưởng thêm cho các câu nói về phát hành, tính năng mới
-        if re.search(r"tính năng|phiên bản|bản cập nhật|ra mắt|phát hành", s_lower):
-            score += 3
+        # Thưởng thêm cho câu có tính thời sự, hành động
+        if re.search(r"tính năng|phiên bản|cập nhật|ra mắt|phát hành|lỗ hổng|khắc phục|vá lỗi", s_lower):
+            score += 3.5
             
-        # Ưu tiên câu có trích dẫn lời nhân vật (nhà sáng lập, chuyên gia)
-        if '"' in s or "“" in s or "”" in s:
-            score += 1.5
+        # 6. Trích dẫn chuyên gia (chuyên nghiệp hơn)
+        if re.search(r'["“].*?["”]', s) or re.search(r'(chia sẻ|cho biết|nhấn mạnh|tuyên bố|cảnh báo)\s*:', s_lower):
+            score += 2.5
+            
+        # 8. Lead Paragraph Alignment (Tính bám sát Trọng tâm mở đầu)
+        lead_hits = sum(1 for w in set(s_words) if w in lead_words)
+        score += (lead_hits / len(lead_words)) * 8.0 if lead_words else 0
+        
+        # 9. Đánh giá Core Entity (Xác nhận câu này đang nói về Chủ thể chính của bài)
+        if core_entity and core_entity in set(s_words):
+            score += 3.5
+            
+        # 7. Length Penalty (Phạt câu quá dài lan man hoặc quá cụt lủn)
+        if len(words) > 35:
+            score -= (len(words) - 35) * 0.2  # Càng dài quá 35 từ càng bị trừ điểm
+        if len(words) < 12:
+            score -= 2.0
             
         scored_sentences.append((s, score))
         
@@ -748,8 +786,9 @@ def get_youtube_transcript(url):
         import re
         raw_texts = []
         for t in transcript.fetch():
+            text_val = t.text if hasattr(t, 'text') else t.get('text', '')
             # Thay thế dòng mới bằng khoảng trắng, xóa khoảng trắng thừa
-            line = t.text.replace('\n', ' ').strip()
+            line = text_val.replace('\n', ' ').strip()
             # Bỏ qua các thẻ chú thích âm thanh rỗng như [Music], (applause)
             line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
             if line:
@@ -1039,6 +1078,18 @@ def scrape_and_process_item(item):
                     favor_recall=True,
                     output_format="xml"
                 )
+                
+                # Fallback mạnh nếu Trafilatura thất bại (trang chặn bot, JS render)
+                if not extracted or len(extracted.strip()) < 100:
+                    from bs4 import BeautifulSoup
+                    soup = BeautifulSoup(downloaded, "html.parser")
+                    for elem in soup(["script", "style", "nav", "footer", "header", "aside"]):
+                        elem.decompose()
+                    raw_text = ' '.join(soup.stripped_strings)
+                    if len(raw_text) > 100:
+                        import html
+                        extracted = "<doc>" + html.escape(raw_text) + "</doc>"
+                        
                 if extracted and len(extracted.strip()) > 100:
                     item["original_content"] = extracted.strip()
                     if item["region"] == "intl":
