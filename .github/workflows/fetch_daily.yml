@@ -44,7 +44,6 @@ jobs:
         run: python fetch_news.py
         env:
           PYTHONUNBUFFERED: 1
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         timeout-minutes: 15
 
       - name: 💾 Commit & Push
@@ -57,12 +56,3 @@ jobs:
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           skip_dirty_check: false
-
-      - name: 🚀 Sync data to Hugging Face Dataset
-        uses: huggingface/hub-sync@v0.1.0
-        with:
-          github_repo_id: ${{ github.repository }}
-          huggingface_repo_id: MinhThuan/tech-news-data
-          hf_token: ${{ secrets.HF_TOKEN }}
-          repo_type: dataset
-          subdirectory: data
