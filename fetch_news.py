@@ -1786,6 +1786,9 @@ def main():
                 item["summary"] = sum_text
                 item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
                 item["has_ai_summary"] = 0
+                print(f"  [Auto ML] Tóm tắt thành công ({algo}): {item['title'][:60]}...")
+            elif success_ai:
+                print(f"  [Gemini AI] Tóm tắt thành công: {item['title'][:60]}...")
             
             # Heuristics cho bài tiếng Anh (nếu chưa có AI xử lý)
             if item.get("region") != "vn":

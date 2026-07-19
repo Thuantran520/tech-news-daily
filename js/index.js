@@ -93,34 +93,8 @@ async function loadNews() {
     const statDowns = document.getElementById('stat-downs');
     if(statLikes) statLikes.textContent = likes;
     if(statDowns) statDowns.textContent = downs;
-    
-    // Cập nhật Dashboard "Trạng Thái Hệ Thống"
-    const totalScraped = allItems.length;
-    let aiProcessed = 0;
-    let usesGemini = false;
-    
-    allItems.forEach(item => {
-        if (item.has_ai_summary === 1 || item.heuristic_algo === "Gemini") {
-            aiProcessed++;
-            usesGemini = true;
-        } else if (item.highlights && item.highlights.length > 5) { // Textrank points
-            aiProcessed++;
-        }
-    });
-    
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('content').style.display = 'block';
-    
-    document.getElementById('total-scraped').textContent = totalScraped;
-    document.getElementById('ai-count').textContent = aiProcessed;
-    document.getElementById('model-name').textContent = usesGemini ? "Gemini 2.0 Flash" : "TextRank (Offline)";
-    
-    if (data.last_updated) {
-        document.getElementById('last-updated').textContent = data.last_updated;
-    } else if (allItems.length > 0) {
-        const lastTs = allItems[0].published_ts * 1000;
-        document.getElementById('last-updated').textContent = new Date(lastTs).toLocaleString('vi-VN');
-    }
+
+
     
     // Extract unique sources and classify
     const uniqueSources = {};

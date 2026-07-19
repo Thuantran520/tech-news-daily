@@ -99,41 +99,7 @@
             </div>
           </div>
           
-          <div class="dashboard" style="margin-top: 16px; padding: 16px; background: rgba(30, 41, 59, 0.4); border-radius: var(--radius-lg); border: 1px solid var(--border-light);">
-            <h1 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; color: var(--text-main);">
-              <i class="ph-fill ph-cpu" style="color: var(--accent-primary);"></i> 
-              Trạng Thái Hệ Thống
-            </h1>
-            
-            <div id="loading"><i class="ph-bold ph-warning-circle" style="color:#f59e0b;"></i> <span style="color:var(--text-muted); font-size: 12px;">Đang chờ Workflow chạy...</span></div>
-            
-            <div id="content" style="display: none;">
-              <div class="stat-card" style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-md); margin-bottom: 8px;">
-                <div class="stat-label" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">
-                  <i class="ph-bold ph-brain"></i> Mô hình AI
-                </div>
-                <div class="stat-value primary" id="model-name" style="font-size: 18px; font-weight: 700; color: var(--accent-primary);">Đang tải...</div>
-                <div style="margin-top: 4px;">
-                  <span class="badge" style="font-size: 10px; background: rgba(34, 197, 94, 0.1); color: var(--accent-emerald); padding: 2px 6px; border-radius: 12px;"><i class="ph-bold ph-check-circle" style="margin-right:2px;"></i> Hoạt động tốt</span>
-                </div>
-              </div>
 
-              <div class="stat-card flex-row" style="display: flex; gap: 8px; margin-bottom: 12px;">
-                <div class="flex-col" style="flex: 1; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-md);">
-                  <div class="stat-label" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;"><i class="ph-bold ph-magic-wand"></i> AI Xử lý</div>
-                  <div class="stat-value success" id="ai-count" style="font-size: 16px; font-weight: 700; color: var(--accent-emerald);">0</div>
-                </div>
-                <div class="flex-col" style="flex: 1; background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: var(--radius-md);">
-                  <div class="stat-label" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;"><i class="ph-bold ph-article"></i> Tổng bài</div>
-                  <div class="stat-value" id="total-scraped" style="font-size: 16px; font-weight: 700; color: var(--text-main);">0</div>
-                </div>
-              </div>
-
-              <div class="footer-note" style="font-size: 11px; color: var(--text-muted); display: flex; align-items: center;">
-                <span class="live-indicator" style="display: inline-block; width: 6px; height: 6px; background: var(--accent-emerald); border-radius: 50%; margin-right: 6px; box-shadow: 0 0 6px var(--accent-emerald);"></span> Cập nhật: <span id="last-updated" style="font-weight: 500; color: var(--text-main); margin-left: 4px;">--</span>
-              </div>
-            </div>
-          </div>
 
           <details class="gh-sync-panel">
             <summary class="widget-title" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-strong);">
