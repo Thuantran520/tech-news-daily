@@ -437,6 +437,14 @@ function renderFeed(searchQuery = '', append = false) {
           </div>
           <h3 class="card-title">${displayTitle}</h3>
           ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
+          ${!item.has_ai_summary && displaySummary && !item.title_only ? `
+              <div style="margin-top: 12px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;">
+                <span>Thuật toán: <strong style="color:var(--accent-primary)">${item.heuristic_algo || 'TextRank'}</strong> (Đang học hỏi)</span>
+                <div style="display:flex; gap:8px;">
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event)" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:2px 6px;">👍 Tốt</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event)" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:2px 6px;">👎 Tệ</button>
+                </div>
+              </div>` : ''}
           <div class="card-footer">
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
@@ -769,3 +777,74 @@ window.addEventListener('resize', () => {
 
 
 
+
+
+window.rateHeuristic = async function(algo, rating, event) {
+  event.preventDefault();
+  event.stopPropagation();
+  
+  const btn = event.target;
+  const originalText = btn.innerText;
+  btn.innerText = "Đang gửi...";
+  btn.style.opacity = 0.5;
+  btn.style.pointerEvents = "none";
+  
+  const token = localStorage.getItem('ghToken') || (window.savedCreds && window.savedCreds.token);
+  if (!token) {
+    alert("Vui lòng cấu hình GitHub Token trong mục Quản Lý (Nguồn tin) để hệ thống có quyền lưu đánh giá.");
+    btn.innerText = originalText;
+    btn.style.opacity = 1;
+    btn.style.pointerEvents = "auto";
+    return;
+  }
+  
+  try {
+    const owner = 'Thuantran520';
+    const repo = 'tech-news-daily';
+    
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
+      headers: { 'Authorization': `token ${token}` }
+    });
+    
+    let feedbackData = { "TextRank": {"up":0,"down":0}, "LSA": {"up":0,"down":0}, "LexRank": {"up":0,"down":0} };
+    let sha = null;
+    
+    if (res.ok) {
+        const data = await res.json();
+        sha = data.sha;
+        feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+    }
+    
+    if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0};
+    feedbackData[algo][rating] += 1;
+    
+    const contentStr = JSON.stringify(feedbackData, null, 2);
+    const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
+    
+    const putBody = {
+        message: `Đánh giá Heuristics: ${algo} ${rating}`,
+        content: encodedContent
+    };
+    if (sha) putBody.sha = sha;
+    
+    const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
+      method: 'PUT',
+      headers: {
+        'Accept': 'application/vnd.github.v3+json',
+        'Authorization': `token ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(putBody)
+    });
+    
+    if(putRes.ok) {
+        btn.innerText = "Đã gửi!";
+    } else {
+        btn.innerText = "Lỗi!";
+    }
+    
+  } catch (e) {
+    console.error(e);
+    btn.innerText = "Lỗi!";
+  }
+}

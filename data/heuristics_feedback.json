@@ -1,0 +1,14 @@
+{
+  "TextRank": {
+    "up": 1,
+    "down": 0
+  },
+  "LSA": {
+    "up": 1,
+    "down": 0
+  },
+  "LexRank": {
+    "up": 1,
+    "down": 0
+  }
+}
