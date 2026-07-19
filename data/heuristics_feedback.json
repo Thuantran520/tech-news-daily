@@ -1,8 +1,10 @@
 {
   "TextRank": {
     "up": 11,
-    "down": 2,
-    "reasons": {}
+    "down": 3,
+    "reasons": {
+      "Nội dung sai lệch/Không liên quan": 1
+    }
   },
   "LSA": {
     "up": 1,
