@@ -79,6 +79,21 @@ async function loadNews() {
     
     document.getElementById('stat-total').textContent = data.total || 0;
     
+    // Đếm lượt Thích/Tệ từ localStorage
+    let likes = 0; let downs = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('vote_')) {
+            const val = localStorage.getItem(key);
+            if (val === 'up') likes++;
+            else if (val === 'down') downs++;
+        }
+    }
+    const statLikes = document.getElementById('stat-likes');
+    const statDowns = document.getElementById('stat-downs');
+    if(statLikes) statLikes.textContent = likes;
+    if(statDowns) statDowns.textContent = downs;
+    
     // Extract unique sources and classify
     const uniqueSources = {};
     allItems.forEach(i => {
