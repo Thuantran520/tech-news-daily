@@ -135,14 +135,13 @@ function setLang(lang) {
   renderBodyContent(lang);
 }
 
-function generateExtractiveSummary(text, lang, numSentences = 4) {
+function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
   if (!text) return "";
   
-  // 1. Dùng DOMParser để loại bỏ HTML và lấy text thuần túy
+  // 1. Clean HTML
   const parser = new DOMParser();
   const doc = parser.parseFromString(text, 'text/html');
   
-  // Xóa các thẻ của ngôn ngữ không được chọn
   if (lang === 'en') {
     doc.querySelectorAll('.lang-vi, .translated-text').forEach(el => el.remove());
   } else {
@@ -151,58 +150,118 @@ function generateExtractiveSummary(text, lang, numSentences = 4) {
   
   let cleanText = doc.body.textContent || "";
   
+  // 2. Extract Title Keywords for Topic Relevance Focus
+  const titleWords = (title || "").toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
+  const titleKeyWords = new Set(titleWords.filter(w => w.length > 2));
+  
+  // 3. Sentence Splitting & Junk Filtering
   let sentences = cleanText.match(/[^.!?\n]+[.!?\n]+/g) || [];
+  
+  const junkPatterns = [
+    /http/i, /www\./i, /\.com\//i, /youtu\.be/i, /subscribe/i,
+    /xem thêm/i, /đọc thêm/i, /bản quyền/i, /theo dõi/i, /chia sẻ/i,
+    /bấm vào/i, /quảng cáo/i, /liên hệ/i, /mọi quyền/i, /tác giả/i,
+    /copyright/i, /all rights reserved/i, /follow us/i, /click here/i,
+    /nguồn:/i, /ảnh:/i, /video:/i
+  ];
+  
   sentences = sentences.map(s => s.trim()).filter(s => {
-    if (s.length <= 20) return false;
-    const lower = s.toLowerCase();
-    // Bỏ qua các câu chứa Link web, Subscribe, Boilerplate
-    if (lower.includes('http') || lower.includes('www.') || lower.includes('.com/') || lower.includes('youtu.be') || lower.includes('subscribe')) return false;
+    if (s.length < 25 || s.length > 300) return false;
+    for (let pattern of junkPatterns) {
+      if (pattern.test(s)) return false;
+    }
     return true;
   });
 
+  if (sentences.length === 0) {
+    return `<p style="color: var(--text-muted); font-style: italic; margin: 0;">Chưa có nội dung tóm tắt chi tiết.</p>`;
+  }
+
   if (sentences.length <= numSentences) {
-    // Xử lý fallback thô: Xóa sạch các link URL rác để khỏi ngứa mắt
-    let fallbackText = cleanText.replace(/https?:\/\/[^\s]+/g, '').replace(/www\.[^\s]+/g, '');
-    // Replace *** text *** with bold
-    fallbackText = fallbackText.replace(/\*\*\*(.*?)\*\*\*/g, '<strong>$1</strong>');
-    
-    // Thay thế \n bằng <br>
-    let fallback = fallbackText.trim().replace(/\n/g, '<br>');
-    
-    return `<div style="line-height: 1.6;">${fallback}</div>`;
+    return formatSummaryList(sentences);
   }
   
+  // 4. Extended Stop Words List
+  const stopWords = new Set([
+    "và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được", "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về", "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các", "như", "để", "không", "nhưng", "khi", "đến", "này", "theo", "sau", "qua", "ra", "vào", "cũng", "được", "bởi", "hơn", "cho biết", "nói rằng", "theo đó", "cho hay", "tại đây", "ngoài ra", "tuy nhiên", "mới đây", "tháng", "năm", "bên cạnh đó", "also", "however", "said", "reported", "according", "more", "been", "have", "were", "which", "will", "would", "about", "into", "their", "than", "other", "some", "them"
+  ]);
+
+  // 5. Word Frequency Calculation
   let wordFreq = {};
   let words = cleanText.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
-  let stopWords = new Set(["và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được", "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về", "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các", "như", "để", "không", "nhưng", "khi", "đến"]);
-  
   for (let word of words) {
     if (!stopWords.has(word) && word.length > 2) {
       wordFreq[word] = (wordFreq[word] || 0) + 1;
     }
   }
   
+  // 6. Intelligent Scoring
   let scoredSentences = sentences.map((sentence, index) => {
     let sentenceWords = sentence.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
     let score = 0;
+    let titleMatches = 0;
+    
     for (let word of sentenceWords) {
       if (wordFreq[word]) score += wordFreq[word];
+      if (titleKeyWords.has(word)) titleMatches++;
     }
+    
     score = score / Math.max(1, sentenceWords.length);
     
-    // Nâng cấp phân tách chữ: Thêm điểm cho các câu chứa số liệu (%, con số) hoặc dấu ngoặc kép (trích dẫn)
-    if (/\d+/.test(sentence)) score *= 1.2;
-    if (/%/.test(sentence)) score *= 1.1;
+    // Title relevance multiplier (Ensures focus on core topic)
+    if (titleMatches > 0) {
+      score *= (1 + 0.5 * titleMatches);
+    }
+    
+    // Numbers, percentages, quotes & metric boost
+    if (/\d+/.test(sentence)) score *= 1.25;
+    if (/%|\$|USD|VND|GB|TB|AI|CVE/i.test(sentence)) score *= 1.3;
     if (/["'””]/.test(sentence)) score *= 1.15;
     
-    if (index < 3) score *= 1.5; // Ưu tiên các câu đầu tiên
+    // Position priority
+    if (index < 2) score *= 1.4;
+    else if (index < 5) score *= 1.2;
+    
     return { sentence, score, index };
   });
   
   scoredSentences.sort((a, b) => b.score - a.score);
-  let topSentences = scoredSentences.slice(0, numSentences).sort((a, b) => a.index - b.index);
   
-  return `<ul class="ai-summary-list" style="margin: 0; padding-left: 20px;">` + topSentences.map(s => `<li>${s.sentence.replace(/^[*-]\s*/, '')}</li>`).join('') + `</ul>`;
+  // 7. Redundancy Filtering (Diversity Check)
+  let selected = [];
+  for (let cand of scoredSentences) {
+    if (selected.length >= numSentences) break;
+    let isDuplicate = selected.some(s => {
+      let wordsA = new Set(s.sentence.toLowerCase().split(/\s+/));
+      let wordsB = cand.sentence.toLowerCase().split(/\s+/);
+      let matchCount = wordsB.filter(w => w.length > 3 && wordsA.has(w)).length;
+      return matchCount > Math.min(wordsA.size, wordsB.length) * 0.55;
+    });
+    if (!isDuplicate) {
+      selected.push(cand);
+    }
+  }
+  
+  selected.sort((a, b) => a.index - b.index);
+  
+  return formatSummaryList(selected.map(s => s.sentence));
+}
+
+function formatSummaryList(sentences) {
+  const formattedItems = sentences.map((sentence, idx) => {
+    let cleanS = sentence.replace(/^[*-]\s*/, '').trim();
+    // Highlight metrics, numbers, currency, and specs
+    cleanS = cleanS.replace(/(\b\d+(?:[\.,]\d+)?%\b|\b\$\d+(?:[\.,]\d+)?(?:\s*(?:tỷ|triệu|billion|million|k))?\b|\b\d+(?:[\.,]\d+)?\s*(?:GB|TB|RAM|Hz|GHz|MP|W|mAh)\b)/gi, '<strong class="metric-highlight">$1</strong>');
+    
+    return `
+      <li class="detailed-summary-item">
+        <span class="summary-item-badge">${idx + 1}</span>
+        <span class="summary-item-text">${cleanS}</span>
+      </li>
+    `;
+  }).join('');
+  
+  return `<ul class="detailed-summary-list">${formattedItems}</ul>`;
 }
 
 function renderBodyContent(lang) {
@@ -434,16 +493,19 @@ function renderBodyContent(lang) {
       html += `<style>.lang-en, .original-text { display: none !important; }</style>`;
     }
     
-    html += `<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;"><i class="ph-fill ph-list-dashes"></i> Tóm tắt chi tiết</h3>`;
-    
-    const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, 8);
+    const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, 6, displayTitle);
     
     html += `
-      <div style="line-height: 1.7; font-size: 15px; color: var(--text-secondary); background: rgba(0,0,0,0.15); border-radius: var(--radius-md); padding: 16px; border: 1px solid var(--border-light);">
+      <div class="detailed-summary-card">
+        <div class="detailed-summary-title">
+          <i class="ph-fill ph-sparkle"></i> Tóm tắt chi tiết bài viết
+        </div>
         ${detailedSummaryHtml}
       </div>
-      <div style="text-align:center; margin-top: 24px;">
-        <a href="${articleData.link}" target="_blank" class="btn btn-outline" style="border-radius:99px; padding:10px 32px; font-weight: 600;">Xem chi tiết tại bài gốc ↗</a>
+      <div style="text-align:center; margin-top: 32px;">
+        <a href="${articleData.link}" target="_blank" class="btn-source-link">
+          <i class="ph-bold ph-arrow-square-out"></i> Xem chi tiết bài viết gốc
+        </a>
       </div>
     `;
     bodyEl.innerHTML = html;
