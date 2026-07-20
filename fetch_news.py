@@ -864,10 +864,23 @@ def get_youtube_transcript(url, use_proxy=None):
 
             # Layer 1: youtube-transcript-api
             try:
-                if cookie_file:
-                    transcript_list = YouTubeTranscriptApi.list_transcripts(video_id, cookies=cookie_file)
+                if hasattr(YouTubeTranscriptApi, 'list_transcripts'):
+                    if cookie_file:
+                        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id, cookies=cookie_file)
+                    else:
+                        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
                 else:
-                    transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+                    # Hỗ trợ API mới của bản 1.2.x
+                    session = None
+                    if cookie_file:
+                        import requests
+                        from http.cookiejar import MozillaCookieJar
+                        session = requests.Session()
+                        cj = MozillaCookieJar(cookie_file)
+                        cj.load(ignore_discard=True, ignore_expires=True)
+                        session.cookies.update(cj)
+                    api = YouTubeTranscriptApi(http_client=session)
+                    transcript_list = api.list(video_id)
                     
                 transcript = None
                 try:
