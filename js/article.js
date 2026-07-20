@@ -135,6 +135,55 @@ function setLang(lang) {
   renderBodyContent(lang);
 }
 
+function smartSentenceSplit(text) {
+  if (!text) return [];
+  
+  // Protect version numbers, decimals, CVEs, and abbreviations from being split
+  let protectedText = text.replace(/(\b[a-zA-Z_0-9\-]+|\d+)\.(\d+\b)/g, '$1__DOT__$2');
+  protectedText = protectedText.replace(/(\b[a-zA-Z_0-9\-]+|\d+)\.(\d+)__DOT__/g, '$1__DOT__$2__DOT__');
+  
+  const abbreviations = ['phiên bản', 'ver', 'version', 'dr', 'mr', 'mrs', 'ms', 'prof', 'inc', 'ltd', 'vs', 'no', 'v.v', 'tp', 'co', 'corp'];
+  abbreviations.forEach(abbr => {
+    const reg = new RegExp(`\\b${abbr}\\.`, 'gi');
+    protectedText = protectedText.replace(reg, `${abbr}__DOT__`);
+  });
+
+  let rawSentences = protectedText.match(/[^.!?\n]+[.!?\n]+/g) || [protectedText];
+  
+  let resultSentences = [];
+  let currentAccumulator = "";
+
+  for (let raw of rawSentences) {
+    let s = raw.replace(/__DOT__/g, '.').trim();
+    if (!s) continue;
+    
+    if (currentAccumulator) {
+      s = currentAccumulator + " " + s;
+      currentAccumulator = "";
+    }
+    
+    const openParen = (s.match(/\(/g) || []).length;
+    const closeParen = (s.match(/\)/g) || []).length;
+    const openBracket = (s.match(/\[/g) || []).length;
+    const closeBracket = (s.match(/\]/g) || []).length;
+    
+    const isUnclosed = (openParen > closeParen) || (openBracket > closeBracket);
+    const isTrailingPreposition = /\b(phiên bản|ver|version|với|là|và|hoặc|cho|trong|tại|theo|do|bởi)\s*\.?$/i.test(s);
+
+    if ((isUnclosed || isTrailingPreposition) && s.length < 250) {
+      currentAccumulator = s;
+    } else {
+      resultSentences.push(s);
+    }
+  }
+
+  if (currentAccumulator) {
+    resultSentences.push(currentAccumulator);
+  }
+
+  return resultSentences;
+}
+
 function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
   if (!text) return "";
   
@@ -154,8 +203,8 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
   const titleWords = (title || "").toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
   const titleKeyWords = new Set(titleWords.filter(w => w.length > 2));
   
-  // 3. Sentence Splitting & Junk Filtering
-  let sentences = cleanText.match(/[^.!?\n]+[.!?\n]+/g) || [];
+  // 3. Smart Sentence Tokenization & Junk Filtering
+  let sentences = smartSentenceSplit(cleanText);
   
   const junkPatterns = [
     /http/i, /www\./i, /\.com\//i, /youtu\.be/i, /subscribe/i,

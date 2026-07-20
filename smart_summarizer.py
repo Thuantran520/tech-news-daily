@@ -436,9 +436,10 @@ def run_sumy(text: str, lang: str, algo: str, n_sentences: int = 15) -> list:
 
     except Exception as e:
         print(f"  [Sumy:{algo}] Lỗi: {e}")
-        # Fallback: chia câu thủ công
-        sents = re.split(r'(?<=[.!?])\s+', text)
-        return [clean_sentence(s) for s in sents[:n_sentences]
+        # Fallback: chia câu thủ công an toàn cho số phiên bản (vd: 2.0.1)
+        protected_text = re.sub(r'(\b\w+|\d+)\.(\d+)', r'\1__DOT__\2', text)
+        sents = re.split(r'(?<=[.!?])\s+', protected_text)
+        return [clean_sentence(s.replace('__DOT__', '.')) for s in sents[:n_sentences]
                 if len(s.strip()) > 15]
 
 
