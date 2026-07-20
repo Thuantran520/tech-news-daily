@@ -485,7 +485,7 @@ function renderBodyContent(lang) {
   
   // Handle Normal Articles
   if (contentText) {
-    let html = summaryCardHtml;
+    let html = '';
     
     if (lang === 'en') {
       html += `<style>.lang-vi, .translated-text { display: none !important; }</style>`;
@@ -495,17 +495,36 @@ function renderBodyContent(lang) {
     
     const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, 6, displayTitle);
     
+    const overviewBox = (summaryText && summaryText.trim().length > 0 && !summaryText.includes('Chưa có ý chính')) ? `
+      <div style="background: rgba(16, 185, 129, 0.08); border-left: 4px solid var(--accent-emerald); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-emerald); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
+          <i class="ph-fill ph-lightbulb"></i> Tổng quan ngắn
+        </div>
+        ${summaryText.replace(/\n/g, '<br>')}
+      </div>
+    ` : '';
+    
     html += `
       <div class="detailed-summary-card">
+        ${overviewBox}
         <div class="detailed-summary-title">
-          <i class="ph-fill ph-sparkle"></i> Tóm tắt chi tiết bài viết
+          <i class="ph-fill ph-sparkle"></i> Các điểm tin chi tiết
         </div>
         ${detailedSummaryHtml}
       </div>
     `;
     bodyEl.innerHTML = html;
   } else {
-    bodyEl.innerHTML = summaryCardHtml;
+    bodyEl.innerHTML = `
+      <div class="detailed-summary-card">
+        <div class="detailed-summary-title">
+          <i class="ph-fill ph-sparkle"></i> Tóm tắt bài viết
+        </div>
+        <div style="font-size: 15px; color: var(--text-secondary); line-height: 1.6;">
+          ${summaryText ? summaryText.replace(/\n/g, '<br>') : 'Chưa có tóm tắt cho bài viết này.'}
+        </div>
+      </div>
+    `;
   }
 }
 
