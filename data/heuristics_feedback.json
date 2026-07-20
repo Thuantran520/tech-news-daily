@@ -1,22 +1,24 @@
 {
   "TextRank": {
-    "alpha": 1.0,
-    "beta": 1.0
+    "alpha": 1,
+    "beta": 1,
+    "reasons": {},
+    "up": null
   },
   "LSA": {
-    "alpha": 1.0,
-    "beta": 1.0
+    "alpha": 1,
+    "beta": 1
   },
   "LexRank": {
-    "alpha": 1.0,
-    "beta": 1.0
+    "alpha": 1,
+    "beta": 1
   },
   "Luhn": {
-    "alpha": 1.0,
-    "beta": 1.0
+    "alpha": 1,
+    "beta": 1
   },
   "SumBasic": {
-    "alpha": 1.0,
-    "beta": 1.0
+    "alpha": 1,
+    "beta": 1
   }
 }
