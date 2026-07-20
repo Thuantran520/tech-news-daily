@@ -248,14 +248,14 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
 }
 
 function formatSummaryList(sentences) {
-  const formattedItems = sentences.map((sentence, idx) => {
+  const formattedItems = sentences.map((sentence) => {
     let cleanS = sentence.replace(/^[*-]\s*/, '').trim();
     // Highlight metrics, numbers, currency, and specs
     cleanS = cleanS.replace(/(\b\d+(?:[\.,]\d+)?%\b|\b\$\d+(?:[\.,]\d+)?(?:\s*(?:tỷ|triệu|billion|million|k))?\b|\b\d+(?:[\.,]\d+)?\s*(?:GB|TB|RAM|Hz|GHz|MP|W|mAh)\b)/gi, '<strong class="metric-highlight">$1</strong>');
     
     return `
       <li class="detailed-summary-item">
-        <span class="summary-item-badge">${idx + 1}</span>
+        <span class="summary-bullet">✦</span>
         <span class="summary-item-text">${cleanS}</span>
       </li>
     `;
@@ -493,7 +493,7 @@ function renderBodyContent(lang) {
       html += `<style>.lang-en, .original-text { display: none !important; }</style>`;
     }
     
-    const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, 6, displayTitle);
+    const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, 5, displayTitle);
     
     const overviewBox = (summaryText && summaryText.trim().length > 0 && !summaryText.includes('Chưa có ý chính')) ? `
       <div style="background: rgba(16, 185, 129, 0.08); border-left: 4px solid var(--accent-emerald); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
