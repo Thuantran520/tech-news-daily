@@ -857,20 +857,25 @@ window.addEventListener('scroll', () => {
   }
 }, { passive: true });
 
-// Tự động đồng bộ trạng thái vote từ article.html khi quay trở lại trang bằng thao tác back (dùng BFCache)
-window.addEventListener('pageshow', (e) => {
-  if (e.persisted || (window.performance && window.performance.navigation.type === 2)) {
-    if (typeof updateVoteUI === 'function') {
-      updateVoteUI();
-    }
+// Tự động đồng bộ trạng thái vote từ article.html khi quay trở lại trang bằng thao tác back (trên điện thoại hoặc nút back của chuột)
+window.addEventListener('pageshow', () => {
+  if (typeof restoreVoteStates === 'function') {
+    restoreVoteStates();
   }
 });
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
-    if (typeof updateVoteUI === 'function') {
-      updateVoteUI();
+    if (typeof restoreVoteStates === 'function') {
+      restoreVoteStates();
     }
+  }
+});
+
+// Sự kiện popstate đặc trị cho thao tác Back/Forward của trình duyệt/chuột
+window.addEventListener('popstate', () => {
+  if (typeof restoreVoteStates === 'function') {
+    restoreVoteStates();
   }
 });
 
