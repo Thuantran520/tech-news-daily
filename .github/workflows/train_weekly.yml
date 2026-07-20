@@ -117,6 +117,7 @@ jobs:
             data/scorer_weights.json
             data/neural_knowledge.json
             data/training_report.json
+            data/metrics_history.jsonl
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           skip_dirty_check: false

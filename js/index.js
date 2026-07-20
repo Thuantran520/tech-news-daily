@@ -857,6 +857,23 @@ window.addEventListener('scroll', () => {
   }
 }, { passive: true });
 
+// Tự động đồng bộ trạng thái vote từ article.html khi quay trở lại trang bằng thao tác back (dùng BFCache)
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted || (window.performance && window.performance.navigation.type === 2)) {
+    if (typeof updateVoteUI === 'function') {
+      updateVoteUI();
+    }
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (typeof updateVoteUI === 'function') {
+      updateVoteUI();
+    }
+  }
+});
+
 loadNews().then(() => {
   if (new URLSearchParams(window.location.search).get('hot') === '1') {
     setTimeout(() => window.switchTab('hot'), 300);

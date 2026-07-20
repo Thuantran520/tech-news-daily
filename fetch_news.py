@@ -379,8 +379,14 @@ def fetch_source(source):
             else:
                 # 2. Không có RSS, cào HTML
                 print(f"  [Auto] Đang quét giao diện để tìm link: {url}")
-                headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
-                resp = requests.get(url, headers=headers, timeout=15)
+                try:
+                    import cloudscraper
+                    scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+                    resp = scraper.get(url, timeout=15)
+                except ImportError:
+                    import requests
+                    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+                    resp = requests.get(url, headers=headers, timeout=15)
                 soup = BeautifulSoup(resp.text, "html.parser")
                 
                 # Tìm thẻ rss
@@ -623,6 +629,18 @@ def _legacy_summarize_with_ml(title, content, rss_summary, lang="english", algo=
 
     # 1. Tóm tắt (Summary): Ưu tiên đoạn Sapo (1-2 câu đầu tiên) theo nguyên tắc "Kim tự tháp ngược" của báo chí
     sentences = re.split(r"(?<=[.!?])\s+", clean_text)
+    
+    # Kỹ thuật tiền xử lý: Nếu văn bản quá dài mà không có dấu câu (thường là Transcript Video YouTube)
+    # Chúng ta phải ngắt câu nhân tạo (Artificial Sentence Chunking) để thuật toán NLP (TextRank/LSA) có thể hoạt động
+    if len(sentences) <= 2 and len(clean_text) > 300:
+        words = clean_text.split()
+        chunks = []
+        # Cắt mỗi câu khoảng 25 từ và thêm dấu chấm để biến thành câu hợp lệ cho NLP
+        for i in range(0, len(words), 25):
+            chunks.append(" ".join(words[i:i+25]) + ".")
+        clean_text = " ".join(chunks)
+        sentences = chunks
+        
     sentences = [clean_sentence(s) for s in sentences if len(s.strip()) > 15]
     
     if not sentences:
@@ -820,6 +838,7 @@ def get_youtube_transcript(url, use_proxy=None):
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
         import urllib.parse
+        import os, tempfile
         
         parsed = urllib.parse.urlparse(url)
         video_id = None
@@ -833,43 +852,59 @@ def get_youtube_transcript(url, use_proxy=None):
         if not video_id:
             return None
 
-        # Layer 1: youtube-transcript-api
+        # Prepare cookie file for both layers
+        tmp_dir_obj = tempfile.TemporaryDirectory()
         try:
-            transcript_list = YouTubeTranscriptApi().list(video_id)
+            cookie_file = None
+            youtube_cookie = os.environ.get('YOUTUBE_COOKIE')
+            if youtube_cookie:
+                cookie_file = os.path.join(tmp_dir_obj.name, 'cookies.txt')
+                with open(cookie_file, 'w', encoding='utf-8') as f:
+                    f.write(youtube_cookie)
+
+            # Layer 1: youtube-transcript-api
             try:
-                transcript = transcript_list.find_transcript(['vi'])
-            except Exception:
+                if cookie_file:
+                    transcript_list = YouTubeTranscriptApi.list_transcripts(video_id, cookies=cookie_file)
+                else:
+                    transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+                    
                 try:
-                    transcript = transcript_list.find_transcript(['en'])
+                    transcript = transcript_list.find_transcript(['vi'])
                 except Exception:
-                    available = [t.language_code for t in transcript_list]
-                    transcript = transcript_list.find_transcript(available)
+                    try:
+                        transcript = transcript_list.find_transcript(['en'])
+                    except Exception:
+                        available = [t.language_code for t in transcript_list]
+                        transcript = transcript_list.find_transcript(available)
+                        
+                import re
+                raw_texts = []
+                for t in transcript.fetch():
+                    text_val = t.text if hasattr(t, 'text') else t.get('text', '')
+                    line = text_val.replace('\n', ' ').strip()
+                    line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
+                    if line:
+                        raw_texts.append(line)
+                        
+                text = " ".join(raw_texts)
+                text = re.sub(r'\s+', ' ', text).strip()
+                if text:
+                    return text
+            except Exception as e:
+                err_msg = str(e)
+                if "Subtitles are disabled" not in err_msg:
+                    clean_err = err_msg.replace(chr(10), ' ').strip()
+                    print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
                     
-            import re
-            raw_texts = []
-            for t in transcript.fetch():
-                text_val = t.text if hasattr(t, 'text') else t.get('text', '')
-                line = text_val.replace('\n', ' ').strip()
-                line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
-                if line:
-                    raw_texts.append(line)
-                    
-            text = " ".join(raw_texts)
-            text = re.sub(r'\s+', ' ', text).strip()
-            if text:
-                return text
-        except Exception as e:
-            err_msg = str(e)
-            if "Subtitles are disabled" not in err_msg:
-                clean_err = err_msg.replace(chr(10), ' ').strip()
-                print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
+            # Layer 2: yt-dlp fallback
+            yt_dlp_text = _get_transcript_via_ytdlp(video_id)
+            if yt_dlp_text:
+                return yt_dlp_text
                 
-        # Layer 2: yt-dlp fallback
-        yt_dlp_text = _get_transcript_via_ytdlp(video_id)
-        if yt_dlp_text:
-            return yt_dlp_text
-            
-        return None
+            return None
+        finally:
+            tmp_dir_obj.cleanup()
     except Exception as e:
         print(f"  [YouTube Transcript] Lỗi tổng quát: {e}")
         return None
@@ -882,22 +917,42 @@ def _get_transcript_via_ytdlp(video_id):
         with tempfile.TemporaryDirectory() as tmpdir:
             cmd = [
                 'yt-dlp',
-                '--write-subs', '--write-auto-subs',
+                '--write-subs', '--write-auto-subs', '--write-description',
                 '--sub-langs', 'vi,en',
                 '--sub-format', 'vtt',
                 '--skip-download',
                 '--no-warnings',
                 '--quiet',
-                '-o', os.path.join(tmpdir, '%(id)s'),
-                f'https://www.youtube.com/watch?v={video_id}'
+                '-o', os.path.join(tmpdir, '%(id)s')
             ]
+            
+            youtube_cookie = os.environ.get('YOUTUBE_COOKIE')
+            if youtube_cookie:
+                cookie_file = os.path.join(tmpdir, 'cookies.txt')
+                with open(cookie_file, 'w', encoding='utf-8') as f:
+                    f.write(youtube_cookie)
+                cmd.extend(['--cookies', cookie_file])
+                
+            cmd.append(f'https://www.youtube.com/watch?v={video_id}')
+            
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-            # Find the downloaded subtitle file
+            
+            vtt_content = None
+            desc_content = None
+            
+            # Find the downloaded files
             for fname in os.listdir(tmpdir):
                 if fname.endswith('.vtt'):
                     with open(os.path.join(tmpdir, fname), 'r', encoding='utf-8') as f:
                         vtt_content = f.read()
-                    return _parse_vtt(vtt_content)
+                elif fname.endswith('.description'):
+                    with open(os.path.join(tmpdir, fname), 'r', encoding='utf-8') as f:
+                        desc_content = f.read()
+                        
+            if vtt_content:
+                return _parse_vtt(vtt_content)
+            elif desc_content:
+                return desc_content
     except Exception as e:
         print(f'  [yt-dlp] Lỗi: {e}')
     return None
@@ -1209,14 +1264,19 @@ def scrape_and_process_item(item):
             # Nâng cấp: cơ chế fallback dùng urllib.request với trình duyệt thật
             if not downloaded:
                 try:
-                    import requests
-                    req_headers = {
-                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-                        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-                        "Accept-Language": "vi,en-US;q=0.7,en;q=0.3",
-                        "Referer": "https://www.google.com/"
-                    }
-                    resp = requests.get(item["link"], headers=req_headers, timeout=12)
+                    try:
+                        import cloudscraper
+                        scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+                        resp = scraper.get(item["link"], timeout=12)
+                    except ImportError:
+                        import requests
+                        req_headers = {
+                            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+                            "Accept-Language": "vi,en-US;q=0.7,en;q=0.3",
+                            "Referer": "https://www.google.com/"
+                        }
+                        resp = requests.get(item["link"], headers=req_headers, timeout=12)
                     if resp.status_code == 200:
                         downloaded = resp.text
                 except Exception:
@@ -1243,7 +1303,23 @@ def scrape_and_process_item(item):
                     output_format="xml"
                 )
                 
-                # Fallback mạnh nếu Trafilatura thất bại (trang chặn bot, JS render)
+                # Fallback thông minh với readability-lxml
+                if not extracted or len(extracted.strip()) < 100:
+                    try:
+                        from readability import Document
+                        import html2text
+                        doc = Document(downloaded)
+                        h = html2text.HTML2Text()
+                        h.ignore_links = True
+                        h.ignore_images = True
+                        raw_text = h.handle(doc.summary())
+                        if len(raw_text.strip()) > 100:
+                            import html
+                            extracted = "<doc>" + html.escape(raw_text.strip()) + "</doc>"
+                    except Exception as e:
+                        pass
+                        
+                # Fallback thô thiển cuối cùng nếu Trafilatura và Readability thất bại
                 if not extracted or len(extracted.strip()) < 100:
                     from bs4 import BeautifulSoup
                     soup = BeautifulSoup(downloaded, "html.parser")
@@ -1352,14 +1428,87 @@ def scrape_and_process_item(item):
     return item
 
 
+def is_valid_article(item: dict) -> bool:
+    """Kiểm tra và lọc dữ liệu rác (Data Validation)."""
+    # 1. Tiêu đề không được quá ngắn
+    if not item.get("title") or len(item["title"].strip()) < 10:
+        return False
+    # 2. URL (link) phải hợp lệ
+    link = item.get("link", "")
+    if not link.startswith("http://") and not link.startswith("https://"):
+        return False
+    # 3. Phải có ID
+    if not item.get("id"):
+        return False
+    # 4. Tránh mã độc HTML hoặc JS rác trong nội dung
+    summary = item.get("summary", "")
+    if "<script" in summary.lower() or "<?php" in summary.lower():
+        return False
+        
+    return True
+
+
 def upsert_articles(conn, items):
     """Ghi bài viết mới vào DB."""
+    
+    # 1. Nạp danh sách các bài viết gần đây vào bộ nhớ để so sánh ngữ nghĩa (Semantic Deduplication)
+    recent_cur = conn.execute("SELECT id, title, summary FROM articles ORDER BY published DESC LIMIT 300")
+    recent_articles = recent_cur.fetchall()
+    
+    def extract_keywords(text):
+        if not text: return set()
+        import string
+        text = text.lower()
+        for p in string.punctuation:
+            text = text.replace(p, ' ')
+        # Chỉ lấy các từ dài >= 3 ký tự (bỏ qua hư từ ngắn) hoặc chứa số
+        words = [w for w in text.split() if len(w) >= 3 or any(c.isdigit() for c in w)]
+        return set(words)
+        
+    recent_features = []
+    for r in recent_articles:
+        combined_text = (r[1] or "") + " " + (r[2] or "")
+        recent_features.append({
+            "id": r[0],
+            "keywords": extract_keywords(combined_text)
+        })
+        
     now_ts = datetime.now(timezone.utc).timestamp()
     new_count = 0
     for item in items:
+        if not is_valid_article(item):
+            print(f"  [Validation failed] Bỏ qua bài viết: {item.get('title', 'No Title')}")
+            continue
+            
         cur = conn.execute("SELECT 1 FROM articles WHERE id = ?", (item["id"],))
         if cur.fetchone() is not None:
             continue
+            
+        # 2. Kiểm tra Semantic Duplicate (Trùng ngữ nghĩa do khác tiêu đề nhưng chung sự kiện)
+        combined_new = (item.get("title") or "") + " " + (item.get("summary") or "")
+        new_keywords = extract_keywords(combined_new)
+        
+        is_semantic_duplicate = False
+        if len(new_keywords) >= 8: # Chỉ so sánh khi bài có đủ ngữ cảnh
+            for feat in recent_features:
+                if len(feat["keywords"]) < 8: continue
+                intersection = len(new_keywords.intersection(feat["keywords"]))
+                union = len(new_keywords.union(feat["keywords"]))
+                jaccard = intersection / union if union > 0 else 0
+                
+                # Tính cả Overlap Coefficient (bao hàm) - xử lý bài ngắn bị bao hàm trong bài dài
+                overlap = intersection / min(len(new_keywords), len(feat["keywords"]))
+                
+                if jaccard > 0.35 or overlap > 0.65:
+                    is_semantic_duplicate = True
+                    print(f"  [Semantic Deduplication] Loại bỏ bài (Trùng sự kiện báo khác): {item['title'][:45]}...")
+                    break
+        
+        if is_semantic_duplicate:
+            continue
+            
+        # Đưa vào bộ nhớ để check chéo các bài trong cùng 1 lần cào
+        recent_features.append({"id": item["id"], "keywords": new_keywords})
 
         conn.execute("""
             INSERT INTO articles
@@ -1681,7 +1830,48 @@ def prune_old_articles(conn, keep_days=90):
     return cur.rowcount
 
 
+def check_youtube_cookie():
+    import os, time
+    cookie = os.environ.get('YOUTUBE_COOKIE')
+    if not cookie:
+        print("  [Cookie Check] Biến môi trường YOUTUBE_COOKIE không tồn tại.")
+        return
+        
+    try:
+        current_time = time.time()
+        lines = cookie.strip().split('\n')
+        expired_count = 0
+        valid_count = 0
+        is_completely_expired = True
+        
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            parts = line.split('\t')
+            if len(parts) >= 7:
+                try:
+                    exp_time = int(parts[4])
+                    if exp_time == 0 or exp_time > current_time:
+                        valid_count += 1
+                        is_completely_expired = False
+                    else:
+                        expired_count += 1
+                except ValueError:
+                    pass
+                    
+        if is_completely_expired and (valid_count + expired_count) > 0:
+            print("  [Cookie Check] ⚠️ CẢNH BÁO: TẤT CẢ COOKIE YOUTUBE ĐÃ HẾT HẠN! Hãy cập nhật lại GitHub Secret YOUTUBE_COOKIE.")
+        elif valid_count > 0:
+            print(f"  [Cookie Check] ✅ YOUTUBE_COOKIE đang hoạt động. ({valid_count} cookie còn hạn).")
+        else:
+            print("  [Cookie Check] Định dạng YOUTUBE_COOKIE không hợp lệ hoặc không có dữ liệu cookie.")
+    except Exception as e:
+        print(f"  [Cookie Check] Lỗi khi kiểm tra cookie: {e}")
+
+
 def main():
+    check_youtube_cookie()
     print("Bắt đầu lấy tin tức (Chế độ tự động/thủ công)...")
     
     # Tạm dừng cào tự động ngày hôm nay (19/07) theo yêu cầu, tiếp tục vào ngày mai

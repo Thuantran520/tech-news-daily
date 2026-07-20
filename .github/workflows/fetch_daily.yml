@@ -58,6 +58,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: 1
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_COOKIE: ${{ secrets.YOUTUBE_COOKIE }}
         timeout-minutes: 15
 
       - name: 💾 Commit & Push

@@ -34,6 +34,7 @@ jobs:
         run: python fetch_news.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_COOKIE: ${{ secrets.YOUTUBE_COOKIE }}
 
       - name: Commit dữ liệu mới (nếu có thay đổi)
         run: |

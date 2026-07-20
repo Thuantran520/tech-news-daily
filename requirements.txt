@@ -12,3 +12,6 @@ python-dotenv
 google-generativeai
 underthesea>=6.0.0
 yt-dlp>=2024.03.10
+cloudscraper==1.2.71
+readability-lxml==0.8.1
+html2text==2024.2.26

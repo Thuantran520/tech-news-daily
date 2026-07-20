@@ -184,6 +184,20 @@ def generate_report(mode: str, weight_changes: dict,
     os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
     with open(REPORT_PATH, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
+        
+    # Lịch sử metrics để theo dõi sự thông minh lên của bot
+    history_path = "data/metrics_history.jsonl"
+    metric_entry = {
+        "timestamp": report["generated_at"],
+        "total_feedback": trends.get("total_feedback", 0),
+        "positive": trends.get("positive", 0),
+        "negative": trends.get("negative", 0),
+        "overall_positive_rate": trends.get("overall_positive_rate", 0.0),
+        "algo_win_rates": {algo: st["win_rate"] for algo, st in report["algo_stats"].items()}
+    }
+    with open(history_path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(metric_entry, ensure_ascii=False) + "\n")
+        
     return report
 
 
