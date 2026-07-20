@@ -2,8 +2,8 @@ name: 🕷️ Auto Fetch News Daily
 
 on:
   schedule:
-    # VN time: 5:00 (Sáng), 12:00 (Trưa), 18:00 (Chiều) -> UTC: 22:00, 5:00, 11:00
-    - cron: '0 22,5,11 * * *'
+    # VN time: 5:00 (Sáng), 12:00 (Trưa), 18:00 (Chiều), 22:00 (Tối) -> UTC: 22:00, 5:00, 11:00, 15:00
+    - cron: '0 22,5,11,15 * * *'
   workflow_dispatch:
     inputs:
       force_rescrape:
@@ -64,7 +64,7 @@ jobs:
       - name: 💾 Commit & Push
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "🌅 Tự động cập nhật tin tức (Sáng/Trưa/Chiều)"
+          commit_message: "🌅 Tự động cập nhật tin tức (Sáng/Trưa/Chiều/Tối)"
           file_pattern: |
             data/news.json
             data/news.db
