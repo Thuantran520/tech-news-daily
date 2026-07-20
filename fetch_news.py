@@ -1452,7 +1452,7 @@ def upsert_articles(conn, items):
     """Ghi bài viết mới vào DB."""
     
     # 1. Nạp danh sách các bài viết gần đây vào bộ nhớ để so sánh ngữ nghĩa (Semantic Deduplication)
-    recent_cur = conn.execute("SELECT id, title, summary FROM articles ORDER BY published DESC LIMIT 300")
+    recent_cur = conn.execute("SELECT id, title, summary FROM articles ORDER BY published_ts DESC LIMIT 300")
     recent_articles = recent_cur.fetchall()
     
     def extract_keywords(text):
@@ -1470,6 +1470,7 @@ def upsert_articles(conn, items):
         combined_text = (r[1] or "") + " " + (r[2] or "")
         recent_features.append({
             "id": r[0],
+            "title": r[1],
             "keywords": extract_keywords(combined_text)
         })
         
@@ -1501,14 +1502,15 @@ def upsert_articles(conn, items):
                 
                 if jaccard > 0.35 or overlap > 0.65:
                     is_semantic_duplicate = True
-                    print(f"  [Semantic Deduplication] Loại bỏ bài (Trùng sự kiện báo khác): {item['title'][:45]}...")
+                    print(f"  [Semantic Deduplication] Bỏ qua: '{item.get('title', '')[:45]}...'")
+                    print(f"      -> Trùng sự kiện (Jaccard: {jaccard:.2f}, Overlap: {overlap:.2f}) với bài cũ: '{feat['title'][:45]}...'")
                     break
         
         if is_semantic_duplicate:
             continue
             
         # Đưa vào bộ nhớ để check chéo các bài trong cùng 1 lần cào
-        recent_features.append({"id": item["id"], "keywords": new_keywords})
+        recent_features.append({"id": item["id"], "title": item.get("title", ""), "keywords": new_keywords})
 
         conn.execute("""
             INSERT INTO articles
