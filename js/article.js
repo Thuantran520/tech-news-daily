@@ -581,6 +581,33 @@ function detectSecurityDetails(articleData, contentText) {
   return { isSecurity, cveMatches, cvssScore, severity, vulnType, patchVersion };
 }
 
+function renderSummaryRatingWidget(articleId) {
+  const voted = localStorage.getItem('summary_voted_' + articleId);
+  if (voted) {
+    const isUp = (voted === 'up');
+    return `
+      <div id="summary-rating-group-${articleId}" style="margin-top: 18px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+        <span style="color: ${isUp ? 'var(--accent-emerald)' : 'var(--accent-rose)'}; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+          <i class="ph-fill ph-check-circle"></i> Đã đóng góp đánh giá (${isUp ? 'Hữu ích 👍' : 'Chưa tốt 👎'})
+        </span>
+        <button onclick="retrySummaryWithAdjustment('${articleId}')" class="btn btn-ghost" style="padding: 4px 10px; font-size: 12px; color: var(--accent-primary); border: 1px solid rgba(59,130,246,0.25); border-radius: 6px; display: flex; align-items: center; gap: 4px;">
+          <i class="ph-bold ph-arrow-clockwise"></i> Tóm tắt lại
+        </button>
+      </div>
+    `;
+  }
+  
+  return `
+    <div id="summary-rating-group-${articleId}" style="margin-top: 18px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-muted);">
+      <span>Tóm tắt này có hữu ích không?</span>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button onclick="rateDetailedSummary('up', event, '${articleId}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.25); border-radius:6px; padding:4px 12px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:4px;" title="Hữu ích">👍 Hữu ích</button>
+        <button onclick="rateDetailedSummary('down', event, '${articleId}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.25); border-radius:6px; padding:4px 12px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:4px;" title="Chưa tốt">👎 Chưa tốt</button>
+      </div>
+    </div>
+  `;
+}
+
   // Handle Normal & Security Articles
   if (contentText) {
     let html = '';
@@ -592,7 +619,9 @@ function detectSecurityDetails(articleData, contentText) {
     }
     
     const secDetails = detectSecurityDetails(articleData, contentText);
-    const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, 5, displayTitle);
+    const targetCount = parseInt(localStorage.getItem('pref_num_sentences') || '5');
+    const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, targetCount, displayTitle);
+    const ratingWidget = renderSummaryRatingWidget(articleData.id);
     
     if (secDetails.isSecurity) {
       // Specialized Security / CVE Card
@@ -637,6 +666,7 @@ function detectSecurityDetails(articleData, contentText) {
             <i class="ph-bold ph-list-dashes"></i> Chi tiết kỹ thuật & Tác động:
           </div>
           ${detailedSummaryHtml.replace(/summary-bullet/g, 'security-bullet')}
+          ${ratingWidget}
         </div>
       `;
     } else {
@@ -657,6 +687,7 @@ function detectSecurityDetails(articleData, contentText) {
             <i class="ph-fill ph-sparkle"></i> Các điểm tin chi tiết
           </div>
           ${detailedSummaryHtml}
+          ${ratingWidget}
         </div>
       `;
     }
@@ -670,6 +701,7 @@ function detectSecurityDetails(articleData, contentText) {
         <div style="font-size: 15px; color: var(--text-secondary); line-height: 1.6;">
           ${summaryText ? summaryText.replace(/\n/g, '<br>') : 'Chưa có tóm tắt cho bài viết này.'}
         </div>
+        ${renderSummaryRatingWidget(articleData.id)}
       </div>
     `;
   }
@@ -939,3 +971,82 @@ function showToastArticle(message) {
         toast.style.opacity = 0;
     }, 3000);
 }
+
+window.rateDetailedSummary = async function(rating, event, articleId) {
+  event.stopPropagation();
+  event.preventDefault();
+  
+  let reason = null;
+  if (rating === 'down') {
+    reason = await window.promptFeedbackReason();
+    if (!reason) return; // cancelled
+    
+    // Auto-adjust local heuristics based on feedback reason
+    if (reason.includes("Không đúng trọng tâm") || reason.includes("sai lệch")) {
+      localStorage.setItem('pref_title_multiplier', '2.5'); // Boost title weight
+    } else if (reason.includes("Khó hiểu") || reason.includes("quá dài")) {
+      localStorage.setItem('pref_num_sentences', '4'); // Shorter summary
+    } else if (reason.includes("Thiếu thông tin")) {
+      localStorage.setItem('pref_num_sentences', '6'); // Longer summary
+    }
+  } else {
+    localStorage.setItem('pref_title_multiplier', '1.5');
+  }
+
+  localStorage.setItem('summary_voted_' + articleId, rating);
+  
+  const group = document.getElementById(`summary-rating-group-${articleId}`);
+  if (group) {
+    const isUp = (rating === 'up');
+    group.innerHTML = `
+      <span style="color: ${isUp ? 'var(--accent-emerald)' : 'var(--accent-rose)'}; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+        <i class="ph-fill ph-check-circle"></i> Đã đóng góp đánh giá (${isUp ? 'Hữu ích 👍' : 'Chưa tốt 👎'})
+      </span>
+      <button onclick="retrySummaryWithAdjustment('${articleId}')" class="btn btn-ghost" style="padding: 4px 10px; font-size: 12px; color: var(--accent-primary); border: 1px solid rgba(59,130,246,0.25); border-radius: 6px; display: flex; align-items: center; gap: 4px;">
+        <i class="ph-bold ph-arrow-clockwise"></i> Tóm tắt lại theo gợi ý
+      </button>
+    `;
+  }
+
+  showToastArticle(rating === 'up' ? "Cảm ơn bạn! Đánh giá đã được ghi nhận." : "Đã ghi nhận góp ý. Nhấn 'Tóm tắt lại' để xem kết quả đã điều chỉnh!");
+  
+  // Optionally sync feedback to GitHub
+  try {
+    const creds = JSON.parse(localStorage.getItem('gh_creds') || '{}');
+    if (creds.token) {
+      const owner = creds.owner || 'Thuantran520';
+      const repo = creds.repo || 'tech-news-daily';
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
+        headers: { 'Authorization': `token ${creds.token}` }
+      });
+      let feedbackData = { "TextRank": {"up":0,"down":0}, "LSA": {"up":0,"down":0}, "LexRank": {"up":0,"down":0} };
+      let sha = null;
+      if (res.ok) {
+        const data = await res.json();
+        sha = data.sha;
+        feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+      }
+      const algo = (articleData && articleData.heuristic_algo) ? articleData.heuristic_algo : 'TextRank';
+      if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
+      if (!feedbackData[algo].reasons) feedbackData[algo].reasons = {};
+      feedbackData[algo][rating] += 1;
+      if (rating === 'down' && reason) {
+        feedbackData[algo].reasons[reason] = (feedbackData[algo].reasons[reason] || 0) + 1;
+      }
+      const contentStr = JSON.stringify(feedbackData, null, 2);
+      const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
+      await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
+        method: 'PUT',
+        headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${creds.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: `Summary Rating: ${algo} ${rating}${reason ? ' - ' + reason : ''}`, content: encodedContent, ...(sha ? {sha} : {}) })
+      });
+    }
+  } catch(e) {}
+};
+
+window.retrySummaryWithAdjustment = function(articleId) {
+  if (typeof renderBodyContent === 'function') {
+    renderBodyContent(currentLang);
+    showToastArticle("Đã tóm tắt lại với thuật toán điều chỉnh!");
+  }
+};
