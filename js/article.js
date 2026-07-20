@@ -138,9 +138,9 @@ function setLang(lang) {
 function smartSentenceSplit(text) {
   if (!text) return [];
   
-  // Protect version numbers, decimals, CVEs, and abbreviations from being split
-  let protectedText = text.replace(/(\b[a-zA-Z_0-9\-]+|\d+)\.(\d+\b)/g, '$1__DOT__$2');
-  protectedText = protectedText.replace(/(\b[a-zA-Z_0-9\-]+|\d+)\.(\d+)__DOT__/g, '$1__DOT__$2__DOT__');
+  // Protect version numbers, decimals, code identifiers (e.g. blog_langs.content, v0.31.9.0, 2.0.1)
+  let protectedText = text.replace(/(\b[a-zA-Z0-9_\-$]+\b)\.([a-zA-Z0-9_\-$]+\b)/g, '$1__DOT__$2');
+  protectedText = protectedText.replace(/(\b[a-zA-Z0-9_\-$]+\b)\.([a-zA-Z0-9_\-$]+\b)__DOT__/g, '$1__DOT__$2__DOT__');
   
   const abbreviations = ['phiên bản', 'ver', 'version', 'dr', 'mr', 'mrs', 'ms', 'prof', 'inc', 'ltd', 'vs', 'no', 'v.v', 'tp', 'co', 'corp'];
   abbreviations.forEach(abbr => {
@@ -262,9 +262,14 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
       score *= (1 + 0.5 * titleMatches);
     }
     
+    // Penalize generic intro/definition sentences (e.g. "CI4MS là khung hệ thống...")
+    if (/^[\w\s\-$]+ (là|is|are|was|were) (khung|hệ thống|mô hình|phần mềm|a framework|an application|a tool)/i.test(sentence)) {
+      score *= 0.3;
+    }
+    
     // Numbers, percentages, quotes & metric boost
     if (/\d+/.test(sentence)) score *= 1.25;
-    if (/%|\$|USD|VND|GB|TB|AI|CVE/i.test(sentence)) score *= 1.3;
+    if (/%|\$|USD|VND|GB|TB|AI|CVE|XSS|RCE|SQLi/i.test(sentence)) score *= 1.35;
     if (/["'””]/.test(sentence)) score *= 1.15;
     
     // Position priority
@@ -533,13 +538,14 @@ function renderBodyContent(lang) {
   }
   
 function detectSecurityDetails(articleData, contentText) {
-  const fullText = `${articleData.title} ${articleData.summary || ''} ${contentText}`.toUpperCase();
+  const fullText = `${articleData.title} ${articleData.summary || ''} ${contentText}`;
+  const upperText = fullText.toUpperCase();
   
   // CVE regex match
-  const cveMatches = [...new Set((articleData.title + ' ' + (articleData.summary||'') + ' ' + contentText).match(/CVE-\d{4}-\d{4,7}/gi) || [])].map(c => c.toUpperCase());
+  const cveMatches = [...new Set(fullText.match(/CVE-\d{4}-\d{4,7}/gi) || [])].map(c => c.toUpperCase());
   
   // CVSS score / severity match
-  const cvssMatch = fullText.match(/CVSS(?:\s*v?\d(?:\.\d)?)?[\s:]*([0-9]\.[0-9])/i) || fullText.match(/SCORE[\s:]*([0-9]\.[0-9])/i);
+  const cvssMatch = upperText.match(/CVSS(?:\s*v?\d(?:\.\d)?)?[\s:]*([0-9]\.[0-9])/i) || upperText.match(/SCORE[\s:]*([0-9]\.[0-9])/i);
   const cvssScore = cvssMatch ? cvssMatch[1] : null;
   
   let severity = null;
@@ -550,16 +556,29 @@ function detectSecurityDetails(articleData, contentText) {
     else if (scoreNum >= 4.0) severity = 'MEDIUM';
     else severity = 'LOW';
   } else {
-    if (fullText.includes('CRITICAL') || fullText.includes('NGHIÊM TRỌNG')) severity = 'CRITICAL';
-    else if (fullText.includes('HIGH') || fullText.includes('MỨC ĐỘ CAO')) severity = 'HIGH';
+    if (upperText.includes('CRITICAL') || upperText.includes('NGHIÊM TRỌNG')) severity = 'CRITICAL';
+    else if (upperText.includes('HIGH') || upperText.includes('MỨC ĐỘ CAO')) severity = 'HIGH';
   }
   
+  // Extract Vulnerability Type Badge
+  let vulnType = null;
+  if (/Stored XSS|XSS|Cross-Site Scripting/i.test(fullText)) vulnType = 'Stored XSS / Cross-Site Scripting';
+  else if (/RCE|Remote Code Execution|thực thi mã từ xa/i.test(fullText)) vulnType = 'RCE (Remote Code Execution)';
+  else if (/SQL Injection|SQLi/i.test(fullText)) vulnType = 'SQL Injection';
+  else if (/Command Injection|thực thi lệnh/i.test(fullText)) vulnType = 'Command Injection';
+  else if (/Supply Chain|chuỗi cung ứng/i.test(fullText)) vulnType = 'Supply Chain Attack';
+  else if (/Bypass|vượt qua xác thực/i.test(fullText)) vulnType = 'Auth Bypass';
+
+  // Extract Patched Version Badge
+  const patchMatch = fullText.match(/(?:vá|fixed in|patched in|phiên bản|version)\s*(v?[\d\.]+)/i);
+  const patchVersion = (patchMatch && patchMatch[1] && patchMatch[1].length > 2) ? patchMatch[1] : null;
+
   const isSecurity = cveMatches.length > 0 || 
     (articleData.link || '').includes('cvefeed.io') || 
     ['bleepingcomputer.com', 'securityweek.com', 'thehackernews.com', 'packetstormsecurity.com', 'cisa.gov', 'exploit-db.com'].some(d => (articleData.link || '').includes(d)) ||
     /lỗ hổng|bảo mật|vulnerability|exploit|zero-day|cve-|cvss/i.test(articleData.title);
 
-  return { isSecurity, cveMatches, cvssScore, severity };
+  return { isSecurity, cveMatches, cvssScore, severity, vulnType, patchVersion };
 }
 
   // Handle Normal & Security Articles
@@ -586,13 +605,24 @@ function detectSecurityDetails(articleData, contentText) {
       if (secDetails.cvssScore || secDetails.severity) {
         badgesHtml += `<span class="cvss-badge"><i class="ph-bold ph-warning-circle"></i> CVSS: ${secDetails.cvssScore ? secDetails.cvssScore : ''} ${secDetails.severity ? `(${secDetails.severity})` : ''}</span>`;
       }
+      if (secDetails.vulnType) {
+        badgesHtml += `<span class="cve-badge" style="background:rgba(59,130,246,0.15); color:#60a5fa; border-color:rgba(59,130,246,0.35);"><i class="ph-bold ph-bug"></i> ${secDetails.vulnType}</span>`;
+      }
+      if (secDetails.patchVersion) {
+        badgesHtml += `<span class="cve-badge" style="background:rgba(16,185,129,0.15); color:#34d399; border-color:rgba(16,185,129,0.35);"><i class="ph-bold ph-check-circle"></i> Bản vá: ${secDetails.patchVersion}</span>`;
+      }
+
+      // Clean noisy prefix from security summary text
+      const cleanSecSummary = (summaryText || '')
+        .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
+        .trim();
       
-      const secOverviewBox = (summaryText && summaryText.trim().length > 0 && !summaryText.includes('Chưa có ý chính')) ? `
+      const secOverviewBox = (cleanSecSummary && cleanSecSummary.length > 0 && !cleanSecSummary.includes('Chưa có ý chính')) ? `
         <div style="background: rgba(244, 63, 94, 0.08); border-left: 4px solid var(--accent-rose); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
           <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-rose); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
             <i class="ph-fill ph-shield-checkered"></i> Tóm tắt cảnh báo bảo mật
           </div>
-          ${summaryText.replace(/\n/g, '<br>')}
+          ${cleanSecSummary.replace(/\n/g, '<br>')}
         </div>
       ` : '';
       
