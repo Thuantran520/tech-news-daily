@@ -83,7 +83,7 @@ async function loadNews() {
     let likes = 0; let downs = 0;
     for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('vote_')) {
+        if (key && key.startsWith('heuristics_voted_')) {
             const val = localStorage.getItem(key);
             if (val === 'up') likes++;
             else if (val === 'down') downs++;
