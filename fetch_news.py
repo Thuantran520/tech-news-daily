@@ -869,31 +869,41 @@ def get_youtube_transcript(url, use_proxy=None):
                 else:
                     transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
                     
+                transcript = None
                 try:
-                    transcript = transcript_list.find_transcript(['vi'])
+                    # Ưu tiên lấy tiếng Việt hoặc tiếng Anh (Bao gồm cả Auto-generated)
+                    transcript = transcript_list.find_transcript(['vi', 'en'])
                 except Exception:
+                    # Lấy bừa ngôn ngữ đầu tiên tìm thấy
                     try:
-                        transcript = transcript_list.find_transcript(['en'])
-                    except Exception:
-                        available = [t.language_code for t in transcript_list]
-                        transcript = transcript_list.find_transcript(available)
+                        transcript = next(iter(transcript_list))
+                    except StopIteration:
+                        transcript = None
                         
-                import re
-                raw_texts = []
-                for t in transcript.fetch():
-                    text_val = t.text if hasattr(t, 'text') else t.get('text', '')
-                    line = text_val.replace('\n', ' ').strip()
-                    line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
-                    if line:
-                        raw_texts.append(line)
-                        
-                text = " ".join(raw_texts)
-                text = re.sub(r'\s+', ' ', text).strip()
-                if text:
-                    return text
+                if transcript:
+                    # Nếu không phải tiếng Việt, tự động dịch bằng Google Translate engine tích hợp
+                    if transcript.language_code != 'vi' and transcript.is_translatable:
+                        try:
+                            transcript = transcript.translate('vi')
+                        except Exception:
+                            pass
+
+                    import re
+                    raw_texts = []
+                    for t in transcript.fetch():
+                        text_val = t.text if hasattr(t, 'text') else t.get('text', '')
+                        line = text_val.replace('\n', ' ').strip()
+                        line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
+                        if line:
+                            raw_texts.append(line)
+                            
+                    text = " ".join(raw_texts)
+                    text = re.sub(r'\s+', ' ', text).strip()
+                    if text:
+                        return text
             except Exception as e:
                 err_msg = str(e)
-                if "Subtitles are disabled" not in err_msg:
+                if "Subtitles are disabled" not in err_msg and "Could not retrieve" not in err_msg:
                     clean_err = err_msg.replace(chr(10), ' ').strip()
                     print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
                     
