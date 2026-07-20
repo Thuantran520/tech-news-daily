@@ -301,17 +301,7 @@ function renderBodyContent(lang) {
         <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; display: flex; align-items: center; gap: 8px;">${cardIcon} ${cardTitle}</h3>
         <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; margin-bottom: ${!isVideo && detailedSummary.length > 50 ? '16px' : '0'};">${mainSummary}</div>
         
-        ${!isVideo && contentText && detailedSummary.length > 50 ? `
-        <details style="background: rgba(0,0,0,0.15); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-light);">
-          <summary style="padding: 12px 16px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text-primary); user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;">
-            <span style="display: flex; align-items: center; gap: 8px;"><i class="ph-bold ph-list-dashes"></i> Xem Tóm tắt chi tiết</span>
-            <i class="ph-bold ph-caret-down"></i>
-          </summary>
-          <div style="padding: 16px; border-top: 1px solid var(--border-light); font-size: 15px; color: var(--text-secondary); line-height: 1.7;">
-            ${detailedSummary}
-          </div>
-        </details>
-        ` : ''}
+        
       </div>
     `;
   }
@@ -444,20 +434,16 @@ function renderBodyContent(lang) {
       html += `<style>.lang-en, .original-text { display: none !important; }</style>`;
     }
     
-    html += `<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">Nguyên văn từ nguồn gốc</h3>`;
+    html += `<h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;"><i class="ph-fill ph-list-dashes"></i> Tóm tắt chi tiết</h3>`;
     
-    const isHtml = contentText.includes('<p>') || contentText.includes('<div');
-    const renderedContent = isHtml ? contentText : marked.parse(contentText);
+    const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, 8);
     
     html += `
-      <div id="original-content-wrapper" style="position: relative; max-height: 420px; overflow: hidden; line-height: 1.7; font-size: 15px; color: var(--text-secondary);">
-        ${renderedContent}
-        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 120px; background: linear-gradient(to bottom, transparent, var(--bg-dark) 95%); pointer-events: none;"></div>
+      <div style="line-height: 1.7; font-size: 15px; color: var(--text-secondary); background: rgba(0,0,0,0.15); border-radius: var(--radius-md); padding: 16px; border: 1px solid var(--border-light);">
+        ${detailedSummaryHtml}
       </div>
-      <div style="text-align:center; margin-top: 16px;">
-        <span style="color: var(--text-muted); font-size: 13px; font-style: italic;">
-          Bản xem trước nội dung gốc. Đọc bài đầy đủ qua nút "Mở bài gốc ↗" bên dưới.
-        </span>
+      <div style="text-align:center; margin-top: 24px;">
+        <a href="${articleData.link}" target="_blank" class="btn btn-outline" style="border-radius:99px; padding:10px 32px; font-weight: 600;">Xem chi tiết tại bài gốc ↗</a>
       </div>
     `;
     bodyEl.innerHTML = html;
