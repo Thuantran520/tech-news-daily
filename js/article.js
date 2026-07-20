@@ -502,15 +502,10 @@ function renderBodyContent(lang) {
         </div>
         ${detailedSummaryHtml}
       </div>
-      <div style="text-align:center; margin-top: 32px;">
-        <a href="${articleData.link}" target="_blank" class="btn-source-link">
-          <i class="ph-bold ph-arrow-square-out"></i> Xem chi tiết bài viết gốc
-        </a>
-      </div>
     `;
     bodyEl.innerHTML = html;
   } else {
-    bodyEl.innerHTML = summaryCardHtml + `<br><p><a href="${articleData.link}" target="_blank" class="btn btn-outline" style="border-radius:99px; padding:8px 24px;">Mở bài gốc ↗</a></p>`;
+    bodyEl.innerHTML = summaryCardHtml;
   }
 }
 
