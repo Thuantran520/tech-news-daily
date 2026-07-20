@@ -532,7 +532,37 @@ function renderBodyContent(lang) {
     return;
   }
   
-  // Handle Normal Articles
+function detectSecurityDetails(articleData, contentText) {
+  const fullText = `${articleData.title} ${articleData.summary || ''} ${contentText}`.toUpperCase();
+  
+  // CVE regex match
+  const cveMatches = [...new Set((articleData.title + ' ' + (articleData.summary||'') + ' ' + contentText).match(/CVE-\d{4}-\d{4,7}/gi) || [])].map(c => c.toUpperCase());
+  
+  // CVSS score / severity match
+  const cvssMatch = fullText.match(/CVSS(?:\s*v?\d(?:\.\d)?)?[\s:]*([0-9]\.[0-9])/i) || fullText.match(/SCORE[\s:]*([0-9]\.[0-9])/i);
+  const cvssScore = cvssMatch ? cvssMatch[1] : null;
+  
+  let severity = null;
+  if (cvssScore) {
+    const scoreNum = parseFloat(cvssScore);
+    if (scoreNum >= 9.0) severity = 'CRITICAL';
+    else if (scoreNum >= 7.0) severity = 'HIGH';
+    else if (scoreNum >= 4.0) severity = 'MEDIUM';
+    else severity = 'LOW';
+  } else {
+    if (fullText.includes('CRITICAL') || fullText.includes('NGHIÊM TRỌNG')) severity = 'CRITICAL';
+    else if (fullText.includes('HIGH') || fullText.includes('MỨC ĐỘ CAO')) severity = 'HIGH';
+  }
+  
+  const isSecurity = cveMatches.length > 0 || 
+    (articleData.link || '').includes('cvefeed.io') || 
+    ['bleepingcomputer.com', 'securityweek.com', 'thehackernews.com', 'packetstormsecurity.com', 'cisa.gov', 'exploit-db.com'].some(d => (articleData.link || '').includes(d)) ||
+    /lỗ hổng|bảo mật|vulnerability|exploit|zero-day|cve-|cvss/i.test(articleData.title);
+
+  return { isSecurity, cveMatches, cvssScore, severity };
+}
+
+  // Handle Normal & Security Articles
   if (contentText) {
     let html = '';
     
@@ -542,26 +572,64 @@ function renderBodyContent(lang) {
       html += `<style>.lang-en, .original-text { display: none !important; }</style>`;
     }
     
+    const secDetails = detectSecurityDetails(articleData, contentText);
     const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, 5, displayTitle);
     
-    const overviewBox = (summaryText && summaryText.trim().length > 0 && !summaryText.includes('Chưa có ý chính')) ? `
-      <div style="background: rgba(16, 185, 129, 0.08); border-left: 4px solid var(--accent-emerald); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
-        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-emerald); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
-          <i class="ph-fill ph-lightbulb"></i> Tổng quan ngắn
+    if (secDetails.isSecurity) {
+      // Specialized Security / CVE Card
+      let badgesHtml = '';
+      if (secDetails.cveMatches.length > 0) {
+        badgesHtml += secDetails.cveMatches.slice(0, 3).map(cve => `
+          <span class="cve-badge"><i class="ph-bold ph-shield-warning"></i> ${cve}</span>
+        `).join('');
+      }
+      if (secDetails.cvssScore || secDetails.severity) {
+        badgesHtml += `<span class="cvss-badge"><i class="ph-bold ph-warning-circle"></i> CVSS: ${secDetails.cvssScore ? secDetails.cvssScore : ''} ${secDetails.severity ? `(${secDetails.severity})` : ''}</span>`;
+      }
+      
+      const secOverviewBox = (summaryText && summaryText.trim().length > 0 && !summaryText.includes('Chưa có ý chính')) ? `
+        <div style="background: rgba(244, 63, 94, 0.08); border-left: 4px solid var(--accent-rose); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-rose); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
+            <i class="ph-fill ph-shield-checkered"></i> Tóm tắt cảnh báo bảo mật
+          </div>
+          ${summaryText.replace(/\n/g, '<br>')}
         </div>
-        ${summaryText.replace(/\n/g, '<br>')}
-      </div>
-    ` : '';
-    
-    html += `
-      <div class="detailed-summary-card">
-        ${overviewBox}
-        <div class="detailed-summary-title">
-          <i class="ph-fill ph-sparkle"></i> Các điểm tin chi tiết
+      ` : '';
+      
+      html += `
+        <div class="security-summary-card">
+          <div class="security-summary-title">
+            <i class="ph-fill ph-shield-warning"></i> Báo cáo bảo mật & Lỗ hổng (CVE)
+          </div>
+          ${badgesHtml ? `<div class="security-badge-group">${badgesHtml}</div>` : ''}
+          ${secOverviewBox}
+          <div style="font-size: 13px; font-weight: 700; color: var(--accent-rose); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
+            <i class="ph-bold ph-list-dashes"></i> Chi tiết kỹ thuật & Tác động:
+          </div>
+          ${detailedSummaryHtml.replace(/summary-bullet/g, 'security-bullet')}
         </div>
-        ${detailedSummaryHtml}
-      </div>
-    `;
+      `;
+    } else {
+      // Standard Tech News Card
+      const overviewBox = (summaryText && summaryText.trim().length > 0 && !summaryText.includes('Chưa có ý chính')) ? `
+        <div style="background: rgba(16, 185, 129, 0.08); border-left: 4px solid var(--accent-emerald); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-emerald); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
+            <i class="ph-fill ph-lightbulb"></i> Tổng quan ngắn
+          </div>
+          ${summaryText.replace(/\n/g, '<br>')}
+        </div>
+      ` : '';
+      
+      html += `
+        <div class="detailed-summary-card">
+          ${overviewBox}
+          <div class="detailed-summary-title">
+            <i class="ph-fill ph-sparkle"></i> Các điểm tin chi tiết
+          </div>
+          ${detailedSummaryHtml}
+        </div>
+      `;
+    }
     bodyEl.innerHTML = html;
   } else {
     bodyEl.innerHTML = `
