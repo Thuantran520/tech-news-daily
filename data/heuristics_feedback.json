@@ -2,8 +2,11 @@
   "TextRank": {
     "alpha": 1,
     "beta": 1,
-    "reasons": {},
-    "up": 20
+    "reasons": {
+      "Thiếu thông tin quan trọng": 1
+    },
+    "up": 20,
+    "down": null
   },
   "LSA": {
     "alpha": 1,
