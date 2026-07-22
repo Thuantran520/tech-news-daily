@@ -2,6 +2,18 @@
  * Tech News Daily - Common Utility Functions & Navigation
  */
 
+// Safe JSON Parse Helper — Prevents Firefox / Chrome Syntax Errors on corrupted localStorage or strings
+function safeJsonParse(str, fallback = null) {
+  if (!str) return fallback;
+  if (typeof str === 'object') return str;
+  try {
+    return JSON.parse(str);
+  } catch (e) {
+    console.warn("[safeJsonParse] Invalid JSON encountered, using fallback:", e.message);
+    return fallback;
+  }
+}
+
 // Format relative time
 function timeAgo(ms) {
   const diff = Math.abs((Date.now() - ms) / 1000);

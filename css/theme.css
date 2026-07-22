@@ -589,7 +589,7 @@ a:hover {
   }
 }
 
-/* Brand Logo Component */
+/* Brand Logo Component - Clean Minimalist (No Outer Border) */
 .logo-icon {
   display: inline-flex;
   align-items: center;
@@ -597,23 +597,19 @@ a:hover {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  box-shadow: none;
-  transition: all 0.2s ease;
+  background: transparent;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transition: transform 0.2s ease;
   flex-shrink: 0;
 }
 
 .logo:hover .logo-icon {
-  border-color: #334155;
-  box-shadow: none;
-  transform: scale(1.02);
-}
-
-.logo:hover .logo-icon {
-  border-color: #3b82f6;
-  box-shadow: 0 0 18px rgba(59,130,246,0.4);
-  transform: scale(1.05);
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: scale(1.04);
 }
 
 /* ==========================================================

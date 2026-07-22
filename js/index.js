@@ -12,7 +12,7 @@ if ('serviceWorker' in navigator) {
 }
 
 let currentSourceFilter = null;
-let savedArticles = JSON.parse(localStorage.getItem('saved_news') || '[]');
+let savedArticles = safeJsonParse(localStorage.getItem('saved_news'), []);
 let currentPage = 1;
 const ITEMS_PER_PAGE = 12;
 
@@ -995,7 +995,12 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
     if (res.ok) {
       const data = await res.json();
       sha = data.sha;
-      feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+      try {
+        const rawDecoded = new TextDecoder('utf-8').decode(Uint8Array.from(atob(data.content.replace(/\s/g, '')), c => c.charCodeAt(0)));
+        feedbackData = safeJsonParse(rawDecoded, {});
+      } catch (e) {
+        feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content))), {});
+      }
     }
     
     // Cập nhật theo format Thompson Sampling mới (alpha/beta)

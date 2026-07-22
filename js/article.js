@@ -941,7 +941,12 @@ window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, 
       if (res.ok) {
         const data = await res.json();
         sha = data.sha;
-        feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+        try {
+          const rawDecoded = new TextDecoder('utf-8').decode(Uint8Array.from(atob(data.content.replace(/\s/g, '')), c => c.charCodeAt(0)));
+          feedbackData = safeJsonParse(rawDecoded, feedbackData);
+        } catch (e) {
+          feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content))), feedbackData);
+        }
       }
       
       if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
@@ -1048,7 +1053,12 @@ window.rateDetailedSummary = async function(rating, event, articleId) {
       if (res.ok) {
         const data = await res.json();
         sha = data.sha;
-        feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+        try {
+          const rawDecoded = new TextDecoder('utf-8').decode(Uint8Array.from(atob(data.content.replace(/\s/g, '')), c => c.charCodeAt(0)));
+          feedbackData = safeJsonParse(rawDecoded, feedbackData);
+        } catch (e) {
+          feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content))), feedbackData);
+        }
       }
       const algo = (articleData && articleData.heuristic_algo) ? articleData.heuristic_algo : 'TextRank';
       if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
