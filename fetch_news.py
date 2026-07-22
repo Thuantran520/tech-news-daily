@@ -1222,7 +1222,7 @@ def scrape_and_process_item(item):
     if "cvefeed.io/vuln/detail/CVE-" in item.get("link", ""):
         print(f"  [CVEFeed] Đang bóc tách dữ liệu hiển thị riêng cho: {item['link']}")
         try:
-            import requests, html, json, re
+            import requests, html
             from bs4 import BeautifulSoup
             req_headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
