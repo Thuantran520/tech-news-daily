@@ -35,7 +35,7 @@ except ImportError:
     HAS_NEURAL = False
 
 # ─── Cấu hình ─────────────────────────────────────────────────────────────────
-MIN_SAMPLES_ADAPT = 3    # Số feedback tối thiểu để chạy adapt
+MIN_SAMPLES_ADAPT = 50   # Tự động kích hoạt train khi đạt 50 đánh giá (giúp nhẹ tài nguyên)
 REPORT_PATH       = "data/training_report.json"
 
 
@@ -331,10 +331,10 @@ def main():
     if mode == "auto":
         if total >= MIN_SAMPLES_ADAPT:
             mode = "adapt"
-            print(f"  → [auto] Đủ {total} feedback → chọn adapt")
+            print(f"  → [auto] Đã tích lũy {total}/50 feedback → Tự động chọn ADAPT (Cập nhật mô hình ML)")
         else:
             mode = "stats"
-            print(f"  → [auto] Chưa đủ dữ liệu ({total} feedback) → chỉ in stats")
+            print(f"  → [auto] Chưa đủ 50 lượt đánh giá ({total}/50) → Chạy nhẹ STATS để tiết kiệm tài nguyên")
 
     print(f"\n[2] Chế độ: {mode.upper()}")
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-22T02:50:28.561095+00:00",
+  "generated_at": "2026-07-22T03:14:28.348133+00:00",
   "mode": "stats",
   "feedback_trends": {
     "total_feedback": 0,
@@ -10,33 +10,33 @@
   },
   "algo_stats": {
     "TextRank": {
-      "win_rate": 0.0,
-      "confidence": 5,
+      "win_rate": 0.5,
+      "confidence": 0,
       "alpha": 1,
-      "beta": 6.4
+      "beta": 1
     },
     "LSA": {
-      "win_rate": 0.0,
-      "confidence": 3,
+      "win_rate": 0.5,
+      "confidence": 0,
       "alpha": 1,
-      "beta": 4.9
+      "beta": 1
     },
     "LexRank": {
-      "win_rate": 0.0,
-      "confidence": 3,
+      "win_rate": 0.5,
+      "confidence": 0,
       "alpha": 1,
-      "beta": 4.9
+      "beta": 1
     },
     "Luhn": {
-      "win_rate": 0.0,
-      "confidence": 3,
+      "win_rate": 0.5,
+      "confidence": 0,
       "alpha": 1,
-      "beta": 4.9
+      "beta": 1
     },
     "SumBasic": {
-      "win_rate": 1.0,
-      "confidence": 1,
-      "alpha": 2.0,
+      "win_rate": 0.5,
+      "confidence": 0,
+      "alpha": 1,
       "beta": 1
     }
   },

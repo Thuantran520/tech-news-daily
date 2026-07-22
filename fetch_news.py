@@ -2151,6 +2151,22 @@ def main():
     print(f"  - {scraped} bài viết cào được nội dung đầy đủ và tóm tắt")
     print(f"  - {estimated} bài phải ước lượng ngày đăng do nguồn thiếu pubDate")
 
+    # Tự động kích hoạt huấn luyện mô hình khi tích lũy đủ 50 phản hồi người dùng
+    try:
+        from smart_summarizer import load_feedback
+        fb = load_feedback()
+        total_votes = 0
+        for algo, data in fb.items():
+            total_votes += (data.get("up", 0) + data.get("down", 0) + len(data.get("reasons", {})))
+        
+        print(f"\n🧠 [AutoTrain Check] Tổng lượt đánh giá tích lũy: {total_votes}/50")
+        if total_votes >= 50:
+            print("🚀 [AutoTrain Trigger] Đã đạt ngưỡng 50 đánh giá! Tự động chạy train_adaptive_engine.py --mode adapt...")
+            import subprocess
+            subprocess.run([sys.executable, "train_adaptive_engine.py", "--mode", "adapt"], check=False)
+    except Exception as e:
+        print(f"⚠️ [AutoTrain Check] Không thể kiểm tra threshold: {e}")
+
 
 if __name__ == "__main__":
     main()
