@@ -80,12 +80,144 @@ DEFAULT_WEIGHTS = {
 }
 
 
+# ─── Bảng ánh xạ Phản hồi người dùng → Điều chỉnh Trọng số Scorer ───────────
+REASON_WEIGHT_MAP = {
+    "off_topic": {        # ⚠️ Sai lệch / Khác bài
+        "title_sim": +1.50,
+        "lead_align": +1.20,
+        "core_entity": +1.00,
+        "nlp_rank": -0.20,
+    },
+    "missing_details": {  # ℹ️ Thiếu chi tiết
+        "numeric_signal": +1.20,
+        "security_signal": +1.20,
+        "action_signal": +0.80,
+        "quote_signal": +0.60,
+        "short_penalty": -0.40,
+    },
+    "too_long": {         # ✂️ Quá dài / Lan man
+        "length_penalty": +0.25,
+        "kw_hit": +0.50,
+        "short_penalty": +0.20,
+    },
+    "incoherent": {       # 📝 Khó hiểu / Lủng củng
+        "nlp_rank": +0.60,
+        "lead_align": +0.50,
+        "quote_signal": -0.20,
+    }
+}
+
+
+def normalize_reason(reason_str: str) -> str:
+    """Chuẩn hóa lý do đánh giá thành 1 trong 4 nhóm chính."""
+    if not reason_str:
+        return "off_topic"
+    s = str(reason_str).lower()
+    if any(k in s for k in ["sai lệch", "khác bài", "không liên quan", "off_topic"]):
+        return "off_topic"
+    if any(k in s for k in ["thiếu", "chi tiết", "missing_details"]):
+        return "missing_details"
+    if any(k in s for k in ["dài", "lan man", "too_long"]):
+        return "too_long"
+    if any(k in s for k in ["khó hiểu", "lủng củng", "incoherent"]):
+        return "incoherent"
+    return "off_topic"
+
+
+def analyze_feedback_note_with_gemini(note_str: str) -> Optional[dict]:
+    """
+    Sử dụng Gemini API đằng sau để phân tích ghi chú tự nhiên của người dùng,
+    chuyển thành các delta điều chỉnh trọng số Scorer & từ khóa học máy.
+    """
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key or not note_str or len(note_str.strip()) < 3:
+        return None
+
+    try:
+        import google.generativeai as genai
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel("gemini-2.0-flash")
+
+        prompt = (
+            f"Đóng vai chuyên gia AI Adaptive ML Engine. Người dùng vừa để lại ghi chú góp ý cho tóm tắt:\n"
+            f"\"{note_str}\"\n\n"
+            f"Dựa vào nội dung ghi chú, hãy phân tích và trả về đúng 1 JSON object để tinh chỉnh mô hình tóm tắt với các keys:\n"
+            f"- \"reason_category\": chọn 1 trong [\"off_topic\", \"missing_details\", \"too_long\", \"incoherent\"]\n"
+            f"- \"weight_adjustments\": dict các feature cần tăng/giảm (-1.5 đến +1.5). Các feature gồm:\n"
+            f"  nlp_rank, title_sim, entity_bonus, kw_hit, numeric_signal, security_signal, action_signal, quote_signal, lead_align, core_entity, length_penalty, short_penalty.\n"
+            f"- \"key_terms\": list các cụm từ cốt lõi được nhắc tới trong ghi chú (ví dụ: [\"RAM\", \"giá bán\"])\n"
+            f"- \"explanation\": 1 câu giải thích ngắn gọn bằng tiếng Việt\n\n"
+            f"Chỉ trả về JSON thuần túy, không có mác markdown hay văn bản khác."
+        )
+
+        response = model.generate_content(prompt)
+        raw = response.text.strip()
+        start = raw.find("{")
+        end = raw.rfind("}") + 1
+        if start != -1 and end > start:
+            parsed = json.loads(raw[start:end])
+            return parsed
+    except Exception as e:
+        print(f"  [Gemini Note Analyzer] ⚠️ Không phân tích được note: {e}")
+
+    return None
+
+
+def adapt_weights_from_reason(reason_str: str, multiplier: float = 1.0) -> dict:
+    """
+    Điều chỉnh trọng số Scoring dựa trên lý do phản hồi người dùng.
+    Hỗ trợ Gemini AI đọc hiểu ghi chú chi tiết đằng sau nếu có API Key.
+    """
+    weights = load_weights()
+    changes = {}
+
+    gemini_analysis = None
+    if "(" in reason_str and ")" in reason_str:
+        note_part = reason_str[reason_str.find("(")+1:reason_str.rfind(")")]
+        gemini_analysis = analyze_feedback_note_with_gemini(note_part)
+
+    if gemini_analysis and "weight_adjustments" in gemini_analysis:
+        explanation = gemini_analysis.get('explanation', 'Phân tích ghi chú người dùng')
+        print(f"  [Gemini Auto-Tune] 🤖 Tinh chỉnh theo ghi chú: {explanation}")
+        adj = gemini_analysis.get("weight_adjustments", {})
+        lr = 0.05 * multiplier
+        for feat, delta in adj.items():
+            if feat in weights:
+                old_val = weights[feat]
+                weights[feat] = max(0.01, min(weights[feat] + float(delta) * lr, 25.0))
+                changes[feat] = round(weights[feat] - old_val, 4)
+
+        key_terms = gemini_analysis.get("key_terms", [])
+        if key_terms and HAS_NEURAL:
+            try:
+                from neural_knowledge import update_vocabulary, load_knowledge, save_knowledge
+                kn = load_knowledge()
+                for term in key_terms:
+                    update_vocabulary(kn, str(term), is_positive=False, weight=1.5)
+                save_knowledge(kn)
+            except Exception:
+                pass
+    else:
+        norm_key = normalize_reason(reason_str)
+        weight_deltas = REASON_WEIGHT_MAP.get(norm_key, {})
+        lr = 0.04 * multiplier
+
+        for feat, delta in weight_deltas.items():
+            if feat in weights:
+                old_val = weights[feat]
+                weights[feat] = max(0.01, min(weights[feat] + delta * lr, 25.0))
+                changes[feat] = round(weights[feat] - old_val, 4)
+
+    save_weights(weights)
+    return changes
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 #  1. FEEDBACK STORE
 # ══════════════════════════════════════════════════════════════════════════════
 
 def _default_feedback():
-    return {algo: {"alpha": 1.0, "beta": 1.0} for algo in ALGO_LIST}
+    return {algo: {"alpha": 1.0, "beta": 1.0, "reasons": {}, "history": {}} for algo in ALGO_LIST}
 
 
 def load_feedback() -> dict:
@@ -97,16 +229,15 @@ def load_feedback() -> dict:
             # Đảm bảo tất cả algo đều có entry
             for algo in ALGO_LIST:
                 if algo not in data:
-                    data[algo] = {"alpha": 1.0, "beta": 1.0}
+                    data[algo] = {"alpha": 1.0, "beta": 1.0, "reasons": {}, "history": {}}
                 else:
+                    data[algo].setdefault("reasons", {})
+                    data[algo].setdefault("history", {})
                     # Backward-compat: chuyển đổi format cũ {up/down} → {alpha/beta}
-                    if "up" in data[algo]:
+                    if "up" in data[algo] and "alpha" not in data[algo]:
                         old = data[algo]
-                        data[algo] = {
-                            "alpha": float(old.get("up", 1)) + 1.0,
-                            "beta":  float(old.get("down", 0)) + 1.0,
-                            "history": old.get("reasons", {}),
-                        }
+                        data[algo]["alpha"] = float(old.get("up", 1)) + 1.0
+                        data[algo]["beta"] = float(old.get("down", 0)) + 1.0
             return data
         except Exception:
             pass
@@ -127,24 +258,43 @@ def save_feedback(feedback: dict):
 def record_feedback(algo: str, is_positive: bool, article_id: str = "",
                     reason: str = ""):
     """
-    Cập nhật feedback cho một thuật toán.
-    is_positive=True  → thumbs up  (alpha += 1)
-    is_positive=False → thumbs down (beta += 1)
-    Đồng thời cập nhật DB nếu article_id được cung cấp.
+    Cập nhật feedback cho một thuật toán cụ thể (TextRank, LSA, LexRank, Luhn, SumBasic).
+    is_positive=True  → thumbs up  (alpha += 1.0)
+    is_positive=False → thumbs down (beta += 1.0 hoặc 1.5 nếu có lý do nghiêm trọng)
     """
     fb = load_feedback()
-    if algo not in fb:
-        fb[algo] = {"alpha": 1.0, "beta": 1.0}
+    target_algo = algo if algo in ALGO_LIST else "TextRank"
+    
+    if target_algo not in fb:
+        fb[target_algo] = {"alpha": 1.0, "beta": 1.0, "reasons": {}, "history": {}}
+
     if is_positive:
-        fb[algo]["alpha"] = fb[algo].get("alpha", 1.0) + 1.0
+        fb[target_algo]["alpha"] = fb[target_algo].get("alpha", 1.0) + 1.0
     else:
-        fb[algo]["beta"] = fb[algo].get("beta", 1.0) + 1.0
+        penalty = 1.5 if reason else 1.0
+        fb[target_algo]["beta"] = fb[target_algo].get("beta", 1.0) + penalty
 
     if reason:
-        hist = fb[algo].setdefault("history", {})
+        norm_key = normalize_reason(reason)
+        reasons_dict = fb[target_algo].setdefault("reasons", {})
+        reasons_dict[norm_key] = reasons_dict.get(norm_key, 0) + 1
+        
+        hist = fb[target_algo].setdefault("history", {})
         hist[reason] = hist.get(reason, 0) + 1
 
-    fb[algo]["last_updated"] = datetime.now(timezone.utc).isoformat()
+        # Tự động điều chỉnh trọng số Scorer theo lý do cụ thể
+        adapt_weights_from_reason(reason)
+
+        if HAS_NEURAL and article_id:
+            try:
+                from neural_knowledge import learn_from_vote, load_knowledge, save_knowledge
+                kn = load_knowledge()
+                learn_from_vote(kn, reason, is_positive, reason)
+                save_knowledge(kn)
+            except Exception:
+                pass
+
+    fb[target_algo]["last_updated"] = datetime.now(timezone.utc).isoformat()
     save_feedback(fb)
 
     # Cập nhật DB
@@ -829,13 +979,13 @@ def gemini_summarize(text: str, is_international: bool = False) -> Optional[dict
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  10. BATCH LEARNING FROM DB — Dùng trong train_rlhf.py
+#  10. BATCH LEARNING FROM DB — Dùng trong train_adaptive_engine.py
 # ══════════════════════════════════════════════════════════════════════════════
 
 def analyze_feedback_trends() -> dict:
     """
     Đọc DB và tổng kết xu hướng feedback.
-    Trả về dict thống kê để train_rlhf.py dùng.
+    Trả về dict thống kê để train_adaptive_engine.py dùng.
     Tự động migrate DB cũ thiếu cột.
     """
     if not os.path.exists(DB_PATH):

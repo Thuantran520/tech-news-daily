@@ -870,7 +870,6 @@ def get_youtube_transcript(url, use_proxy=None):
                     else:
                         transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
                 else:
-                    # Hỗ trợ API mới của bản 1.2.x
                     session = None
                     if cookie_file:
                         import requests
@@ -883,29 +882,61 @@ def get_youtube_transcript(url, use_proxy=None):
                     transcript_list = api.list(video_id)
                     
                 transcript = None
+                
+                # 1. Thử lấy Tiếng Việt gốc (Manually created hoặc Auto-generated)
                 try:
-                    # Ưu tiên lấy tiếng Việt hoặc tiếng Anh (Bao gồm cả Auto-generated)
-                    transcript = transcript_list.find_transcript(['vi', 'en'])
+                    transcript = transcript_list.find_transcript(['vi', 'vi-VN'])
                 except Exception:
-                    # Lấy bừa ngôn ngữ đầu tiên tìm thấy
+                    try:
+                        transcript = transcript_list.find_generated_transcript(['vi', 'vi-VN'])
+                    except Exception:
+                        pass
+
+                # 2. Thử tự động dịch sang Tiếng Việt nếu transcript hiện tại hỗ trợ translate
+                if transcript and transcript.language_code != 'vi' and transcript.is_translatable:
+                    try:
+                        translated = transcript.translate('vi')
+                        if translated:
+                            transcript = translated
+                    except Exception:
+                        pass
+
+                # 3. Nếu chưa có Tiếng Việt, ưu tiên lấy Tiếng Anh (Manual hoặc Auto-generated)
+                if not transcript:
+                    try:
+                        transcript = transcript_list.find_transcript(['en', 'en-US', 'en-GB'])
+                    except Exception:
+                        try:
+                            transcript = transcript_list.find_generated_transcript(['en', 'en-US', 'en-GB'])
+                        except Exception:
+                            pass
+
+                # 4. Thử dịch bất kỳ phụ đề ngôn ngữ nước ngoài nào sang Tiếng Việt
+                if not transcript:
+                    try:
+                        for t in transcript_list:
+                            if t.is_translatable:
+                                try:
+                                    transcript = t.translate('vi')
+                                    break
+                                except Exception:
+                                    pass
+                    except Exception:
+                        pass
+
+                # 5. Fallback lấy bất kỳ phụ đề nào có sẵn trong danh sách (kể cả Auto-generated)
+                if not transcript:
                     try:
                         transcript = next(iter(transcript_list))
                     except StopIteration:
                         transcript = None
                         
                 if transcript:
-                    # Nếu không phải tiếng Việt, tự động dịch bằng Google Translate engine tích hợp
-                    if transcript.language_code != 'vi' and transcript.is_translatable:
-                        try:
-                            transcript = transcript.translate('vi')
-                        except Exception:
-                            pass
-
                     import re
                     raw_texts = []
                     for t in transcript.fetch():
-                        text_val = t.text if hasattr(t, 'text') else t.get('text', '')
-                        line = text_val.replace('\n', ' ').strip()
+                        text_val = t.text if hasattr(t, 'text') else (t.get('text', '') if isinstance(t, dict) else '')
+                        line = str(text_val).replace('\n', ' ').strip()
                         line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
                         if line:
                             raw_texts.append(line)
@@ -925,6 +956,21 @@ def get_youtube_transcript(url, use_proxy=None):
             if yt_dlp_text:
                 return yt_dlp_text
                 
+            # Layer 3: Direct YouTube Page HTML metadata & Chapter Timestamps extraction fallback
+            try:
+                page_url = f"https://www.youtube.com/watch?v={video_id}"
+                req = urllib.request.Request(page_url, headers={
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+                    'Accept-Language': 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7'
+                })
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    html_text = resp.read().decode('utf-8', errors='ignore')
+                    layer3_text = scrape_video_metadata(html_text, page_url)
+                    if layer3_text:
+                        return layer3_text
+            except Exception as _e3:
+                pass
+                
             return None
         finally:
             tmp_dir_obj.cleanup()
@@ -941,7 +987,7 @@ def _get_transcript_via_ytdlp(video_id):
             cmd = [
                 'yt-dlp',
                 '--write-subs', '--write-auto-subs', '--write-description',
-                '--sub-langs', 'vi,en',
+                '--sub-langs', 'vi,vi-VN,en,en-US,en-GB,all',
                 '--sub-format', 'vtt',
                 '--skip-download',
                 '--no-warnings',
@@ -1172,10 +1218,11 @@ def scrape_and_process_item(item):
         return item
         
     # Nâng cấp hiển thị riêng biệt chuyên sâu cho cvefeed.io
+    # Nâng cấp hiển thị riêng biệt chuyên sâu cho cvefeed.io
     if "cvefeed.io/vuln/detail/CVE-" in item.get("link", ""):
         print(f"  [CVEFeed] Đang bóc tách dữ liệu hiển thị riêng cho: {item['link']}")
         try:
-            import requests
+            import requests, html, json, re
             from bs4 import BeautifulSoup
             req_headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -1185,7 +1232,17 @@ def scrape_and_process_item(item):
             if resp.status_code == 200:
                 soup = BeautifulSoup(resp.text, "html.parser")
                 cve_desc = ""
-                # Lấy Description
+
+                # 1. Lấy tựa đề chuẩn không trùng lặp
+                page_title = soup.title.string.strip() if soup.title else ""
+                if page_title:
+                    tm = re.search(r'^(CVE-\d{4}-\d+)\s*[-:]\s*(.*)', page_title, re.IGNORECASE)
+                    if tm:
+                        clean_t = f"{tm.group(1).upper()}: {tm.group(2).strip()}"
+                        item["title"] = clean_t
+                        item["original_title"] = clean_t
+
+                # 2. Lấy Description từ JSON-LD TechArticle hoặc Meta tag
                 for script in soup.find_all("script", type="application/ld+json"):
                     if script.string:
                         try:
@@ -1195,8 +1252,25 @@ def scrape_and_process_item(item):
                                 break
                         except Exception:
                             pass
-                            
-                # Lấy CVSS
+
+                if not cve_desc:
+                    meta_desc = soup.find("meta", attrs={"name": "description"})
+                    if meta_desc:
+                        cve_desc = meta_desc.get("content", "")
+
+                # Giải mã HTML 2 lần để khử hoàn toàn &amp;#47; và &#47; thành ký tự / thực sự
+                cve_desc = html.unescape(html.unescape(cve_desc)).strip()
+
+                # Fallback nếu cve_desc rỗng: bóc tách từ RSS summary
+                if not cve_desc and item.get("original_summary"):
+                    raw_s = html.unescape(html.unescape(item["original_summary"]))
+                    dm = re.search(r'Description\s*:\s*(.*?)(?:Severity:|Visit the link|$)', raw_s, re.IGNORECASE | re.DOTALL)
+                    if dm:
+                        cve_desc = dm.group(1).strip()
+                    else:
+                        cve_desc = raw_s.strip()
+
+                # Lấy CVSS Score
                 cvss_score = ""
                 cvss_btn = soup.find("button", class_="cvss-tab-btn")
                 if cvss_btn and cvss_btn.has_attr("data-cvss-score"):
@@ -1205,14 +1279,14 @@ def scrape_and_process_item(item):
                     cvss_h5 = soup.find(lambda tag: tag.name == "h5" and "CVSS Score:" in tag.text)
                     if cvss_h5:
                         cvss_score = cvss_h5.text.split(":")[-1].strip()
-                        
+
                 # Lấy Vector
                 cvss_vector = ""
                 vector_inp = soup.find("input", attrs={"value": re.compile(r"^CVSS:")})
                 if vector_inp:
                     cvss_vector = vector_inp["value"]
-                    
-                # Xử lý màu sắc
+
+                # Xử lý màu sắc & mức độ nghiêm trọng
                 severity_html = ""
                 if cvss_score:
                     try:
@@ -1225,43 +1299,44 @@ def scrape_and_process_item(item):
                             sev_color, sev_text = "var(--accent-amber)", "TRUNG BÌNH (MEDIUM)"
                         else:
                             sev_color, sev_text = "var(--accent-emerald)", "THẤP (LOW)"
-                            
+
                         severity_html = f"""
                         <div style="display:flex; gap: 16px; margin-bottom: 20px; align-items: center; flex-wrap: wrap;">
                           <div style="background: {sev_color}; color: #fff; padding: 12px 20px; border-radius: 8px; font-weight: bold; font-size: 24px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-                            {cvss_score} <span style="font-size: 14px; opacity: 0.9;">{sev_text}</span>
+                            CVSS {cvss_score} <span style="font-size: 14px; opacity: 0.9;">{sev_text}</span>
                           </div>
                           {f'<div style="font-family: monospace; font-size: 13px; color: var(--text-muted); background: rgba(0,0,0,0.2); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: 8px; word-break: break-all;">{cvss_vector}</div>' if cvss_vector else ''}
                         </div>
                         """
                     except ValueError:
                         pass
-                
-                # Nếu không có trình dịch Gemini mà dùng translator thường
+
+                item["original_summary"] = cve_desc
+
+                # Dịch mô tả sang Tiếng Việt
+                cve_desc_vi = cve_desc
                 if item["region"] == "intl" and HAS_TRANSLATOR and cve_desc:
                     cve_desc_translated = translate_text(cve_desc)
                     if cve_desc_translated:
-                        cve_desc = cve_desc_translated
-                
-                cve_desc_html = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc.replace(chr(10), '<br>')}</div>" if cve_desc else ""
-                
+                        cve_desc_vi = cve_desc_translated
+
+                item["summary"] = cve_desc_vi
+
+                cve_desc_html = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc_vi.replace(chr(10), '<br>')}</div>" if cve_desc_vi else ""
+
+                cve_id_header = item['title'].split(':')[0] if ':' in item['title'] else 'CVE'
                 custom_html = f"""
                 <div class="cve-custom-box" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; margin-top: 16px;">
                   <h3 style="color: var(--text-primary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px;">
-                    <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> BÁO CÁO LỖ HỔNG BẢO MẬT
+                    <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> BÁO CÁO LỖ HỔNG BẢO MẬT ({cve_id_header})
                   </h3>
                   {severity_html}
                   {cve_desc_html}
                 </div>
                 """
-                
+
                 item["original_content"] = custom_html
                 item["content"] = custom_html
-                
-                # Có thể gán luôn summary để tránh trafilatura chạy summary fallback.
-                if not item["summary"] and cve_desc:
-                    item["summary"] = cve_desc[:200] + "..."
-                    
                 return item
         except Exception as e:
             print(f"  [CVEFeed Error] {e}")

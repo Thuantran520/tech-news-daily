@@ -1,19 +1,19 @@
 {
-  "nlp_rank": 0.8,
-  "title_sim": 12.0,
+  "nlp_rank": 0.8640000000000001,
+  "title_sim": 12.240000000000002,
   "entity_bonus": 0.6,
-  "kw_hit": 1.2,
-  "numeric_signal": 4.5,
-  "security_signal": 6.0,
-  "action_signal": 3.5,
-  "quote_signal": 2.5,
-  "lead_align": 8.0,
-  "core_entity": 3.5,
-  "length_penalty": 0.2,
-  "short_penalty": 2.0,
+  "kw_hit": 1.28,
+  "numeric_signal": 4.836,
+  "security_signal": 6.336,
+  "action_signal": 3.724,
+  "quote_signal": 2.636,
+  "lead_align": 8.271999999999998,
+  "core_entity": 3.66,
+  "length_penalty": 0.24000000000000005,
+  "short_penalty": 1.92,
   "_meta": {
     "version": "2.0",
-    "description": "Adaptive scorer weights — tự cập nhật qua train_rlhf.py",
+    "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
     "created_at": "2026-07-19T00:00:00Z"
   }
 }

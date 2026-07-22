@@ -72,7 +72,7 @@ jobs:
           MODE="${{ github.event.inputs.mode || 'auto' }}"
           DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
 
-          CMD="python train_rlhf.py --mode $MODE"
+          CMD="python train_adaptive_engine.py --mode $MODE"
           if [ "$DRY_RUN" = "true" ]; then
             CMD="$CMD --dry-run"
           fi

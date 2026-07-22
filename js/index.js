@@ -454,8 +454,9 @@ function renderFeed(searchQuery = '', append = false) {
       }
   
           let displayTitle = item.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          if (item.link.includes('cvefeed.io') || displayTitle.match(/^CVE-\d+-\d+\s*[-:]\s*/i)) {
-              displayTitle = displayTitle.replace(/^CVE-\d+-\d+\s*[-:]\s*/i, '');
+          const cveTitleMatch = displayTitle.match(/^(CVE-\d{4}-\d+)\s*[-:]\s*(.*)/i);
+          if (cveTitleMatch) {
+              displayTitle = `<span style="color:#ef4444; font-family:monospace; font-weight:800; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); padding:1px 6px; border-radius:4px; margin-right:6px; font-size:0.9em;">${cveTitleMatch[1].toUpperCase()}</span>${cveTitleMatch[2]}`;
           }
           
           // Tự động quét và tạo các tag bảo mật (CVE, CWSS)
@@ -477,10 +478,22 @@ function renderFeed(searchQuery = '', append = false) {
               extraTagsHtml += `<span class="tag" style="background:${mainSevColor}; color:#fff; font-weight:bold; padding:2px 6px; box-shadow: 0 2px 8px color-mix(in srgb, ${mainSevColor} 30%, transparent);">${tagContent}</span>`;
           });
           
+          const isVideo = sourceTypeLabel === 'VIDEO' || item.type === 'youtube';
+          const textOnlyClass = (!item.thumbnail) ? 'card-text-only' : '';
+          
+          let mediaHtml = '';
+          if (item.thumbnail) {
+            if (isVideo) {
+              mediaHtml = `<div class="card-media-wrapper video-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.parentElement.style.display='none'"><span class="video-play-badge"><i class="ph-fill ph-play"></i> Watch Video</span></div>`;
+            } else {
+              mediaHtml = `<div class="card-media-wrapper article-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`;
+            }
+          }
+
           const onClickSave = !isDirectLink ? `onclick="savePageState()"` : '';
           return `
-      <a href="${cardHref}" ${cardTarget} ${onClickSave} class="news-card sway-hover ${morphClass}" style="${cardStyle}">
-        ${item.thumbnail ? `<img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.style.display='none'">` : ''}
+      <a href="${cardHref}" ${cardTarget} ${onClickSave} class="news-card sway-hover ${morphClass} ${textOnlyClass}" style="${cardStyle}">
+        ${mediaHtml}
         <div class="card-content">
           <div class="card-meta">
             <div class="card-source">
@@ -492,12 +505,12 @@ function renderFeed(searchQuery = '', append = false) {
           <h3 class="card-title">${displayTitle}</h3>
           ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           ${!item.has_ai_summary && displaySummary && !item.title_only ? `
-              <div style="margin-top: 12px; margin-bottom: 12px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 12px;">
+              <div style="margin-top: 10px; margin-bottom: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;">
                 <span>Thuật toán: <strong style="color:var(--accent-primary)">${item.heuristic_algo || 'TextRank'}</strong></span>
                 <div style="display:flex; gap:8px;" id="rating-group-home-${item.id}">
                   ${localStorage.getItem('heuristics_voted_' + item.id) ? `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>` : `
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 8px;" title="Tốt">👍</button>
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event, '${item.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 8px;" title="Tệ">👎</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Tốt">👍 Tốt</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event, '${item.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Góp ý">👎 Góp ý</button>
                   `}
                 </div>
               </div>` : ''}
@@ -934,7 +947,7 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
   const btn = event.currentTarget;
   let reason = null;
   if (rating === 'down') {
-    reason = await window.promptFeedbackReason();
+    reason = await window.promptFeedbackReason(algo);
     if (!reason) return;
   }
   

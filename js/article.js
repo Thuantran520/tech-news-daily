@@ -187,7 +187,7 @@ function smartSentenceSplit(text) {
 function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
   if (!text) return "";
   
-  // 1. Clean HTML
+  // 1. Clean HTML tags
   const parser = new DOMParser();
   const doc = parser.parseFromString(text, 'text/html');
   
@@ -199,7 +199,7 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
   
   let cleanText = doc.body.textContent || "";
   
-  // 2. Extract Title Keywords for Topic Relevance Focus
+  // 2. Extract Title Keywords for Topic Focus
   const titleWords = (title || "").toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
   const titleKeyWords = new Set(titleWords.filter(w => w.length > 2));
   
@@ -211,11 +211,13 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
     /xem thêm/i, /đọc thêm/i, /bản quyền/i, /theo dõi/i, /chia sẻ/i,
     /bấm vào/i, /quảng cáo/i, /liên hệ/i, /mọi quyền/i, /tác giả/i,
     /copyright/i, /all rights reserved/i, /follow us/i, /click here/i,
-    /nguồn:/i, /ảnh:/i, /video:/i
+    /nguồn:/i, /ảnh:/i, /video:/i,
+    /báo cáo lỗ hổng/i, /báo cáo bảo mật/i, /cve id\s*:/i, /published\s*:/i,
+    /severity\s*:/i, /visit the link/i, /chi tiết kỹ thuật/i, /cisa alert/i
   ];
   
   sentences = sentences.map(s => s.trim()).filter(s => {
-    if (s.length < 25 || s.length > 300) return false;
+    if (s.length < 22 || s.length > 350) return false;
     for (let pattern of junkPatterns) {
       if (pattern.test(s)) return false;
     }
@@ -235,53 +237,93 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
     "và", "của", "cho", "trong", "với", "tại", "nhà", "người", "ngày", "được", "the", "and", "for", "with", "that", "this", "from", "tin", "bài", "về", "có", "thể", "đã", "sẽ", "đang", "là", "nhiều", "một", "những", "các", "như", "để", "không", "nhưng", "khi", "đến", "này", "theo", "sau", "qua", "ra", "vào", "cũng", "được", "bởi", "hơn", "cho biết", "nói rằng", "theo đó", "cho hay", "tại đây", "ngoài ra", "tuy nhiên", "mới đây", "tháng", "năm", "bên cạnh đó", "also", "however", "said", "reported", "according", "more", "been", "have", "were", "which", "will", "would", "about", "into", "their", "than", "other", "some", "them"
   ]);
 
-  // 5. Word Frequency Calculation
-  let wordFreq = {};
-  let words = cleanText.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
-  for (let word of words) {
-    if (!stopWords.has(word) && word.length > 2) {
-      wordFreq[word] = (wordFreq[word] || 0) + 1;
+  // 5. Build Sentence Token Sets for TextRank Graph
+  const sentenceTokens = sentences.map(sentence => {
+    const words = sentence.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
+    return words.filter(w => !stopWords.has(w) && w.length > 2);
+  });
+
+  const N = sentences.length;
+  // Initialize similarity matrix
+  const simMatrix = Array.from({ length: N }, () => Array(N).fill(0));
+  
+  for (let i = 0; i < N; i++) {
+    for (let j = i + 1; j < N; j++) {
+      const setA = new Set(sentenceTokens[i]);
+      const tokensB = sentenceTokens[j];
+      if (setA.size === 0 || tokensB.length === 0) continue;
+      
+      let common = 0;
+      for (let w of tokensB) {
+        if (setA.has(w)) common++;
+      }
+      
+      if (common > 0) {
+        const sim = common / (Math.log(setA.size + 1) + Math.log(tokensB.length + 1));
+        simMatrix[i][j] = sim;
+        simMatrix[j][i] = sim;
+      }
     }
   }
+
+  // 6. TextRank PageRank Iteration (dampening d = 0.85, 20 iterations)
+  const d = 0.85;
+  let rankScores = Array(N).fill(1.0);
   
-  // 6. Intelligent Scoring
+  for (let iter = 0; iter < 20; iter++) {
+    const nextScores = Array(N).fill(1.0 - d);
+    for (let i = 0; i < N; i++) {
+      let sumSim = 0;
+      for (let k = 0; k < N; k++) sumSim += simMatrix[i][k];
+      
+      if (sumSim > 0) {
+        for (let j = 0; j < N; j++) {
+          if (i !== j && simMatrix[i][j] > 0) {
+            nextScores[j] += d * (simMatrix[i][j] / sumSim) * rankScores[i];
+          }
+        }
+      }
+    }
+    rankScores = nextScores;
+  }
+
+  // 7. Combine TextRank Graph Scores with Feature Signals
+  const titleMultiplier = parseFloat(localStorage.getItem('pref_title_multiplier') || '1.8');
+  
   let scoredSentences = sentences.map((sentence, index) => {
-    let sentenceWords = sentence.toLowerCase().match(/\b[\wđĐáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ]+\b/g) || [];
-    let score = 0;
+    let score = rankScores[index];
+    const tokens = sentenceTokens[index];
     let titleMatches = 0;
     
-    for (let word of sentenceWords) {
-      if (wordFreq[word]) score += wordFreq[word];
-      if (titleKeyWords.has(word)) titleMatches++;
+    for (let token of tokens) {
+      if (titleKeyWords.has(token)) titleMatches++;
     }
     
-    score = score / Math.max(1, sentenceWords.length);
-    
-    // Title relevance multiplier (Ensures focus on core topic)
+    // Title similarity multiplier
     if (titleMatches > 0) {
-      score *= (1 + 0.5 * titleMatches);
+      score *= (1 + (titleMultiplier - 1) * titleMatches);
     }
     
-    // Penalize generic intro/definition sentences (e.g. "CI4MS là khung hệ thống...")
+    // Penalize generic intro/definition sentences
     if (/^[\w\s\-$]+ (là|is|are|was|were) (khung|hệ thống|mô hình|phần mềm|a framework|an application|a tool)/i.test(sentence)) {
-      score *= 0.3;
+      score *= 0.35;
     }
     
-    // Numbers, percentages, quotes & metric boost
+    // Metrics, percentages, numbers, security CVE signals boost
     if (/\d+/.test(sentence)) score *= 1.25;
-    if (/%|\$|USD|VND|GB|TB|AI|CVE|XSS|RCE|SQLi/i.test(sentence)) score *= 1.35;
+    if (/%|\$|USD|VND|GB|TB|AI|CVE|XSS|RCE|SQLi/i.test(sentence)) score *= 1.40;
     if (/["'””]/.test(sentence)) score *= 1.15;
     
-    // Position priority
-    if (index < 2) score *= 1.4;
-    else if (index < 5) score *= 1.2;
+    // Lead position bonus
+    if (index < 2) score *= 1.35;
+    else if (index < 5) score *= 1.15;
     
     return { sentence, score, index };
   });
   
   scoredSentences.sort((a, b) => b.score - a.score);
   
-  // 7. Redundancy Filtering (Diversity Check)
+  // 8. Redundancy Filtering (Diversity Check)
   let selected = [];
   for (let cand of scoredSentences) {
     if (selected.length >= numSentences) break;
@@ -289,7 +331,7 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
       let wordsA = new Set(s.sentence.toLowerCase().split(/\s+/));
       let wordsB = cand.sentence.toLowerCase().split(/\s+/);
       let matchCount = wordsB.filter(w => w.length > 3 && wordsA.has(w)).length;
-      return matchCount > Math.min(wordsA.size, wordsB.length) * 0.55;
+      return matchCount > Math.min(wordsA.size, wordsB.length) * 0.50;
     });
     if (!isDuplicate) {
       selected.push(cand);
@@ -327,55 +369,52 @@ function renderBodyContent(lang) {
       displayTitle = displayTitle.replace(/^CVE-\d+-\d+\s*[-:]\s*/i, '');
   }
   titleEl.textContent = displayTitle;  
-  // Render highlights block matching the selected language
+  
+  const isVideo = articleData.type === 'youtube';
+
+  // Render highlights block ONLY for normal articles (Hide standalone highlights box for YouTube videos to ensure EXACTLY 1 CARD!)
   const hlBox = document.getElementById('article-highlights');
   const hlList = document.getElementById('highlights-list');
   if (hlBox && hlList) {
-    const currentHighlights = lang === 'en' 
-      ? (articleData.highlights_en || []) 
-      : (articleData.highlights || []);
-      
-    if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
-      const isVideo = articleData.type === 'youtube';
-      let ratingHtml = '';
-      if (!articleData.has_ai_summary && !articleData.title_only && !isVideo) {
-          const algo = articleData.heuristic_algo || 'TextRank';
-          const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
-          if (votedData) {
-              ratingHtml = `<div style="margin-top: 16px; font-size: 13px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
-                <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span> <span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>
-              </div>`;
-          } else {
-              ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
-                <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span>
-                <div style="display:flex; gap:8px;">
-                  <button onclick="rateHeuristicArticle('${algo}', 'up', event, '${articleData.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 12px;" title="Tốt">👍 Tốt</button>
-                  <button onclick="rateHeuristicArticle('${algo}', 'down', event, '${articleData.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 12px;" title="Tệ">👎 Tệ</button>
-                </div>
-              </div>`;
-          }
-      }
-      
-      hlList.innerHTML = currentHighlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
-      
-      // Update highlights box header
-      const titleElHeader = hlBox.querySelector('h3');
-      if (titleElHeader) {
-        if (lang === 'en') {
-          titleElHeader.innerHTML = isVideo 
-            ? `<i class="ph-fill ph-book-open"></i> Video Highlights` 
-            : `<i class="ph-fill ph-sparkle"></i> Key Highlights`;
-        } else {
-          titleElHeader.innerHTML = isVideo 
-            ? `<i class="ph-fill ph-book-open"></i> Ý chính video` 
-            : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
-        }
-      }
-      
-      hlBox.innerHTML = titleElHeader.outerHTML + `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${hlList.innerHTML}</ul>` + ratingHtml;
-      hlBox.style.display = 'block';
+    if (isVideo) {
+      hlBox.style.display = 'none'; // Consolidate into single video card below!
     } else {
-      hlBox.style.display = 'none';
+      const currentHighlights = lang === 'en' 
+        ? (articleData.highlights_en || []) 
+        : (articleData.highlights || []);
+        
+      if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
+        let ratingHtml = '';
+        if (!articleData.has_ai_summary && !articleData.title_only) {
+            const algo = articleData.heuristic_algo || 'TextRank';
+            const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
+            if (votedData) {
+                ratingHtml = `<div style="margin-top: 16px; font-size: 13px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
+                  <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span> <span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>
+                </div>`;
+            } else {
+                ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                  <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span>
+                  <div style="display:flex; gap:8px;">
+                    <button onclick="rateHeuristicArticle('${algo}', 'up', event, '${articleData.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 12px;" title="Tốt">👍 Tốt</button>
+                    <button onclick="rateHeuristicArticle('${algo}', 'down', event, '${articleData.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 12px;" title="Tệ">👎 Tệ</button>
+                  </div>
+                </div>`;
+            }
+        }
+        
+        hlList.innerHTML = currentHighlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
+        
+        const titleElHeader = hlBox.querySelector('h3');
+        if (titleElHeader) {
+          titleElHeader.innerHTML = lang === 'en' ? `<i class="ph-fill ph-sparkle"></i> Key Highlights` : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
+        }
+        
+        hlBox.innerHTML = titleElHeader.outerHTML + `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${hlList.innerHTML}</ul>` + ratingHtml;
+        hlBox.style.display = 'block';
+      } else {
+        hlBox.style.display = 'none';
+      }
     }
   }
   
@@ -384,37 +423,37 @@ function renderBodyContent(lang) {
   const summaryText = lang === 'en' ? (articleData.original_summary || articleData.summary || '') : (articleData.summary || '');
   
   let summaryCardHtml = '';
-  if (summaryText || contentText) {
-    const isVideo = articleData.type === 'youtube';
-    const cardIcon = isVideo ? '<i class="ph-fill ph-video"></i>' : '<i class="ph-fill ph-book-open"></i>';
+  if (summaryText || contentText || isVideo) {
+    const cardIcon = isVideo ? '<i class="ph-fill ph-film-strip"></i>' : '<i class="ph-fill ph-book-open"></i>';
     const cardTitle = isVideo ? 'Ý chính video' : 'Ý chính đáng đọc';
     
     let mainSummary;
     let detailedSummary = '';
     
     if (isVideo) {
-      if (summaryText && summaryText.includes('✨ AI:')) {
-        // Backend đã gọi LLM tạo sẵn tóm tắt siêu cấp
+      const currentHighlights = lang === 'en' ? (articleData.highlights_en || []) : (articleData.highlights || []);
+      if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
+        mainSummary = `<ul class="detailed-summary-list">` + currentHighlights.map(h => `
+          <li class="detailed-summary-item">
+            <span class="summary-bullet" style="color:var(--accent-primary)">✦</span>
+            <span class="summary-item-text">${h}</span>
+          </li>
+        `).join('') + `</ul>`;
+      } else if (summaryText && summaryText.includes('✨ AI:')) {
         mainSummary = marked.parse(summaryText.replace('✨ AI:\n', '').replace('✨ AI:', '')) + '<br><small style="color:var(--text-muted);"><i class="ph-fill ph-sparkle"></i> Tóm tắt bằng AI từ phụ đề video</small>';
       } else {
-        // Dùng 100% nội dung thực tế (Transcript) được cào từ video để phân tích ý chính. 
-        // Tuyệt đối không dùng summaryText (mô tả video) vì chứa nhiều quảng cáo, link rác.
-        // Chỉ dùng summaryText làm fallback nếu video không có phụ đề.
         const textToSummarize = contentText ? contentText : summaryText;
-        mainSummary = generateExtractiveSummary(textToSummarize, lang, 4);
+        mainSummary = generateExtractiveSummary(textToSummarize, lang, 4, displayTitle);
       }
     } else {
-      // Đối với Bài báo: Ý chính là tóm tắt ngắn, chi tiết ở trong Accordion
-      mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>').replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
-      detailedSummary = generateExtractiveSummary(contentText, lang, 5);
+      mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
+      detailedSummary = generateExtractiveSummary(contentText, lang, parseInt(localStorage.getItem('pref_num_sentences') || '5'), displayTitle);
     }
     
     summaryCardHtml = `
       <div class="summary-card">
         <h3 style="font-size:16px; color:var(--accent-emerald); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; display: flex; align-items: center; gap: 8px;">${cardIcon} ${cardTitle}</h3>
-        <div style="font-size: 17px; font-weight: 500; color: var(--text-secondary); line-height: 1.6; margin-bottom: ${!isVideo && detailedSummary.length > 50 ? '16px' : '0'};">${mainSummary}</div>
-        
-        
+        <div style="font-size: 16px; font-weight: 500; color: var(--text-secondary); line-height: 1.6;">${mainSummary}</div>
       </div>
     `;
   }
@@ -641,8 +680,27 @@ function renderSummaryRatingWidget(articleId) {
         badgesHtml += `<span class="cve-badge" style="background:rgba(16,185,129,0.15); color:#34d399; border-color:rgba(16,185,129,0.35);"><i class="ph-bold ph-check-circle"></i> Bản vá: ${secDetails.patchVersion}</span>`;
       }
 
-      // Clean noisy prefix from security summary text
-      const cleanSecSummary = (summaryText || '')
+      // Clean noisy prefix and metadata headers from security summary text
+      let cleanSecSummary = (summaryText || '').replace(/<[^>]+>/g, ' ');
+
+      // Unescape HTML entities
+      cleanSecSummary = cleanSecSummary
+        .replace(/&amp;#47;/g, '/')
+        .replace(/&#47;/g, '/')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>');
+
+      const descMatch = cleanSecSummary.match(/Description\s*:\s*([\s\S]+?)(?:Severity:|Visit the link|$)/i);
+      if (descMatch) {
+        cleanSecSummary = descMatch[1];
+      }
+
+      cleanSecSummary = cleanSecSummary
+        .replace(/CVE ID\s*:\s*CVE-[\d-]+/ig, '')
+        .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/ig, '')
+        .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/ig, '')
+        .replace(/Visit the link for more details.*/ig, '')
         .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
         .trim();
       
@@ -853,103 +911,67 @@ window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, 
   event.preventDefault();
   
   const btn = event.currentTarget;
-  const originalText = btn.innerHTML;
   
   let reason = null;
   if (rating === 'down') {
-    reason = await window.promptFeedbackReason();
+    reason = await window.promptFeedbackReason(algo);
     if (!reason) return; // cancelled
   }
   
-  btn.innerHTML = '<i class="ph-bold ph-spinner ph-spin"></i>';
-  btn.style.opacity = 0.5;
-  btn.style.pointerEvents = "none";
-  
+  // Save vote locally immediately
+  localStorage.setItem('heuristics_voted_' + articleId, rating);
   const group = document.getElementById(`rating-group-article-${articleId}`);
   if (group) {
-      group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "none");
+    group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp (${rating === 'up' ? 'Tốt 👍' : 'Chưa tốt 👎'})</span>`;
   }
+  showToastArticle("Cảm ơn bạn! Đánh giá đã được ghi nhận.");
   
-  let token = '';
-  let owner = 'Thuantran520';
-  let repo = 'tech-news-daily';
-  
+  // Optionally sync to GitHub if PAT is available
   try {
     const creds = JSON.parse(localStorage.getItem('gh_creds') || '{}');
-    if (creds.token) token = creds.token;
-    if (creds.owner) owner = creds.owner;
-    if (creds.repo) repo = creds.repo;
-  } catch (e) {}
-  
-  if (!token) {
-    alert("Vui lòng cấu hình GitHub Token trong mục Quản Lý (Nguồn tin) để hệ thống có quyền lưu đánh giá.");
-    btn.innerHTML = originalText;
-    btn.style.opacity = 1;
-    if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
-    return;
-  }
-  
-  try {
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
-      headers: { 'Authorization': `token ${token}` }
-    });
-    
-    let feedbackData = { "TextRank": {"up":0,"down":0}, "LSA": {"up":0,"down":0}, "LexRank": {"up":0,"down":0} };
-    let sha = null;
-    
-    if (res.ok) {
+    if (creds.token) {
+      const owner = creds.owner || 'Thuantran520';
+      const repo = creds.repo || 'tech-news-daily';
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
+        headers: { 'Authorization': `token ${creds.token}` }
+      });
+      
+      let feedbackData = { "TextRank": {"up":0,"down":0}, "LSA": {"up":0,"down":0}, "LexRank": {"up":0,"down":0} };
+      let sha = null;
+      if (res.ok) {
         const data = await res.json();
         sha = data.sha;
         feedbackData = JSON.parse(decodeURIComponent(escape(window.atob(data.content))));
+      }
+      
+      if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
+      if (!feedbackData[algo].reasons) feedbackData[algo].reasons = {};
+      feedbackData[algo][rating] += 1;
+      if (rating === 'down' && reason) {
+        feedbackData[algo].reasons[reason] = (feedbackData[algo].reasons[reason] || 0) + 1;
+      }
+      
+      const contentStr = JSON.stringify(feedbackData, null, 2);
+      const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
+      
+      await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
+        method: 'PUT',
+        headers: {
+          'Accept': 'application/vnd.github.v3+json',
+          'Authorization': `token ${creds.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Đánh giá Heuristics từ Bài viết: ${algo} ${rating}${reason ? ' - ' + reason : ''}`,
+          content: encodedContent,
+          ...(sha ? { sha } : {})
+        })
+      });
     }
-    
-    if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
-    if (!feedbackData[algo].reasons) feedbackData[algo].reasons = {};
-    feedbackData[algo][rating] += 1;
-    if (rating === 'down' && reason) {
-        if (!feedbackData[algo].reasons[reason]) feedbackData[algo].reasons[reason] = 0;
-        feedbackData[algo].reasons[reason] += 1;
-    }
-    
-    const contentStr = JSON.stringify(feedbackData, null, 2);
-    const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
-    
-    const putBody = {
-        message: `Đánh giá Heuristics từ Bài viết: ${algo} ${rating}${reason ? ' - ' + reason : ''}`,
-        content: encodedContent
-    };
-    if (sha) putBody.sha = sha;
-    
-    const putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
-      method: 'PUT',
-      headers: {
-        'Accept': 'application/vnd.github.v3+json',
-        'Authorization': `token ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(putBody)
-    });
-    
-    if(putRes.ok) {
-        localStorage.setItem('heuristics_voted_' + articleId, rating);
-        if (group) {
-            group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>`;
-        }
-        showToastArticle("Cảm ơn bạn đã đóng góp! Phản hồi đã được ghi nhận.");
-    } else {
-        btn.innerHTML = originalText;
-        if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
-        btn.style.opacity = 1;
-        alert("Lỗi khi lưu đánh giá. Vui lòng thử lại!");
-    }
-    
   } catch (e) {
-    console.error(e);
-    btn.innerHTML = originalText;
-    if (group) group.querySelectorAll('button').forEach(b => b.style.pointerEvents = "auto");
-    btn.style.opacity = 1;
+    console.error("Local feedback saved. GitHub sync skipped:", e);
   }
-}
+};
 
 function showToastArticle(message) {
     let toast = document.getElementById('toast-notification-article');
@@ -976,9 +998,11 @@ window.rateDetailedSummary = async function(rating, event, articleId) {
   event.stopPropagation();
   event.preventDefault();
   
+  const targetAlgo = (typeof articleData !== 'undefined' && articleData && articleData.heuristic_algo) ? articleData.heuristic_algo : 'TextRank';
+
   let reason = null;
   if (rating === 'down') {
-    reason = await window.promptFeedbackReason();
+    reason = await window.promptFeedbackReason(targetAlgo);
     if (!reason) return; // cancelled
     
     // Auto-adjust local heuristics based on feedback reason

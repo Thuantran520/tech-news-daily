@@ -66,20 +66,26 @@ body {
   flex-direction: column;
 }
 
-/* Scrollbar */
+/* Universal Cross-Browser Scrollbar (Firefox, Chrome, Edge, Safari, Opera) */
+html, body, * {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #090e17;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-dark);
+  background: #090e17;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-elevated);
-  border-radius: var(--radius-full);
+  background: #1e293b;
+  border-radius: 9999px;
+  border: 2px solid #090e17;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: #3b82f6;
 }
 
 /* Typography */
@@ -539,10 +545,10 @@ a:hover {
 
 .loader-title {
   font-family: var(--font-tech);
-  font-size: 24px;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: 4px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 2px;
   text-transform: uppercase;
   margin-top: 16px;
   text-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
@@ -550,11 +556,11 @@ a:hover {
 
 .loader-status {
   font-family: var(--font-sans);
-  color: var(--text-muted);
+  color: #94a3b8;
   font-size: 13px;
   font-weight: 500;
   margin-top: 8px;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -578,7 +584,306 @@ a:hover {
     filter: drop-shadow(0 0 2px rgba(255,255,255,0.1));
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(1.08);
     filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.6));
   }
+}
+
+/* Brand Logo Component */
+.logo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  box-shadow: none;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.logo:hover .logo-icon {
+  border-color: #334155;
+  box-shadow: none;
+  transform: scale(1.02);
+}
+
+.logo:hover .logo-icon {
+  border-color: #3b82f6;
+  box-shadow: 0 0 18px rgba(59,130,246,0.4);
+  transform: scale(1.05);
+}
+
+/* ==========================================================
+   GLOBAL UI ANIMATION SUITE & MICRO-INTERACTIONS
+   ========================================================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulseGlowSlow {
+  0%, 100% { box-shadow: 0 0 15px rgba(59, 130, 246, 0.15); }
+  50% { box-shadow: 0 0 25px rgba(59, 130, 246, 0.35); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #0f172a 25%, #1e293b 50%, #0f172a 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite linear;
+  border-radius: 6px;
+}
+
+/* Button & Link Interactive Feedback */
+.btn, button, a {
+  will-change: transform;
+}
+
+.btn:active, button:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================
+   ENTERPRISE TECH PUBLICATION FOOTER (PRODUCTION READY)
+   ========================================================== */
+.app-footer {
+  background: #070b14;
+  border-top: 1px solid #1e293b;
+  color: #94a3b8;
+  padding: 56px 0 28px;
+  margin-top: auto;
+  font-family: var(--font-sans);
+  width: 100%;
+  position: relative;
+  z-index: 10;
+}
+
+.footer-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.footer-grid-enterprise {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  gap: 36px;
+  margin-bottom: 44px;
+}
+
+@media (max-width: 1024px) {
+  .footer-grid-enterprise {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer-grid-enterprise {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+.footer-brand-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.4px;
+  margin-bottom: 12px;
+}
+
+.footer-brand-edition {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.footer-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #f8fafc;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #94a3b8;
+  margin-bottom: 16px;
+}
+
+.footer-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ft-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Enterprise Author & Credit Card */
+.author-card {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 16px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.author-card:hover {
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+}
+
+.author-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.author-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(37,99,235,0.4);
+}
+
+.author-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.author-role {
+  font-size: 11px;
+  color: #60a5fa;
+  font-weight: 500;
+}
+
+.author-bio {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+/* Vertical Category Links */
+.footer-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-menu li a {
+  color: #94a3b8;
+  font-size: 13px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.footer-menu li a:hover {
+  color: #38bdf8;
+  transform: translateX(3px);
+}
+
+/* Footer Bottom Bar */
+.footer-bottom {
+  border-top: 1px solid #1e293b;
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.ft-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.ft-status-dot {
+  width: 6px;
+  height: 6px;
+  background: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #10b981;
+  animation: pulse 1.5s infinite alternate;
 }

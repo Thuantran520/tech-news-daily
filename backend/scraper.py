@@ -367,17 +367,53 @@ def process_entry(entry, feed, existing_links, translator):
             try:
                 from youtube_transcript_api import YouTubeTranscriptApi
                 t_list = YouTubeTranscriptApi.list_transcripts(video_id)
+                transcript = None
+                
+                # 1. Thử lấy Tiếng Việt gốc
                 try:
-                    transcript = t_list.find_transcript(['vi', 'en'])
-                except:
-                    transcript = list(t_list)[0]
-                res = transcript.fetch()
-                # Bao gồm timestamp vào thẻ p để Frontend có thể sync
-                content_html = ""
-                for t in res:
-                    text_clean = t['text'].replace('"', '&quot;').replace('<', '&lt;')
-                    content_html += f"<p data-start='{t['start']}' data-dur='{t['duration']}'>{text_clean}</p>"
-                content = content_html[:8000] # Giới hạn 8000 ký tự
+                    transcript = t_list.find_transcript(['vi', 'vi-VN'])
+                except Exception:
+                    try:
+                        transcript = t_list.find_generated_transcript(['vi', 'vi-VN'])
+                    except Exception:
+                        pass
+
+                # 2. Thử dịch sang Tiếng Việt
+                if transcript and transcript.language_code != 'vi' and transcript.is_translatable:
+                    try:
+                        translated = transcript.translate('vi')
+                        if translated:
+                            transcript = translated
+                    except Exception:
+                        pass
+
+                # 3. Thử lấy Tiếng Anh
+                if not transcript:
+                    try:
+                        transcript = t_list.find_transcript(['en', 'en-US', 'en-GB'])
+                    except Exception:
+                        try:
+                            transcript = t_list.find_generated_transcript(['en', 'en-US', 'en-GB'])
+                        except Exception:
+                            pass
+
+                # 4. Fallback lấy bất kỳ transcript nào khả dụng
+                if not transcript:
+                    try:
+                        transcript = next(iter(t_list))
+                    except Exception:
+                        transcript = None
+
+                if transcript:
+                    res = transcript.fetch()
+                    content_html = ""
+                    for t in res:
+                        t_text = t.text if hasattr(t, 'text') else (t.get('text', '') if isinstance(t, dict) else '')
+                        t_start = t.start if hasattr(t, 'start') else (t.get('start', 0) if isinstance(t, dict) else 0)
+                        t_dur = t.duration if hasattr(t, 'duration') else (t.get('duration', 0) if isinstance(t, dict) else 0)
+                        text_clean = str(t_text).replace('"', '&quot;').replace('<', '&lt;')
+                        content_html += f"<p data-start='{t_start}' data-dur='{t_dur}'>{text_clean}</p>"
+                    content = content_html[:8000]
             except Exception as e:
                 print(f"  [!] Không lấy được transcript cho video {video_id}: {e}")
 

@@ -394,11 +394,11 @@ def nn_forward(features: list, weights: dict) -> tuple:
         W2, b2 = weights["W2"], weights["b2"]
         W3, b3 = weights["W3"], weights["b3"]
 
-        z1 = vec_add(mat_vec([[W1[i][j] for j in range(HIDDEN1)] for i in range(INPUT_DIM)], features), b1)
+        z1 = vec_add([sum(features[i] * W1[i][j] for i in range(INPUT_DIM)) for j in range(HIDDEN1)], b1)
         a1 = _relu(z1)
-        z2 = vec_add([sum(W2[i][j] * a1[j] for j in range(HIDDEN1)) for i in range(HIDDEN2)], b2)
+        z2 = vec_add([sum(a1[i] * W2[i][j] for i in range(HIDDEN1)) for j in range(HIDDEN2)], b2)
         a2 = _relu(z2)
-        z3 = vec_add([sum(W3[i][j] * a2[j] for j in range(HIDDEN2)) for i in range(OUTPUT_DIM)], b3)
+        z3 = vec_add([sum(a2[i] * W3[i][j] for i in range(HIDDEN2)) for j in range(OUTPUT_DIM)], b3)
         output = _sigmoid(z3)[0]
 
         cache = {"x": features, "z1": z1, "a1": a1, "z2": z2, "a2": a2, "z3": z3}
