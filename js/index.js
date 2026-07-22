@@ -26,7 +26,16 @@ const hotBannerContainer = document.getElementById('hot-banner-container');
 // Safe Color Converter Helper (replaces unsafe color-mix CSS functions)
 function hexToRgba(hex, alpha = 0.2) {
   if (!hex) return `rgba(59, 130, 246, ${alpha})`;
-  if (hex.startsWith('var(')) return hex;
+  const colorMap = {
+    'var(--accent-emerald)': '#10b981',
+    'var(--accent-rose)': '#f43f5e',
+    'var(--accent-amber)': '#f59e0b',
+    'var(--accent-primary)': '#3b82f6',
+    'var(--accent-red)': '#ef4444',
+    'var(--accent-purple)': '#8b5cf6'
+  };
+  if (colorMap[hex]) hex = colorMap[hex];
+  if (hex.startsWith('var(')) return `rgba(59, 130, 246, ${alpha})`;
   let c = hex.replace('#', '');
   if (c.length === 3) c = c.split('').map(x => x + x).join('');
   const num = parseInt(c, 16);
@@ -412,17 +421,23 @@ function renderFeed(searchQuery = '', append = false) {
                                  .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/ig, '')
                                  .replace(/(?:Mức độ|Nghiêm trọng)[^\d]*[\d.]+\s*(?:\||-)?\s*[A-Za-z]*/ig, '')
                                  .replace(/Visit the link for more details.*/ig, '')
+                                 .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
                                  .trim();
           
           let badgeHtml = '';
-          if (score !== null && !isNaN(score)) {
-              let sevColor = 'var(--accent-emerald)';
-              if (score >= 9.0) sevColor = 'var(--accent-rose)';
-              else if (score >= 7.0) sevColor = '#ff6600';
-              else if (score >= 4.0) sevColor = 'var(--accent-amber)';
+          if (score !== null && !isNaN(score) && score > 0) {
+              let sevColor = '#10b981';
+              let textColor = '#34d399';
+              if (score >= 9.0) { sevColor = '#f43f5e'; textColor = '#f87171'; }
+              else if (score >= 7.0) { sevColor = '#ff6600'; textColor = '#fb923c'; }
+              else if (score >= 4.0) { sevColor = '#f59e0b'; textColor = '#fbbf24'; }
               mainSevColor = sevColor;
               
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-shield-warning" style="font-size:18px;"></i> CVSS ${score} ${level ? ' - ' + level : ''}</div>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${textColor}; padding:4px 10px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:13px; margin-bottom:10px;"><i class="ph-fill ph-shield-warning" style="font-size:16px;"></i> CVSS ${score}${level && level !== 'NA' ? ' - ' + level : ''}</div>`;
+          } else {
+              let sevColor = '#3b82f6';
+              mainSevColor = sevColor;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(59, 130, 246, 0.15); color:#60a5fa; padding:4px 10px; border-radius:6px; border: 1px solid rgba(59, 130, 246, 0.35); font-weight:800; font-size:13px; margin-bottom:10px;"><i class="ph-fill ph-shield-warning" style="font-size:16px;"></i> BÁO CÁO CVE</div>`;
           }
           
           if (badgeHtml) {
@@ -442,19 +457,23 @@ function renderFeed(searchQuery = '', append = false) {
                                  .replace(/View CSAF/ig, '')
                                  .replace(/Summary/ig, '')
                                  .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/ig, '')
+                                 .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
                                  .trim();
           
           let badgeHtml = '';
-          if (score !== null && !isNaN(score)) {
-              let sevColor = 'var(--accent-emerald)';
-              if (score >= 9.0) sevColor = 'var(--accent-rose)';
-              else if (score >= 7.0) sevColor = '#ff6600';
-              else if (score >= 4.0) sevColor = 'var(--accent-amber)';
+          if (score !== null && !isNaN(score) && score > 0) {
+              let sevColor = '#10b981';
+              let textColor = '#34d399';
+              if (score >= 9.0) { sevColor = '#f43f5e'; textColor = '#f87171'; }
+              else if (score >= 7.0) { sevColor = '#ff6600'; textColor = '#fb923c'; }
+              else if (score >= 4.0) { sevColor = '#f59e0b'; textColor = '#fbbf24'; }
               mainSevColor = sevColor;
               
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-shield-check" style="font-size:18px;"></i> CISA CVSS ${score}</div>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${textColor}; padding:4px 10px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:13px; margin-bottom:10px;"><i class="ph-fill ph-shield-check" style="font-size:16px;"></i> CISA CVSS ${score}</div>`;
           } else {
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:var(--accent-amber); padding:4px 10px; border-radius:6px; border: 1px solid rgba(245,158,11,0.3); font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-warning-circle" style="font-size:18px;"></i> CISA ALERT</div>`;
+              let sevColor = '#f59e0b';
+              mainSevColor = sevColor;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:#fbbf24; padding:4px 10px; border-radius:6px; border: 1px solid rgba(245,158,11,0.35); font-weight:800; font-size:13px; margin-bottom:10px;"><i class="ph-fill ph-warning-circle" style="font-size:16px;"></i> CISA ALERT</div>`;
           }
           
           if (badgeHtml) {
