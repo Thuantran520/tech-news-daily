@@ -23,6 +23,17 @@ const filterBanner = document.getElementById('filter-banner');
 const filterSourceName = document.getElementById('filter-source-name');
 const hotBannerContainer = document.getElementById('hot-banner-container');
 
+// Safe Color Converter Helper (replaces unsafe color-mix CSS functions)
+function hexToRgba(hex, alpha = 0.2) {
+  if (!hex) return `rgba(59, 130, 246, ${alpha})`;
+  if (hex.startsWith('var(')) return hex;
+  let c = hex.replace('#', '');
+  if (c.length === 3) c = c.split('').map(x => x + x).join('');
+  const num = parseInt(c, 16);
+  if (isNaN(num)) return `rgba(59, 130, 246, ${alpha})`;
+  return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+}
+
 // Mobile Sidebar Toggles
 function toggleSidebar() {
   document.getElementById('sidebar-left').classList.toggle('active');
@@ -371,10 +382,10 @@ function renderFeed(searchQuery = '', append = false) {
         const mixPercent = Math.round(intensity * 20); // 0% to 20%
         
         if (fill) {
-          cardStyle += ` background: linear-gradient(135deg, color-mix(in srgb, ${item.color} ${Math.round(mixPercent * 0.7)}%, var(--bg-card)), var(--bg-card));`;
+          cardStyle += ` background: linear-gradient(135deg, ${hexToRgba(item.color, 0.12)}, var(--bg-card));`;
         }
-        cardStyle += ` border: 1px solid color-mix(in srgb, ${item.color} ${Math.round(25 + mixPercent * 0.5)}%, rgba(255,255,255,0.05));`;
-        cardStyle += ` box-shadow: 0 0 20px color-mix(in srgb, ${item.color} ${mixPercent}%, transparent), 0 4px 15px rgba(0, 0, 0, 0.4); --hover-glow-color: ${item.color};`;
+        cardStyle += ` border: 1px solid ${hexToRgba(item.color, 0.35)};`;
+        cardStyle += ` box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), 0 0 18px ${hexToRgba(item.color, 0.25)}; --hover-glow-color: ${item.color};`;
       }
   
       let displaySummary = (!item.title_only && item.summary) ? item.summary : '';
@@ -411,11 +422,11 @@ function renderFeed(searchQuery = '', append = false) {
               else if (score >= 4.0) sevColor = 'var(--accent-amber)';
               mainSevColor = sevColor;
               
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-shield-warning" style="font-size:18px;"></i> CVSS ${score} ${level ? ' - ' + level : ''}</div>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-shield-warning" style="font-size:18px;"></i> CVSS ${score} ${level ? ' - ' + level : ''}</div>`;
           }
           
           if (badgeHtml) {
-              displaySummary = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${mainSevColor}; border-radius:0 8px 8px 0; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
+              displaySummary = `<div style="background:rgba(0,0,0,0.25); border: 1px solid ${hexToRgba(mainSevColor, 0.3)}; border-radius:8px; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
           } else {
               displaySummary = desc;
           }
@@ -441,13 +452,13 @@ function renderFeed(searchQuery = '', append = false) {
               else if (score >= 4.0) sevColor = 'var(--accent-amber)';
               mainSevColor = sevColor;
               
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-shield-check" style="font-size:18px;"></i> CISA CVSS ${score}</div>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-shield-check" style="font-size:18px;"></i> CISA CVSS ${score}</div>`;
           } else {
               badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:var(--accent-amber); padding:4px 10px; border-radius:6px; border: 1px solid rgba(245,158,11,0.3); font-weight:800; font-size:14px; margin-bottom:10px;"><i class="ph-fill ph-warning-circle" style="font-size:18px;"></i> CISA ALERT</div>`;
           }
           
           if (badgeHtml) {
-              displaySummary = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${mainSevColor}; border-radius:0 8px 8px 0; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
+              displaySummary = `<div style="background:rgba(0,0,0,0.25); border: 1px solid ${hexToRgba(mainSevColor, 0.3)}; border-radius:8px; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
           } else {
               displaySummary = desc;
           }
@@ -475,7 +486,7 @@ function renderFeed(searchQuery = '', append = false) {
           }
           
           allTags.forEach(tagContent => {
-              extraTagsHtml += `<span class="tag" style="background:${mainSevColor}; color:#fff; font-weight:bold; padding:2px 6px; box-shadow: 0 2px 8px color-mix(in srgb, ${mainSevColor} 30%, transparent);">${tagContent}</span>`;
+              extraTagsHtml += `<span class="tag" style="background:${mainSevColor}; color:#fff; font-weight:bold; padding:2px 6px; box-shadow: 0 2px 8px ${hexToRgba(mainSevColor, 0.3)};">${tagContent}</span>`;
           });
           
           const isVideo = sourceTypeLabel === 'VIDEO' || item.type === 'youtube';
@@ -517,7 +528,7 @@ function renderFeed(searchQuery = '', append = false) {
           <div class="card-footer">
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
-              <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px color-mix(in srgb, ${item.color} 40%, transparent);` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
+              <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px ${hexToRgba(item.color, 0.4)};` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
               ${extraTagsHtml}
               ${item.has_ai_summary ? `<span class="ai-badge">✨ AI</span>` : ''}
             </div>

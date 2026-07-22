@@ -487,7 +487,7 @@ input[type="radio"]:checked + .region-btn {
 .news-card:hover {
   transform: translateY(-4px);
   border-color: var(--hover-glow-color, #3b82f6);
-  box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.5), 0 0 16px color-mix(in srgb, var(--hover-glow-color, #3b82f6) 25%, transparent);
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6), 0 0 20px rgba(59, 130, 246, 0.25);
   background: #111827;
 }
 
@@ -550,12 +550,12 @@ input[type="radio"]:checked + .region-btn {
 
 /* Text-Only Card Variant (No Thumbnail) */
 .news-card.card-text-only {
-  border-left: 3px solid #3b82f6;
+  border: 1px solid #1e293b;
   background: linear-gradient(145deg, #0f172a, #0b0f19);
 }
 
 .news-card.card-text-only:hover {
-  border-left-color: #60a5fa;
+  border-color: var(--hover-glow-color, #3b82f6);
 }
 
 .card-content {
