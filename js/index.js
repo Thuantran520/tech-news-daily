@@ -534,9 +534,9 @@ function renderFeed(searchQuery = '', append = false) {
           </div>
           <h3 class="card-title">${displayTitle}</h3>
           ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
-          ${!item.has_ai_summary && displaySummary && !item.title_only ? `
+          ${displaySummary && !item.title_only ? `
               <div style="margin-top: 10px; margin-bottom: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;">
-                <span>Thuật toán: <strong style="color:var(--accent-primary)">${item.heuristic_algo || 'TextRank'}</strong></span>
+                <span>Mô hình: <strong style="color:var(--accent-primary)">${item.has_ai_summary ? 'Gemini 2.0 AI' : (item.heuristic_algo || 'TextRank')}</strong></span>
                 <div style="display:flex; gap:8px;" id="rating-group-home-${item.id}">
                   ${localStorage.getItem('heuristics_voted_' + item.id) ? `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>` : `
                   <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Tốt">👍 Tốt</button>
