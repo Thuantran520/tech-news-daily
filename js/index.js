@@ -489,9 +489,14 @@ function renderFeed(searchQuery = '', append = false) {
               displayTitle = `<span style="color:#ef4444; font-family:monospace; font-weight:800; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); padding:1px 6px; border-radius:4px; margin-right:6px; font-size:0.9em;">${cveTitleMatch[1].toUpperCase()}</span>${cveTitleMatch[2]}`;
           }
           
-          // Tự động quét và tạo các tag bảo mật (CVE, CWSS)
+          // Tự động quét và tạo các tag bảo mật (CVE, CVSS, CWSS)
           let extraTagsHtml = '';
           const allTags = new Set();
+
+          if (score !== null && !isNaN(score) && score > 0) {
+              allTags.add(`<i class="ph-bold ph-shield-warning"></i> CVSS ${score}`);
+          }
+
           const securityRegex = /(CVE-\d{4}-\d+)/ig;
           const fullTextForTags = item.title + ' ' + (item.original_summary || '') + ' ' + (item.summary || '');
           let mTag;
