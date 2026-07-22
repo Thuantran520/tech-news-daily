@@ -399,10 +399,10 @@ function renderFeed(searchQuery = '', append = false) {
   
       let displaySummary = (!item.title_only && item.summary) ? item.summary : '';
       let mainSevColor = 'var(--accent-red)';
+      let score = null;
       
       // Định dạng riêng cho thẻ bảo mật (CVE & CISA)
       if ((item.link.includes('cvefeed.io') || item.title.match(/CVE-/i)) && (displaySummary || item.original_summary)) {
-          let score = null;
           let level = null;
           const textToParse = item.original_summary || displaySummary;
           const sevMatch = textToParse.match(/(?:Severity|Mức độ|Nghiêm trọng)[^\d]*([\d.]+)\s*(?:\||-)?\s*([A-Za-z]+)?/i) || textToParse.match(/CVSS[^\d]+([\d.]+)/i);
@@ -446,7 +446,7 @@ function renderFeed(searchQuery = '', append = false) {
               displaySummary = desc;
           }
       } else if (item.link.includes('cisa.gov') && displaySummary) {
-          let score = null;
+          score = null;
           const scoreMatch = displaySummary.match(/(?:v[234]\s+|CVSS[^\d]+)([\d.]+)/i);
           if (scoreMatch) {
               score = parseFloat(scoreMatch[1]);
