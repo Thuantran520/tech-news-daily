@@ -20,9 +20,45 @@ import math
 import random
 import string
 import sqlite3
+import sys
+import threading
 from collections import Counter
 from datetime import datetime, timezone
 from typing import Optional
+
+_UNDERTHESEA_LOCK = threading.Lock()
+
+def safe_word_tokenize(text: str) -> list:
+    with _UNDERTHESEA_LOCK:
+        from underthesea import word_tokenize
+        return word_tokenize(text)
+
+_SPACY_NLP = None
+_SPACY_LOCK = threading.Lock()
+
+def get_spacy_nlp():
+    global _SPACY_NLP
+    if _SPACY_NLP is not None:
+        return _SPACY_NLP if _SPACY_NLP is not False else None
+    with _SPACY_LOCK:
+        if _SPACY_NLP is not None:
+            return _SPACY_NLP if _SPACY_NLP is not False else None
+        try:
+            import spacy
+            import pytextrank
+            try:
+                nlp = spacy.load("en_core_web_sm")
+            except Exception:
+                import subprocess
+                subprocess.run([sys.executable, "-m", "spacy", "download", "en_core_web_sm"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                nlp = spacy.load("en_core_web_sm")
+            nlp.add_pipe("textrank")
+            _SPACY_NLP = nlp
+            return _SPACY_NLP
+        except Exception as e:
+            print(f"  [PyTextRank Init Warning] Không thể khởi tạo spacy/pytextrank: {e}")
+            _SPACY_NLP = False
+            return None
 
 # ─── Neural Knowledge Engine ─────────────────────────────────────────────────────
 try:
@@ -570,11 +606,10 @@ def extract_keywords(text: str, top_n: int = 20) -> tuple[set, list]:
     Trả về (set top keywords, list (word, score)).
     """
     try:
-        from underthesea import word_tokenize
         words = [w.lower().strip(string.punctuation)
-                 for w in word_tokenize(text)
+                 for w in safe_word_tokenize(text)
                  if '_' in w or len(w) > 2]
-    except ImportError:
+    except Exception:
         words = [w.lower().strip(string.punctuation)
                  for w in text.split()]
 
@@ -616,17 +651,10 @@ def run_sumy(text: str, lang: str, algo: str, n_sentences: int = 15) -> list:
                 nltk.download(corpus, quiet=True)
 
         if algo == "PyTextRank":
-            import spacy
-            import pytextrank
-            try:
-                nlp = spacy.load("en_core_web_sm")
-            except Exception:
-                import subprocess
-                subprocess.run(["python", "-m", "spacy", "download", "en_core_web_sm"], check=True)
-                nlp = spacy.load("en_core_web_sm")
-            nlp.add_pipe("textrank")
-            doc = nlp(text)
-            return [clean_sentence(str(s)) for s in doc._.textrank.summary(limit_sentences=n_sentences)]
+            nlp = get_spacy_nlp()
+            if nlp is not None:
+                doc = nlp(text)
+                return [clean_sentence(str(s)) for s in doc._.textrank.summary(limit_sentences=n_sentences)]
             
         if algo == "Newspaper3k":
             from newspaper import Article

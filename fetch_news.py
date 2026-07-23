@@ -708,9 +708,9 @@ def _legacy_summarize_with_ml(title, content, rss_summary, lang="english", algo=
     # Kỹ thuật NLP: Tách từ theo ngữ cảnh (Contextual Word Segmentation)
     # Nếu cài đặt 'underthesea', máy sẽ giữ nguyên cụm "trí_tuệ_nhân_tạo" thay vì cắt nát thành 4 từ.
     try:
-        from underthesea import word_tokenize
-        all_words = [w.lower().strip(string.punctuation) for w in word_tokenize(clean_text) if "_" in w or len(w) > 2]
-    except ImportError:
+        from smart_summarizer import safe_word_tokenize
+        all_words = [w.lower().strip(string.punctuation) for w in safe_word_tokenize(clean_text) if "_" in w or len(w) > 2]
+    except Exception:
         all_words = [w.lower().strip(string.punctuation) for w in clean_text.split()]
         
     valid_words = [w for w in all_words if len(w) >= 3 and w not in stop_words and not w.isnumeric()]
@@ -2265,8 +2265,13 @@ def main():
         from smart_summarizer import load_feedback
         fb = load_feedback()
         total_votes = 0
-        for algo, data in fb.items():
-            total_votes += (data.get("up", 0) + data.get("down", 0) + len(data.get("reasons", {})))
+        if isinstance(fb, dict):
+            for algo, data in fb.items():
+                if isinstance(data, dict):
+                    up = data.get("up") or 0
+                    down = data.get("down") or 0
+                    reasons = data.get("reasons") or {}
+                    total_votes += (up + down + len(reasons))
         
         print(f"\n🧠 [AutoTrain Check] Tổng lượt đánh giá tích lũy: {total_votes}/50")
         if total_votes >= 50:
