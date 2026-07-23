@@ -1,7 +1,7 @@
 {
   "season_name": "AI Super League 2026",
-  "season_start": "2026-07-23T10:24:40.409244+00:00",
-  "next_champions_league": "2026-10-21T10:24:40.409244+00:00",
+  "season_start": "2026-07-23T10:27:40.606065+00:00",
+  "next_champions_league": "2026-10-21T10:27:40.606065+00:00",
   "is_champions_league_active": true,
   "table": {
     "TextRank": {
@@ -84,32 +84,39 @@
   },
   "intl_champions_league_table": {
     "FC TextRank": {
-      "pts": 5,
-      "origin": "Nội Địa (V-League AI)"
+      "pts": 27.0,
+      "origin": "Nội Địa (V-League AI)",
+      "type": "LOCAL_CLUB"
     },
     "Real LSA": {
-      "pts": 5,
-      "origin": "Nội Địa (V-League AI)"
+      "pts": 15.4,
+      "origin": "Nội Địa (V-League AI)",
+      "type": "LOCAL_CLUB"
     },
     "LexRank City": {
-      "pts": 5,
-      "origin": "Nội Địa (V-League AI)"
+      "pts": 18.0,
+      "origin": "Nội Địa (V-League AI)",
+      "type": "LOCAL_CLUB"
     },
-    "Gemini 2.0 Flash FC": {
-      "pts": 15,
-      "origin": "Siêu AI Quốc Tế"
+    "🛡️ FC Ensemble All-Stars": {
+      "pts": 21.0,
+      "origin": "Mô hình Lai ghép Đa Thuật Toán (Local Hybrid Ensemble)",
+      "type": "INTL_SUPER_CLUB"
     },
-    "Claude 3.5 Sonnet Athletic": {
-      "pts": 15,
-      "origin": "Siêu AI Quốc Tế"
+    "⚡ FC Neural Engine Pro": {
+      "pts": 24.4,
+      "origin": "Mô hình Thần kinh Cục bộ (Local Neural Knowledge)",
+      "type": "INTL_SUPER_CLUB"
     },
-    "DeepSeek V3 Dynamo": {
-      "pts": 15,
-      "origin": "Siêu AI Quốc Tế"
+    "🧠 FC Ultra Scorer": {
+      "pts": 18.7,
+      "origin": "Mô hình Tối ưu Trọng số Siêu Cấp Cục bộ",
+      "type": "INTL_SUPER_CLUB"
     },
-    "Qwen 2.5 Max Real": {
-      "pts": 15,
-      "origin": "Siêu AI Quốc Tế"
+    "🚀 FC Rapid Extract": {
+      "pts": 16.6,
+      "origin": "Mô hình Trích xuất Tốc độ Cao Cục bộ",
+      "type": "INTL_SUPER_CLUB"
     }
   }
 }
