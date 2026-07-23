@@ -31,11 +31,14 @@
   },
   "Luhn": {
     "alpha": 1,
-    "beta": 1,
+    "beta": 2,
     "reasons": {},
     "up": 0,
     "down": 0,
-    "history": {}
+    "history": {
+      "Quá dài/Lan man": 1
+    },
+    "last_updated": "2026-07-23T18:45:38.854Z"
   },
   "SumBasic": {
     "alpha": 2,
@@ -65,9 +68,9 @@
     "last_updated": "2026-07-23T18:44:37.728Z"
   },
   "_last_vote": {
-    "articleId": "9f917edb5ea43667",
-    "algo": "Newspaper3k",
-    "rating": "up",
-    "ts": "2026-07-23T18:44:37.728Z"
+    "articleId": "2e0f744a21bf7742",
+    "algo": "Luhn",
+    "rating": "down",
+    "ts": "2026-07-23T18:45:38.854Z"
   }
 }
