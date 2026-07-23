@@ -975,10 +975,18 @@ def summarize(
         highlights = final_sentences[1:]
     else:
         # Fallback
-        summary = sentences[0]
+        summary = sentences[0] if sentences else (title or "")
         if len(summary) < 100 and len(sentences) > 1:
             summary += " " + sentences[1]
         highlights = [s for s in nlp_sentences if s not in summary][:3]
+
+    # ── ĐẢM BẢO TẤT CẢ MÔ HÌNH LUÔN CÓ ĐỦ 3 - 5 ĐIỂM TIN NHANH (HIGHLIGHTS) ──
+    if len(highlights) < 3 and sentences:
+        for s in sentences:
+            if s and s != summary and s not in highlights and len(s.split()) >= 6:
+                highlights.append(s)
+                if len(highlights) >= 4:
+                    break
 
     # Lọc tiền tố toà soạn cho summary
     summary = re.sub(
