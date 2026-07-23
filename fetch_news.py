@@ -180,7 +180,8 @@ def init_db():
             has_ai_summary INTEGER NOT NULL DEFAULT 0,
             type TEXT DEFAULT 'rss',
             human_feedback INTEGER DEFAULT 0,
-            is_trained INTEGER DEFAULT 0
+            is_trained INTEGER DEFAULT 0,
+            heuristic_algo TEXT
         )
     """)
 
@@ -196,7 +197,8 @@ def init_db():
         ("has_ai_summary", "INTEGER NOT NULL DEFAULT 0"),
         ("type", "TEXT DEFAULT 'rss'"),
         ("human_feedback", "INTEGER DEFAULT 0"),
-        ("is_trained", "INTEGER DEFAULT 0")
+        ("is_trained", "INTEGER DEFAULT 0"),
+        ("heuristic_algo", "TEXT")
     ]
     for col_name, col_type in new_cols:
         try:
@@ -555,6 +557,7 @@ def fetch_source(source):
             "highlights": None,
             "has_ai_summary": 0,
             "type": source_type,
+            "heuristic_algo": "TextRank",
             "title_only": source.get("title_only", False),
             "color": source.get("color", ""),
             "custom_icon": source.get("custom_icon", "")
@@ -864,6 +867,10 @@ def get_youtube_transcript(url, use_proxy=None):
 
             # Layer 1: youtube-transcript-api
             try:
+                import time
+                import random
+                time.sleep(random.uniform(2, 5))  # Tránh bị YouTube block do quét quá nhanh
+                
                 if hasattr(YouTubeTranscriptApi, 'list_transcripts'):
                     if cookie_file:
                         transcript_list = YouTubeTranscriptApi.list_transcripts(video_id, cookies=cookie_file)
@@ -1393,13 +1400,38 @@ def scrape_and_process_item(item):
 
             # Nếu là bài viết thông thường hoặc cào video metadata không thành công
             if not item.get("original_content"):
-                extracted = trafilatura.extract(
-                    downloaded,
-                    include_comments=False,
-                    include_tables=True,
-                    favor_recall=True,
-                    output_format="xml"
-                )
+                extracted = None
+                
+                # 1. Thử cào bằng thuật toán Newspaper3k (thông minh hơn, giống AI)
+                try:
+                    import nltk
+                    from newspaper import Article
+                    for corpus in ('punkt', 'punkt_tab'):
+                        try:
+                            nltk.data.find(f'tokenizers/{corpus}')
+                        except LookupError:
+                            nltk.download(corpus, quiet=True)
+                            
+                    article = Article(item["link"])
+                    article.set_html(downloaded)
+                    article.parse()
+                    
+                    if article.text and len(article.text.strip()) > 100:
+                        import html
+                        extracted = "<doc>" + html.escape(article.text.strip()) + "</doc>"
+                        print(f"  [Newspaper3k] Đã trích xuất nội dung thành công.")
+                except Exception as e:
+                    print(f"  [Newspaper3k] Lỗi: {e}")
+                
+                # 2. Fallback: Trafilatura
+                if not extracted or len(extracted.strip()) < 100:
+                    extracted = trafilatura.extract(
+                        downloaded,
+                        include_comments=False,
+                        include_tables=True,
+                        favor_recall=True,
+                        output_format="xml"
+                    )
                 
                 # Fallback thông minh với readability-lxml
                 if not extracted or len(extracted.strip()) < 100:
@@ -1805,7 +1837,7 @@ def export_recent_to_json(conn, active_sources=None):
                    published_ts, published_is_estimated,
                    original_title, original_summary, original_content,
                    video_id, thumbnail, highlights, highlights_en, has_ai_summary, type,
-                   human_feedback, is_trained
+                   human_feedback, is_trained, heuristic_algo
             FROM articles
             WHERE published_ts >= ? AND source IN ({placeholders})
             ORDER BY published_ts DESC
@@ -1816,7 +1848,7 @@ def export_recent_to_json(conn, active_sources=None):
                    published_ts, published_is_estimated,
                    original_title, original_summary, original_content,
                    video_id, thumbnail, highlights, highlights_en, has_ai_summary, type,
-                   human_feedback, is_trained
+                   human_feedback, is_trained, heuristic_algo
             FROM articles
             WHERE published_ts >= ?
             ORDER BY published_ts DESC
@@ -1828,7 +1860,7 @@ def export_recent_to_json(conn, active_sources=None):
          published_ts, published_is_estimated,
          original_title, original_summary, original_content,
          video_id, thumbnail, highlights_json, highlights_en_json, has_ai_summary, source_type,
-         human_feedback, is_trained) = row
+         human_feedback, is_trained, heuristic_algo) = row
          
         published_dt = datetime.fromtimestamp(published_ts, tz=timezone.utc)
         
@@ -1879,7 +1911,8 @@ def export_recent_to_json(conn, active_sources=None):
             "glow_intensity": glow_intensity,
             "glow_fill": glow_fill,
             "human_feedback": human_feedback or 0,
-            "is_trained": bool(is_trained)
+            "is_trained": bool(is_trained),
+            "heuristic_algo": heuristic_algo or "TextRank"
         })
 
     # Thực hiện Topic Clustering bằng thuật toán Jaccard
@@ -2159,11 +2192,11 @@ def main():
         for result in scraped_items:
             conn.execute("""
                 UPDATE articles 
-                SET content = ?, original_content = ?, summary = ?, original_summary = ?, highlights = ?, highlights_en = ?, has_ai_summary = ?
+                SET content = ?, original_content = ?, summary = ?, original_summary = ?, highlights = ?, highlights_en = ?, has_ai_summary = ?, heuristic_algo = ?
                 WHERE id = ?
             """, (
                 result.get("content"), result.get("original_content"), result.get("summary"), result.get("original_summary"),
-                result.get("highlights"), result.get("highlights_en"), result.get("has_ai_summary"), result.get("id")
+                result.get("highlights"), result.get("highlights_en"), result.get("has_ai_summary"), result.get("heuristic_algo"), result.get("id")
             ))
         conn.commit()
 
@@ -2180,9 +2213,38 @@ def main():
         "last_updated": datetime.now(timezone.utc).isoformat(),
         "total_scraped_this_run": len(scraped_items),
         "ml_used_this_run": len([i for i in scraped_items if i.get("has_ai_summary")]),
-        "model_name": AI_MODEL_NAME
+        "model_name": AI_MODEL_NAME,
+        "daily_history": []
     }
+    
     os.makedirs("data", exist_ok=True)
+    if os.path.exists("data/stats.json"):
+        try:
+            with open("data/stats.json", "r", encoding="utf-8") as f:
+                old_stats = json.load(f)
+                stats_data["daily_history"] = old_stats.get("daily_history", [])
+        except Exception:
+            pass
+            
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today_found = False
+    for day_stat in stats_data["daily_history"]:
+        if day_stat.get("date") == today_str:
+            day_stat["total_scraped"] = day_stat.get("total_scraped", 0) + stats_data["total_scraped_this_run"]
+            day_stat["ml_used"] = day_stat.get("ml_used", 0) + stats_data["ml_used_this_run"]
+            today_found = True
+            break
+            
+    if not today_found:
+        stats_data["daily_history"].append({
+            "date": today_str,
+            "total_scraped": stats_data["total_scraped_this_run"],
+            "ml_used": stats_data["ml_used_this_run"]
+        })
+        
+    # Giữ lại lịch sử 30 ngày gần nhất
+    stats_data["daily_history"] = stats_data["daily_history"][-30:]
+
     with open("data/stats.json", "w", encoding="utf-8") as f:
         json.dump(stats_data, f, ensure_ascii=False, indent=2)
     print("Đã lưu báo cáo thống kê vào data/stats.json.")

@@ -1,93 +1,86 @@
-# Kế hoạch Phát triển Agile 5 Tuần - Tech News Daily 🚀
+# 🚀 Kế hoạch Phát triển Agile & Phân chia Nhiệm vụ Nhóm - Tech News Daily
 
-Dự án **Tech News Daily** (Trình đọc báo & Tổng hợp tin tức bằng AI) được thiết kế và triển khai theo phương pháp Agile. Kế hoạch dưới đây chia nhỏ quá trình phát triển thành 5 Sprint (mỗi Sprint kéo dài 1 tuần), tập trung vào việc liên tục bàn giao các giá trị cốt lõi cho người dùng và tinh chỉnh dựa trên phản hồi.
-
-> [!TIP]
-> Phương pháp Agile giúp dự án linh hoạt, dễ dàng thích ứng với các thay đổi (như lỗi API, thay đổi thiết kế) và đảm bảo các tính năng quan trọng nhất luôn được ưu tiên hoàn thiện trước.
+Tài liệu này là bản kế hoạch Agile giả lập chạy trên môi trường cục bộ (local), phân bổ chi tiết các đầu việc cho **4 thành viên** theo các cột trạng thái: **Done (Đã hoàn thành)**, **Current Sprint (Sprint hiện tại)**, **In Progress (Đang thực hiện)**, và **On Hold (Tạm dừng)**.
 
 ---
 
-## 🏃 Sprint 1: Nền tảng & Hệ thống lõi (Foundation & Core)
-**Mục tiêu:** Xây dựng khung xương của ứng dụng, có khả năng cào tin và hiển thị cơ bản.
+## 👥 Vai Trò Chi Tiết Trong Nhóm Giả Lập
 
-- **Backend (Python):**
-  - Khởi tạo kho lưu trữ SQLite (`news.db`).
-  - Xây dựng module đọc RSS/XML cơ bản sử dụng thư viện `feedparser`.
-  - Viết luồng cào dữ liệu (`fetch_news.py`) để cào các nguồn báo tĩnh.
-- **Frontend (Web):**
-  - Xây dựng cấu trúc HTML/CSS cơ bản.
-  - Hiển thị danh sách tin tức từ file JSON định dạng tĩnh.
-- **DevOps:**
-  - Khởi tạo Repository trên GitHub.
-  - Cấu hình GitHub Actions cơ bản để tự động chạy file Python.
-
-## 🧠 Sprint 2: Trí tuệ Nhân tạo & Cào dữ liệu Nâng cao (AI & Deep Scraping)
-**Mục tiêu:** Ứng dụng AI để mang lại giá trị gia tăng (Tóm tắt, Dịch thuật).
-
-- **Backend (Python):**
-  - Tích hợp **Google Gemini AI API** để tạo tóm tắt thông minh và trích xuất điểm nhấn (Highlights).
-  - Áp dụng cơ chế **Retry with Backoff** để xử lý lỗi giới hạn truy cập (Rate Limit 429) của AI.
-  - Tích hợp `GoogleTranslator` để tự động dịch các tin quốc tế sang tiếng Việt.
-- **Xử lý dữ liệu:**
-  - Bổ sung khả năng cào nội dung đầy đủ (Full-text scraping) từ các thẻ HTML phức tạp bằng `BeautifulSoup`.
-  - Mở rộng nguồn thu thập: Hỗ trợ YouTube RSS.
-
-## 🎨 Sprint 3: UI/UX & Giao diện Hiện đại (Glassmorphism & Animations)
-**Mục tiêu:** Biến hóa giao diện trở nên chuyên nghiệp, bóng bẩy và mang tính tương tác cao.
-
-- **Thiết kế UI:**
-  - Áp dụng ngôn ngữ thiết kế **Glassmorphism** (kính mờ) với các biến số CSS (CSS Variables) chuẩn mực.
-  - Tích hợp font chữ hiện đại (Outfit/Inter) và thư viện icon Phosphor Icons.
-- **Bố cục (Layout):**
-  - Chuyển đổi danh sách tin tức sang dạng lưới động **Masonry Layout** (sử dụng CSS `column-count`).
-  - Xây dựng thanh công cụ bên (Sidebar) cố định để phân loại nguồn (BÁO, MXH, VIDEO).
-- **Trải nghiệm UX (Animations):**
-  - Thêm hiệu ứng trình chiếu (Morph animations, Fade-in) khi tải trang.
-  - Thêm hiệu ứng khi di chuột (Sway-hover, Transform Y) mượt mà thay vì giật lag.
-
-> [!IMPORTANT]
-> Từ Sprint 3, mọi thay đổi về giao diện đều phải đảm bảo tính Responsive (hoạt động hoàn hảo trên cả Mobile và Desktop).
-
-## ⚡ Sprint 4: Chức năng Nâng cao & Cá nhân hóa (Advanced Features)
-**Mục tiêu:** Nâng tầm trải nghiệm người dùng, biến web tĩnh thành một ứng dụng tương tác thực sự.
-
-- **Tính năng Frontend:**
-  - Cài đặt hệ thống **Lọc tin tức** (Trong nước, Quốc tế, Theo nguồn).
-  - Xây dựng tính năng **Lưu tin tức (Bookmark)** bằng `localStorage` trực tiếp trên trình duyệt.
-  - Phát triển tính năng **Chủ đề nóng (Trending)**: Hiển thị thanh cuộn tin tức nổi bật.
-- **Tính năng Backend:**
-  - Áp dụng thuật toán **Semantic Clustering (Phân cụm ngữ nghĩa)** bằng AI để gom các bài báo trùng lặp hoặc cùng chủ đề lại với nhau.
-  - Phát triển trang **Quản lý Nguồn (sources.html)** cho phép người dùng thêm/xóa nguồn trực tiếp thông qua GitHub API (sử dụng PAT).
-
-## 🚀 Sprint 5: Tối ưu hóa, CI/CD & Triển khai (Optimization & Launch)
-**Mục tiêu:** Dọn dẹp mã nguồn, tối ưu hóa tốc độ và đưa dự án vào hoạt động tự động hoàn toàn.
-
-- **Tối ưu Hiệu suất:**
-  - Cài đặt **Service Worker** để lưu cache dữ liệu và tài nguyên, giúp ứng dụng tải ngay lập tức ở các lần truy cập sau (PWA support).
-  - Áp dụng cơ chế **Lazy-loading** cho hình ảnh và phân trang (Load more) cho lưới tin tức.
-- **Tự động hóa (CI/CD):**
-  - Nâng cấp GitHub Actions Workflow (`fetch_daily.yml`) để tự động chạy định kỳ (6h, 12h, 18h).
-  - Tích hợp logic **Auto-purge (Tự động thanh trừng)**: Tự động dọn dẹp các bài viết thuộc về các nguồn đã bị xóa khỏi cấu hình.
-- **Đóng gói & Bàn giao:**
-  - Hoàn thiện tài liệu README.
-  - Kiểm thử toàn diện và ra mắt bản phát hành chính thức (Release v1.0).
+*   **Thành viên 1 (Backend & AI Lead):** Phụ trách logic xử lý dữ liệu Python, tích hợp API OpenRouter/Gemini, thuật toán gom cụm (Clustering) và tối ưu hóa chi phí API.
+*   **Thành viên 2 (Frontend & UI/UX):** Phụ trách giao diện Web (HTML, CSS Masonry, JS), các bộ lọc động và tính năng lưu bookmark ở client.
+*   **Thành viên 3 (Crawler & Data Specialist):** Xây dựng và quản lý các luồng cào tin RSS, parsing XML/HTML bằng BeautifulSoup, và quản lý danh mục nguồn tin.
+*   **Thành viên 4 (DevOps Local & QA):** Phụ trách môi trường ảo (`venv`), Service Worker lưu cache offline, kiểm thử hiệu năng và xuất file log thống kê chi tiêu (`stats.json`).
 
 ---
 
-## 🔄 Sơ đồ Quy trình Hoạt động (Agile Workflow)
+## 📊 Bảng Quản Lý Trạng Thái Công Việc (Kanban Board)
 
 ```mermaid
-graph TD
-    A[Backlog Dự án] -->|Lên kế hoạch Sprint| B(Khởi tạo Sprint)
-    B --> C{Thực thi trong tuần}
-    C -->|Code Backend/Frontend| D[Phát triển Tính năng]
-    C -->|Thử nghiệm| E[Kiểm thử & Fix Bug]
-    D --> F(Tích hợp CI/CD)
-    E --> F
-    F --> G[Đánh giá Sprint Review]
-    G -->|Phản hồi của người dùng| H[Cập nhật Backlog]
-    H -->|Tiếp tục| A
+kanban
+  Done
+    [TSK-001] Khởi tạo CSDL SQLite & Lưu trữ bài viết - Thành viên 1
+    [TSK-002] Khung giao diện HTML/CSS tĩnh đầu tiên - Thành viên 2
+    [TSK-003] Cài đặt môi trường ảo venv & chạy test - Thành viên 4
+    [TSK-004] Tích hợp API Gemini & Thuật toán ML Fallback Sumy - Thành viên 1
+    [TSK-005] Giao diện Masonry Layout & Tag lỗi bảo mật CVE - Thành viên 2
+  Current Sprint
+    [TSK-006] Giải thuật gom cụm bài trùng Semantic Clustering - Thành viên 1
+    [TSK-007] Phát triển tính năng Bookmark lưu tin vào localStorage - Thành viên 2
+    [TSK-008] Nâng cấp Crawler đọc YouTube RSS Feed & Thumbnail - Thành viên 3
+    [TSK-009] Viết Service Worker để hỗ trợ load app Offline - Thành viên 4
+  In Progress
+    [TSK-010] Thiết kế trang quản lý nguồn tin sources.html - Thành viên 3 & 2
+    [TSK-011] Đồng bộ hóa API Dashboard local qua file stats.json - Thành viên 4 & 1
+  On Hold
+    [TSK-012] Bypass Cloudflare / Captcha đối với một số trang chống cào - Thành viên 3
+    [TSK-013] Tự động hóa kiểm thử UI trên local trước khi build - Thành viên 4
 ```
 
-> [!WARNING]
-> Agile yêu cầu sự liên lạc liên tục. Nếu gặp bất kỳ vấn đề nào về giới hạn API hoặc hiệu năng (như GitHub Actions hết phút chạy), cần điều chỉnh ngay trong kỳ Đánh giá Sprint để giảm phạm vi cho Sprint tiếp theo.
+---
+
+## 📅 Chi Tiết Phân Chia Nhiệm Vụ Cho Từng Thành Viên
+
+### 🤖 Thành viên 1: AI & Core Backend
+*   **Done ✅**:
+    *   `TSK-001`: Thiết lập cấu trúc cơ sở dữ liệu SQLite cục bộ để lưu trữ metadata bài viết và dữ liệu tóm tắt.
+    *   `TSK-004`: Tích hợp **Gemini 2.5 Flash** qua OpenRouter. Viết logic Fallback tự động gọi thư viện offline **Sumy** khi lỗi API hoặc hết tiền.
+    *   Cài đặt chốt chặn quota cứng `AI_QUOTA_PER_RUN = 12` nhằm tránh hao phí tiền API khi chạy thử nhiều lần trên local.
+*   **Current Sprint 🏃**:
+    *   `TSK-006`: Phát triển thuật toán **Semantic Clustering (Phân cụm ngữ nghĩa)** trong `smart_summarizer.py` giúp nhóm các bài viết trùng lặp.
+*   **In Progress 🔄**:
+    *   `TSK-011`: Thiết kế API nội bộ để xuất dữ liệu thống kê ngân sách thực tế ra file JSON tại `data/stats.json`.
+
+---
+
+### 🎨 Thành viên 2: Frontend & UI/UX
+*   **Done ✅**:
+    *   `TSK-002`: Xây dựng layout cơ bản cho giao diện web và tích hợp Google Fonts (Outfit).
+    *   `TSK-005`: Thiết kế lưới bài viết dạng **Masonry Grid** thông qua thuộc tính CSS `column-count` và thêm các nhãn tag lỗi bảo mật (CVE/CWSS) nổi bật.
+*   **Current Sprint 🏃**:
+    *   `TSK-007`: Viết hàm xử lý lưu/bookmark bài viết yêu thích vào `localStorage` của trình duyệt và hiển thị chúng trên tab riêng biệt.
+*   **In Progress 🔄**:
+    *   `TSK-010`: Hỗ trợ Thành viên 3 xây dựng các nút thao tác Thêm/Sửa/Xóa nguồn trên trang quản trị `sources.html`.
+
+---
+
+### 🕷️ Thành viên 3: Data Crawling & Processing
+*   **Done ✅**:
+    *   Viết module cào dữ liệu RSS tĩnh từ các trang tin khoa học công nghệ hàng đầu Việt Nam và thế giới.
+*   **Current Sprint 🏃**:
+    *   `TSK-008`: Nâng cấp module cào tin để lấy ảnh thumbnail từ kênh video YouTube RSS, làm phong phú thêm giao diện thẻ bài viết.
+*   **In Progress 🔄**:
+    *   `TSK-010`: Thiết kế trang quản trị `sources.html` cho phép cập nhật trực tiếp nguồn cào tin vào file cấu hình `sources.json`.
+*   **On Hold 🛑**:
+    *   `TSK-012`: Xử lý lỗi cản trở thu thập tin do bị chặn IP bởi các trang tin bảo mật nâng cao.
+
+---
+
+### ⚙️ Thành viên 4: DevOps Local, QA & Performance
+*   **Done ✅**:
+    *   `TSK-003`: Cấu hình môi trường chạy python cục bộ (`venv`), cài đặt thư viện cần thiết. Chạy thử nghiệm script crawler để kiểm tra lỗi cú pháp.
+*   **Current Sprint 🏃**:
+    *   `TSK-009`: Thiết lập và tối ưu file `sw.js` (Service Worker) để lưu cache các tài nguyên tĩnh, tăng tốc độ phản hồi khi tải trang.
+*   **In Progress 🔄**:
+    *   `TSK-011`: Tích hợp dữ liệu thống kê ngân sách từ `data/stats.json` để vẽ biểu đồ và hiển thị tiến trình trên trang `dashboard.html`.
+*   **On Hold 🛑**:
+    *   `TSK-013`: Xây dựng kịch bản automation test kiểm thử luồng hoạt động giao diện.

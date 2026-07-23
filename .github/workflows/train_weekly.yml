@@ -67,6 +67,11 @@ jobs:
           "
           cp -r ~/nltk_data/tokenizers/punkt_tab ~/nltk_data/tokenizers/punkt/PY3_tab || true
 
+      - name: 🎓 Lớp Học Dành Riêng Cho Các Mô Hình (Bootcamp)
+        run: |
+          echo "▶ Kích hoạt Lớp học tiến hoá ADN (Hyperbolic Time Chamber)"
+          python classroom_bootcamp.py || true
+
       - name: 🧠 Run Smart Training
         run: |
           MODE="${{ github.event.inputs.mode || 'auto' }}"
@@ -98,10 +103,13 @@ jobs:
           print(f"Feedback: 👍 {t.get('positive',0)}  👎 {t.get('negative',0)}  "
                 f"(tỉ lệ hài lòng: {t.get('overall_positive_rate',0):.1%})")
           print()
-          print("Thompson Sampling Win-rates:")
-          for algo, st in r.get("algo_stats", {}).items():
-              bar = "█" * int(st["win_rate"] * 20) + "░" * (20 - int(st["win_rate"] * 20))
-              print(f"  {algo:<12} [{bar}] {st['win_rate']:.1%} (n={st['confidence']})")
+          print("Bảng Xếp Hạng Thuật Toán (Thompson Sampling):")
+          sorted_stats = sorted(r.get("algo_stats", {}).items(), key=lambda x: x[1]['win_rate'], reverse=True)
+          for idx, (algo, st) in enumerate(sorted_stats):
+              win_rate = st["win_rate"]
+              bar = "█" * int(win_rate * 20) + "░" * (20 - int(win_rate * 20))
+              medal = "🥇" if idx == 0 else "🥈" if idx == 1 else "🥉" if idx == 2 else "🔹"
+              print(f"  {medal} {algo:<12} [{bar}] {win_rate: >5.1%} (n={st['confidence']})")
           EOF
           else
             echo "Không tìm thấy báo cáo."
@@ -118,6 +126,7 @@ jobs:
             data/neural_knowledge.json
             data/training_report.json
             data/metrics_history.jsonl
+            data/algo_memory.json
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           skip_dirty_check: false

@@ -45,7 +45,7 @@ WEIGHTS_PATH  = "data/scorer_weights.json"
 DB_PATH       = "data/news.db"
 
 # ─── Danh sách thuật toán được hỗ trợ ────────────────────────────────────────
-ALGO_LIST = ["TextRank", "LSA", "LexRank", "Luhn", "SumBasic"]
+ALGO_LIST = ["TextRank", "LSA", "LexRank", "Luhn", "SumBasic", "PyTextRank", "Newspaper3k"]
 
 # ─── Stop-words Tiếng Việt + Tiếng Anh mở rộng ───────────────────────────────
 STOP_WORDS = {
@@ -208,7 +208,7 @@ def adapt_weights_from_reason(reason_str: str, multiplier: float = 1.0) -> dict:
                 weights[feat] = max(0.01, min(weights[feat] + delta * lr, 25.0))
                 changes[feat] = round(weights[feat] - old_val, 4)
 
-    save_weights(weights)
+    save_weights(weights, algo=algo if 'algo' in globals() else None)
     return changes
 
 
@@ -316,23 +316,46 @@ def record_feedback(algo: str, is_positive: bool, article_id: str = "",
 #  2. ADAPTIVE WEIGHT STORE
 # ══════════════════════════════════════════════════════════════════════════════
 
-def load_weights() -> dict:
-    """Nạp trọng số scoring từ file, fallback về mặc định."""
+def load_weights(algo: str = None) -> dict:
+    """Nạp trọng số scoring từ file (hỗ trợ ADN độc lập cho từng thuật toán)."""
     if os.path.exists(WEIGHTS_PATH):
         try:
             with open(WEIGHTS_PATH, "r", encoding="utf-8") as f:
                 w = json.load(f)
-            # Điền thiếu key
-            for k, v in DEFAULT_WEIGHTS.items():
-                w.setdefault(k, v)
+                
+            # Chuyển đổi định dạng cũ (phẳng) sang định dạng mới (Di truyền học)
+            if "title_sim" in w:
+                new_w = {"Generation": 1}
+                for a in ALGO_LIST:
+                    new_w[a] = w.copy()
+                w = new_w
+                save_weights(w)
+
+            if algo:
+                algo_w = w.get(algo, DEFAULT_WEIGHTS.copy())
+                # Điền thiếu key
+                for k, v in DEFAULT_WEIGHTS.items():
+                    algo_w.setdefault(k, v)
+                return algo_w
             return w
         except Exception:
             pass
-    save_weights(DEFAULT_WEIGHTS.copy())
-    return DEFAULT_WEIGHTS.copy()
+            
+    # Default structure
+    default_w = {"Generation": 1}
+    for a in ALGO_LIST:
+        default_w[a] = DEFAULT_WEIGHTS.copy()
+    
+    if algo:
+        return DEFAULT_WEIGHTS.copy()
+    return default_w
 
-
-def save_weights(weights: dict):
+def save_weights(weights: dict, algo: str = None):
+    if algo:
+        full_w = load_weights()
+        full_w[algo] = weights
+        weights = full_w
+        
     os.makedirs(os.path.dirname(WEIGHTS_PATH), exist_ok=True)
     tmp = WEIGHTS_PATH + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -346,7 +369,7 @@ def adapt_weights(feedback_signal: float, feature_deltas: dict):
     feedback_signal: +1.0 (tốt) hoặc -1.0 (xấu)
     feature_deltas:  {feature_name: delta_value} — các feature đóng góp bao nhiêu
     """
-    weights = load_weights()
+    weights = load_weights(algo) if 'algo' in globals() else load_weights()
     lr = 0.02  # Learning rate nhỏ để tránh overfit
     for feat, delta in feature_deltas.items():
         if feat in weights:
@@ -399,15 +422,24 @@ def get_algo_stats() -> dict:
         if algo not in fb:
             stats[algo] = {"win_rate": 0.5, "confidence": 0, "alpha": 1.0, "beta": 1.0}
             continue
+        
+        # Kết hợp cả dữ liệu alpha/beta của ML Engine và up/down từ Frontend JS
         a = fb[algo].get("alpha", 1.0)
         b = fb[algo].get("beta", 1.0)
-        total = a + b - 2  # Số lần quan sát thực tế
-        win_rate = (a - 1) / total if total > 0 else 0.5
+        up = fb[algo].get("up", 0)
+        down = fb[algo].get("down", 0)
+        
+        # Lấy giá trị lớn hơn để đảm bảo không bị mất data từ web
+        eff_a = max(a, up + 1.0)
+        eff_b = max(b, down + 1.0)
+        
+        total = eff_a + eff_b - 2
+        win_rate = (eff_a - 1) / total if total > 0 else 0.5
         stats[algo] = {
             "win_rate":   round(win_rate, 3),
             "confidence": int(total),
-            "alpha": a,
-            "beta":  b,
+            "alpha": eff_a,
+            "beta":  eff_b,
         }
     return stats
 
@@ -559,6 +591,31 @@ def run_sumy(text: str, lang: str, algo: str, n_sentences: int = 15) -> list:
                 nltk.data.find(f'tokenizers/{corpus}')
             except LookupError:
                 nltk.download(corpus, quiet=True)
+
+        if algo == "PyTextRank":
+            import spacy
+            import pytextrank
+            try:
+                nlp = spacy.load("en_core_web_sm")
+            except Exception:
+                import subprocess
+                subprocess.run(["python", "-m", "spacy", "download", "en_core_web_sm"], check=True)
+                nlp = spacy.load("en_core_web_sm")
+            nlp.add_pipe("textrank")
+            doc = nlp(text)
+            return [clean_sentence(str(s)) for s in doc._.textrank.summary(limit_sentences=n_sentences)]
+            
+        if algo == "Newspaper3k":
+            from newspaper import Article
+            article = Article("http://localhost")
+            article.download_state = 2  # Bỏ qua bước tải url
+            article.html = text
+            article.parse()
+            article.text = text # Ép text vì không có thẻ html
+            article.nlp()
+            if article.summary:
+                return [clean_sentence(s) for s in article.summary.split('\n') if len(s.strip()) > 15][:n_sentences]
+            # Nếu không có summary thì fall qua Sumy TextRank bên dưới
 
         from sumy.parsers.plaintext import PlaintextParser
         from sumy.nlp.tokenizers import Tokenizer
@@ -789,11 +846,13 @@ def summarize(
     """
     if feedback is None:
         feedback = load_feedback()
-    if weights is None:
-        weights = load_weights()
-
-    # Chọn thuật toán
+    
+    # Chọn thuật toán trước
     chosen_algo = algo if algo else select_algo(feedback)
+    
+    # Lấy trọng số đặc thù của thuật toán được chọn (ADN riêng)
+    if weights is None:
+        weights = load_weights(chosen_algo)
 
     clean_text = clean_content_text(content or "")
 
@@ -808,17 +867,6 @@ def summarize(
     sentences = [clean_sentence(s) for s in raw_sentences if len(s.strip()) > 15]
     if not sentences:
         return clean_sentence(re.sub(r'<[^>]+>', ' ', rss_summary or '')), [], chosen_algo
-
-    # ── Tóm tắt (Summary): Sapo 1-2 câu đầu (Inverted Pyramid) ──
-    summary = sentences[0]
-    if len(summary) < 100 and len(sentences) > 1:
-        summary += " " + sentences[1]
-    # Lọc tiền tố toà soạn
-    summary = re.sub(
-        r'^(VietNamNet|VTV\.vn|Dân trí|Tuổi Trẻ|Thanh Niên|GenK|Zingnews|'
-        r'VnExpress|ICTNews|Cafef)\s*[-–:]\s*',
-        '', summary, flags=re.IGNORECASE
-    )
 
     # ── Phân tích từ khoá & lead ──
     title_words = {w.lower().strip(string.punctuation)
@@ -842,11 +890,8 @@ def summarize(
     nlp_lang = "english" if lang == "english" else "english"  # Sumy tokenizer
     nlp_sentences = run_sumy(clean_text, nlp_lang, chosen_algo, n_sentences=15)
 
-    # ── Chấm điểm từng câu ──
     candidates = []
     for idx, sent in enumerate(nlp_sentences):
-        if sent in summary:
-            continue
             
         # Filter ads and noise
         if is_ad_or_noise(sent, article_url=article_url, title_words=title_words):
@@ -900,20 +945,34 @@ def summarize(
     # Làm sạch lần cuối (loại từ nối rác đầu câu)
     connector_prefix = re.compile(
         r'^(Theo đó|Tuy nhiên|Ngoài ra|Mặc dù vậy|Mặt khác|Bên cạnh đó|'
-        r'Đồng thời|Trong khi đó|Đáng chú ý|Nhìn chung|Thực tế|Ví dụ),\s*',
+        r'Đồng thời|Trong khi đó|Đáng chú ý|Nhìn chung|Thực tế|Ví dụ|Tương tự),\s*',
         flags=re.IGNORECASE
     )
-    highlights = []
+    
+    final_sentences = []
     for sent, _, _ in selected:
         cleaned = connector_prefix.sub('', sent)
         if cleaned:
             cleaned = cleaned[0].upper() + cleaned[1:]
-        if cleaned:
-            highlights.append(cleaned)
-
-    # Fallback nếu không tìm được highlight nào
-    if not highlights:
+            final_sentences.append(cleaned)
+            
+    # Lấy câu xuất sắc nhất (đứng đầu) làm Summary chính
+    if final_sentences:
+        summary = final_sentences[0]
+        highlights = final_sentences[1:]
+    else:
+        # Fallback
+        summary = sentences[0]
+        if len(summary) < 100 and len(sentences) > 1:
+            summary += " " + sentences[1]
         highlights = [s for s in nlp_sentences if s not in summary][:3]
+
+    # Lọc tiền tố toà soạn cho summary
+    summary = re.sub(
+        r'^(VietNamNet|VTV\.vn|Dân trí|Tuổi Trẻ|Thanh Niên|GenK|Zingnews|'
+        r'VnExpress|ICTNews|Cafef)\s*[-–:]\s*',
+        '', summary, flags=re.IGNORECASE
+    )
 
     return summary, highlights, chosen_algo
 
@@ -1006,27 +1065,31 @@ def analyze_feedback_trends() -> dict:
 
         cur.execute("""
             SELECT
-                COUNT(*) as total,
-                SUM(CASE WHEN human_feedback = 1  THEN 1 ELSE 0 END) as positive,
-                SUM(CASE WHEN human_feedback = -1 THEN 1 ELSE 0 END) as negative,
                 SUM(CASE WHEN has_ai_summary = 1  THEN 1 ELSE 0 END) as ai_count
             FROM articles
-            WHERE human_feedback != 0
         """)
         row = cur.fetchone()
+        ai = row[0] if row and row[0] else 0
         conn.close()
-        if row:
-            total, pos, neg, ai = row
-            return {
-                "total_feedback": total or 0,
-                "positive": pos or 0,
-                "negative": neg or 0,
-                "ai_summarized": ai or 0,
-                "overall_positive_rate": round((pos or 0) / (total or 1), 3),
-            }
-    except Exception as e:
-        print(f"  [analyze_feedback_trends] Lỗi: {e}")
-    return {}
+    except Exception:
+        pass
+        
+    # Tính tổng feedback trực tiếp từ heuristics_feedback.json (vì web update trực tiếp vào file này)
+    fb = load_feedback()
+    pos = 0
+    neg = 0
+    for algo, data in fb.items():
+        pos += data.get("up", 0) + max(0, data.get("alpha", 1.0) - 1.0)
+        neg += data.get("down", 0) + max(0, data.get("beta", 1.0) - 1.0)
+        
+    total = pos + neg
+    return {
+        "total_feedback": int(total),
+        "positive": int(pos),
+        "negative": int(neg),
+        "ai_summarized": ai,
+        "overall_positive_rate": round(pos / total, 3) if total > 0 else 0.0,
+    }
 
 
 def auto_adapt_from_vote(

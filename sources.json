@@ -190,5 +190,27 @@
     "custom_icon": "",
     "glow_intensity": 0.5,
     "glow_fill": false
+  },
+  {
+    "name": "ScienceDaily",
+    "url": "https://www.sciencedaily.com/rss/top.xml",
+    "region": "science",
+    "type": "rss",
+    "url_hot_is_hot": false,
+    "url_hot": "",
+    "color": "#a855f7",
+    "glow_intensity": 0.5,
+    "glow_fill": false
+  },
+  {
+    "name": "MIT Tech Review",
+    "url": "https://www.technologyreview.com/feed/",
+    "region": "science",
+    "type": "rss",
+    "url_hot_is_hot": false,
+    "url_hot": "",
+    "color": "#a855f7",
+    "glow_intensity": 0.5,
+    "glow_fill": false
   }
 ]

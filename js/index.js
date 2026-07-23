@@ -303,6 +303,8 @@ function renderFeed(searchQuery = '', append = false) {
     filtered = filtered.filter(i => i.region === 'vn');
   } else if (currentFilter === 'intl') {
     filtered = filtered.filter(i => i.region === 'intl');
+  } else if (currentFilter === 'science') {
+    filtered = filtered.filter(i => i.region === 'science');
   } else if (currentFilter === 'saved') {
     filtered = filtered.filter(i => savedArticles.includes(i.id));
   }
@@ -535,7 +537,7 @@ function renderFeed(searchQuery = '', append = false) {
               ${favicon ? `<img src="${favicon}" alt="logo" onerror="this.style.display='none'">` : ''}
               <span>${item.source}</span>
             </div>
-            <span>${timeAgo(item.published_ts * 1000)}</span>
+            ${!isVideo ? `<span>${timeAgo(item.published_ts * 1000)}</span>` : ''}
           </div>
           <h3 class="card-title">${displayTitle}</h3>
           ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
@@ -551,7 +553,7 @@ function renderFeed(searchQuery = '', append = false) {
               </div>` : ''}
           <div class="card-footer">
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="tag ${item.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${item.region === 'vn' ? 'VN' : 'INTL'}</span>
+              <span class="tag ${item.region === 'vn' ? 'tag-vn' : (item.region === 'science' ? 'tag-science' : 'tag-intl')}">${item.region === 'vn' ? 'VN' : (item.region === 'science' ? 'KHOA HỌC' : 'INTL')}</span>
               <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px ${hexToRgba(item.color, 0.4)};` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
               ${extraTagsHtml}
               ${item.has_ai_summary ? `<span class="ai-badge">✨ AI</span>` : ''}

@@ -18,6 +18,7 @@ Chế độ:
 import argparse
 import json
 import os
+import random
 import sqlite3
 import sys
 from datetime import datetime, timezone
@@ -222,6 +223,86 @@ def update_bandit_from_db(conn: sqlite3.Connection, dry_run: bool = False) -> di
 
     return changes
 
+# ══════════════════════════════════════════════════════════════════════════════
+#  B.5 EVOLUTIONARY GENETICS (ĐẤU TRƯỜNG TIẾN HOÁ)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def evolve_genetics(dry_run: bool = False):
+    """
+    Khai tử thuật toán kém hiệu quả, nhưng KHÔNG copy mù quáng thuật toán khác.
+    Thay vào đó, cho nó hồi sinh từ Kỷ lục cá nhân (Personal Best DNA) 
+    và lai tạo (Crossover) 30% gen phổ quát từ Nhà vô địch để tránh xung đột toán học.
+    """
+    algo_stats = get_algo_stats()
+    sorted_algos = sorted(algo_stats.items(), key=lambda x: x[1]['win_rate'], reverse=True)
+    
+    best_algo, best_st = sorted_algos[0]
+    worst_algo, worst_st = sorted_algos[-1]
+    
+    if best_algo == worst_algo:
+        return
+        
+    # Tiêu chuẩn khai tử: win_rate < 25%
+    if worst_st['win_rate'] < 0.25:
+        print(f"\n🧬 [Genetics v2] THUẬT TOÁN BỊ KHAI TỬ: {worst_algo} (Win-rate: {worst_st['win_rate']:.1%})")
+        print(f"🧬 [Genetics v2] Bắt đầu Tái sinh Cá thể hoá: Khôi phục ADN kỷ lục cá nhân + Lai tạo 30% gen phổ quát từ {best_algo}")
+        
+        all_weights = load_weights()
+        
+        # Load Memory bank
+        memory_path = "data/algo_memory.json"
+        mem = {}
+        if os.path.exists(memory_path):
+            try:
+                with open(memory_path, "r", encoding="utf-8") as f:
+                    mem = json.load(f)
+            except Exception:
+                pass
+                
+        # 1. Lấy Personal Best ADN của chính nó (hoặc hiện tại nếu chưa có)
+        own_best_dna = mem.get(worst_algo, {}).get("best_dna", all_weights.get(worst_algo, {})).copy()
+        best_champion_dna = all_weights.get(best_algo, {}).copy()
+        
+        if not own_best_dna:
+            return
+            
+        new_dna = {}
+        mutation_log = []
+        for feat, val in own_best_dna.items():
+            if isinstance(val, (int, float)):
+                # Lai tạo 70% gen bản địa + 30% gen nhà vô địch (tránh xung đột)
+                champ_val = best_champion_dna.get(feat, val)
+                hybrid_val = (val * 0.7) + (champ_val * 0.3)
+                
+                # Đột biến ngẫu nhiên ±10%
+                mutation = random.uniform(-0.10, 0.10)
+                final_val = max(0.05, min(20.0, round(hybrid_val * (1 + mutation), 3)))
+                new_dna[feat] = final_val
+                
+                if abs(final_val - val) > 0.1:
+                    mutation_log.append(f"{feat}: {val} ➔ {final_val}")
+            else:
+                new_dna[feat] = val
+                
+        all_weights[worst_algo] = new_dna
+        all_weights["Generation"] = all_weights.get("Generation", 1) + 1
+        
+        if not dry_run:
+            from smart_summarizer import save_weights, load_feedback, save_feedback
+            save_weights(all_weights)
+            
+            # Reset lại điểm số Thompson Sampling cho kẻ tái sinh để trao cơ hội mới
+            fb = load_feedback()
+            if worst_algo in fb:
+                fb[worst_algo]["alpha"] = 2.0
+                fb[worst_algo]["beta"] = 1.0
+                save_feedback(fb)
+                
+            print(f"🧬 [Genetics v2] ✅ Đã tái sinh cá thể {worst_algo} thành công ở Thế hệ thứ {all_weights['Generation']}!")
+            if mutation_log:
+                print(f"   Chuỗi gen lai tạo & đột biến an toàn: {', '.join(mutation_log[:4])}...")
+        else:
+            print(f"🧬 [Genetics v2 DRY-RUN] Sẽ tái sinh {worst_algo} qua lai tạo cá thể hoá.")
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  C. REPORT
@@ -274,10 +355,13 @@ def print_report(report: dict):
     print(f"      Tiêu cực 👎    : {trends.get('negative', 0)}")
     print(f"      Tỉ lệ hài lòng: {pr:.1%}")
     print()
-    print("  🎰  Thompson Sampling — Win-rate từng thuật toán:")
-    for algo, st in algo_stats.items():
-        bar = "█" * int(st["win_rate"] * 20) + "░" * (20 - int(st["win_rate"] * 20))
-        print(f"      {algo:<12} [{bar}] {st['win_rate']:.1%}  (n={st['confidence']})")
+    print("  🎰  Thompson Sampling — Bảng Xếp Hạng Thuật Toán:")
+    sorted_stats = sorted(algo_stats.items(), key=lambda x: x[1]['win_rate'], reverse=True)
+    for idx, (algo, st) in enumerate(sorted_stats):
+        win_rate = st["win_rate"]
+        bar = "█" * int(win_rate * 20) + "░" * (20 - int(win_rate * 20))
+        medal = "🥇" if idx == 0 else "🥈" if idx == 1 else "🥉" if idx == 2 else "🔹"
+        print(f"      {medal} {algo:<12} [{bar}] {win_rate: >5.1%}  (n={st['confidence']})")
     print("═" * 62)
 
 
@@ -353,6 +437,9 @@ def main():
 
         print("\n[4] Cập nhật Thompson Sampling Bandit...")
         bandit_changes = update_bandit_from_db(conn, dry_run)
+        
+        print("\n[4.5] Vận hành Đấu trường Tiến hoá (Genetic Evolution)...")
+        evolve_genetics(dry_run)
 
         if HAS_NEURAL:
             print("\n[4.5] Huấn luyện Neural Knowledge Engine (Batch Training)...")

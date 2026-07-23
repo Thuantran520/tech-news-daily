@@ -8,6 +8,8 @@
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #09090b 0%, #18181b 100%);
@@ -281,6 +283,24 @@
           <div class="stat-value" id="total-scraped">0</div>
         </div>
       </div>
+      
+      <div class="stat-card" style="margin-top: 24px;">
+        <div class="stat-label" style="margin-bottom: 12px; color: var(--accent-purple);">
+          <i class="ph-bold ph-calendar-check"></i> Lịch Sử Theo Ngày
+        </div>
+        <div id="daily-history-container" style="overflow-x: auto;">
+          <span style="color:var(--text-muted); font-size:13px;">Chưa có dữ liệu...</span>
+        </div>
+      </div>
+
+      <div class="stat-card" style="margin-top: 24px;">
+        <div class="stat-label" style="margin-bottom: 12px; color: var(--accent-emerald);">
+          <i class="ph-bold ph-trend-up"></i> Tiến Hóa Thuật Toán (Win-rate %)
+        </div>
+        <div style="position: relative; height: 250px; width: 100%;">
+          <canvas id="evolutionChart"></canvas>
+        </div>
+      </div>
 
       <div class="footer-note">
         <span class="live-indicator"></span> Cập nhật lần cuối: <span id="last-updated" style="font-weight: 500; color: var(--text-main);">--</span>
@@ -319,11 +339,89 @@
           document.getElementById('model-name').innerText = data.model_name;
         }
         
+        if (data.daily_history && data.daily_history.length > 0) {
+            const historyContainer = document.getElementById('daily-history-container');
+            let html = '<table style="width:100%; border-collapse: collapse; font-size: 14px; text-align: left;">';
+            html += '<thead><tr style="border-bottom: 1px solid rgba(255,255,255,0.1);"><th style="padding: 8px 0; color: var(--text-muted);">Ngày</th><th style="padding: 8px 0; color: var(--text-muted);">Tổng bài</th><th style="padding: 8px 0; color: var(--text-muted);">Dùng AI</th></tr></thead><tbody>';
+            const sortedHistory = [...data.daily_history].reverse();
+            sortedHistory.forEach(day => {
+                html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);"><td style="padding: 8px 0;">${day.date}</td><td style="padding: 8px 0; color: var(--accent-primary); font-weight: bold;">${day.total_scraped}</td><td style="padding: 8px 0; color: var(--accent-emerald);">${day.ml_used}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            historyContainer.innerHTML = html;
+        }
+        
         const date = new Date(data.last_updated);
         document.getElementById('last-updated').innerText = date.toLocaleTimeString('vi-VN') + " - " + date.toLocaleDateString('vi-VN');
       } catch (e) {
         document.getElementById('loading').innerHTML = '<i class="ph-bold ph-warning-circle" style="color:#f59e0b;"></i> <span style="color:var(--text-muted)">Đang chờ Workflow chạy...</span>';
       }
+    }
+
+    let evolutionChartInstance = null;
+    const chartColors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
+
+    async function fetchEvolutionData() {
+      try {
+        const response = await fetch('data/metrics_history.jsonl?t=' + new Date().getTime());
+        if (!response.ok) return;
+        const text = await response.text();
+        const lines = text.trim().split('\\n').filter(line => line.length > 0);
+        
+        const labels = [];
+        const datasetsMap = {};
+        
+        lines.forEach(line => {
+          const entry = JSON.parse(line);
+          const t = new Date(entry.timestamp);
+          labels.push(t.getHours() + ':' + t.getMinutes().toString().padStart(2, '0'));
+          
+          Object.keys(entry.algo_win_rates).forEach(algo => {
+             if (!datasetsMap[algo]) datasetsMap[algo] = [];
+             datasetsMap[algo].push((entry.algo_win_rates[algo] * 100).toFixed(1));
+          });
+        });
+
+        // Chỉ lấy tối đa 15 điểm gần nhất để biểu đồ không quá nát
+        const maxPoints = 15;
+        const slicedLabels = labels.slice(-maxPoints);
+        
+        const datasets = Object.keys(datasetsMap).map((algo, index) => {
+          return {
+            label: algo,
+            data: datasetsMap[algo].slice(-maxPoints),
+            borderColor: chartColors[index % chartColors.length],
+            backgroundColor: chartColors[index % chartColors.length] + '22',
+            borderWidth: 2,
+            tension: 0.4,
+            pointRadius: 3,
+            fill: false
+          };
+        });
+
+        const ctx = document.getElementById('evolutionChart').getContext('2d');
+        if (evolutionChartInstance) {
+          evolutionChartInstance.data.labels = slicedLabels;
+          evolutionChartInstance.data.datasets = datasets;
+          evolutionChartInstance.update();
+        } else {
+          evolutionChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: slicedLabels, datasets: datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: '#f8fafc', font: { size: 10 } } }
+              },
+              scales: {
+                y: { min: 0, max: 100, ticks: { color: '#a1a1aa' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                x: { ticks: { color: '#a1a1aa', maxRotation: 45, minRotation: 45 }, grid: { display: false } }
+              }
+            }
+          });
+        }
+      } catch(e) {}
     }
 
     // Add keyframes for fade in
@@ -337,7 +435,11 @@
     document.head.appendChild(style);
 
     fetchStats();
-    setInterval(fetchStats, 10000);
+    fetchEvolutionData();
+    setInterval(() => {
+      fetchStats();
+      fetchEvolutionData();
+    }, 10000);
   </script>
 
   <!-- Enterprise Production-Ready Tech Publication Footer -->
