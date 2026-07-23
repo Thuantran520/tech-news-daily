@@ -643,14 +643,17 @@
       }
     }
 
+    let isTrainingActive = false;
+    let ghToken = null;
+
     async function toggleDNA() {
       const isChecked = document.getElementById('dna-toggle').checked;
       if (isChecked) {
-        let token = localStorage.getItem('gh_pat');
-        if (!token) {
-          token = prompt('Vui lòng nhập GitHub Personal Access Token (PAT) để trigger workflow:\\n(Token này sẽ được lưu ở localStorage)');
-          if (token) {
-            localStorage.setItem('gh_pat', token);
+        ghToken = localStorage.getItem('gh_pat');
+        if (!ghToken) {
+          ghToken = prompt('Vui lòng nhập GitHub Personal Access Token (PAT) để trigger workflow:\\n(Token này sẽ được lưu ở localStorage)');
+          if (ghToken) {
+            localStorage.setItem('gh_pat', ghToken);
           } else {
             document.getElementById('dna-toggle').checked = false;
             showToast('❌ Cần token để chạy GitHub Actions.', '#ef4444');
@@ -664,25 +667,62 @@
             method: 'POST',
             headers: {
               'Accept': 'application/vnd.github.v3+json',
-              'Authorization': `Bearer ${token}`
+              'Authorization': `Bearer ${ghToken}`
             },
             body: JSON.stringify({ ref: 'main' })
           });
           if (response.ok) {
-            showToast('✅ Đã gửi yêu cầu huấn luyện lên GitHub Actions thành công!', '#10b981');
+            showToast('✅ Đã gửi yêu cầu huấn luyện! Kích hoạt BATTLE MODE...', '#10b981');
+            startTrainingBattleMode();
           } else {
             throw new Error('API Error: ' + response.statusText);
           }
         } catch(e) {
           showToast('⚠️ Lỗi: ' + e.message, '#ef4444');
           if(e.message.includes('401') || e.message.includes('404')) {
-            localStorage.removeItem('gh_pat'); // clear invalid token
+            localStorage.removeItem('gh_pat');
           }
         }
         setTimeout(() => {
           document.getElementById('dna-toggle').checked = false;
         }, 3000);
       }
+    }
+
+    async function checkTrainingStatus() {
+      if (!isTrainingActive || !ghToken) return;
+      try {
+        const response = await fetch('https://api.github.com/repos/Thuantran520/tech-news-daily/actions/runs?event=workflow_dispatch&status=in_progress', {
+          headers: { 'Authorization': `Bearer ${ghToken}` }
+        });
+        const data = await response.json();
+        if (data.total_count === 0) {
+          stopTrainingBattleMode();
+        }
+      } catch(e) {}
+    }
+
+    let checkStatusInterval = null;
+    function startTrainingBattleMode() {
+      isTrainingActive = true;
+      localStorage.setItem('vvip_stadium_unlocked', '1');
+      document.getElementById('vvip-toggle').checked = true;
+      renderVVIPStadium();
+      
+      if (checkStatusInterval) clearInterval(checkStatusInterval);
+      setTimeout(() => {
+        checkStatusInterval = setInterval(checkTrainingStatus, 15000);
+      }, 10000);
+    }
+
+    function stopTrainingBattleMode() {
+      if (!isTrainingActive) return;
+      isTrainingActive = false;
+      if (checkStatusInterval) clearInterval(checkStatusInterval);
+      showToast('🎉 Huấn luyện hoàn tất! Đang cập nhật dữ liệu MVP mới...', '#f59e0b');
+      fetchStats();
+      fetchLeagueAndStore();
+      setTimeout(renderVVIPStadium, 2000);
     }
 
     const PLAYERS = [
