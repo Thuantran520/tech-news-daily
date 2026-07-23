@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-07-23T09:59:34.409610+00:00",
+  "champion": "TextRank",
+  "struggler": "Newspaper3k",
+  "tactics": {
+    "TextRank": {
+      "status": "🥇 Vô địch (Phong độ đỉnh cao)",
+      "win_rate": 0.917,
+      "confidence": 36,
+      "suggested_mutation_rate": 0.05,
+      "tactical_order": "Duy trì bộ gen ổn định, giảm nhiễu đột biến."
+    },
+    "LSA": {
+      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "win_rate": 0.5,
+      "confidence": 0,
+      "suggested_mutation_rate": 0.1,
+      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+    },
+    "LexRank": {
+      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "win_rate": 0.5,
+      "confidence": 0,
+      "suggested_mutation_rate": 0.1,
+      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+    },
+    "Luhn": {
+      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "win_rate": 0.5,
+      "confidence": 0,
+      "suggested_mutation_rate": 0.1,
+      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+    },
+    "SumBasic": {
+      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "win_rate": 0.5,
+      "confidence": 0,
+      "suggested_mutation_rate": 0.1,
+      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+    },
+    "PyTextRank": {
+      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "win_rate": 0.5,
+      "confidence": 0,
+      "suggested_mutation_rate": 0.1,
+      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+    },
+    "Newspaper3k": {
+      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "win_rate": 0.5,
+      "confidence": 0,
+      "suggested_mutation_rate": 0.1,
+      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+    }
+  }
+}

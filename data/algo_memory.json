@@ -1,156 +1,156 @@
 {
   "TextRank": {
     "best_dna": {
-      "nlp_rank": 0.918,
-      "title_sim": 14.707,
-      "entity_bonus": 0.618,
-      "kw_hit": 1.381,
-      "numeric_signal": 4.843,
-      "security_signal": 6.289,
-      "action_signal": 4.18,
-      "quote_signal": 2.847,
-      "lead_align": 8.412,
-      "core_entity": 3.787,
-      "length_penalty": 0.267,
-      "short_penalty": 2.335,
+      "nlp_rank": 0.868,
+      "title_sim": 15.992,
+      "entity_bonus": 0.57,
+      "kw_hit": 1.428,
+      "numeric_signal": 4.872,
+      "security_signal": 6.603,
+      "action_signal": 4.245,
+      "quote_signal": 2.938,
+      "lead_align": 8.496,
+      "core_entity": 4.102,
+      "length_penalty": 0.276,
+      "short_penalty": 2.506,
       "_meta": {
         "version": "2.0",
         "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
         "created_at": "2026-07-19T00:00:00Z"
       }
     },
-    "best_score": 16.423
+    "best_score": 17.665
   },
   "LSA": {
     "best_dna": {
-      "nlp_rank": 0.966,
-      "title_sim": 16.505,
-      "entity_bonus": 0.686,
-      "kw_hit": 1.58,
-      "numeric_signal": 6.553,
-      "security_signal": 6.546,
-      "action_signal": 3.412,
-      "quote_signal": 2.385,
-      "lead_align": 10.072,
-      "core_entity": 4.914,
-      "length_penalty": 0.219,
-      "short_penalty": 2.136,
+      "nlp_rank": 0.928,
+      "title_sim": 19.988,
+      "entity_bonus": 0.657,
+      "kw_hit": 1.811,
+      "numeric_signal": 5.566,
+      "security_signal": 8.763,
+      "action_signal": 4.001,
+      "quote_signal": 1.892,
+      "lead_align": 8.941,
+      "core_entity": 5.781,
+      "length_penalty": 0.218,
+      "short_penalty": 1.865,
       "_meta": {
         "version": "2.0",
         "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
         "created_at": "2026-07-19T00:00:00Z"
       }
     },
-    "best_score": 25.765
+    "best_score": 31.751
   },
   "LexRank": {
     "best_dna": {
-      "nlp_rank": 1.17,
-      "title_sim": 19.847,
-      "entity_bonus": 0.715,
-      "kw_hit": 1.82,
-      "numeric_signal": 5.12,
-      "security_signal": 9.1,
-      "action_signal": 4.439,
-      "quote_signal": 2.856,
-      "lead_align": 10.109,
-      "core_entity": 4.952,
-      "length_penalty": 0.287,
-      "short_penalty": 1.943,
+      "nlp_rank": 1.224,
+      "title_sim": 20.0,
+      "entity_bonus": 0.729,
+      "kw_hit": 2.072,
+      "numeric_signal": 5.184,
+      "security_signal": 8.621,
+      "action_signal": 4.792,
+      "quote_signal": 2.442,
+      "lead_align": 11.875,
+      "core_entity": 5.533,
+      "length_penalty": 0.299,
+      "short_penalty": 2.198,
       "_meta": {
         "version": "2.0",
         "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
         "created_at": "2026-07-19T00:00:00Z"
       }
     },
-    "best_score": 23.96
+    "best_score": 24.073
   },
   "Luhn": {
     "best_dna": {
-      "nlp_rank": 1.056,
+      "nlp_rank": 0.994,
       "title_sim": 20.0,
-      "entity_bonus": 0.774,
-      "kw_hit": 1.781,
-      "numeric_signal": 4.183,
-      "security_signal": 7.785,
-      "action_signal": 6.022,
-      "quote_signal": 2.815,
-      "lead_align": 9.059,
-      "core_entity": 4.607,
-      "length_penalty": 0.284,
-      "short_penalty": 2.36,
+      "entity_bonus": 1.054,
+      "kw_hit": 1.688,
+      "numeric_signal": 4.139,
+      "security_signal": 8.52,
+      "action_signal": 7.818,
+      "quote_signal": 2.609,
+      "lead_align": 11.453,
+      "core_entity": 6.35,
+      "length_penalty": 0.344,
+      "short_penalty": 2.354,
       "_meta": {
         "version": "2.0",
         "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
         "created_at": "2026-07-19T00:00:00Z"
       }
     },
-    "best_score": 43.147
+    "best_score": 48.881
   },
   "SumBasic": {
     "best_dna": {
-      "nlp_rank": 1.201,
-      "title_sim": 19.507,
-      "entity_bonus": 0.73,
-      "kw_hit": 1.831,
-      "numeric_signal": 5.486,
-      "security_signal": 7.695,
-      "action_signal": 4.23,
-      "quote_signal": 2.163,
-      "lead_align": 9.252,
-      "core_entity": 5.385,
-      "length_penalty": 0.323,
-      "short_penalty": 1.871,
+      "nlp_rank": 1.187,
+      "title_sim": 20.0,
+      "entity_bonus": 0.798,
+      "kw_hit": 1.905,
+      "numeric_signal": 5.792,
+      "security_signal": 7.093,
+      "action_signal": 4.47,
+      "quote_signal": 2.016,
+      "lead_align": 9.603,
+      "core_entity": 5.262,
+      "length_penalty": 0.293,
+      "short_penalty": 1.969,
       "_meta": {
         "version": "2.0",
         "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
         "created_at": "2026-07-19T00:00:00Z"
       }
     },
-    "best_score": 30.558
+    "best_score": 31.068
   },
   "PyTextRank": {
     "best_dna": {
-      "nlp_rank": 0.965,
-      "title_sim": 17.531,
-      "entity_bonus": 0.58,
-      "kw_hit": 1.37,
-      "numeric_signal": 5.813,
-      "security_signal": 6.156,
-      "action_signal": 4.026,
-      "quote_signal": 2.314,
-      "lead_align": 9.321,
-      "core_entity": 4.255,
-      "length_penalty": 0.265,
-      "short_penalty": 1.991,
+      "nlp_rank": 1.126,
+      "title_sim": 18.993,
+      "entity_bonus": 0.649,
+      "kw_hit": 1.551,
+      "numeric_signal": 5.419,
+      "security_signal": 6.016,
+      "action_signal": 4.079,
+      "quote_signal": 2.457,
+      "lead_align": 8.329,
+      "core_entity": 4.585,
+      "length_penalty": 0.278,
+      "short_penalty": 2.185,
       "_meta": {
         "version": "2.0",
         "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
         "created_at": "2026-07-19T00:00:00Z"
       }
     },
-    "best_score": 20.391
+    "best_score": 22.254
   },
   "Newspaper3k": {
     "best_dna": {
-      "nlp_rank": 0.932,
-      "title_sim": 13.871,
-      "entity_bonus": 0.673,
-      "kw_hit": 1.513,
-      "numeric_signal": 7.746,
-      "security_signal": 7.077,
-      "action_signal": 4.794,
-      "quote_signal": 3.433,
-      "lead_align": 12.218,
-      "core_entity": 4.946,
-      "length_penalty": 0.238,
-      "short_penalty": 1.974,
+      "nlp_rank": 1.041,
+      "title_sim": 16.838,
+      "entity_bonus": 0.64,
+      "kw_hit": 1.716,
+      "numeric_signal": 7.134,
+      "security_signal": 6.507,
+      "action_signal": 5.628,
+      "quote_signal": 3.397,
+      "lead_align": 13.207,
+      "core_entity": 5.434,
+      "length_penalty": 0.25,
+      "short_penalty": 2.126,
       "_meta": {
         "version": "2.0",
         "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
         "created_at": "2026-07-19T00:00:00Z"
       }
     },
-    "best_score": 39.328
+    "best_score": 45.41
   }
 }

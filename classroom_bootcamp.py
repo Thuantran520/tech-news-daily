@@ -3,6 +3,7 @@ import json
 import random
 import time
 from smart_summarizer import ALGO_LIST, load_weights, save_weights
+from ai_coach import AICoach
 
 MEMORY_PATH = "data/algo_memory.json"
 
@@ -54,9 +55,13 @@ def evaluate_algo_fitness(algo: str, dna: dict) -> float:
     return round(score, 3)
 
 def run_classroom_session():
-    print("🎓 CHÀO MỪNG ĐẾN VỚI HỌC VIỆN AI CHUYÊN SÂU (AUTONOMOUS BOOTCAMP v2) 🎓\n")
-    print("Mô hình huấn luyện: Tự học cá thể hoá (Model-Specific Self-Evolution)")
-    print("Mục tiêu: Tối ưu hoá ADN riêng biệt cho từng thuật toán, tránh xung đột cấu trúc.\n")
+    print("🎓 CHÀO MỪNG ĐẾN VỚI HỌC VIỆN AI CHUYÊN SÂU (AUTONOMOUS BOOTCAMP v3) 🎓\n")
+    print("Mô hình quản lý: Meta-Agent AICoach (Huấn luyện viên trưởng AI)")
+    print("Mục tiêu: Quản lý và đưa ra chiến thuật tập luyện cá thể hoá cho từng thuật toán.\n")
+
+    coach = AICoach()
+    coach_eval = coach.evaluate_team()
+    coach.print_coach_debrief(coach_eval)
 
     all_weights = load_weights()
     memory = load_memory()
@@ -95,20 +100,23 @@ def run_classroom_session():
 
         print(f"🏆 Dẫn đầu học kỳ: {best_algo} ({top_score}đ) | ⚠️ Cần cải thiện: {worst_algo} ({low_score}đ)")
 
-        # 3. Tự học & Đột biến an toàn (Không copy mù quáng từ mô hình khác)
+        # 3. Tự học & Đột biến an toàn theo Cường độ do HLV chỉ định
         for algo in ALGO_LIST:
-            # Nếu điểm số thấp hơn kỷ lục cá nhân, quay về Kỷ lục + Đột biến nhẹ
+            tactics = coach_eval["tactics"].get(algo, {})
+            mutation_intensity = tactics.get("suggested_mutation_rate", 0.10)
+            
+            # Nếu điểm số thấp hơn kỷ lục cá nhân, quay về Kỷ lục + Đột biến
             if current_scores[algo] < memory[algo]["best_score"]:
                 base_dna = memory[algo]["best_dna"].copy()
-                print(f"  🔄 [{algo}] Khôi phục từ Kỷ lục cá nhân & Đột biến tự thân...")
+                print(f"  🔄 [{algo}] HLV chỉ thị: Khôi phục Kỷ lục cá nhân & Đột biến (Cường độ {mutation_intensity:.0%})...")
             else:
                 base_dna = all_weights[algo].copy()
 
-            # Đột biến cá thể hoá (Chỉ thay đổi ±8% để giữ tính ổn định)
+            # Đột biến cá thể hoá dựa theo chỉ thị HLV
             new_dna = {}
             for feat, val in base_dna.items():
                 if isinstance(val, (int, float)):
-                    mutation = random.uniform(-0.08, 0.12)  # Ưu tiên đột biến tăng nhẹ
+                    mutation = random.uniform(-mutation_intensity, mutation_intensity * 1.2)
                     new_dna[feat] = max(0.05, min(20.0, round(val * (1 + mutation), 3)))
                 else:
                     new_dna[feat] = val
