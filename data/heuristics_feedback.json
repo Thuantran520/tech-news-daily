@@ -12,8 +12,8 @@
     "history": {}
   },
   "LSA": {
-    "alpha": 2.0,
-    "beta": 1.0,
+    "alpha": 2,
+    "beta": 1,
     "reasons": {
       "Thiếu thông tin quan trọng": 1
     },
@@ -38,14 +38,17 @@
     "history": {}
   },
   "SumBasic": {
-    "alpha": 2.0,
-    "beta": 3.4,
+    "alpha": 2,
+    "beta": 4.4,
     "reasons": {
       "Thiếu thông tin quan trọng": 2
     },
     "down": 1,
     "up": 0,
-    "history": {}
+    "history": {
+      "Thiếu thông tin quan trọng": 1
+    },
+    "last_updated": "2026-07-23T18:43:32.095Z"
   },
   "PyTextRank": {
     "alpha": 1,
@@ -59,5 +62,11 @@
     "reasons": {},
     "history": {},
     "up": null
+  },
+  "_last_vote": {
+    "articleId": "3b586828a3daebd2",
+    "algo": "SumBasic",
+    "rating": "down",
+    "ts": "2026-07-23T18:43:32.095Z"
   }
 }
