@@ -648,8 +648,7 @@
       if (isChecked) {
         let token = localStorage.getItem('gh_pat');
         if (!token) {
-          token = prompt('Vui lòng nhập GitHub Personal Access Token (PAT) để trigger workflow:
-(Token này sẽ được lưu ở localStorage)');
+          token = prompt('Vui lòng nhập GitHub Personal Access Token (PAT) để trigger workflow:\\n(Token này sẽ được lưu ở localStorage)');
           if (token) {
             localStorage.setItem('gh_pat', token);
           } else {
