@@ -112,9 +112,9 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      transition: all 0.3s ease;
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
       position: relative;
-      /* overflow: hidden; ← Bỏ dòng này để scroll bên trong hoạt động */
+      /* KHÔNG dùng overflow:hidden và transform:scale — sẽ chặn scroll bên trong */
     }
 
     .stat-card::before {
@@ -124,12 +124,14 @@
       background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%);
       opacity: 0;
       transition: opacity 0.3s ease;
+      pointer-events: none; /* Không chặn scroll/click bên trong */
+      border-radius: 16px;
     }
 
     .stat-card:hover {
       background: rgba(255, 255, 255, 0.05);
       border-color: rgba(255, 255, 255, 0.1);
-      transform: scale(1.02);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3); /* dùng shadow thay vì scale để tránh chặn scroll */
     }
 
     .stat-card:hover::before {
