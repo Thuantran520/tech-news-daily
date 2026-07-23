@@ -70,7 +70,8 @@ function renderArticle() {
     aiBox.style.display = isDirect ? 'none' : 'block';
   }
   
-  if ((articleData.region === 'intl' || articleData.region === 'science') && (articleData.original_content || articleData.original_summary)) {
+  // Hiển thị nút dịch cho tất cả bài quốc tế và khoa học (kể cả khi chưa có original_content)
+  if (articleData.region === 'intl' || articleData.region === 'science') {
     document.getElementById('lang-toggle-wrap').style.display = 'flex';
   }
   
@@ -379,10 +380,11 @@ function renderBodyContent(lang) {
     if (isVideo) {
       hlBox.style.display = 'none'; // Consolidate into single video card below!
     } else {
+      // Dùng highlights_en nếu có, fallback về highlights tiếng Việt
       const currentHighlights = lang === 'en' 
-        ? (articleData.highlights_en || []) 
+        ? (articleData.highlights_en?.length ? articleData.highlights_en : (articleData.highlights || []))
         : (articleData.highlights || []);
-        
+
       if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
         let ratingHtml = '';
         if (!articleData.has_ai_summary && !articleData.title_only) {
@@ -418,9 +420,24 @@ function renderBodyContent(lang) {
     }
   }
   
-  // Get content and summary
-  const contentText = lang === 'en' ? (articleData.original_content || articleData.content || '') : (articleData.content || '');
-  const summaryText = lang === 'en' ? (articleData.original_summary || articleData.summary || '') : (articleData.summary || '');
+  // Lấy nội dung thích hợp theo ngôn ngữ
+  const hasOriginalContent = !!(articleData.original_content && articleData.original_content.trim());
+  const hasOriginalSummary = !!(articleData.original_summary && articleData.original_summary.trim());
+  const hasAnyOriginal = hasOriginalContent || hasOriginalSummary;
+
+  let contentText, summaryText;
+  if (lang === 'en') {
+    contentText = articleData.original_content || '';
+    summaryText = articleData.original_summary || '';
+    // Nếu không có bản gốc — hiển thị fallback
+    if (!hasAnyOriginal) {
+      contentText = '';
+      summaryText = '\u26a0\ufe0f Nội dung tiếng Anh gốc chưa có sẵn. Bài viết này chỉ được cào tiêu đề hoặc là video YouTube. Nhấn vào “Xem bài gốc\u201d để đọc tiếng Anh trực tiếp.';
+    }
+  } else {
+    contentText = articleData.content || '';
+    summaryText = articleData.summary || '';
+  }
   
   let summaryCardHtml = '';
   if (summaryText || contentText || isVideo) {
