@@ -341,6 +341,11 @@
       <div id="store-container"><span style="color:var(--text-muted);font-size:13px;">Đang nạp ví...</span></div>
     </div>
 
+    <!-- VVIP Stadium Mode — unlocked after purchasing stadium upgrade -->
+    <div id="vvip-stadium" style="display:none; margin-top:16px;">
+    </div>
+
+
     <div class="footer-note" style="margin-top:16px;">
       <span class="live-indicator"></span> Cập nhật: <span id="last-updated" style="font-weight:500;color:var(--text-main);">--</span>
     </div>
@@ -520,6 +525,7 @@
         const resCoach = await fetch('data/coach_report.json?t=' + new Date().getTime());
         if (!resCoach.ok) throw new Error('coach_report.json not found');
         const cData = await resCoach.json();
+        window._coachData = cData; // Lưu để VVIP Stadium dùng
         const mContainer = document.getElementById('match-history-container');
         let html = `<div style="font-size:12px;margin-bottom:10px;color:var(--text-muted);">Vô địch: <b style="color:#f59e0b;">🏆 ${cData.champion||'?'}</b> &nbsp;|&nbsp; Cần phụ đạo: <b style="color:#ef4444;">⚠️ ${cData.struggler||'?'}</b></div>`;
         // Scroll wrapper — giới hạn chiều cao, scroll được
@@ -542,6 +548,8 @@
         }
         html += '</div>';
         mContainer.innerHTML = html;
+        // Cập nhật VVIP Stadium nếu đã mở khoá
+        if (localStorage.getItem('vvip_stadium_unlocked') === '1') renderVVIPStadium();
       } catch(e) {
         document.getElementById('match-history-container').innerHTML = `<span style="color:#f59e0b;font-size:12px;">⚠️ Chưa có nhật ký HLV. Chạy ai_coach.py để tạo.</span>`;
       }
@@ -560,10 +568,16 @@
       _walletData.inventory.push({ item: itemName, bought_at: new Date().toISOString(), cost: itemCost });
       _walletData.transactions = _walletData.transactions || [];
       _walletData.transactions.push({ type: 'spend', amount: itemCost, reason: itemName, ts: Date.now() });
-      // Lưu vào localStorage (không có backend, dùng localStorage giữ session)
       localStorage.setItem('fan_wallet_local', JSON.stringify(_walletData));
       renderStoreUI(_walletData);
-      showToast(`✅ Đã mua "${itemName}" (-${itemCost}🪙). Số dư: ${_walletData.coins} Coins!`, '#10b981');
+      // Kích hoạt VVIP Stadium nếu mua upgrade sân
+      if (itemName.includes('Sân vận động')) {
+        localStorage.setItem('vvip_stadium_unlocked', '1');
+        renderVVIPStadium();
+        showToast('🏟️ VVIP Stadium Mode đã được mở khoá! Cuộn xuống để xem!', '#f59e0b');
+      } else {
+        showToast(`✅ Đã mua "${itemName}" (-${itemCost}🪙). Số dư: ${_walletData.coins} Coins!`, '#10b981');
+      }
     }
 
     function showToast(msg, color = '#10b981') {
@@ -604,6 +618,160 @@
       sContainer.innerHTML = html;
     }
 
+    // ============================================================
+    // VVIP STADIUM MODE — Giao diện sân vận động AI hoạt hình
+    // ============================================================
+    const PLAYERS = [
+      { algo:'TextRank',   emoji:'🤖', color:'#3b82f6', glow:'rgba(59,130,246,0.6)',  pos:'striker',  anim:'bounce' },
+      { algo:'LSA',        emoji:'🔬', color:'#8b5cf6', glow:'rgba(139,92,246,0.6)',  pos:'midfielder', anim:'float' },
+      { algo:'LexRank',    emoji:'📐', color:'#06b6d4', glow:'rgba(6,182,212,0.6)',   pos:'midfielder', anim:'pulse' },
+      { algo:'SumBasic',   emoji:'🎲', color:'#f59e0b', glow:'rgba(245,158,11,0.6)',  pos:'midfielder', anim:'spin-slow' },
+      { algo:'Newspaper3k',emoji:'📰', color:'#10b981', glow:'rgba(16,185,129,0.6)',  pos:'defender',   anim:'bounce' },
+      { algo:'Luhn',       emoji:'📊', color:'#ec4899', glow:'rgba(236,72,153,0.6)',  pos:'defender',   anim:'float' },
+      { algo:'PyTextRank', emoji:'🧠', color:'#f97316', glow:'rgba(249,115,22,0.6)',  pos:'goalkeeper', anim:'pulse' },
+    ];
+
+    function renderVVIPStadium() {
+      const el = document.getElementById('vvip-stadium');
+      if (!el) return;
+      if (localStorage.getItem('vvip_stadium_unlocked') !== '1') { el.style.display='none'; return; }
+
+      // Lấy win-rate từ coach_report nếu có
+      const coachRaw = window._coachData || {};
+      const tactics = coachRaw.tactics || {};
+
+      el.style.display = 'block';
+      el.innerHTML = `
+        <div style="
+          background: radial-gradient(ellipse at 50% 120%, #052e16 0%, #0a0a0f 60%);
+          border: 2px solid rgba(16,185,129,0.4);
+          border-radius: 20px;
+          overflow: hidden;
+          position: relative;
+          padding: 0;
+        ">
+          <!-- Stadium ambient glow -->
+          <div style="position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:300px;height:200px;background:radial-gradient(ellipse,rgba(16,185,129,0.15),transparent 70%);pointer-events:none;"></div>
+
+          <!-- Header -->
+          <div style="
+            background: linear-gradient(90deg, rgba(16,185,129,0.2), rgba(59,130,246,0.2));
+            border-bottom: 1px solid rgba(16,185,129,0.3);
+            padding: 14px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+          ">
+            <div>
+              <div style="font-weight:800;font-size:15px;color:#10b981;letter-spacing:1px;">🏟️ VVIP STADIUM MODE</div>
+              <div style="font-size:11px;color:#6ee7b7;margin-top:2px;">AI Super League — Live Match View</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;animation:vvip-pulse 1.5s infinite;"></div>
+              <span style="font-size:11px;color:#10b981;font-weight:600;">LIVE</span>
+            </div>
+          </div>
+
+          <!-- Football field lines -->
+          <div style="position:relative;padding:24px 16px;">
+            <!-- Field markings -->
+            <div style="
+              position:absolute;inset:0;
+              background:
+                repeating-linear-gradient(90deg, transparent, transparent 49%, rgba(16,185,129,0.06) 49%, rgba(16,185,129,0.06) 51%, transparent 51%),
+                repeating-linear-gradient(0deg, transparent, transparent 49%, rgba(16,185,129,0.06) 49%, rgba(16,185,129,0.06) 51%, transparent 51%);
+              pointer-events:none;
+            "></div>
+            <!-- Centre circle -->
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;border:1px solid rgba(16,185,129,0.15);border-radius:50%;pointer-events:none;"></div>
+
+            <!-- Player cards grid -->
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;position:relative;z-index:1;">
+              ${PLAYERS.map(p => {
+                const wr = tactics[p.algo] ? Math.round(tactics[p.algo].win_rate * 100) : '—';
+                const bar = typeof wr === 'number' ? wr : 0;
+                const isChamp = coachRaw.champion === p.algo;
+                const isStruggler = coachRaw.struggler === p.algo;
+                return `
+                <div class="vvip-player-card" style="
+                  background: rgba(0,0,0,0.5);
+                  border: 1px solid ${p.color}44;
+                  border-radius: 14px;
+                  padding: 12px;
+                  display: flex;
+                  gap: 10px;
+                  align-items: center;
+                  position: relative;
+                  overflow: hidden;
+                  ${isChamp ? 'border-color:'+p.color+'; box-shadow: 0 0 16px '+p.glow+';' : ''}
+                ">
+                  <!-- Card glow bg -->
+                  <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,${p.glow},transparent 70%);pointer-events:none;"></div>
+
+                  <!-- Animated player avatar -->
+                  <div class="vvip-${p.anim}" style="
+                    font-size:28px;
+                    width:48px;height:48px;
+                    display:flex;align-items:center;justify-content:center;
+                    background: radial-gradient(circle, ${p.color}22, transparent 70%);
+                    border-radius:50%;
+                    border:1px solid ${p.color}55;
+                    flex-shrink:0;
+                    position:relative;
+                  ">
+                    ${p.emoji}
+                    ${isChamp ? '<div style="position:absolute;top:-6px;right:-4px;font-size:12px;">👑</div>' : ''}
+                    ${isStruggler ? '<div style="position:absolute;top:-6px;right:-4px;font-size:12px;">💤</div>' : ''}
+                  </div>
+
+                  <!-- Stats -->
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-weight:700;font-size:12px;color:${p.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.algo}</div>
+                    <div style="font-size:10px;color:#6b7280;margin-bottom:4px;">Win-rate</div>
+                    <div style="background:rgba(255,255,255,0.05);border-radius:4px;height:6px;overflow:hidden;">
+                      <div style="height:100%;width:${bar}%;background:linear-gradient(90deg,${p.color},${p.color}aa);border-radius:4px;transition:width 1s;"></div>
+                    </div>
+                    <div style="font-size:11px;font-weight:700;color:#fff;margin-top:3px;">${wr}%</div>
+                  </div>
+
+                  <!-- Animated ball for top player -->
+                  ${isChamp ? '<div class="vvip-ball" style="position:absolute;bottom:8px;right:8px;font-size:14px;">⚽</div>' : ''}
+                </div>`;
+              }).join('')}
+            </div>
+
+            <!-- Scoreboard -->
+            <div style="margin-top:14px;background:rgba(0,0,0,0.6);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:11px;color:#10b981;font-weight:700;">🏆 MVP HIỆN TẠI</div>
+              <div style="font-size:13px;font-weight:800;color:#f59e0b;">${coachRaw.champion || '?'}</div>
+              <div style="font-size:11px;color:#6b7280;">vs</div>
+              <div style="font-size:11px;color:#ef4444;font-weight:600;">⚠️ ${coachRaw.struggler || '?'}</div>
+              <div style="font-size:11px;color:#6b7280;font-weight:700;">NEED TRAIN</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // CSS animations cho VVIP
+    (function injectVVIPStyles() {
+      const s = document.createElement('style');
+      s.innerHTML = `
+        @keyframes vvip-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+        @keyframes vvip-float  { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-6px) rotate(3deg)} }
+        @keyframes vvip-pulse  { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+        @keyframes vvip-spin-s { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+        @keyframes vvip-ball   { 0%,100%{transform:translateX(0) rotate(0deg)} 50%{transform:translateX(6px) rotate(180deg)} }
+        .vvip-bounce  { animation: vvip-bounce 1.2s ease-in-out infinite; }
+        .vvip-float   { animation: vvip-float  1.8s ease-in-out infinite; }
+        .vvip-pulse   { animation: vvip-pulse  1.5s ease-in-out infinite; }
+        .vvip-spin-slow { animation: vvip-spin-s 4s linear infinite; }
+        .vvip-ball    { animation: vvip-ball   1s ease-in-out infinite; }
+        @keyframes vvip-pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .vvip-player-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .vvip-player-card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+      `;
+      document.head.appendChild(s);
+    })();
+
     // Add keyframes for fade in
     const style = document.createElement('style');
     style.innerHTML = `
@@ -617,6 +785,11 @@
     fetchStats();
     fetchEvolutionData();
     fetchLeagueAndStore();
+    // Kiểm tra VVIP mode ngay khi load
+    if (localStorage.getItem('vvip_stadium_unlocked') === '1') {
+      // Render sau khi coach data load xong
+      setTimeout(renderVVIPStadium, 1200);
+    }
     setInterval(() => {
       fetchStats();
       fetchEvolutionData();
