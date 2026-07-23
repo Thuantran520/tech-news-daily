@@ -407,6 +407,19 @@ def select_algo(feedback: Optional[dict] = None, explore_rate: float = 0.10) -> 
             sample = random.betavariate(max(alpha, 0.1), max(beta, 0.1))
         except Exception:
             sample = 0.5
+            
+        # Áp dụng Thể lực xoay vòng từ HLV (Squad Rotation Stamina Factor)
+        try:
+            from ai_coach import load_squad_rotation
+            rot_data = load_squad_rotation()
+            stamina = rot_data.get(algo, {}).get("stamina", 100)
+            if stamina < 40:
+                sample *= 0.70  # Phạt thể lực 30% để ép HLV xoay vòng cầu thủ mệt mỏi!
+            elif stamina >= 90:
+                sample *= 1.10  # Thưởng 10% thể lực dồi dào cho học viên dự bị vừa được nghỉ ngơi!
+        except Exception:
+            pass
+
         if sample > best_sample:
             best_sample = sample
             best_algo = algo

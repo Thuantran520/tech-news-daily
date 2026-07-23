@@ -1,56 +1,77 @@
 {
-  "timestamp": "2026-07-23T09:59:34.409610+00:00",
+  "timestamp": "2026-07-23T10:15:35.609955+00:00",
   "champion": "TextRank",
   "struggler": "Newspaper3k",
   "tactics": {
     "TextRank": {
-      "status": "🥇 Vô địch (Phong độ đỉnh cao)",
+      "status": "🥇 Vô địch (Cần xoay vòng nếu mệt)",
       "win_rate": 0.917,
-      "confidence": 36,
-      "suggested_mutation_rate": 0.05,
-      "tactical_order": "Duy trì bộ gen ổn định, giảm nhiễu đột biến."
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "🏋️ Trợ lý HLV Đồ thị Graph (TextRank Specialist)",
+      "specialist_advice": "Tập trung tối ưu liên kết đồ thị giữa các câu và độ phủ tiêu đề.",
+      "suggested_mutation_rate": 0.05
     },
     "LSA": {
-      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
       "win_rate": 0.5,
-      "confidence": 0,
-      "suggested_mutation_rate": 0.1,
-      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "🔬 Trợ lý HLV Đại số SVD (LSA Specialist)",
+      "specialist_advice": "Khai thác chủ đề ẩn (Latent Topics) và các thực thể cốt lõi.",
+      "suggested_mutation_rate": 0.12
     },
     "LexRank": {
-      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
       "win_rate": 0.5,
-      "confidence": 0,
-      "suggested_mutation_rate": 0.1,
-      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "📐 Trợ lý HLV Cosine Lexical (LexRank Specialist)",
+      "specialist_advice": "Kiểm soát ngưỡng tương đồng Cosine để loại bỏ trùng lặp ngữ nghĩa.",
+      "suggested_mutation_rate": 0.12
     },
     "Luhn": {
-      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
       "win_rate": 0.5,
-      "confidence": 0,
-      "suggested_mutation_rate": 0.1,
-      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "📊 Trợ lý HLV Tần số Từ (Luhn Specialist)",
+      "specialist_advice": "Tối ưu hóa cụm từ có mật độ thông tin cao và số liệu.",
+      "suggested_mutation_rate": 0.12
     },
     "SumBasic": {
-      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
       "win_rate": 0.5,
-      "confidence": 0,
-      "suggested_mutation_rate": 0.1,
-      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "🎲 Trợ lý HLV Phân phối Xác suất (SumBasic Specialist)",
+      "specialist_advice": "Cân bằng xác suất từ ngữ để tránh lặp từ giữa các câu.",
+      "suggested_mutation_rate": 0.12
     },
     "PyTextRank": {
-      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
       "win_rate": 0.5,
-      "confidence": 0,
-      "suggested_mutation_rate": 0.1,
-      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "🧠 Trợ lý HLV Spacy POS (PyTextRank Specialist)",
+      "specialist_advice": "Phân tích cú pháp chuyên sâu (POS) và thực thể tên riêng.",
+      "suggested_mutation_rate": 0.12
     },
     "Newspaper3k": {
-      "status": "🥈 Tiềm năng (Phong độ tốt)",
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
       "win_rate": 0.5,
-      "confidence": 0,
-      "suggested_mutation_rate": 0.1,
-      "tactical_order": "Tăng cường tập luyện bám sát tiêu đề và từ khoá."
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "📰 Trợ lý HLV Báo chí & NLP (Newspaper3k Specialist)",
+      "specialist_advice": "Ưu tiên cấu trúc kim tự tháp ngược, Sapo và các đoạn phát biểu.",
+      "suggested_mutation_rate": 0.12
     }
   }
 }

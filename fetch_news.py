@@ -611,6 +611,12 @@ def summarize_with_ml(title, content, rss_summary, lang="english", algo=None):
                 feedback=_SMART_FEEDBACK,
                 weights=_SMART_WEIGHTS,
             )
+            if chosen_algo:
+                try:
+                    from ai_coach import record_algo_usage
+                    record_algo_usage(chosen_algo)
+                except Exception:
+                    pass
             return summary, highlights
         except Exception as _err:
             print(f"  [SmartSummarizer] Lỗi fallback: {_err}")
