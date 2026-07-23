@@ -136,6 +136,14 @@ async function loadNews() {
     renderHotBanner();
     
     // ── Khôi phục trạng thái Tab, Trang, Bộ lọc & Vị trí cuộn khi bấm Quay Lại ──
+    if (performance.getEntriesByType("navigation").length > 0 && performance.getEntriesByType("navigation")[0].type === "reload") {
+      sessionStorage.removeItem('feed_scroll');
+      sessionStorage.removeItem('feed_filter');
+      sessionStorage.removeItem('feed_source_filter');
+      sessionStorage.removeItem('feed_page');
+      sessionStorage.removeItem('feed_search');
+    }
+    
     const savedScroll = sessionStorage.getItem('feed_scroll');
     const savedFilter = sessionStorage.getItem('feed_filter');
     const savedSource = sessionStorage.getItem('feed_source_filter');
