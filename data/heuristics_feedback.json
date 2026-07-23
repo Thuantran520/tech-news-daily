@@ -1,7 +1,7 @@
 {
   "TextRank": {
     "alpha": 1,
-    "beta": 10.6,
+    "beta": 15.399999999999999,
     "reasons": {
       "Thiếu thông tin quan trọng": 1,
       "Văn phong lủng củng/Khó hiểu": 2,
@@ -13,7 +13,7 @@
   },
   "LSA": {
     "alpha": 2,
-    "beta": 1,
+    "beta": 2.2,
     "reasons": {
       "Thiếu thông tin quan trọng": 1
     },
@@ -38,8 +38,8 @@
     "history": {}
   },
   "SumBasic": {
-    "alpha": 2,
-    "beta": 3.4,
+    "alpha": 2.0,
+    "beta": 1.0,
     "reasons": {
       "Thiếu thông tin quan trọng": 2
     },
