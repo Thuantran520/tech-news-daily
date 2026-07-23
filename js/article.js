@@ -39,7 +39,7 @@ function renderArticle() {
   document.title = articleData.title + " - Tech News Daily";
   
   document.getElementById('a-source').textContent = articleData.source;
-  document.getElementById('a-source').className = `tag ${articleData.region === 'vn' ? 'tag-vn' : 'tag-intl'}`;
+  document.getElementById('a-source').className = `tag ${articleData.region === 'vn' ? 'tag-vn' : (articleData.region === 'science' ? 'tag-science' : 'tag-intl')}`;
   
   const d = new Date(articleData.published_ts * 1000);
   document.getElementById('a-date').textContent = d.toLocaleString('vi-VN', {
@@ -70,7 +70,7 @@ function renderArticle() {
     aiBox.style.display = isDirect ? 'none' : 'block';
   }
   
-  if (articleData.region === 'intl' && (articleData.original_content || articleData.original_summary)) {
+  if ((articleData.region === 'intl' || articleData.region === 'science') && (articleData.original_content || articleData.original_summary)) {
     document.getElementById('lang-toggle-wrap').style.display = 'flex';
   }
   

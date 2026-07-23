@@ -302,7 +302,7 @@ function renderFeed(searchQuery = '', append = false) {
   if (currentFilter === 'vn') {
     filtered = filtered.filter(i => i.region === 'vn');
   } else if (currentFilter === 'intl') {
-    filtered = filtered.filter(i => i.region === 'intl');
+    filtered = filtered.filter(i => i.region === 'intl' || i.region === 'science');
   } else if (currentFilter === 'science') {
     filtered = filtered.filter(i => i.region === 'science');
   } else if (currentFilter === 'saved') {
