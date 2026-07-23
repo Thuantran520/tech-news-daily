@@ -134,37 +134,44 @@ async function loadNews() {
     
     renderSidebarSources(uniqueSources);
     renderHotBanner();
-    renderFeed();
     
-    // Restore state if navigating back
+    // ── Khôi phục trạng thái Tab, Trang, Bộ lọc & Vị trí cuộn khi bấm Quay Lại ──
     const savedScroll = sessionStorage.getItem('feed_scroll');
     const savedFilter = sessionStorage.getItem('feed_filter');
     const savedSource = sessionStorage.getItem('feed_source_filter');
     const savedPage = sessionStorage.getItem('feed_page');
     const savedSearch = sessionStorage.getItem('feed_search');
 
-    if (savedScroll && performance.navigation?.type === 2) {
-      // Back navigation detected (type 2 = back/forward)
-      if (savedFilter && savedFilter !== currentFilter) {
+    if (savedScroll || savedFilter || savedPage) {
+      if (savedFilter) {
         currentFilter = savedFilter;
+        // Cập nhật thẻ Active trên thanh Navigation
+        document.querySelectorAll('.nav-link, .nav-btn, .tab-btn').forEach(btn => {
+          btn.classList.remove('active');
+          if (btn.dataset.filter === currentFilter || btn.getAttribute('onclick')?.includes(currentFilter)) {
+            btn.classList.add('active');
+          }
+        });
       }
       if (savedSource) currentSourceFilter = savedSource || null;
       if (savedPage) currentPage = parseInt(savedPage) || 1;
       
-      renderFeed(savedSearch || '');
+      const searchBox = document.getElementById('search-box');
+      if (searchBox && savedSearch) searchBox.value = savedSearch;
       
-      // Restore vote button states without re-render
+      renderFeed(savedSearch || '');
       restoreVoteStates();
       
-      // Restore scroll after DOM settles
-      requestAnimationFrame(() => {
+      if (savedScroll) {
         requestAnimationFrame(() => {
-          window.scrollTo(0, parseInt(savedScroll));
+          setTimeout(() => {
+            window.scrollTo({ top: parseInt(savedScroll), behavior: 'smooth' });
+          }, 120);
         });
-      });
-      
-      // Clear saved state after restoring
-      sessionStorage.removeItem('feed_scroll');
+        sessionStorage.removeItem('feed_scroll');
+      }
+    } else {
+      renderFeed();
     }
     
     renderTrending();
@@ -528,7 +535,7 @@ function renderFeed(searchQuery = '', append = false) {
             }
           }
 
-          const onClickSave = !isDirectLink ? `onclick="savePageState()"` : '';
+          const onClickSave = `onclick="savePageState()"`;
           const modelBadgeMap = {
             "TextRank": "🏋️‍♂️ FC TextRank",
             "LSA": "🔬 Real LSA",
