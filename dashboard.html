@@ -246,6 +246,16 @@
       animation: pulse-subtle 2s infinite;
       margin-right: 6px;
     }
+    /* Mobile Responsiveness Override */
+    @media (max-width: 768px) {
+      .dashboard-wrapper { padding: 10px !important; }
+      .dashboard { padding: 16px !important; width: 100% !important; border-radius: 12px !important; }
+      .stat-card { padding: 12px !important; margin-top: 14px !important; }
+      h1 { font-size: 20px !important; }
+      .stat-value { font-size: 22px !important; }
+      table { font-size: 11px !important; }
+      th, td { padding: 4px !important; }
+    }
   </style>
 </head>
 <body>
@@ -305,6 +315,16 @@
         </div>
         <div style="position: relative; height: 250px; width: 100%;">
           <canvas id="evolutionChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Match History & Coach Debrief UI -->
+      <div class="stat-card" style="margin-top: 24px; border: 1px solid rgba(236, 72, 153, 0.3);">
+        <div class="stat-label" style="margin-bottom: 12px; color: #ec4899;">
+          <i class="ph-bold ph-sword"></i> ⚔️ Lịch Sử Trận Đấu & Nhật Ký Huấn Luyện
+        </div>
+        <div id="match-history-container">
+          <span style="color:var(--text-muted); font-size:13px;">Đang tải nhật ký thi đấu...</span>
         </div>
       </div>
 
@@ -523,6 +543,32 @@
           html += '</div>';
           
           sContainer.innerHTML = html;
+        }
+
+        // 3. Fetch Coach Report & Match History
+        const resCoach = await fetch('data/coach_report.json?t=' + new Date().getTime());
+        if (resCoach.ok) {
+          const cData = await resCoach.json();
+          const mContainer = document.getElementById('match-history-container');
+          
+          let html = `<div style="font-size:12px; margin-bottom:10px; color:var(--text-muted);">
+            Nhà vô địch vòng gần nhất: <b style="color:#f59e0b;">🏆 ${cData.champion || 'TextRank'}</b> | Cần phụ đạo: <b style="color:#ef4444;">⚠️ ${cData.struggler || 'Newspaper3k'}</b>
+          </div>`;
+          
+          html += '<div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; padding-right:4px;">';
+          if (cData.tactics) {
+            Object.entries(cData.tactics).forEach(([algo, info]) => {
+              html += `<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); padding:8px 10px; border-radius:6px; font-size:12px;">
+                <div style="display:flex; justify-space-between; align-items:center;">
+                  <strong style="color:#ec4899;">${algo}</strong>
+                  <span style="color:#10b981; font-weight:bold;">${(info.win_rate * 100).toFixed(1)}% Win-rate</span>
+                </div>
+                <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">↳ ${info.specialist_coach || 'Trợ lý HLV'}: ${info.specialist_advice || info.tactical_order}</div>
+              </div>`;
+            });
+          }
+          html += '</div>';
+          mContainer.innerHTML = html;
         }
       } catch(e) {}
     }

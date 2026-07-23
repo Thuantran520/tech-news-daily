@@ -1,12 +1,12 @@
 {
-  "last_updated": "2026-07-23T09:35:31.183047+00:00",
-  "total_scraped_this_run": 128,
+  "last_updated": "2026-07-23T10:38:55.495708+00:00",
+  "total_scraped_this_run": 102,
   "ml_used_this_run": 0,
   "model_name": "gemini-2.0-flash",
   "daily_history": [
     {
       "date": "2026-07-23",
-      "total_scraped": 128,
+      "total_scraped": 230,
       "ml_used": 0
     }
   ]

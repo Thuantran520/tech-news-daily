@@ -884,3 +884,18 @@ a:hover {
   box-shadow: 0 0 8px #10b981;
   animation: pulse 1.5s infinite alternate;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   MOBILE RESPONSIVENESS OVERRIDES (100% COMPATIBILITY FOR SMARTPHONES)
+   ───────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .container { padding: 0 12px !important; }
+  .grid-layout { grid-template-columns: 1fr !important; gap: 14px !important; }
+  .news-card { border-radius: 12px !important; }
+  .card-title { font-size: 15px !important; line-height: 1.4 !important; }
+  .card-summary { font-size: 12.5px !important; max-height: none !important; }
+  .card-media-wrapper { max-height: 200px !important; }
+  .card-image { object-fit: cover !important; }
+  .btn { padding: 8px 12px !important; font-size: 12px !important; }
+  .nav-actions { gap: 6px !important; }
+}

@@ -518,16 +518,28 @@ function renderFeed(searchQuery = '', append = false) {
           const isVideo = sourceTypeLabel === 'VIDEO' || item.type === 'youtube';
           const textOnlyClass = (!item.thumbnail) ? 'card-text-only' : '';
           
+          const fallbackImg = "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80";
           let mediaHtml = '';
           if (item.thumbnail) {
             if (isVideo) {
-              mediaHtml = `<div class="card-media-wrapper video-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.parentElement.style.display='none'"><span class="video-play-badge"><i class="ph-fill ph-play"></i> Watch Video</span></div>`;
+              mediaHtml = `<div class="card-media-wrapper video-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.src='${fallbackImg}'"><span class="video-play-badge"><i class="ph-fill ph-play"></i> Watch Video</span></div>`;
             } else {
-              mediaHtml = `<div class="card-media-wrapper article-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`;
+              mediaHtml = `<div class="card-media-wrapper article-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.src='${fallbackImg}'"></div>`;
             }
           }
 
           const onClickSave = !isDirectLink ? `onclick="savePageState()"` : '';
+          const modelBadgeMap = {
+            "TextRank": "🏋️‍♂️ FC TextRank",
+            "LSA": "🔬 Real LSA",
+            "Newspaper3k": "📰 Newspaper3k Utd",
+            "LexRank": "📐 LexRank City",
+            "Luhn": "📊 Luhn Hotspur",
+            "SumBasic": "🎲 SumBasic Munich",
+            "PyTextRank": "🧠 PyTextRank PSG"
+          };
+          const algoDisplayName = item.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[item.heuristic_algo] || item.heuristic_algo || '🏋️‍♂️ FC TextRank');
+
           return `
       <a href="${cardHref}" ${cardTarget} ${onClickSave} class="news-card sway-hover ${morphClass} ${textOnlyClass}" style="${cardStyle}">
         ${mediaHtml}
@@ -543,11 +555,11 @@ function renderFeed(searchQuery = '', append = false) {
           ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
           ${displaySummary && !item.title_only ? `
               <div style="margin-top: 10px; margin-bottom: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;">
-                <span>Mô hình: <strong style="color:var(--accent-primary)">${item.has_ai_summary ? 'Gemini 2.0 AI' : (item.heuristic_algo || 'TextRank')}</strong></span>
+                <span>Mô hình: <strong style="color:var(--accent-primary); font-weight:600;">${algoDisplayName}</strong></span>
                 <div style="display:flex; gap:8px;" id="rating-group-home-${item.id}">
                   ${localStorage.getItem('heuristics_voted_' + item.id) ? `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>` : `
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Tốt">👍 Tốt</button>
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event, '${item.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Góp ý">👎 Góp ý</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Tốt">👍 Tốt (+10 Coin)</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event, '${item.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Góp ý">👎 Góp ý (+10 Coin)</button>
                   `}
                 </div>
               </div>` : ''}
@@ -998,8 +1010,13 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
   // Lưu vote vào localStorage ngay (offline-first)
   localStorage.setItem('heuristics_voted_' + articleId, rating);
   
+  // Tích lũy Fan Coins thưởng ngay lập tức
+  let currentCoins = parseInt(localStorage.getItem('fan_coins') || '100');
+  currentCoins += 10;
+  localStorage.setItem('fan_coins', currentCoins);
+
   const markDone = () => {
-    if (group) group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>`;
+    if (group) group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp (💰 +10 Coins)</span>`;
   };
   
   let owner = 'Thuantran520', repo = 'tech-news-daily', token = '';
