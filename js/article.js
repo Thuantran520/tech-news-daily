@@ -380,39 +380,45 @@ function renderBodyContent(lang) {
     if (isVideo) {
       hlBox.style.display = 'none'; // Consolidate into single video card below!
     } else {
+      // Build ratingHtml một lần — dùng chung cho cả 2 nhánh
+      let ratingHtml = '';
+      if (!articleData.has_ai_summary && !articleData.title_only) {
+        const algo = articleData.heuristic_algo || 'TextRank';
+        const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
+        if (votedData) {
+          ratingHtml = `<div style="margin-top: 16px; font-size: 13px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
+            <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span>
+            <span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>
+          </div>`;
+        } else {
+          ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+            <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span>
+            <div style="display:flex; gap:8px;">
+              <button onclick="rateHeuristicArticle('${algo}', 'up', event, '${articleData.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 12px;" title="Tốt">👍 Tốt</button>
+              <button onclick="rateHeuristicArticle('${algo}', 'down', event, '${articleData.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 12px;" title="Tệ">👎 Tệ</button>
+            </div>
+          </div>`;
+        }
+      }
+
       // Dùng highlights_en nếu có, fallback về highlights tiếng Việt
-      const currentHighlights = lang === 'en' 
+      const currentHighlights = lang === 'en'
         ? (articleData.highlights_en?.length ? articleData.highlights_en : (articleData.highlights || []))
         : (articleData.highlights || []);
 
       if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
-        let ratingHtml = '';
-        if (!articleData.has_ai_summary && !articleData.title_only) {
-            const algo = articleData.heuristic_algo || 'TextRank';
-            const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
-            if (votedData) {
-                ratingHtml = `<div style="margin-top: 16px; font-size: 13px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
-                  <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span> <span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>
-                </div>`;
-            } else {
-                ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
-                  <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span>
-                  <div style="display:flex; gap:8px;">
-                    <button onclick="rateHeuristicArticle('${algo}', 'up', event, '${articleData.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 12px;" title="Tốt">👍 Tốt</button>
-                    <button onclick="rateHeuristicArticle('${algo}', 'down', event, '${articleData.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 12px;" title="Tệ">👎 Tệ</button>
-                  </div>
-                </div>`;
-            }
-        }
-        
         hlList.innerHTML = currentHighlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
-        
+
         const titleElHeader = hlBox.querySelector('h3');
         if (titleElHeader) {
-          titleElHeader.innerHTML = lang === 'en' ? `<i class="ph-fill ph-sparkle"></i> Key Highlights` : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
+          titleElHeader.innerHTML = lang === 'en'
+            ? `<i class="ph-fill ph-sparkle"></i> Key Highlights`
+            : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
         }
-        
-        hlBox.innerHTML = titleElHeader.outerHTML + `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${hlList.innerHTML}</ul>` + ratingHtml;
+
+        hlBox.innerHTML = titleElHeader.outerHTML +
+          `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${hlList.innerHTML}</ul>` +
+          ratingHtml;
         hlBox.style.display = 'block';
       } else {
         // Fallback: tự tạo highlights từ summary nếu highlights rỗng
@@ -437,7 +443,8 @@ function renderBodyContent(lang) {
             }
             const bulletHtml = bullets.map(b => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${b}</li>`).join('');
             hlBox.innerHTML = (titleElHeader2 ? titleElHeader2.outerHTML : '<h3><i class="ph-fill ph-sparkle"></i> Điểm tin nhanh</h3>') +
-              `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${bulletHtml}</ul>`;
+              `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${bulletHtml}</ul>` +
+              ratingHtml;
             hlBox.style.display = 'block';
           } else {
             hlBox.style.display = 'none';
@@ -446,6 +453,7 @@ function renderBodyContent(lang) {
           hlBox.style.display = 'none';
         }
       }
+
     }
   }
   
