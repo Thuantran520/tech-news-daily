@@ -20,7 +20,9 @@
   },
   "Luhn": {
     "alpha": 1,
-    "beta": 1
+    "beta": 1,
+    "reasons": {},
+    "up": null
   },
   "SumBasic": {
     "alpha": 1,
