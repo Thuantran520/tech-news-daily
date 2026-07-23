@@ -415,7 +415,36 @@ function renderBodyContent(lang) {
         hlBox.innerHTML = titleElHeader.outerHTML + `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${hlList.innerHTML}</ul>` + ratingHtml;
         hlBox.style.display = 'block';
       } else {
-        hlBox.style.display = 'none';
+        // Fallback: tự tạo highlights từ summary nếu highlights rỗng
+        const fallbackText = lang === 'en'
+          ? (articleData.original_summary || articleData.summary || '')
+          : (articleData.summary || '');
+
+        if (fallbackText && fallbackText.trim().length > 20) {
+          const sentences = fallbackText
+            .replace(/\.\.\./g, '…')
+            .split(/(?<=[.!?…])\s+/)
+            .map(s => s.trim())
+            .filter(s => s.length > 20 && s.length < 300);
+          const bullets = sentences.slice(0, 3);
+
+          if (bullets.length > 0) {
+            const titleElHeader2 = hlBox.querySelector('h3');
+            if (titleElHeader2) {
+              titleElHeader2.innerHTML = lang === 'en'
+                ? `<i class="ph-fill ph-sparkle"></i> Key Highlights`
+                : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
+            }
+            const bulletHtml = bullets.map(b => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${b}</li>`).join('');
+            hlBox.innerHTML = (titleElHeader2 ? titleElHeader2.outerHTML : '<h3><i class="ph-fill ph-sparkle"></i> Điểm tin nhanh</h3>') +
+              `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${bulletHtml}</ul>`;
+            hlBox.style.display = 'block';
+          } else {
+            hlBox.style.display = 'none';
+          }
+        } else {
+          hlBox.style.display = 'none';
+        }
       }
     }
   }
