@@ -252,6 +252,12 @@
 
   <div class="dashboard-wrapper" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 40px 20px; box-sizing: border-box;">
     <div class="dashboard">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <a href="javascript:void(0)" onclick="window.history.length > 1 ? history.back() : window.location.href='index.html'" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(255,255,255,0.05); color: var(--text-main); text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1px solid rgba(255,255,255,0.1); transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+          <i class="ph-bold ph-arrow-left"></i> Quay lại Trang Chủ
+        </a>
+        <span style="font-size: 12px; color: var(--accent-emerald); font-weight: 500;"><i class="ph-bold ph-lightning"></i> Real-time AI Dashboard</span>
+      </div>
       <h1>
         <i class="ph-fill ph-cpu"></i> 
         Trạng Thái Hệ Thống
@@ -456,9 +462,20 @@
           html += '<thead><tr style="border-bottom: 1px solid rgba(255,255,255,0.1);"><th style="padding: 6px;">Hạng</th><th style="padding: 6px;">Câu Lạc Bộ</th><th style="padding: 6px;">ST</th><th style="padding: 6px;">T</th><th style="padding: 6px;">B</th><th style="padding: 6px;">BT/BB</th><th style="padding: 6px; color:#f59e0b;">Điểm</th></tr></thead><tbody>';
           
           const sortedClubs = Object.values(lData.table).sort((a,b) => b.pts - a.pts);
+          const algoFunBadges = {
+            "FC TextRank": "🏋️‍♂️ FC TextRank (Vệ Sĩ Đồ Thị)",
+            "Real LSA": "🔬 Real LSA (Phù Thủy Ma Trận)",
+            "Newspaper3k United": "📰 Newspaper3k Utd (Lều Báo NLP)",
+            "LexRank City": "📐 LexRank City (Kiến Trúc Sư Cosine)",
+            "Luhn Hotspur": "📊 Luhn Hotspur (Thần Đồng Tần Số)",
+            "SumBasic Munich": "🎲 SumBasic Munich (Vua Xác Suất)",
+            "PyTextRank PSG": "🧠 PyTextRank PSG (Giáo Sư Cú Pháp)"
+          };
+          
           sortedClubs.forEach((c, idx) => {
             const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1);
-            html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);"><td style="padding: 6px;">${medal}</td><td style="padding: 6px; font-weight: 500; color: #3b82f6;">${c.club_name}</td><td style="padding: 6px;">${c.mp}</td><td style="padding: 6px; color:#10b981;">${c.w}</td><td style="padding: 6px; color:#ef4444;">${c.l}</td><td style="padding: 6px;">${c.gf}/${c.ga}</td><td style="padding: 6px; font-weight: bold; color:#f59e0b;">${c.pts} pts</td></tr>`;
+            const funName = algoFunBadges[c.club_name] || c.club_name;
+            html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);"><td style="padding: 6px;">${medal}</td><td style="padding: 6px; font-weight: 500; color: #3b82f6;">${funName}</td><td style="padding: 6px;">${c.mp}</td><td style="padding: 6px; color:#10b981;">${c.w}</td><td style="padding: 6px; color:#ef4444;">${c.l}</td><td style="padding: 6px;">${c.gf}/${c.ga}</td><td style="padding: 6px; font-weight: bold; color:#f59e0b;">${c.pts} pts</td></tr>`;
           });
           html += '</tbody></table>';
           
