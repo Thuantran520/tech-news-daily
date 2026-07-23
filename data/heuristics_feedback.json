@@ -54,10 +54,11 @@
     "last_updated": "2026-07-23T18:43:32.095Z"
   },
   "PyTextRank": {
-    "alpha": 1,
+    "alpha": 2,
     "beta": 1,
     "reasons": {},
-    "history": {}
+    "history": {},
+    "last_updated": "2026-07-23T18:47:26.280Z"
   },
   "Newspaper3k": {
     "alpha": 2,
@@ -68,9 +69,9 @@
     "last_updated": "2026-07-23T18:44:37.728Z"
   },
   "_last_vote": {
-    "articleId": "2e0f744a21bf7742",
-    "algo": "Luhn",
-    "rating": "down",
-    "ts": "2026-07-23T18:45:38.854Z"
+    "articleId": "feaf9ab57c84ebb2",
+    "algo": "PyTextRank",
+    "rating": "up",
+    "ts": "2026-07-23T18:47:26.280Z"
   }
 }
