@@ -428,6 +428,15 @@ def select_algo(feedback: Optional[dict] = None, explore_rate: float = 0.10) -> 
     return best_algo
 
 
+def safe_num(val, default=0.0) -> float:
+    """Quy đổi an toàn mọi giá trị null/None/chuỗi sang float để tránh lỗi NoneType."""
+    if val is None:
+        return float(default)
+    try:
+        return float(val)
+    except (ValueError, TypeError):
+        return float(default)
+
 def get_algo_stats() -> dict:
     """Trả về thống kê win-rate ước lượng của từng thuật toán."""
     fb = load_feedback()
@@ -437,11 +446,11 @@ def get_algo_stats() -> dict:
             stats[algo] = {"win_rate": 0.5, "confidence": 0, "alpha": 1.0, "beta": 1.0}
             continue
         
-        # Kết hợp cả dữ liệu alpha/beta của ML Engine và up/down từ Frontend JS
-        a = fb[algo].get("alpha", 1.0)
-        b = fb[algo].get("beta", 1.0)
-        up = fb[algo].get("up", 0)
-        down = fb[algo].get("down", 0)
+        # Kết hợp cả dữ liệu alpha/beta của ML Engine và up/down từ Frontend JS (an toàn tuyệt đối với safe_num)
+        a = safe_num(fb[algo].get("alpha"), 1.0)
+        b = safe_num(fb[algo].get("beta"), 1.0)
+        up = safe_num(fb[algo].get("up"), 0.0)
+        down = safe_num(fb[algo].get("down"), 0.0)
         
         # Lấy giá trị lớn hơn để đảm bảo không bị mất data từ web
         eff_a = max(a, up + 1.0)
@@ -1096,13 +1105,19 @@ def analyze_feedback_trends() -> dict:
     except Exception:
         pass
         
-    # Tính tổng feedback trực tiếp từ heuristics_feedback.json (vì web update trực tiếp vào file này)
+    # Tính tổng feedback trực tiếp từ heuristics_feedback.json (an toàn tuyệt đối với safe_num)
     fb = load_feedback()
-    pos = 0
-    neg = 0
+    pos = 0.0
+    neg = 0.0
     for algo, data in fb.items():
-        pos += data.get("up", 0) + max(0, data.get("alpha", 1.0) - 1.0)
-        neg += data.get("down", 0) + max(0, data.get("beta", 1.0) - 1.0)
+        if not isinstance(data, dict):
+            continue
+        up = safe_num(data.get("up"), 0.0)
+        down = safe_num(data.get("down"), 0.0)
+        alpha = safe_num(data.get("alpha"), 1.0)
+        beta = safe_num(data.get("beta"), 1.0)
+        pos += up + max(0.0, alpha - 1.0)
+        neg += down + max(0.0, beta - 1.0)
         
     total = pos + neg
     return {

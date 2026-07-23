@@ -1,40 +1,62 @@
 {
   "TextRank": {
-    "alpha": 1,
-    "beta": 1,
+    "alpha": 1.0,
+    "beta": 5.8,
     "reasons": {
       "Thiếu thông tin quan trọng": 1,
       "Văn phong lủng củng/Khó hiểu": 2,
       "Nội dung sai lệch/Không liên quan (nội dụng cuối bị sai lệch không liên quan)": 1
     },
     "up": 34,
-    "down": 3
+    "down": 3,
+    "history": {}
   },
   "LSA": {
-    "alpha": 1,
-    "beta": 1,
+    "alpha": 1.0,
+    "beta": 2.2,
     "reasons": {
       "Thiếu thông tin quan trọng": 1
     },
-    "down": null
+    "up": 0,
+    "down": 0,
+    "history": {}
   },
   "LexRank": {
-    "alpha": 1,
-    "beta": 1
+    "alpha": 1.0,
+    "beta": 1.0,
+    "up": 0,
+    "down": 0,
+    "reasons": {},
+    "history": {}
   },
   "Luhn": {
-    "alpha": 1,
-    "beta": 1,
+    "alpha": 1.0,
+    "beta": 1.0,
     "reasons": {},
-    "up": null
+    "up": 0,
+    "down": 0,
+    "history": {}
   },
   "SumBasic": {
-    "alpha": 1,
-    "beta": 1,
+    "alpha": 2.0,
+    "beta": 1.0,
     "reasons": {
       "Thiếu thông tin quan trọng": 2
     },
     "down": 1,
-    "up": null
+    "up": 0,
+    "history": {}
+  },
+  "PyTextRank": {
+    "alpha": 1.0,
+    "beta": 1.0,
+    "reasons": {},
+    "history": {}
+  },
+  "Newspaper3k": {
+    "alpha": 1.0,
+    "beta": 1.0,
+    "reasons": {},
+    "history": {}
   }
 }
