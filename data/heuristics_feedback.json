@@ -1,7 +1,7 @@
 {
   "TextRank": {
     "alpha": 1,
-    "beta": 29.79999999999999,
+    "beta": 34.599999999999994,
     "reasons": {
       "Thiếu thông tin quan trọng": 1,
       "Văn phong lủng củng/Khó hiểu": 2,
@@ -13,7 +13,7 @@
   },
   "LSA": {
     "alpha": 2,
-    "beta": 1,
+    "beta": 2.2,
     "reasons": {
       "Thiếu thông tin quan trọng": 1
     },
@@ -30,8 +30,8 @@
     "history": {}
   },
   "Luhn": {
-    "alpha": 1,
-    "beta": 2,
+    "alpha": 2.0,
+    "beta": 1.0,
     "reasons": {},
     "up": 0,
     "down": 0,
@@ -42,7 +42,7 @@
   },
   "SumBasic": {
     "alpha": 2,
-    "beta": 4.4,
+    "beta": 8.0,
     "reasons": {
       "Thiếu thông tin quan trọng": 2
     },
