@@ -1060,7 +1060,7 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
         const rawDecoded = new TextDecoder('utf-8').decode(Uint8Array.from(atob(data.content.replace(/\s/g, '')), c => c.charCodeAt(0)));
         feedbackData = safeJsonParse(rawDecoded, {});
       } catch (e) {
-        feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content))), {});
+        feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content.replace(/\s/g, '')))), {});
       }
     }
     

@@ -384,15 +384,25 @@ function renderBodyContent(lang) {
       let ratingHtml = '';
       if (!articleData.has_ai_summary && !articleData.title_only) {
         const algo = articleData.heuristic_algo || 'TextRank';
+        const modelBadgeMap = {
+          "TextRank": "🏋️‍♂️ FC TextRank",
+          "LSA": "🔬 Real LSA",
+          "Newspaper3k": "📰 Newspaper3k Utd",
+          "LexRank": "📐 LexRank City",
+          "Luhn": "📊 Luhn Hotspur",
+          "SumBasic": "🎲 SumBasic Munich",
+          "PyTextRank": "🧠 PyTextRank PSG"
+        };
+        const algoDisplayName = articleData.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[algo] || algo || '🏋️‍♂️ FC TextRank');
         const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
         if (votedData) {
           ratingHtml = `<div style="margin-top: 16px; font-size: 13px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
-            <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span>
+            <span>Thuật toán: <strong style="color:var(--accent-primary)">${algoDisplayName}</strong></span>
             <span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>
           </div>`;
         } else {
           ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
-            <span>Thuật toán: <strong style="color:var(--accent-primary)">${algo}</strong></span>
+            <span>Thuật toán: <strong style="color:var(--accent-primary)">${algoDisplayName}</strong></span>
             <div style="display:flex; gap:8px;">
               <button onclick="rateHeuristicArticle('${algo}', 'up', event, '${articleData.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 12px;" title="Tốt">👍 Tốt</button>
               <button onclick="rateHeuristicArticle('${algo}', 'down', event, '${articleData.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 12px;" title="Tệ">👎 Tệ</button>
@@ -896,16 +906,33 @@ window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, 
           const rawDecoded = new TextDecoder('utf-8').decode(Uint8Array.from(atob(data.content.replace(/\s/g, '')), c => c.charCodeAt(0)));
           feedbackData = safeJsonParse(rawDecoded, feedbackData);
         } catch (e) {
-          feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content))), feedbackData);
+          feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content.replace(/\s/g, '')))), feedbackData);
         }
       }
       
-      if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
-      if (!feedbackData[algo].reasons) feedbackData[algo].reasons = {};
-      feedbackData[algo][rating] += 1;
-      if (rating === 'down' && reason) {
-        feedbackData[algo].reasons[reason] = (feedbackData[algo].reasons[reason] || 0) + 1;
+      const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic'];
+      ALL_ALGOS.forEach(a => {
+        if (!feedbackData[a]) feedbackData[a] = { alpha: 1.0, beta: 1.0 };
+        if ('up' in feedbackData[a] && !('alpha' in feedbackData[a])) {
+          feedbackData[a] = {
+            alpha: (feedbackData[a].up || 0) + 1.0,
+            beta: (feedbackData[a].down || 0) + 1.0
+          };
+        }
+      });
+      
+      if (!feedbackData[algo]) feedbackData[algo] = { alpha: 1.0, beta: 1.0 };
+      if (rating === 'up') {
+        feedbackData[algo].alpha = (feedbackData[algo].alpha || 1.0) + 1.0;
+      } else {
+        feedbackData[algo].beta = (feedbackData[algo].beta || 1.0) + 1.0;
+        if (reason) {
+          feedbackData[algo].history = feedbackData[algo].history || {};
+          feedbackData[algo].history[reason] = (feedbackData[algo].history[reason] || 0) + 1;
+        }
       }
+      feedbackData[algo].last_updated = new Date().toISOString();
+      feedbackData._last_vote = { articleId, algo, rating, ts: new Date().toISOString() };
       
       const contentStr = JSON.stringify(feedbackData, null, 2);
       const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
@@ -1008,16 +1035,35 @@ window.rateDetailedSummary = async function(rating, event, articleId) {
           const rawDecoded = new TextDecoder('utf-8').decode(Uint8Array.from(atob(data.content.replace(/\s/g, '')), c => c.charCodeAt(0)));
           feedbackData = safeJsonParse(rawDecoded, feedbackData);
         } catch (e) {
-          feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content))), feedbackData);
+          feedbackData = safeJsonParse(decodeURIComponent(escape(window.atob(data.content.replace(/\s/g, '')))), feedbackData);
         }
       }
       const algo = (articleData && articleData.heuristic_algo) ? articleData.heuristic_algo : 'TextRank';
-      if (!feedbackData[algo]) feedbackData[algo] = {"up":0,"down":0, "reasons": {}};
-      if (!feedbackData[algo].reasons) feedbackData[algo].reasons = {};
-      feedbackData[algo][rating] += 1;
-      if (rating === 'down' && reason) {
-        feedbackData[algo].reasons[reason] = (feedbackData[algo].reasons[reason] || 0) + 1;
+      
+      const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic'];
+      ALL_ALGOS.forEach(a => {
+        if (!feedbackData[a]) feedbackData[a] = { alpha: 1.0, beta: 1.0 };
+        if ('up' in feedbackData[a] && !('alpha' in feedbackData[a])) {
+          feedbackData[a] = {
+            alpha: (feedbackData[a].up || 0) + 1.0,
+            beta: (feedbackData[a].down || 0) + 1.0
+          };
+        }
+      });
+      
+      if (!feedbackData[algo]) feedbackData[algo] = { alpha: 1.0, beta: 1.0 };
+      if (rating === 'up') {
+        feedbackData[algo].alpha = (feedbackData[algo].alpha || 1.0) + 1.0;
+      } else {
+        feedbackData[algo].beta = (feedbackData[algo].beta || 1.0) + 1.0;
+        if (reason) {
+          feedbackData[algo].history = feedbackData[algo].history || {};
+          feedbackData[algo].history[reason] = (feedbackData[algo].history[reason] || 0) + 1;
+        }
       }
+      feedbackData[algo].last_updated = new Date().toISOString();
+      feedbackData._last_vote = { articleId, algo, rating, ts: new Date().toISOString() };
+      
       const contentStr = JSON.stringify(feedbackData, null, 2);
       const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
       await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/data/heuristics_feedback.json`, {
