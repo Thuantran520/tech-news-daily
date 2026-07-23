@@ -129,6 +129,8 @@ jobs:
             data/algo_memory.json
             data/coach_report.json
             data/squad_rotation.json
+            data/ai_league.json
+            data/fan_wallet.json
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           skip_dirty_check: false

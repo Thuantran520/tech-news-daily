@@ -302,6 +302,26 @@
         </div>
       </div>
 
+      <!-- Football League Table UI -->
+      <div class="stat-card" style="margin-top: 24px; border: 1px solid rgba(59, 130, 246, 0.3);">
+        <div class="stat-label" style="margin-bottom: 12px; color: #3b82f6;">
+          <i class="ph-bold ph-trophy"></i> ⚽ Giải Bóng Đá AI Super League 2026
+        </div>
+        <div id="league-container" style="overflow-x: auto;">
+          <span style="color:var(--text-muted); font-size:13px;">Đang tải bảng xếp hạng...</span>
+        </div>
+      </div>
+
+      <!-- President Office & Reward Store UI -->
+      <div class="stat-card" style="margin-top: 24px; border: 1px solid rgba(245, 158, 11, 0.3);">
+        <div class="stat-label" style="margin-bottom: 12px; color: #f59e0b;">
+          <i class="ph-bold ph-coins"></i> 💼 Văn Phòng Chủ Tịch & Cửa Hàng Đổi Điểm
+        </div>
+        <div id="store-container">
+          <span style="color:var(--text-muted); font-size:13px;">Đang nạp dữ liệu ví & cửa hàng...</span>
+        </div>
+      </div>
+
       <div class="footer-note">
         <span class="live-indicator"></span> Cập nhật lần cuối: <span id="last-updated" style="font-weight: 500; color: var(--text-main);">--</span>
       </div>
@@ -424,6 +444,72 @@
       } catch(e) {}
     }
 
+    async function fetchLeagueAndStore() {
+      try {
+        // 1. Fetch AI League Data
+        const resLeague = await fetch('data/ai_league.json?t=' + new Date().getTime());
+        if (resLeague.ok) {
+          const lData = await resLeague.json();
+          const lContainer = document.getElementById('league-container');
+          
+          let html = '<table style="width:100%; border-collapse: collapse; font-size: 13px; text-align: left;">';
+          html += '<thead><tr style="border-bottom: 1px solid rgba(255,255,255,0.1);"><th style="padding: 6px;">Hạng</th><th style="padding: 6px;">Câu Lạc Bộ</th><th style="padding: 6px;">ST</th><th style="padding: 6px;">T</th><th style="padding: 6px;">B</th><th style="padding: 6px;">BT/BB</th><th style="padding: 6px; color:#f59e0b;">Điểm</th></tr></thead><tbody>';
+          
+          const sortedClubs = Object.values(lData.table).sort((a,b) => b.pts - a.pts);
+          sortedClubs.forEach((c, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1);
+            html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);"><td style="padding: 6px;">${medal}</td><td style="padding: 6px; font-weight: 500; color: #3b82f6;">${c.club_name}</td><td style="padding: 6px;">${c.mp}</td><td style="padding: 6px; color:#10b981;">${c.w}</td><td style="padding: 6px; color:#ef4444;">${c.l}</td><td style="padding: 6px;">${c.gf}/${c.ga}</td><td style="padding: 6px; font-weight: bold; color:#f59e0b;">${c.pts} pts</td></tr>`;
+          });
+          html += '</tbody></table>';
+          
+          if (lData.is_champions_league_active && lData.intl_champions_league_table) {
+            html += '<div style="margin-top: 12px; padding: 8px; background: rgba(59, 130, 246, 0.1); border-radius: 6px; font-size: 12px;">';
+            html += '<strong style="color: #60a5fa;"><i class="ph-bold ph-globe"></i> 🌍 Cúp Quốc Tế AI Champions League (3 Tháng / Lần):</strong><br/>';
+            Object.entries(lData.intl_champions_league_table).forEach(([club, info]) => {
+              html += `<span style="display:inline-block; margin-top:4px; margin-right:12px; color:var(--text-main);">• ${club} (${info.origin}): <b style="color:#f59e0b;">${info.pts} pts</b></span>`;
+            });
+            html += '</div>';
+          }
+          
+          lContainer.innerHTML = html;
+        }
+
+        // 2. Fetch Wallet & Store Data
+        const resWallet = await fetch('data/fan_wallet.json?t=' + new Date().getTime());
+        if (resWallet.ok) {
+          const wData = await resWallet.json();
+          const sContainer = document.getElementById('store-container');
+          
+          let html = `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(245, 158, 11, 0.1); padding: 10px 14px; border-radius:8px; margin-bottom: 12px;">
+            <div><span style="color:var(--text-muted); font-size:12px;">Chức vụ:</span> <b style="color:#f59e0b;">${wData.fan_name}</b></div>
+            <div><span style="color:var(--text-muted); font-size:12px;">Số dư:</span> <b style="color:#10b981; font-size: 16px;">💰 ${wData.coins} Coins</b></div>
+          </div>`;
+          
+          html += '<div style="font-size: 13px; font-weight: 500; margin-bottom: 8px; color: var(--text-muted);">🛒 Cửa hàng đổi thưởng (Reward Store):</div>';
+          html += '<div style="display: grid; grid-template-columns: 1fr; gap: 8px;">';
+          
+          const items = [
+            { id: "item_stadium_upgrade", name: "🏟️ Nâng cấp Sân vận động CLB", desc: "Mở khóa giao diện Dashboard VVIP bóng đá", cost: 50 },
+            { id: "item_gemini_booster", name: "⚡ Mua Siêu Sao Gemini 2.0", desc: "Ép dùng mô hình Gemini Flash cho 5 bài tới", cost: 100 },
+            { id: "item_mutagen_x2", name: "🧬 Thuốc Tăng Lực ADN x2", desc: "Tăng gấp đôi cường độ đột biến cho CLB", cost: 30 }
+          ];
+          
+          items.forEach(i => {
+            html += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:6px; border:1px solid rgba(255,255,255,0.05);">
+              <div>
+                <div style="font-weight:500; color:var(--text-main);">${i.name}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${i.desc}</div>
+              </div>
+              <button onclick="alert('Đã gửi yêu cầu đổi vật phẩm lên Chủ tịch CLB!')" style="background:#f59e0b; color:#000; font-weight:bold; border:none; border-radius:4px; padding:4px 10px; font-size:11px; cursor:pointer;">Đổi ${i.cost} Coins</button>
+            </div>`;
+          });
+          html += '</div>';
+          
+          sContainer.innerHTML = html;
+        }
+      } catch(e) {}
+    }
+
     // Add keyframes for fade in
     const style = document.createElement('style');
     style.innerHTML = `
@@ -436,9 +522,11 @@
 
     fetchStats();
     fetchEvolutionData();
+    fetchLeagueAndStore();
     setInterval(() => {
       fetchStats();
       fetchEvolutionData();
+      fetchLeagueAndStore();
     }, 10000);
   </script>
 
