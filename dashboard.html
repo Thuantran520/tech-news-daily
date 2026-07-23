@@ -114,7 +114,7 @@
       gap: 10px;
       transition: all 0.3s ease;
       position: relative;
-      overflow: hidden;
+      /* overflow: hidden; ← Bỏ dòng này để scroll bên trong hoạt động */
     }
 
     .stat-card::before {
@@ -498,25 +498,17 @@
       try {
         const resWallet = await fetch('data/fan_wallet.json?t=' + new Date().getTime());
         if (!resWallet.ok) throw new Error('fan_wallet.json not found');
-        const wData = await resWallet.json();
-        const sContainer = document.getElementById('store-container');
-        let html = `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(245,158,11,0.1);padding:10px 14px;border-radius:8px;margin-bottom:12px;">
-          <div><span style="color:var(--text-muted);font-size:12px;">Chức vụ:</span> <b style="color:#f59e0b;">${wData.fan_name || 'Chủ Tịch'}</b></div>
-          <div><span style="color:var(--text-muted);font-size:12px;">Số dư:</span> <b style="color:#10b981;font-size:16px;">💰 ${wData.coins || 0} Coins</b></div>
-        </div>`;
-        const items = [
-          { name: "🏟️ Nâng cấp Sân vận động", desc: "Giao diện Dashboard VVIP", cost: 50 },
-          { name: "⚡ Siêu Sao Gemini 2.0", desc: "Dùng Gemini cho 5 bài tới", cost: 100 },
-          { name: "🧬 Thuốc Tăng Lực ADN x2", desc: "Tăng cường độ đột biến", cost: 30 },
-          { name: "🎟️ Vé VIP Cúp Quốc Tế", desc: "Báo cáo chi tiết so sánh AI", cost: 150 }
-        ];
-        html += '<div style="display:grid;gap:8px;">';
-        items.forEach(i => {
-          const canAfford = (wData.coins || 0) >= i.cost;
-          html += `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.05);"><div><div style="font-weight:500;color:var(--text-main);">${i.name}</div><div style="font-size:11px;color:var(--text-muted);">${i.desc}</div></div><button style="background:${canAfford?'#f59e0b':'#374151'};color:${canAfford?'#000':'#6b7280'};font-weight:bold;border:none;border-radius:4px;padding:4px 10px;font-size:11px;cursor:${canAfford?'pointer':'default'};" ${canAfford?"onclick=\"alert('Đã gửi yêu cầu!')\"":'disabled'}>${i.cost}🪙</button></div>`;
-        });
-        html += '</div>';
-        sContainer.innerHTML = html;
+        const serverData = await resWallet.json();
+        // Ưu tiên localStorage để giữ số dư sau khi mua vật phẩm
+        const localRaw = localStorage.getItem('fan_wallet_local');
+        const localData = localRaw ? JSON.parse(localRaw) : null;
+        if (localData && localData.coins >= serverData.coins) {
+          _walletData = localData;
+        } else {
+          _walletData = serverData;
+          localStorage.setItem('fan_wallet_local', JSON.stringify(_walletData));
+        }
+        renderStoreUI(_walletData);
       } catch(e) {
         document.getElementById('store-container').innerHTML = `<span style="color:#f59e0b;font-size:12px;">⚠️ Chưa có dữ liệu ví. Sẽ tạo sau lần vote đầu tiên.</span>`;
       }
@@ -528,13 +520,22 @@
         const cData = await resCoach.json();
         const mContainer = document.getElementById('match-history-container');
         let html = `<div style="font-size:12px;margin-bottom:10px;color:var(--text-muted);">Vô địch: <b style="color:#f59e0b;">🏆 ${cData.champion||'?'}</b> &nbsp;|&nbsp; Cần phụ đạo: <b style="color:#ef4444;">⚠️ ${cData.struggler||'?'}</b></div>`;
-        html += '<div style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;">';
+        // Scroll wrapper — giới hạn chiều cao, scroll được
+        html += '<div style="max-height:260px;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:6px;">';
         if (cData.tactics) {
           Object.entries(cData.tactics).forEach(([algo, info]) => {
             const wr = ((info.win_rate||0)*100).toFixed(1);
             const bar = Math.round((info.win_rate||0)*20);
             const barFill = '█'.repeat(bar) + '░'.repeat(20-bar);
-            html += `<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:6px;font-size:12px;"><div style="display:flex;justify-content:space-between;"><strong style="color:#ec4899;">${algo}</strong><span style="color:#10b981;font-weight:600;">${wr}%</span></div><div style="font-family:monospace;font-size:10px;color:#60a5fa;margin:2px 0;">[${barFill}]</div><div style="color:var(--text-muted);font-size:11px;">↳ ${info.specialist_coach||''}: ${info.specialist_advice||''}</div></div>`;
+            html += `<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);padding:10px 12px;border-radius:8px;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong style="color:#ec4899;font-size:13px;">${algo}</strong>
+                <span style="color:#10b981;font-weight:700;">${wr}%</span>
+              </div>
+              <div style="font-family:monospace;font-size:10px;color:#60a5fa;margin:2px 0;letter-spacing:0;">[${barFill}]</div>
+              <div style="color:var(--text-muted);font-size:11px;margin-top:4px;">↳ ${info.specialist_coach||''}</div>
+              <div style="color:#a1a1aa;font-size:11px;">${info.specialist_advice||''}</div>
+            </div>`;
           });
         }
         html += '</div>';
@@ -542,6 +543,63 @@
       } catch(e) {
         document.getElementById('match-history-container').innerHTML = `<span style="color:#f59e0b;font-size:12px;">⚠️ Chưa có nhật ký HLV. Chạy ai_coach.py để tạo.</span>`;
       }
+    }
+
+    // Hàm Mua vật phẩm từ Reward Store — trừ Coins thực tế và cập nhật UI
+    let _walletData = null;
+    async function buyItem(itemName, itemCost) {
+      if (!_walletData) return;
+      if (_walletData.coins < itemCost) {
+        showToast(`❌ Không đủ Coins! Cần ${itemCost}🪙, bạn có ${_walletData.coins}🪙. Vote thêm bài để kiếm Coins!`, '#ef4444');
+        return;
+      }
+      _walletData.coins -= itemCost;
+      _walletData.inventory = _walletData.inventory || [];
+      _walletData.inventory.push({ item: itemName, bought_at: new Date().toISOString(), cost: itemCost });
+      _walletData.transactions = _walletData.transactions || [];
+      _walletData.transactions.push({ type: 'spend', amount: itemCost, reason: itemName, ts: Date.now() });
+      // Lưu vào localStorage (không có backend, dùng localStorage giữ session)
+      localStorage.setItem('fan_wallet_local', JSON.stringify(_walletData));
+      renderStoreUI(_walletData);
+      showToast(`✅ Đã mua "${itemName}" (-${itemCost}🪙). Số dư: ${_walletData.coins} Coins!`, '#10b981');
+    }
+
+    function showToast(msg, color = '#10b981') {
+      const t = document.createElement('div');
+      t.innerHTML = msg;
+      t.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:${color === '#10b981' ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)'};border:1px solid ${color};color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,0.4);transition:opacity 0.4s;`;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 2500);
+    }
+
+    function renderStoreUI(wData) {
+      const sContainer = document.getElementById('store-container');
+      const items = [
+        { id:'stadium', name:'🏟️ Nâng cấp Sân vận động', desc:'Giao diện Dashboard VVIP', cost: 50 },
+        { id:'gemini',  name:'⚡ Siêu Sao Gemini 2.0',       desc:'Dùng Gemini cho 5 bài tới', cost: 100 },
+        { id:'adn',     name:'🧬 Thuốc Tăng Lực ADN x2',     desc:'Tăng cường độ đột biến CLB',  cost: 30 },
+        { id:'vip',     name:'🎟️ Vé VIP Cúp Quốc Tế',       desc:'Báo cáo so sánh AI chi tiết', cost: 150 }
+      ];
+      const coins = wData.coins || 0;
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(245,158,11,0.12);padding:10px 14px;border-radius:10px;margin-bottom:12px;border:1px solid rgba(245,158,11,0.25);">
+        <div><span style="color:var(--text-muted);font-size:12px;">Chức vụ:</span> <b style="color:#f59e0b;">${wData.fan_name || 'Chủ Tịch CLB'}</b></div>
+        <div style="display:flex;align-items:center;gap:6px;"><span style="color:var(--text-muted);font-size:12px;">Ví:</span> <b style="color:#10b981;font-size:18px;">💰 ${coins}</b> <span style="color:#10b981;font-size:12px;">Coins</span></div>
+      </div>`;
+      html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+      items.forEach(i => {
+        const owned = (wData.inventory||[]).some(x => x.item === i.name);
+        const can = coins >= i.cost && !owned;
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;background:${owned ? 'rgba(16,185,129,0.08)' : 'rgba(255,255,255,0.03)'};padding:10px 14px;border-radius:8px;border:1px solid ${owned ? 'rgba(16,185,129,0.25)' : 'rgba(255,255,255,0.07)'};gap:10px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;color:var(--text-main);font-size:13px;">${i.name}${owned ? ' <span style="color:#10b981;font-size:11px;">✔ Đã mua</span>' : ''}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${i.desc}</div>
+          </div>
+          <button onclick="buyItem('${i.name}', ${i.cost})" ${owned ? 'disabled' : (can ? '' : 'disabled')}
+            style="flex-shrink:0;background:${owned ? '#1f2937' : (can ? 'linear-gradient(135deg,#f59e0b,#d97706)' : '#1f2937')};color:${owned || !can ? '#6b7280' : '#000'};font-weight:700;border:none;border-radius:6px;padding:6px 12px;font-size:12px;cursor:${can ? 'pointer' : 'default'};white-space:nowrap;">${owned ? '✔ Sở hữu' : i.cost + '🪙'}</button>
+        </div>`;
+      });
+      html += '</div>';
+      sContainer.innerHTML = html;
     }
 
     // Add keyframes for fade in
