@@ -689,12 +689,12 @@ def score_sentence(
     features = {}
 
     # 1. NLP rank decay
-    nlp_rank = w["nlp_rank"] * (total_candidates / (idx + 1)) * 0.8
+    nlp_rank = w.get("nlp_rank", DEFAULT_WEIGHTS["nlp_rank"]) * (total_candidates / (idx + 1)) * 0.8
     features["nlp_rank"] = nlp_rank
 
     # 2. Title similarity ratio
     shared = sum(1 for t in title_words if t in s_words_set)
-    title_sim = (shared / len(title_words)) * w["title_sim"] if title_words else 0
+    title_sim = (shared / len(title_words)) * w.get("title_sim", DEFAULT_WEIGHTS["title_sim"]) if title_words else 0
     features["title_sim"] = title_sim
 
     # 3. Entity density (proper nouns giữa câu)
@@ -703,25 +703,25 @@ def score_sentence(
     if cap_words > 8:
         entity_bonus = -2.0
     else:
-        entity_bonus = cap_words * w["entity_bonus"]
+        entity_bonus = cap_words * w.get("entity_bonus", DEFAULT_WEIGHTS["entity_bonus"])
     features["entity_bonus"] = entity_bonus
 
     # 4. Dynamic TF keyword hits
-    kw_hit = sum(1 for kw in top_keywords if kw in s_words_set) * w["kw_hit"]
+    kw_hit = sum(1 for kw in top_keywords if kw in s_words_set) * w.get("kw_hit", DEFAULT_WEIGHTS["kw_hit"])
     features["kw_hit"] = kw_hit
 
     # 5. Numeric / quantitative signal
     num_match = re.search(
         r'\d+%|\d+\s*(triệu|tỷ|nghìn|đồng|usd|euro|cải thiện|nhân viên|'
         r'thiết bị|million|billion|thousand|k\b)', s_lower)
-    numeric_signal = w["numeric_signal"] if num_match else 0
+    numeric_signal = w.get("numeric_signal", DEFAULT_WEIGHTS["numeric_signal"]) if num_match else 0
     features["numeric_signal"] = numeric_signal
 
     # 6. Security signal
     sec_match = re.search(
         r'cve-\d+-\d+|cvss\s*\d+(\.\d+)?|cwss|cisa|zero-day|rce|'
         r'exploit|ransomware|phishing|malware', s_lower)
-    security_signal = w["security_signal"] if sec_match else 0
+    security_signal = w.get("security_signal", DEFAULT_WEIGHTS["security_signal"]) if sec_match else 0
     features["security_signal"] = security_signal
 
     # 7. Action signal (events, releases)
@@ -729,33 +729,33 @@ def score_sentence(
         r'tính năng|phiên bản|cập nhật|ra mắt|phát hành|lỗ hổng|'
         r'khắc phục|vá lỗi|ra mắt|announce|release|launch|update|'
         r'feature|fix|patch', s_lower)
-    action_signal = w["action_signal"] if action_match else 0
+    action_signal = w.get("action_signal", DEFAULT_WEIGHTS["action_signal"]) if action_match else 0
     features["action_signal"] = action_signal
 
     # 8. Expert quote
     quote_match = (re.search(r'["\u201c].*?["\u201d]', sent) or
                    re.search(r'(chia sẻ|cho biết|nhấn mạnh|tuyên bố|'
                               r'cảnh báo|said|noted|stated|warned)\s*:', s_lower))
-    quote_signal = w["quote_signal"] if quote_match else 0
+    quote_signal = w.get("quote_signal", DEFAULT_WEIGHTS["quote_signal"]) if quote_match else 0
     features["quote_signal"] = quote_signal
 
     # 9. Lead paragraph alignment
     lead_hits = sum(1 for wrd in s_words_set if wrd in lead_words)
-    lead_align = (lead_hits / len(lead_words)) * w["lead_align"] if lead_words else 0
+    lead_align = (lead_hits / len(lead_words)) * w.get("lead_align", DEFAULT_WEIGHTS["lead_align"]) if lead_words else 0
     features["lead_align"] = lead_align
 
     # 10. Core entity presence
-    core_signal = w["core_entity"] if (core_entity and core_entity in s_words_set) else 0
+    core_signal = w.get("core_entity", DEFAULT_WEIGHTS["core_entity"]) if (core_entity and core_entity in s_words_set) else 0
     features["core_entity"] = core_signal
 
     # 11. Length penalty
     n_words = len(words)
     if n_words > 35:
-        length_pen = -(n_words - 35) * w["length_penalty"]
+        length_pen = -(n_words - 35) * w.get("length_penalty", DEFAULT_WEIGHTS["length_penalty"])
     else:
         length_pen = 0
     if n_words < 12:
-        length_pen -= w["short_penalty"]
+        length_pen -= w.get("short_penalty", DEFAULT_WEIGHTS["short_penalty"])
     features["length_penalty"] = length_pen
 
     # 12. Position bonus
