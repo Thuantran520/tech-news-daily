@@ -84,6 +84,10 @@ jobs:
 
           echo "▶ Chạy: $CMD"
           $CMD
+          
+          echo "▶ Kích hoạt Ban HLV AI & Cập nhật Giải Bóng Đá / Cúp C1"
+          python ai_coach.py || true
+          python ai_league.py || true
         env:
           PYTHONUNBUFFERED: "1"
           CI: "true"
