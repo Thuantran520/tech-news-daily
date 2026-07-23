@@ -1,5 +1,5 @@
 {
-  "Generation": 22,
+  "Generation": 23,
   "TextRank": {
     "nlp_rank": 0.972,
     "title_sim": 19.416,
@@ -77,18 +77,18 @@
     }
   },
   "SumBasic": {
-    "nlp_rank": 1.416,
-    "title_sim": 17.488,
-    "entity_bonus": 0.958,
-    "kw_hit": 2.747,
-    "numeric_signal": 5.767,
-    "security_signal": 7.383,
-    "action_signal": 4.455,
-    "quote_signal": 2.166,
-    "lead_align": 12.207,
-    "core_entity": 7.121,
-    "length_penalty": 0.394,
-    "short_penalty": 1.813,
+    "nlp_rank": 1.183,
+    "title_sim": 17.773,
+    "entity_bonus": 0.772,
+    "kw_hit": 2.287,
+    "numeric_signal": 6.276,
+    "security_signal": 6.102,
+    "action_signal": 4.702,
+    "quote_signal": 2.085,
+    "lead_align": 10.573,
+    "core_entity": 5.375,
+    "length_penalty": 0.339,
+    "short_penalty": 2.052,
     "_meta": {
       "version": "2.0",
       "description": "Adaptive scorer weights — tự động cập nhật qua train_adaptive_engine.py",
