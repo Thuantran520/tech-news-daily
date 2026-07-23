@@ -1,0 +1,122 @@
+{
+  "season_name": "AI Super League 2026",
+  "season_start": "2026-07-23T11:23:47.796039+00:00",
+  "next_champions_league": "2026-10-21T11:23:47.796039+00:00",
+  "is_champions_league_active": true,
+  "table": {
+    "TextRank": {
+      "club_name": "FC TextRank",
+      "mp": 4,
+      "w": 0,
+      "d": 0,
+      "l": 4,
+      "gf": 0,
+      "ga": 8,
+      "gd": -8,
+      "pts": 0
+    },
+    "LSA": {
+      "club_name": "Real LSA",
+      "mp": 1,
+      "w": 0,
+      "d": 0,
+      "l": 1,
+      "gf": 0,
+      "ga": 2,
+      "gd": -2,
+      "pts": 0
+    },
+    "LexRank": {
+      "club_name": "LexRank City",
+      "mp": 0,
+      "w": 0,
+      "d": 0,
+      "l": 0,
+      "gf": 0,
+      "ga": 0,
+      "gd": 0,
+      "pts": 0
+    },
+    "Luhn": {
+      "club_name": "Luhn Hotspur",
+      "mp": 0,
+      "w": 0,
+      "d": 0,
+      "l": 0,
+      "gf": 0,
+      "ga": 0,
+      "gd": 0,
+      "pts": 0
+    },
+    "SumBasic": {
+      "club_name": "SumBasic Munich",
+      "mp": 1,
+      "w": 1,
+      "d": 0,
+      "l": 0,
+      "gf": 3,
+      "ga": 0,
+      "gd": 3,
+      "pts": 3
+    },
+    "PyTextRank": {
+      "club_name": "PyTextRank PSG",
+      "mp": 0,
+      "w": 0,
+      "d": 0,
+      "l": 0,
+      "gf": 0,
+      "ga": 0,
+      "gd": 0,
+      "pts": 0
+    },
+    "Newspaper3k": {
+      "club_name": "Newspaper3k United",
+      "mp": 0,
+      "w": 0,
+      "d": 0,
+      "l": 0,
+      "gf": 0,
+      "ga": 0,
+      "gd": 0,
+      "pts": 0
+    }
+  },
+  "intl_champions_league_table": {
+    "SumBasic Munich": {
+      "pts": 14.9,
+      "origin": "Nội Địa (V-League AI)",
+      "type": "LOCAL_CLUB"
+    },
+    "FC TextRank": {
+      "pts": 24.8,
+      "origin": "Nội Địa (V-League AI)",
+      "type": "LOCAL_CLUB"
+    },
+    "Real LSA": {
+      "pts": 3.5,
+      "origin": "Nội Địa (V-League AI)",
+      "type": "LOCAL_CLUB"
+    },
+    "🛡️ FC Ensemble All-Stars": {
+      "pts": 16.6,
+      "origin": "Mô hình Lai ghép Đa Thuật Toán (Local Hybrid Ensemble)",
+      "type": "INTL_SUPER_CLUB"
+    },
+    "⚡ FC Neural Engine Pro": {
+      "pts": 24.9,
+      "origin": "Mô hình Thần kinh Cục bộ (Local Neural Knowledge)",
+      "type": "INTL_SUPER_CLUB"
+    },
+    "🧠 FC Ultra Scorer": {
+      "pts": 18.1,
+      "origin": "Mô hình Tối ưu Trọng số Siêu Cấp Cục bộ",
+      "type": "INTL_SUPER_CLUB"
+    },
+    "🚀 FC Rapid Extract": {
+      "pts": 14.1,
+      "origin": "Mô hình Trích xuất Tốc độ Cao Cục bộ",
+      "type": "INTL_SUPER_CLUB"
+    }
+  }
+}
