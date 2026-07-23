@@ -268,10 +268,11 @@ def record_feedback(algo: str, is_positive: bool, article_id: str = "",
     if target_algo not in fb:
         fb[target_algo] = {"alpha": 1.0, "beta": 1.0, "reasons": {}, "history": {}}
 
+    # Chế độ 1 Người Dùng (Single User Personalization): 1 Vote đại diện 100% ý kiến độc giả!
     if is_positive:
-        fb[target_algo]["alpha"] = fb[target_algo].get("alpha", 1.0) + 1.0
+        fb[target_algo]["alpha"] = fb[target_algo].get("alpha", 1.0) + 2.0
     else:
-        penalty = 1.5 if reason else 1.0
+        penalty = 2.5 if reason else 2.0
         fb[target_algo]["beta"] = fb[target_algo].get("beta", 1.0) + penalty
 
     if reason:

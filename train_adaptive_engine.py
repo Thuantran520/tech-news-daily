@@ -35,8 +35,8 @@ try:
 except ImportError:
     HAS_NEURAL = False
 
-# ─── Cấu hình ─────────────────────────────────────────────────────────────────
-MIN_SAMPLES_ADAPT = 50   # Tự động kích hoạt train khi đạt 50 đánh giá (giúp nhẹ tài nguyên)
+# ─── Cấu hình (Tối ưu cho Chế Độ 1 Người Dùng - Single User Mode) ───────────
+MIN_SAMPLES_ADAPT = 3    # Chỉ cần 3 lượt đánh giá từ duy nhất bạn là kích hoạt Train & Tiến hoá ngay lập tức!
 REPORT_PATH       = "data/training_report.json"
 
 
