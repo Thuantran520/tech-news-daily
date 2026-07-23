@@ -558,8 +558,8 @@ function renderFeed(searchQuery = '', append = false) {
                 <span>Mô hình: <strong style="color:var(--accent-primary); font-weight:600;">${algoDisplayName}</strong></span>
                 <div style="display:flex; gap:8px;" id="rating-group-home-${item.id}">
                   ${localStorage.getItem('heuristics_voted_' + item.id) ? `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>` : `
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Tốt">👍 Tốt (+10 Coin)</button>
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event, '${item.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Góp ý">👎 Góp ý (+10 Coin)</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Tốt (+10 Coins)">👍 Tốt</button>
+                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event, '${item.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Góp ý (+10 Coins)">👎 Góp ý</button>
                   `}
                 </div>
               </div>` : ''}
@@ -1016,7 +1016,7 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
   localStorage.setItem('fan_coins', currentCoins);
 
   const markDone = () => {
-    if (group) group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp (💰 +10 Coins)</span>`;
+    if (group) group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>`;
   };
   
   let owner = 'Thuantran520', repo = 'tech-news-daily', token = '';
