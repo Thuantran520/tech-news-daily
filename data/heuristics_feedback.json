@@ -57,16 +57,17 @@
     "history": {}
   },
   "Newspaper3k": {
-    "alpha": 1,
+    "alpha": 2,
     "beta": 1,
     "reasons": {},
     "history": {},
-    "up": null
+    "up": null,
+    "last_updated": "2026-07-23T18:44:37.728Z"
   },
   "_last_vote": {
-    "articleId": "3b586828a3daebd2",
-    "algo": "SumBasic",
-    "rating": "down",
-    "ts": "2026-07-23T18:43:32.095Z"
+    "articleId": "9f917edb5ea43667",
+    "algo": "Newspaper3k",
+    "rating": "up",
+    "ts": "2026-07-23T18:44:37.728Z"
   }
 }
