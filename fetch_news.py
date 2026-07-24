@@ -1759,7 +1759,7 @@ def upsert_articles(conn, items):
         new_keywords = extract_keywords(combined_new)
         
         is_semantic_duplicate = False
-        if len(new_keywords) >= 8: # Chỉ so sánh khi bài có đủ ngữ cảnh
+        if len(new_keywords) >= 8 and item.get("type") != "youtube": # Chỉ so sánh khi bài có đủ ngữ cảnh và không phải video YouTube
             for feat in recent_features:
                 if len(feat["keywords"]) < 8: continue
                 intersection = len(new_keywords.intersection(feat["keywords"]))
