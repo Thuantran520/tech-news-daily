@@ -1,14 +1,14 @@
 [
   {
     "name": "CS50",
-    "url": "https://www.youtube.com/@cs50",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCcabW7890RKJzL968QWEykA",
     "region": "intl",
     "type": "youtube",
     "is_english_learning": true
   },
   {
     "name": "FreeCodeCamp",
-    "url": "https://www.youtube.com/@freecodecamp",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8butISFwT-Wl7EV0hUK0BQ",
     "region": "intl",
     "type": "youtube",
     "is_english_learning": true
@@ -21,7 +21,7 @@
   },
   {
     "name": "TED-Ed",
-    "url": "https://www.youtube.com/@TEDEd",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsooa4yRKGN_zEE8iknghZA",
     "region": "intl",
     "type": "youtube",
     "is_english_learning": true
@@ -46,14 +46,14 @@
   },
   {
     "name": "Veritasium",
-    "url": "https://www.youtube.com/@veritasium",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA",
     "region": "intl",
     "type": "youtube",
     "is_english_learning": true
   },
   {
     "name": "VietNamToday",
-    "url": "https://www.youtube.com/@vietnamtodayinternational",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCRSc5ARkjJxX6nvefsX7Cg",
     "region": "intl",
     "type": "youtube",
     "url_hot_is_hot": false,
@@ -138,7 +138,7 @@
   },
   {
     "name": "Chương trình Infographic",
-    "url": "https://www.youtube.com/@TheInfographicsShow_vi",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCoZjARoVLAd4I8u5oSf5tBA",
     "region": "vn",
     "type": "youtube",
     "url_hot_is_hot": false,
