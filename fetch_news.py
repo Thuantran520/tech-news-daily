@@ -2216,6 +2216,17 @@ def main():
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
     sources = load_sources()
+    
+    import sys
+    youtube_only = '--youtube-only' in sys.argv
+    no_youtube = '--no-youtube' in sys.argv
+    
+    if youtube_only:
+        sources = [s for s in sources if s.get('type') == 'youtube']
+        print(f"[MODE] Chế độ Local: Chỉ lấy {len(sources)} nguồn YouTube.")
+    elif no_youtube:
+        sources = [s for s in sources if s.get('type') != 'youtube']
+        print(f"[MODE] Chế độ GitHub Actions: Bỏ qua YouTube, chỉ lấy {len(sources)} nguồn (RSS/HTML).")
     conn = init_db()
 
     # Chạy di cư dịch bài viết cũ
