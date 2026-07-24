@@ -2365,7 +2365,7 @@ def main():
         conn.commit()
 
     # Bước 3: Xuất dữ liệu bản tin hoàn chỉnh ra JSON (chỉ bao gồm các nguồn đang hoạt động)
-    total, scraped, estimated, topics = export_recent_to_json(conn, sources)
+    total, scraped, estimated, topics = export_recent_to_json(conn, load_sources())
 
     # Dọn dẹp dữ liệu quá cũ để tối ưu DB
     pruned = prune_old_articles(conn, keep_days=90)
