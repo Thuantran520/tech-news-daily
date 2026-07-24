@@ -317,8 +317,8 @@ function renderFeed(searchQuery = '', append = false) {
   if (currentFilter === 'english') {
     filtered = filtered.filter(i => i.is_english_learning);
   } else {
-    // Hide english learning articles from other tabs except saved
-    if (currentFilter !== 'saved') {
+    // Hide english learning articles from other tabs except saved and when a specific source is selected
+    if (currentFilter !== 'saved' && !currentSourceFilter) {
       filtered = filtered.filter(i => !i.is_english_learning);
     }
     
