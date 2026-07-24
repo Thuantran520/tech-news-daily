@@ -63,17 +63,17 @@
     "last_updated": "2026-07-24T01:32:10.440Z"
   },
   "Newspaper3k": {
-    "alpha": 2,
+    "alpha": 3,
     "beta": 1,
     "reasons": {},
     "history": {},
     "up": null,
-    "last_updated": "2026-07-23T18:44:37.728Z"
+    "last_updated": "2026-07-24T01:32:44.552Z"
   },
   "_last_vote": {
-    "articleId": "fdf81068ac7732b3",
-    "algo": "LexRank",
+    "articleId": "cd666723bad6d029",
+    "algo": "Newspaper3k",
     "rating": "up",
-    "ts": "2026-07-24T01:32:27.148Z"
+    "ts": "2026-07-24T01:32:44.552Z"
   }
 }
