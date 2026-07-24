@@ -1056,7 +1056,7 @@ def _get_transcript_via_ytdlp(video_id):
                 'yt-dlp',
                 '--write-subs', '--write-auto-subs', '--write-description',
                 '--sub-langs', 'vi,vi-VN,en,en-US,en-GB,all',
-                '--sub-format', 'vtt',
+                '--sub-format', 'vtt/best',
                 '--skip-download',
                 '--no-warnings',
                 '--quiet',
