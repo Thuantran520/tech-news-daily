@@ -1,6 +1,6 @@
 {
   "TextRank": {
-    "alpha": 2,
+    "alpha": 3,
     "beta": 49.00000000000001,
     "reasons": {
       "Thiếu thông tin quan trọng": 1,
@@ -10,7 +10,7 @@
     "up": 34,
     "down": 3,
     "history": {},
-    "last_updated": "2026-07-24T01:31:56.130Z"
+    "last_updated": "2026-07-24T01:33:44.960Z"
   },
   "LSA": {
     "alpha": 2,
@@ -71,9 +71,9 @@
     "last_updated": "2026-07-24T01:32:44.552Z"
   },
   "_last_vote": {
-    "articleId": "aaec960247feaa0d",
-    "algo": "LexRank",
+    "articleId": "111a8ab4a4598933",
+    "algo": "TextRank",
     "rating": "up",
-    "ts": "2026-07-24T01:33:20.224Z"
+    "ts": "2026-07-24T01:33:44.960Z"
   }
 }
