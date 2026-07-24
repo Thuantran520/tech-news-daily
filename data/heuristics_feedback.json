@@ -1,7 +1,7 @@
 {
   "TextRank": {
-    "alpha": 1,
-    "beta": 34.599999999999994,
+    "alpha": 3,
+    "beta": 49.00000000000001,
     "reasons": {
       "Thiếu thông tin quan trọng": 1,
       "Văn phong lủng củng/Khó hiểu": 2,
@@ -9,11 +9,12 @@
     },
     "up": 34,
     "down": 3,
-    "history": {}
+    "history": {},
+    "last_updated": "2026-07-24T01:33:44.960Z"
   },
   "LSA": {
     "alpha": 2,
-    "beta": 2.2,
+    "beta": 1,
     "reasons": {
       "Thiếu thông tin quan trọng": 1
     },
@@ -22,16 +23,17 @@
     "history": {}
   },
   "LexRank": {
-    "alpha": 1,
+    "alpha": 4,
     "beta": 1,
     "up": 0,
     "down": 0,
     "reasons": {},
-    "history": {}
+    "history": {},
+    "last_updated": "2026-07-24T01:33:20.223Z"
   },
   "Luhn": {
-    "alpha": 2.0,
-    "beta": 1.0,
+    "alpha": 2,
+    "beta": 4.6000000000000005,
     "reasons": {},
     "up": 0,
     "down": 0,
@@ -42,7 +44,7 @@
   },
   "SumBasic": {
     "alpha": 2,
-    "beta": 8.0,
+    "beta": 4.6,
     "reasons": {
       "Thiếu thông tin quan trọng": 2
     },
@@ -54,24 +56,24 @@
     "last_updated": "2026-07-23T18:43:32.095Z"
   },
   "PyTextRank": {
-    "alpha": 2,
+    "alpha": 3,
     "beta": 1,
     "reasons": {},
     "history": {},
-    "last_updated": "2026-07-23T18:47:26.280Z"
+    "last_updated": "2026-07-24T01:32:10.440Z"
   },
   "Newspaper3k": {
-    "alpha": 2,
+    "alpha": 3,
     "beta": 1,
     "reasons": {},
     "history": {},
     "up": null,
-    "last_updated": "2026-07-23T18:44:37.728Z"
+    "last_updated": "2026-07-24T01:32:44.552Z"
   },
   "_last_vote": {
-    "articleId": "feaf9ab57c84ebb2",
-    "algo": "PyTextRank",
+    "articleId": "111a8ab4a4598933",
+    "algo": "TextRank",
     "rating": "up",
-    "ts": "2026-07-23T18:47:26.280Z"
+    "ts": "2026-07-24T01:33:44.960Z"
   }
 }
