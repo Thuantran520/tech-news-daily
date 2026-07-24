@@ -383,21 +383,23 @@
 /* Feed Toolbar */
 .feed-toolbar {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 24px;
   background: var(--bg-card);
-  padding: 12px;
+  padding: 16px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-light);
 }
 
 .filter-tabs {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 8px;
 }
 .filter-tab {
   padding: 8px 20px;
@@ -422,7 +424,7 @@
 .search-wrapper {
   position: relative;
   width: 100%;
-  max-width: 300px;
+  max-width: 400px;
 }
 .search-wrapper svg {
   position: absolute;
