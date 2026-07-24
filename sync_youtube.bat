@@ -1,6 +1,8 @@
 @echo off
 echo 1. Dang dong bo du lieu moi nhat tu GitHub ve may...
+git stash
 git pull --rebase
+git stash pop
 
 echo 2. Dang cao cac video YouTube...
 python fetch_news.py --youtube-only

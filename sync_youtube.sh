@@ -1,6 +1,8 @@
 #!/bin/bash
 echo "1. Đang đồng bộ dữ liệu mới nhất từ GitHub về máy..."
+git stash
 git pull --rebase
+git stash pop || true
 
 echo "2. Đang cào các video YouTube..."
 python3 fetch_news.py --youtube-only
