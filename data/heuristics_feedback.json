@@ -71,17 +71,17 @@
     "last_updated": "2026-07-24T01:32:44.552Z"
   },
   "_last_vote": {
-    "articleId": "bff460e9253247d7",
+    "articleId": "74c352d9eabed332",
     "algo": "KLSum",
     "rating": "up",
-    "ts": "2026-07-24T05:00:55.403Z"
+    "ts": "2026-07-24T05:01:14.479Z"
   },
   "KLSum": {
-    "alpha": 2,
+    "alpha": 3,
     "beta": 1,
     "reasons": {},
     "history": {},
-    "last_updated": "2026-07-24T05:00:55.403Z"
+    "last_updated": "2026-07-24T05:01:14.479Z"
   },
   "Reduction": {
     "alpha": 1,
