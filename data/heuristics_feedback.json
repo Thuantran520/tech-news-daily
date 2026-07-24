@@ -1,6 +1,6 @@
 {
   "TextRank": {
-    "alpha": 1,
+    "alpha": 2,
     "beta": 49.00000000000001,
     "reasons": {
       "Thiếu thông tin quan trọng": 1,
@@ -9,11 +9,12 @@
     },
     "up": 34,
     "down": 3,
-    "history": {}
+    "history": {},
+    "last_updated": "2026-07-24T01:31:56.130Z"
   },
   "LSA": {
-    "alpha": 2.0,
-    "beta": 1.0,
+    "alpha": 2,
+    "beta": 1,
     "reasons": {
       "Thiếu thông tin quan trọng": 1
     },
@@ -30,7 +31,7 @@
     "history": {}
   },
   "Luhn": {
-    "alpha": 2.0,
+    "alpha": 2,
     "beta": 4.6000000000000005,
     "reasons": {},
     "up": 0,
@@ -41,7 +42,7 @@
     "last_updated": "2026-07-23T18:45:38.854Z"
   },
   "SumBasic": {
-    "alpha": 2.0,
+    "alpha": 2,
     "beta": 4.6,
     "reasons": {
       "Thiếu thông tin quan trọng": 2
@@ -69,9 +70,9 @@
     "last_updated": "2026-07-23T18:44:37.728Z"
   },
   "_last_vote": {
-    "articleId": "feaf9ab57c84ebb2",
-    "algo": "PyTextRank",
+    "articleId": "e9c272205a98b62c",
+    "algo": "TextRank",
     "rating": "up",
-    "ts": "2026-07-23T18:47:26.280Z"
+    "ts": "2026-07-24T01:31:56.130Z"
   }
 }
