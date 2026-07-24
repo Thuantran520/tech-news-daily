@@ -545,6 +545,9 @@ def is_ad_or_noise(sentence: str, article_url: str = '', title_words: set = None
     if any(kw in s_lower for kw in ad_kw): return True
     nav_kw = ['trang chủ', 'menu', 'đăng nhập', 'đăng ký', 'cookie', 'privacy policy', 'terms of service']
     if any(kw in s_lower for kw in nav_kw): return True
+    yt_noise = ['chương (macro markers):', 'tiêu đề video:', 'mô tả video:', 'chương/timestamps:', 'thanks to our', 'course created by', 'learn to code for free', 'contents ⭐️', 'course contents', 'course outline']
+    if any(kw in s_lower for kw in yt_noise): return True
+    if re.search(r'\b\d{1,2}:\d{2}(?::\d{2})?\b', sentence): return True
     
     caption_prefixes = ['ảnh:', 'nguồn:', 'hình:', 'video:', 'đồ họa:', 'ảnh minh họa:', 'chụp màn hình:']
     if any(s_lower.startswith(p) for p in caption_prefixes): return True
