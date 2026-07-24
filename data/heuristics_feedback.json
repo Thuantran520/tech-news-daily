@@ -23,16 +23,16 @@
     "history": {}
   },
   "LexRank": {
-    "alpha": 4,
+    "alpha": 5,
     "beta": 1,
     "up": 0,
     "down": 0,
     "reasons": {},
     "history": {},
-    "last_updated": "2026-07-24T01:33:20.223Z"
+    "last_updated": "2026-07-24T05:00:20.893Z"
   },
   "Luhn": {
-    "alpha": 2.0,
+    "alpha": 2,
     "beta": 2.2,
     "reasons": {},
     "up": 0,
@@ -43,8 +43,8 @@
     "last_updated": "2026-07-23T18:45:38.854Z"
   },
   "SumBasic": {
-    "alpha": 2.0,
-    "beta": 1.0,
+    "alpha": 2,
+    "beta": 1,
     "reasons": {
       "Thiếu thông tin quan trọng": 2
     },
@@ -71,20 +71,20 @@
     "last_updated": "2026-07-24T01:32:44.552Z"
   },
   "_last_vote": {
-    "articleId": "111a8ab4a4598933",
-    "algo": "TextRank",
+    "articleId": "0a2d5ac939b14511",
+    "algo": "LexRank",
     "rating": "up",
-    "ts": "2026-07-24T01:33:44.960Z"
+    "ts": "2026-07-24T05:00:20.893Z"
   },
   "KLSum": {
-    "alpha": 1.0,
-    "beta": 1.0,
+    "alpha": 1,
+    "beta": 1,
     "reasons": {},
     "history": {}
   },
   "Reduction": {
-    "alpha": 1.0,
-    "beta": 1.0,
+    "alpha": 1,
+    "beta": 1,
     "reasons": {},
     "history": {}
   }
