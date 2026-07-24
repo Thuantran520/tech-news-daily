@@ -23,13 +23,13 @@
     "history": {}
   },
   "LexRank": {
-    "alpha": 3,
+    "alpha": 4,
     "beta": 1,
     "up": 0,
     "down": 0,
     "reasons": {},
     "history": {},
-    "last_updated": "2026-07-24T01:33:04.111Z"
+    "last_updated": "2026-07-24T01:33:20.223Z"
   },
   "Luhn": {
     "alpha": 2,
@@ -71,9 +71,9 @@
     "last_updated": "2026-07-24T01:32:44.552Z"
   },
   "_last_vote": {
-    "articleId": "2e0f4147c8c05394",
+    "articleId": "aaec960247feaa0d",
     "algo": "LexRank",
     "rating": "up",
-    "ts": "2026-07-24T01:33:04.111Z"
+    "ts": "2026-07-24T01:33:20.224Z"
   }
 }
