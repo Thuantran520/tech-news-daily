@@ -14,7 +14,9 @@ CLUB_NAMES = {
     "LexRank": "LexRank City",
     "Luhn": "Luhn Hotspur",
     "SumBasic": "SumBasic Munich",
-    "PyTextRank": "PyTextRank PSG"
+    "PyTextRank": "PyTextRank PSG",
+    "KLSum": "KLSum Athletic",
+    "Reduction": "Reduction Rovers"
 }
 
 # Các CLB Siêu Sao Quốc Tế (Chạy 100% CỤC BỘ — KHÔNG TỐN TOKEN API!)

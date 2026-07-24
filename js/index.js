@@ -210,13 +210,13 @@ window.refreshNews = async function() {
   try {
     const creds = JSON.parse(localStorage.getItem('gh_creds'));
     if (creds && creds.owner && creds.repo && creds.token) {
-      await fetch(`https://api.github.com/repos/${creds.owner}/${creds.repo}/dispatches`, {
+      await fetch(`https://api.github.com/repos/${creds.owner}/${creds.repo}/actions/workflows/fetch_daily.yml/dispatches`, {
         method: 'POST',
         headers: {
           'Accept': 'application/vnd.github.v3+json',
           'Authorization': `token ${creds.token}`
         },
-        body: JSON.stringify({ event_type: "manual-scrape" })
+        body: JSON.stringify({ ref: "main" })
       });
       console.log("Đã gửi lệnh kích hoạt GitHub Action lấy tin mới.");
       // Tùy chọn: Hiện thông báo nhỏ
@@ -314,14 +314,23 @@ function renderFeed(searchQuery = '', append = false) {
   }
   let filtered = allItems;
   
-  if (currentFilter === 'vn') {
-    filtered = filtered.filter(i => i.region === 'vn');
-  } else if (currentFilter === 'intl') {
-    filtered = filtered.filter(i => i.region === 'intl' || i.region === 'science');
-  } else if (currentFilter === 'science') {
-    filtered = filtered.filter(i => i.region === 'science');
-  } else if (currentFilter === 'saved') {
-    filtered = filtered.filter(i => savedArticles.includes(i.id));
+  if (currentFilter === 'english') {
+    filtered = filtered.filter(i => i.is_english_learning);
+  } else {
+    // Hide english learning articles from other tabs except saved
+    if (currentFilter !== 'saved') {
+      filtered = filtered.filter(i => !i.is_english_learning);
+    }
+    
+    if (currentFilter === 'vn') {
+      filtered = filtered.filter(i => i.region === 'vn');
+    } else if (currentFilter === 'intl') {
+      filtered = filtered.filter(i => i.region === 'intl' || i.region === 'science');
+    } else if (currentFilter === 'science') {
+      filtered = filtered.filter(i => i.region === 'science');
+    } else if (currentFilter === 'saved') {
+      filtered = filtered.filter(i => savedArticles.includes(i.id));
+    }
   }
   
   if (currentSourceFilter) {
@@ -551,7 +560,9 @@ function renderFeed(searchQuery = '', append = false) {
             "LexRank": "📐 LexRank City",
             "Luhn": "📊 Luhn Hotspur",
             "SumBasic": "🎲 SumBasic Munich",
-            "PyTextRank": "🧠 PyTextRank PSG"
+            "PyTextRank": "🧠 PyTextRank PSG",
+            "KLSum": "⚖️ KLSum Athletic",
+            "Reduction": "✂️ Reduction Rovers"
           };
           const algoDisplayName = item.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[item.heuristic_algo] || item.heuristic_algo || '🏋️‍♂️ FC TextRank');
 
@@ -1073,7 +1084,7 @@ window.rateHeuristic = async function rateHeuristic(algo, rating, event, article
     }
     
     // Cập nhật theo format Thompson Sampling mới (alpha/beta)
-    const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic'];
+    const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic', 'PyTextRank', 'Newspaper3k', 'KLSum', 'Reduction'];
     ALL_ALGOS.forEach(a => {
       if (!feedbackData[a]) feedbackData[a] = { alpha: 1.0, beta: 1.0 };
       // Migrate format cũ (up/down) → mới (alpha/beta)

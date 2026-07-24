@@ -391,7 +391,9 @@ function renderBodyContent(lang) {
           "LexRank": "📐 LexRank City",
           "Luhn": "📊 Luhn Hotspur",
           "SumBasic": "🎲 SumBasic Munich",
-          "PyTextRank": "🧠 PyTextRank PSG"
+          "PyTextRank": "🧠 PyTextRank PSG",
+          "KLSum": "⚖️ KLSum Athletic",
+          "Reduction": "✂️ Reduction Rovers"
         };
         const algoDisplayName = articleData.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[algo] || algo || '🏋️‍♂️ FC TextRank');
         const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
@@ -910,7 +912,7 @@ window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, 
         }
       }
       
-      const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic'];
+      const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic', 'PyTextRank', 'Newspaper3k', 'KLSum', 'Reduction'];
       ALL_ALGOS.forEach(a => {
         if (!feedbackData[a]) feedbackData[a] = { alpha: 1.0, beta: 1.0 };
         if ('up' in feedbackData[a] && !('alpha' in feedbackData[a])) {
@@ -1040,7 +1042,7 @@ window.rateDetailedSummary = async function(rating, event, articleId) {
       }
       const algo = (articleData && articleData.heuristic_algo) ? articleData.heuristic_algo : 'TextRank';
       
-      const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic'];
+      const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic', 'PyTextRank', 'Newspaper3k', 'KLSum', 'Reduction'];
       ALL_ALGOS.forEach(a => {
         if (!feedbackData[a]) feedbackData[a] = { alpha: 1.0, beta: 1.0 };
         if ('up' in feedbackData[a] && !('alpha' in feedbackData[a])) {

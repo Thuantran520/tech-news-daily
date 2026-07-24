@@ -35,6 +35,16 @@ from trafilatura.settings import use_config
 import os
 import time
 
+try:
+    from youtube_debug import classify_transcript_error, log_transcript_failure
+except ImportError:
+    pass
+
+try:
+    from reading_mode import build_reading_paragraphs
+except ImportError:
+    def build_reading_paragraphs(text): return []
+
 # ── Smart Summarizer v2 (Thompson Sampling + Adaptive Weights) ────────────────
 try:
     from smart_summarizer import (
@@ -123,6 +133,7 @@ def gemini_api_summarize(text, is_international=False):
 # Thử import deep-translator để dịch tin quốc tế khi không dùng AI
 try:
     from deep_translator import GoogleTranslator
+    from translate_glossary import translate_with_glossary
     HAS_TRANSLATOR = True
 except ImportError:
     HAS_TRANSLATOR = False
@@ -198,7 +209,9 @@ def init_db():
         ("type", "TEXT DEFAULT 'rss'"),
         ("human_feedback", "INTEGER DEFAULT 0"),
         ("is_trained", "INTEGER DEFAULT 0"),
-        ("heuristic_algo", "TEXT")
+        ("heuristic_algo", "TEXT"),
+        ("reading_paragraphs", "TEXT"),
+        ("listening_lines", "TEXT")
     ]
     for col_name, col_type in new_cols:
         try:
@@ -289,7 +302,7 @@ def translate_text(text, target_lang="vi"):
         return text
     try:
         translator = GoogleTranslator(source='auto', target=target_lang)
-        return translator.translate(text)
+        return translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
     except Exception as e:
         print(f"  [Dịch lỗi] {e}")
         return text
@@ -309,7 +322,7 @@ def translate_content(xml_text, target_lang="vi"):
                 text = element.text.strip()
                 if len(text) > 2 and any(c.isalpha() for c in text):
                     try:
-                        translated = translator.translate(text)
+                        translated = translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
                         if translated:
                             element.text = translated
                     except Exception as ex:
@@ -859,7 +872,7 @@ def get_youtube_transcript(url, use_proxy=None):
                 video_id = qs["v"][0]
         
         if not video_id:
-            return None
+            return None, []
 
         # Prepare cookie file for both layers
         tmp_dir_obj = tempfile.TemporaryDirectory()
@@ -946,28 +959,63 @@ def get_youtube_transcript(url, use_proxy=None):
                         
                 if transcript:
                     import re
-                    raw_texts = []
-                    for t in transcript.fetch():
+                    sentences = []
+                    current_chunk = []
+                    prev_end = None
+                    pause_threshold = 1.2
+                    max_words = 30
+                    
+                    try:
+                        from listening_mode import build_listening_lines
+                    except ImportError:
+                        def build_listening_lines(x): return []
+                        
+                    entries = transcript.fetch()
+                    listening_lines = build_listening_lines(entries)
+                    
+                    for t in entries:
                         text_val = t.text if hasattr(t, 'text') else (t.get('text', '') if isinstance(t, dict) else '')
+                        start = t.start if hasattr(t, 'start') else (t.get('start', 0) if isinstance(t, dict) else 0)
+                        duration = t.duration if hasattr(t, 'duration') else (t.get('duration', 0) if isinstance(t, dict) else 0)
+                        
                         line = str(text_val).replace('\n', ' ').strip()
                         line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
-                        if line:
-                            raw_texts.append(line)
+                        if not line:
+                            continue
                             
-                    text = " ".join(raw_texts)
+                        # Ngắt câu nếu có khoảng lặng
+                        if prev_end is not None and (start - prev_end) >= pause_threshold and current_chunk:
+                            sentences.append(" ".join(current_chunk) + ".")
+                            current_chunk = []
+                            
+                        current_chunk.append(line)
+                        
+                        # Ngắt câu nếu quá dài
+                        if len(" ".join(current_chunk).split()) >= max_words:
+                            sentences.append(" ".join(current_chunk) + ".")
+                            current_chunk = []
+                            
+                        prev_end = start + duration
+                        
+                    if current_chunk:
+                        sentences.append(" ".join(current_chunk) + ".")
+                        
+                    text = " ".join(sentences)
                     text = re.sub(r'\s+', ' ', text).strip()
                     if text:
-                        return text
+                        return text, listening_lines
             except Exception as e:
-                err_msg = str(e)
-                if "Subtitles are disabled" not in err_msg and "Could not retrieve" not in err_msg:
-                    clean_err = err_msg.replace(chr(10), ' ').strip()
-                    print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
-                    
+                try:
+                    log_transcript_failure(video_id, e, log_path="data/youtube_errors.log")
+                except NameError:
+                    err_msg = str(e)
+                    if "Subtitles are disabled" not in err_msg and "Could not retrieve" not in err_msg:
+                        clean_err = err_msg.replace(chr(10), ' ').strip()
+                        print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
             # Layer 2: yt-dlp fallback
             yt_dlp_text = _get_transcript_via_ytdlp(video_id)
             if yt_dlp_text:
-                return yt_dlp_text
+                return yt_dlp_text, []
                 
             # Layer 3: Direct YouTube Page HTML metadata & Chapter Timestamps extraction fallback
             try:
@@ -980,11 +1028,11 @@ def get_youtube_transcript(url, use_proxy=None):
                     html_text = resp.read().decode('utf-8', errors='ignore')
                     layer3_text = scrape_video_metadata(html_text, page_url)
                     if layer3_text:
-                        return layer3_text
+                        return layer3_text, []
             except Exception as _e3:
                 pass
                 
-            return None
+            return None, []
         finally:
             tmp_dir_obj.cleanup()
     except Exception as e:
@@ -1357,12 +1405,15 @@ def scrape_and_process_item(item):
     has_youtube_transcript = False
     if is_youtube:
         print(f"  [YouTube] Đang trích xuất phụ đề: {item['title'][:40]}...")
-        transcript = get_youtube_transcript(item["link"])
+        transcript, listening_lines = get_youtube_transcript(item["link"])
         if transcript and len(transcript.strip()) > 50:
             item["original_content"] = transcript.strip()
             item["content"] = transcript.strip()
+            import json
+            item["listening_lines"] = json.dumps(listening_lines, ensure_ascii=False) if listening_lines else "[]"
             has_youtube_transcript = True
         else:
+            item["listening_lines"] = "[]"
             print(f"  [YouTube] Không lấy được transcript phụ đề. Sẽ cào thông tin trang làm fallback...")
 
     downloaded = None
@@ -1407,8 +1458,35 @@ def scrape_and_process_item(item):
             # Nếu là bài viết thông thường hoặc cào video metadata không thành công
             if not item.get("original_content"):
                 extracted = None
+                best_raw_text = None
                 
-                # 1. Thử cào bằng thuật toán Newspaper3k (thông minh hơn, giống AI)
+                def score_extraction(text):
+                    if not text: return 0
+                    import re
+                    sentences = re.split(r'[.!?]\s+', text)
+                    valid_sentences = [s for s in sentences if len(s.split()) >= 5]
+                    if not valid_sentences: return 0
+                    avg_len = sum(len(s.split()) for s in valid_sentences) / len(valid_sentences)
+                    return len(valid_sentences) * min(avg_len, 30)
+                
+                candidates = []
+                
+                # Layer 1: Trafilatura (ưu tiên precision)
+                try:
+                    lang = "vi" if item.get("region") != "intl" else "en"
+                    trafi_text = trafilatura.extract(
+                        downloaded,
+                        include_comments=False,
+                        include_tables=False,
+                        favor_precision=True,
+                        target_language=lang
+                    )
+                    if trafi_text:
+                        candidates.append(("Trafilatura", trafi_text, score_extraction(trafi_text)))
+                except Exception as e:
+                    print(f"  [Trafilatura] Lỗi: {e}")
+
+                # Layer 2: Newspaper3k
                 try:
                     import nltk
                     from newspaper import Article
@@ -1421,26 +1499,25 @@ def scrape_and_process_item(item):
                     article = Article(item["link"])
                     article.set_html(downloaded)
                     article.parse()
-                    
-                    if article.text and len(article.text.strip()) > 100:
-                        import html
-                        extracted = "<doc>" + html.escape(article.text.strip()) + "</doc>"
-                        print(f"  [Newspaper3k] Đã trích xuất nội dung thành công.")
+                    if article.text:
+                        candidates.append(("Newspaper3k", article.text, score_extraction(article.text)))
                 except Exception as e:
                     print(f"  [Newspaper3k] Lỗi: {e}")
                 
-                # 2. Fallback: Trafilatura
-                if not extracted or len(extracted.strip()) < 100:
-                    extracted = trafilatura.extract(
-                        downloaded,
-                        include_comments=False,
-                        include_tables=True,
-                        favor_recall=True,
-                        output_format="xml"
-                    )
+                # Chấm điểm chéo
+                if candidates:
+                    candidates.sort(key=lambda x: x[2], reverse=True)
+                    best_name, best_text, best_score = candidates[0]
+                    if best_score > 10 and len(best_text.strip()) > 100:
+                        best_raw_text = best_text
+                        print(f"  [{best_name}] Trích xuất thành công (Điểm: {best_score:.1f})")
+                
+                if best_raw_text:
+                    import html
+                    extracted = "<doc>" + html.escape(best_raw_text.strip()) + "</doc>"
                 
                 # Fallback thông minh với readability-lxml
-                if not extracted or len(extracted.strip()) < 100:
+                if not extracted:
                     try:
                         from readability import Document
                         import html2text
@@ -1452,11 +1529,12 @@ def scrape_and_process_item(item):
                         if len(raw_text.strip()) > 100:
                             import html
                             extracted = "<doc>" + html.escape(raw_text.strip()) + "</doc>"
+                            print("  [Readability] Fallback trích xuất thành công.")
                     except Exception as e:
                         pass
                         
-                # Fallback thô thiển cuối cùng nếu Trafilatura và Readability thất bại
-                if not extracted or len(extracted.strip()) < 100:
+                # Fallback thô thiển cuối cùng nếu tất cả thất bại
+                if not extracted:
                     from bs4 import BeautifulSoup
                     soup = BeautifulSoup(downloaded, "html.parser")
                     for elem in soup(["script", "style", "nav", "footer", "header", "aside"]):
@@ -1465,14 +1543,21 @@ def scrape_and_process_item(item):
                     if len(raw_text) > 100:
                         import html
                         extracted = "<doc>" + html.escape(raw_text) + "</doc>"
+                        print("  [BeautifulSoup] Fallback thô thiển thành công.")
                         
                 if extracted and len(extracted.strip()) > 100:
                     item["original_content"] = extracted.strip()
                     if item["region"] == "intl":
                         print(f"  [Dịch nội dung] Đang dịch sang Tiếng Việt: {item['title'][:40]}...")
                         item["content"] = translate_content(extracted.strip())
+                        import json
+                        item["reading_paragraphs"] = json.dumps(
+                            build_reading_paragraphs(best_raw_text if best_raw_text else raw_text),
+                            ensure_ascii=False
+                        )
                     else:
                         item["content"] = extracted.strip()
+                        item["reading_paragraphs"] = "[]"
             
             # Nâng cấp lấy ảnh đại diện từ HTML bằng BeautifulSoup (xử lý Open Graph, JSON-LD, và Lazy-load)
             if not item.get("thumbnail") and downloaded:
@@ -1653,15 +1738,15 @@ def upsert_articles(conn, items):
                 (id, title, link, summary, content, source, region,
                  published_ts, published_is_estimated, first_seen_ts,
                  original_title, original_summary, original_content,
-                 video_id, thumbnail, highlights, has_ai_summary, type)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 video_id, thumbnail, highlights, has_ai_summary, type, reading_paragraphs, listening_lines)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             item["id"], item["title"], item["link"], item["summary"], item["content"],
             item["source"], item["region"],
             item["published_ts"], int(item["published_is_estimated"]), now_ts,
             item["original_title"], item["original_summary"], item["original_content"],
             item["video_id"], item["thumbnail"], item["highlights"],
-            item["has_ai_summary"], item["type"]
+            item["has_ai_summary"], item["type"], item.get("reading_paragraphs", "[]"), item.get("listening_lines", "[]")
         ))
         new_count += 1
     conn.commit()
@@ -1843,7 +1928,8 @@ def export_recent_to_json(conn, active_sources=None):
                    published_ts, published_is_estimated,
                    original_title, original_summary, original_content,
                    video_id, thumbnail, highlights, highlights_en, has_ai_summary, type,
-                   human_feedback, is_trained, heuristic_algo
+                   human_feedback, is_trained, heuristic_algo,
+                   reading_paragraphs, listening_lines
             FROM articles
             WHERE published_ts >= ? AND source IN ({placeholders})
             ORDER BY published_ts DESC
@@ -1854,7 +1940,8 @@ def export_recent_to_json(conn, active_sources=None):
                    published_ts, published_is_estimated,
                    original_title, original_summary, original_content,
                    video_id, thumbnail, highlights, highlights_en, has_ai_summary, type,
-                   human_feedback, is_trained, heuristic_algo
+                   human_feedback, is_trained, heuristic_algo,
+                   reading_paragraphs, listening_lines
             FROM articles
             WHERE published_ts >= ?
             ORDER BY published_ts DESC
@@ -1866,7 +1953,8 @@ def export_recent_to_json(conn, active_sources=None):
          published_ts, published_is_estimated,
          original_title, original_summary, original_content,
          video_id, thumbnail, highlights_json, highlights_en_json, has_ai_summary, source_type,
-         human_feedback, is_trained, heuristic_algo) = row
+         human_feedback, is_trained, heuristic_algo,
+         reading_paragraphs_json, listening_lines_json) = row
          
         published_dt = datetime.fromtimestamp(published_ts, tz=timezone.utc)
         
@@ -1890,6 +1978,17 @@ def export_recent_to_json(conn, active_sources=None):
         custom_icon = src_info.get("custom_icon", "")
         glow_intensity = src_info.get("glow_intensity", 0.5)
         glow_fill = src_info.get("glow_fill", False)
+        is_english_learning = src_info.get("is_english_learning", False)
+        
+        reading_paragraphs = []
+        if reading_paragraphs_json:
+            try: reading_paragraphs = json.loads(reading_paragraphs_json)
+            except Exception: pass
+            
+        listening_lines = []
+        if listening_lines_json:
+            try: listening_lines = json.loads(listening_lines_json)
+            except Exception: pass
 
         articles.append({
             "id": id_,
@@ -1916,6 +2015,9 @@ def export_recent_to_json(conn, active_sources=None):
             "custom_icon": custom_icon,
             "glow_intensity": glow_intensity,
             "glow_fill": glow_fill,
+            "is_english_learning": is_english_learning,
+            "reading_paragraphs": reading_paragraphs,
+            "listening_lines": listening_lines,
             "human_feedback": human_feedback or 0,
             "is_trained": bool(is_trained),
             "heuristic_algo": heuristic_algo or "TextRank"
@@ -2198,11 +2300,11 @@ def main():
         for result in scraped_items:
             conn.execute("""
                 UPDATE articles 
-                SET content = ?, original_content = ?, summary = ?, original_summary = ?, highlights = ?, highlights_en = ?, has_ai_summary = ?, heuristic_algo = ?
+                SET content = ?, original_content = ?, summary = ?, original_summary = ?, highlights = ?, highlights_en = ?, has_ai_summary = ?, heuristic_algo = ?, reading_paragraphs = ?, listening_lines = ?
                 WHERE id = ?
             """, (
                 result.get("content"), result.get("original_content"), result.get("summary"), result.get("original_summary"),
-                result.get("highlights"), result.get("highlights_en"), result.get("has_ai_summary"), result.get("heuristic_algo"), result.get("id")
+                result.get("highlights"), result.get("highlights_en"), result.get("has_ai_summary"), result.get("heuristic_algo"), result.get("reading_paragraphs", "[]"), result.get("listening_lines", "[]"), result.get("id")
             ))
         conn.commit()
 

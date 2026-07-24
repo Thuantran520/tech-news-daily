@@ -45,6 +45,16 @@ SPECIALIST_COACHES = {
         "title": "🧠 Trợ lý HLV Spacy POS (PyTextRank Specialist)",
         "focus_features": ["nlp_rank", "core_entity", "title_sim"],
         "coaching_advice": "Phân tích cú pháp chuyên sâu (POS) và thực thể tên riêng."
+    },
+    "KLSum": {
+        "title": "⚖️ Trợ lý HLV Kullback-Leibler (KLSum Specialist)",
+        "focus_features": ["kw_hit", "entity_bonus", "lead_align"],
+        "coaching_advice": "Đảm bảo phân phối từ khóa sát với bài viết gốc nhất."
+    },
+    "Reduction": {
+        "title": "✂️ Trợ lý HLV Đồ thị Cắt tỉa (Reduction Specialist)",
+        "focus_features": ["nlp_rank", "title_sim", "length_penalty"],
+        "coaching_advice": "Loại bỏ các cạnh đồ thị yếu để tạo ra tóm tắt gọn gàng."
     }
 }
 

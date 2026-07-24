@@ -560,7 +560,8 @@
           "FC TextRank": "🏋️ FC TextRank", "Real LSA": "🔬 Real LSA",
           "Newspaper3k United": "📰 Newspaper3k Utd", "LexRank City": "📐 LexRank City",
           "Luhn Hotspur": "📊 Luhn Hotspur", "SumBasic Munich": "🎲 SumBasic Munich",
-          "PyTextRank PSG": "🧠 PyTextRank PSG"
+          "PyTextRank PSG": "🧠 PyTextRank PSG",
+          "KLSum Athletic": "⚖️ KLSum Athletic", "Reduction Rovers": "✂️ Reduction Rovers"
         };
         const sortedClubs = Object.values(lData.table || {}).sort((a,b) => b.pts - a.pts);
         let html = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
@@ -728,11 +729,12 @@
     const PLAYERS = [
       { algo:'TextRank',   emoji:'🤖', color:'#3b82f6', glow:'rgba(59,130,246,0.6)' },
       { algo:'LSA',        emoji:'🔬', color:'#8b5cf6', glow:'rgba(139,92,246,0.6)' },
-      { algo:'LexRank',    emoji:'📐', color:'#06b6d4', glow:'rgba(6,182,212,0.6)' },
-      { algo:'SumBasic',   emoji:'🎲', color:'#f59e0b', glow:'rgba(245,158,11,0.6)' },
+      { algo:'Luhn',       emoji:'📊', color:'#8b5cf6', glow:'rgba(139,92,246,0.6)' },
+      { algo:'SumBasic',   emoji:'🎲', color:'#ec4899', glow:'rgba(236,72,153,0.6)' },
       { algo:'Newspaper3k',emoji:'📰', color:'#10b981', glow:'rgba(16,185,129,0.6)' },
-      { algo:'Luhn',       emoji:'📊', color:'#ec4899', glow:'rgba(236,72,153,0.6)' },
       { algo:'PyTextRank', emoji:'🧠', color:'#f97316', glow:'rgba(249,115,22,0.6)' },
+      { algo:'KLSum',      emoji:'⚖️', color:'#eab308', glow:'rgba(234,179,8,0.6)' },
+      { algo:'Reduction',  emoji:'✂️', color:'#06b6d4', glow:'rgba(6,182,212,0.6)' }
     ];
     let vvipAnimationInterval;
 

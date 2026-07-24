@@ -117,6 +117,16 @@ function renderForms(count = 1) {
             </label>
             <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">Giữ nguyên tựa đề tiếng Anh gốc (rất hữu ích cho các nguồn tin Bảo mật CVE/CISA)</div>
           </div>
+          
+          <!-- Toggle Nguồn học tiếng Anh -->
+          <div style="padding: 12px; background: rgba(16, 185, 129, 0.03); border: 1px solid rgba(16, 185, 129, 0.1); border-radius: 10px; display: flex; flex-direction: column; gap: 6px;">
+            <label class="switch-label">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 13px;"><i class="ph-bold ph-graduation-cap" style="color:#10b981; font-size: 16px;"></i> Nguồn học Tiếng Anh 🎓</span>
+              <input type="checkbox" class="switch-input inp-english-learning">
+              <span class="switch-slider"></span>
+            </label>
+            <div style="font-size: 11px; color: var(--text-muted); line-height: 1.4;">Chỉ hiển thị nguồn này ở phần Luyện Nghe / Học Tiếng Anh.</div>
+          </div>
 
           <!-- Chọn màu thẻ & Độ phát sáng -->
           <div style="padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); border-radius: 10px; display: flex; flex-direction: column; gap: 12px;">
@@ -474,7 +484,7 @@ async function pushSourcesToGithub() {
     
     // Tự kích hoạt actions
     try {
-      await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/update-news.yml/dispatches`, {
+      await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/fetch_daily.yml/dispatches`, {
         method: 'POST',
         headers: {
           'Accept': 'application/vnd.github.v3+json',
@@ -521,6 +531,7 @@ function renderSources() {
           <span class="tag" style="background:${s.color || 'rgba(255,255,255,0.1)'};color:#fff">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
           ${s.url_hot_is_hot ? '<span class="tag tag-hot">🔥 NÓNG</span>' : ''}
           ${s.title_only ? '<span class="tag" style="background:rgba(59,130,246,0.2);color:#60a5fa">🔗 DIRECT</span>' : ''}
+          ${s.is_english_learning ? '<span class="tag" style="background:rgba(16,185,129,0.2);color:#10b981">🎓 ENGLISH</span>' : ''}
           ${avatarHtml}
           <h4 style="margin:0; font-size:15px">${s.name}</h4>
         </div>
@@ -575,6 +586,7 @@ window.editSource = function(idx) {
   }
   form.querySelector('.inp-title-only').checked = !!s.title_only;
   form.querySelector('.inp-skip-translate').checked = !!s.skip_translate_title;
+  form.querySelector('.inp-english-learning').checked = !!s.is_english_learning;
   form.querySelector('.inp-color').value = s.color || '#3b82f6';
   
   const intensity = s.glow_intensity !== undefined ? s.glow_intensity : 0.5;
@@ -626,6 +638,7 @@ btnSave.addEventListener('click', () => {
     const urlHot = form.querySelector('.inp-url-hot').value.trim();
     const titleOnly = form.querySelector('.inp-title-only').checked;
     const skipTranslateTitle = form.querySelector('.inp-skip-translate').checked;
+    const isEnglishLearning = form.querySelector('.inp-english-learning').checked;
     const color = form.querySelector('.inp-color').value;
     const glowIntensity = parseFloat(form.querySelector('.inp-glow-intensity').value);
     const glowFill = form.querySelector('.inp-glow-fill').checked;
@@ -646,6 +659,7 @@ btnSave.addEventListener('click', () => {
       url_hot: urlHot,
       title_only: titleOnly,
       skip_translate_title: skipTranslateTitle,
+      is_english_learning: isEnglishLearning,
       color: color,
       custom_icon: customIcon,
       glow_intensity: glowIntensity,

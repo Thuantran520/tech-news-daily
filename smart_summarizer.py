@@ -81,7 +81,7 @@ WEIGHTS_PATH  = "data/scorer_weights.json"
 DB_PATH       = "data/news.db"
 
 # ─── Danh sách thuật toán được hỗ trợ ────────────────────────────────────────
-ALGO_LIST = ["TextRank", "LSA", "LexRank", "Luhn", "SumBasic", "PyTextRank", "Newspaper3k"]
+ALGO_LIST = ["TextRank", "LSA", "LexRank", "Luhn", "SumBasic", "PyTextRank", "Newspaper3k", "KLSum", "Reduction"]
 
 # ─── Stop-words Tiếng Việt + Tiếng Anh mở rộng ───────────────────────────────
 STOP_WORDS = {
@@ -532,17 +532,22 @@ def clean_content_text(html_content: str) -> str:
                   flags=re.DOTALL | re.IGNORECASE)
     text = re.sub(r'<style.*?>.*?</style>', '', text,
                   flags=re.DOTALL | re.IGNORECASE)
+    text = re.sub(r'<figcaption.*?>.*?</figcaption>', '', text,
+                  flags=re.DOTALL | re.IGNORECASE)
     text = re.sub(r'<[^>]+>', ' ', text)
     text = re.sub(r'\s+', ' ', text)
     return text.strip()
 
 
 def is_ad_or_noise(sentence: str, article_url: str = '', title_words: set = None) -> bool:
-    s_lower = sentence.lower()
+    s_lower = sentence.lower().strip()
     ad_kw = ['đặt mua', 'mua ngay', 'click here', 'subscribe', 'follow us', 'xem thêm tại', 'tham khảo thêm', 'liên hệ', 'quảng cáo', 'sponsored', 'partner', 'affiliate', 'discount', 'khuyến mãi', 'ưu đãi', 'miễn phí', 'free trial', 'download now']
     if any(kw in s_lower for kw in ad_kw): return True
     nav_kw = ['trang chủ', 'menu', 'đăng nhập', 'đăng ký', 'cookie', 'privacy policy', 'terms of service']
     if any(kw in s_lower for kw in nav_kw): return True
+    
+    caption_prefixes = ['ảnh:', 'nguồn:', 'hình:', 'video:', 'đồ họa:', 'ảnh minh họa:', 'chụp màn hình:']
+    if any(s_lower.startswith(p) for p in caption_prefixes): return True
     
     words = get_words(sentence)
     if len(words) < 10 and not any(any(c.isdigit() for c in w) or (w and w[0].isupper()) for w in sentence.split()[1:]):
@@ -658,7 +663,8 @@ def run_sumy(text: str, lang: str, algo: str, n_sentences: int = 15) -> list:
             
         if algo == "Newspaper3k":
             from newspaper import Article
-            article = Article("http://localhost")
+            lang_code = 'vi' if lang == 'vietnamese' else 'en'
+            article = Article("http://localhost", language=lang_code)
             article.download_state = 2  # Bỏ qua bước tải url
             article.html = text
             article.parse()
@@ -685,6 +691,12 @@ def run_sumy(text: str, lang: str, algo: str, n_sentences: int = 15) -> list:
         elif algo == "SumBasic":
             from sumy.summarizers.sum_basic import SumBasicSummarizer
             summarizer = SumBasicSummarizer()
+        elif algo == "KLSum":
+            from sumy.summarizers.kl import KLSummarizer
+            summarizer = KLSummarizer()
+        elif algo == "Reduction":
+            from sumy.summarizers.reduction import ReductionSummarizer
+            summarizer = ReductionSummarizer()
         else:
             from sumy.summarizers.text_rank import TextRankSummarizer
             summarizer = TextRankSummarizer()

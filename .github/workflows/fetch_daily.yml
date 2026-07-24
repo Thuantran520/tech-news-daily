@@ -48,10 +48,11 @@ jobs:
           cp -r ~/nltk_data/tokenizers/punkt_tab ~/nltk_data/tokenizers/punkt/PY3_tab || true
 
       - name: 🗑️ Reset DB nếu được yêu cầu
-        if: ${{ github.event.inputs.force_rescrape == 'true' }}
+        if: ${{ inputs.force_rescrape == true || inputs.force_rescrape == 'true' || github.event.inputs.force_rescrape == 'true' }}
         run: |
           echo "Đang xóa data/news.db để cào lại toàn bộ..."
           rm -f data/news.db
+          rm -f data/news.json
 
       - name: 🕷️ Run Fetch News
         run: python fetch_news.py
