@@ -1017,9 +1017,11 @@ def get_youtube_transcript(url, use_proxy=None):
                         clean_err = err_msg.replace(chr(10), ' ').strip()
                         print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
             # Layer 2: yt-dlp fallback
-            yt_dlp_text = _get_transcript_via_ytdlp(video_id)
-            if yt_dlp_text:
-                return yt_dlp_text, []
+            yt_dlp_res = _get_transcript_via_ytdlp(video_id)
+            if yt_dlp_res:
+                yt_dlp_text, yt_dlp_lines = yt_dlp_res
+                if yt_dlp_text:
+                    return yt_dlp_text, yt_dlp_lines
                 
             # Layer 3: Direct YouTube Page HTML metadata & Chapter Timestamps extraction fallback
             try:
@@ -1071,6 +1073,10 @@ def _get_transcript_via_ytdlp(video_id):
             
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
             
+            if result.returncode != 0:
+                clean_err = result.stderr.replace('\n', ' ').strip()
+                print(f"  [yt-dlp] Lỗi {result.returncode}: {clean_err[:150]}...")
+            
             vtt_content = None
             desc_content = None
             
@@ -1086,40 +1092,81 @@ def _get_transcript_via_ytdlp(video_id):
             if vtt_content:
                 return _parse_vtt(vtt_content)
             elif desc_content:
-                return desc_content
+                return desc_content, []
     except Exception as e:
         print(f'  [yt-dlp] Lỗi: {e}')
     return None
 
 
 def _parse_vtt(vtt_text):
-    """Parse WebVTT subtitle format to plain text."""
+    """Parse WebVTT subtitle format to plain text and listening lines."""
     import re
-    # Remove VTT headers and timestamps
     lines = vtt_text.split('\n')
     text_lines = []
+    listening_lines = []
+    
+    current_time = 0.0
+    current_dur = 0.0
+    current_text = []
+    
+    def time_to_sec(t_str):
+        parts = t_str.strip().split(':')
+        sec = 0.0
+        for part in parts:
+            sec = sec * 60 + float(part)
+        return sec
+        
     for line in lines:
         line = line.strip()
         if not line or line.startswith('WEBVTT') or line.startswith('NOTE'):
             continue
-        # Skip timestamp lines like 00:00:01.000 --> 00:00:04.000
-        if re.match(r'^\d{2}:\d{2}:\d{2}', line):
+            
+        m = re.match(r'([\d:.]+)\s*-->\s*([\d:.]+)', line)
+        if m:
+            if current_text:
+                joined_text = " ".join(current_text)
+                text_lines.append(joined_text)
+                listening_lines.append({
+                    "time": current_time,
+                    "duration": current_dur,
+                    "text": joined_text
+                })
+                current_text = []
+            
+            try:
+                start_str, end_str = m.group(1), m.group(2)
+                current_time = time_to_sec(start_str)
+                current_dur = max(0.5, time_to_sec(end_str) - current_time)
+            except:
+                pass
             continue
-        # Skip sequence numbers
+            
         if re.match(r'^\d+$', line):
             continue
-        # Remove VTT tags like <00:00:01.000><c>
+            
         line = re.sub(r'<[^>]+>', '', line)
         if line:
-            text_lines.append(line)
-    # Deduplicate consecutive identical lines
-    result = []
-    prev = None
-    for line in text_lines:
-        if line != prev:
-            result.append(line)
-            prev = line
-    return ' '.join(result).strip()
+            current_text.append(line)
+            
+    if current_text:
+        joined_text = " ".join(current_text)
+        text_lines.append(joined_text)
+        listening_lines.append({
+            "time": current_time,
+            "duration": current_dur,
+            "text": joined_text
+        })
+        
+    final_text_lines = []
+    final_listening = []
+    prev_text = None
+    for item in listening_lines:
+        if item["text"] != prev_text:
+            final_text_lines.append(item["text"])
+            final_listening.append(item)
+            prev_text = item["text"]
+            
+    return " ".join(final_text_lines), final_listening
 
 
 def scrape_video_metadata(html_content, url):
