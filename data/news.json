@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-24T05:46:26.926174+00:00",
+  "generated_at": "2026-07-24T05:57:12.362612+00:00",
   "total": 190,
   "scraped_full": 177,
   "estimated_dates": 14,
@@ -44,7 +44,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "KLSum"
     },
     {
       "id": "598917dc2c1e9783",
@@ -82,7 +82,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "SumBasic"
     },
     {
       "id": "5481a880425f5645",
@@ -120,7 +120,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "SumBasic"
+      "heuristic_algo": "TextRank"
     },
     {
       "id": "43041c6aba2cff23",
@@ -158,7 +158,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "PyTextRank"
+      "heuristic_algo": "LexRank"
     },
     {
       "id": "927779918ecf1418",
@@ -196,7 +196,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "TextRank"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "3b586828a3daebd2",
@@ -238,7 +238,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Luhn"
+      "heuristic_algo": "KLSum"
     },
     {
       "id": "d91f50b19d1a08e8",
@@ -322,7 +322,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "539943ea08994d7a",
@@ -364,7 +364,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Reduction"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "bbd0ecbc342c47bb",
@@ -406,7 +406,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "PyTextRank"
+      "heuristic_algo": "KLSum"
     },
     {
       "id": "7f9859cda3845851",
@@ -448,7 +448,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Reduction"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "6159017f63b29249",
@@ -533,7 +533,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Newspaper3k"
+      "heuristic_algo": "KLSum"
     },
     {
       "id": "4d6a653b473760fc",
@@ -647,7 +647,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Newspaper3k"
+      "heuristic_algo": "SumBasic"
     },
     {
       "id": "5518fb6b7eb971cc",
@@ -1161,7 +1161,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Newspaper3k"
+      "heuristic_algo": "SumBasic"
     },
     {
       "id": "6c71cdd4c6ea363d",
@@ -1282,7 +1282,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "Luhn"
     },
     {
       "id": "b9dcfc9074b1f903",
@@ -1366,7 +1366,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "SumBasic"
     },
     {
       "id": "0fad97e2f1c1223d",
@@ -1654,7 +1654,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "PyTextRank"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "e159988bd46b5a0a",
@@ -2144,7 +2144,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "KLSum"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "feaf9ab57c84ebb2",
@@ -2381,7 +2381,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "KLSum"
     },
     {
       "id": "df35121960ac6f54",
@@ -2419,7 +2419,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "SumBasic"
+      "heuristic_algo": "LexRank"
     },
     {
       "id": "72645e19a40f4af4",
@@ -2500,7 +2500,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Luhn"
+      "heuristic_algo": "PyTextRank"
     },
     {
       "id": "ef6c3a78c3cfafd4",
@@ -2540,7 +2540,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "KLSum"
+      "heuristic_algo": "LexRank"
     },
     {
       "id": "66d889097026e898",
@@ -2622,7 +2622,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "KLSum"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "2b1c508b7b715d15",
@@ -3177,7 +3177,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Newspaper3k"
+      "heuristic_algo": "LexRank"
     },
     {
       "id": "6c5ff16e1f6914f8",
@@ -3293,7 +3293,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Newspaper3k"
+      "heuristic_algo": "SumBasic"
     },
     {
       "id": "221ba37cb1bb612c",
@@ -3446,7 +3446,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Newspaper3k"
+      "heuristic_algo": "PyTextRank"
     },
     {
       "id": "cd4de29dafcd1a8a",
@@ -3650,7 +3650,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Newspaper3k"
+      "heuristic_algo": "PyTextRank"
     },
     {
       "id": "98d22ca1ceb0d14e",
@@ -3729,7 +3729,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "PyTextRank"
     },
     {
       "id": "0166899465fad3e9",
@@ -4757,7 +4757,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "SumBasic"
+      "heuristic_algo": "LexRank"
     },
     {
       "id": "394021ade3cbb09a",
@@ -4797,7 +4797,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "Reduction"
     },
     {
       "id": "4263055e9b99c07b",
@@ -5277,7 +5277,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "PyTextRank"
+      "heuristic_algo": "LexRank"
     },
     {
       "id": "fcdf9c3a0e5ac1de",
@@ -5836,7 +5836,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "KLSum"
+      "heuristic_algo": "LexRank"
     },
     {
       "id": "58d06db515651eab",
@@ -5920,7 +5920,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "KLSum"
+      "heuristic_algo": "SumBasic"
     },
     {
       "id": "9fd8ef74af607a3f",
@@ -6404,7 +6404,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "KLSum"
+      "heuristic_algo": "LexRank"
     },
     {
       "id": "e44954279bc907b4",
@@ -6481,7 +6481,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "PyTextRank"
+      "heuristic_algo": "KLSum"
     },
     {
       "id": "f933595852063023",
@@ -6684,7 +6684,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Newspaper3k"
+      "heuristic_algo": "PyTextRank"
     },
     {
       "id": "8760b97d312e678f",
@@ -6837,7 +6837,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "LexRank"
+      "heuristic_algo": "KLSum"
     },
     {
       "id": "e1426305a9b401d0",
@@ -7271,7 +7271,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Luhn"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "0ace738400ef1bd9",
@@ -7339,7 +7339,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "KLSum"
+      "heuristic_algo": "Newspaper3k"
     },
     {
       "id": "b5b930c2539f885f",
@@ -7381,7 +7381,7 @@
       "listening_lines": [],
       "human_feedback": 0,
       "is_trained": false,
-      "heuristic_algo": "Reduction"
+      "heuristic_algo": "SumBasic"
     }
   ],
   "trending": [
@@ -7437,7 +7437,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "LexRank"
+        "heuristic_algo": "KLSum"
       },
       "articles": [
         {
@@ -7480,7 +7480,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "KLSum"
         }
       ],
       "sources": [
@@ -7537,7 +7537,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "LexRank"
+        "heuristic_algo": "SumBasic"
       },
       "articles": [
         {
@@ -7576,7 +7576,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "SumBasic"
         },
         {
           "id": "1a3167905af6f08d",
@@ -7618,7 +7618,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "Luhn"
         }
       ],
       "sources": [
@@ -7675,7 +7675,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "SumBasic"
+        "heuristic_algo": "TextRank"
       },
       "articles": [
         {
@@ -7714,7 +7714,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "SumBasic"
+          "heuristic_algo": "TextRank"
         }
       ],
       "sources": [
@@ -7771,7 +7771,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "PyTextRank"
+        "heuristic_algo": "LexRank"
       },
       "articles": [
         {
@@ -7810,7 +7810,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "PyTextRank"
+          "heuristic_algo": "LexRank"
         },
         {
           "id": "927779918ecf1418",
@@ -7848,7 +7848,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "TextRank"
+          "heuristic_algo": "Newspaper3k"
         },
         {
           "id": "d91f50b19d1a08e8",
@@ -7952,7 +7952,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Luhn"
+        "heuristic_algo": "KLSum"
       },
       "articles": [
         {
@@ -7995,7 +7995,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Luhn"
+          "heuristic_algo": "KLSum"
         },
         {
           "id": "56122518ff29f77c",
@@ -8037,7 +8037,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "Newspaper3k"
         },
         {
           "id": "583a80f95f7185cc",
@@ -8080,7 +8080,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Newspaper3k"
+          "heuristic_algo": "KLSum"
         }
       ],
       "sources": [
@@ -8142,7 +8142,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Reduction"
+        "heuristic_algo": "Newspaper3k"
       },
       "articles": [
         {
@@ -8185,7 +8185,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Reduction"
+          "heuristic_algo": "Newspaper3k"
         },
         {
           "id": "bbd0ecbc342c47bb",
@@ -8227,7 +8227,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "PyTextRank"
+          "heuristic_algo": "KLSum"
         }
       ],
       "sources": [
@@ -8289,7 +8289,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Reduction"
+        "heuristic_algo": "Newspaper3k"
       },
       "articles": [
         {
@@ -8332,7 +8332,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Reduction"
+          "heuristic_algo": "Newspaper3k"
         }
       ],
       "sources": [
@@ -8735,7 +8735,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Newspaper3k"
+        "heuristic_algo": "SumBasic"
       },
       "articles": [
         {
@@ -8776,7 +8776,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Newspaper3k"
+          "heuristic_algo": "SumBasic"
         },
         {
           "id": "2c638bf86271c7ef",
@@ -8818,7 +8818,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "SumBasic"
         }
       ],
       "sources": [
@@ -9932,7 +9932,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Newspaper3k"
+        "heuristic_algo": "SumBasic"
       },
       "articles": [
         {
@@ -9975,7 +9975,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Newspaper3k"
+          "heuristic_algo": "SumBasic"
         }
       ],
       "sources": [
@@ -10540,7 +10540,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "KLSum"
         }
       ],
       "sources": [
@@ -11020,7 +11020,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "PyTextRank"
+        "heuristic_algo": "Newspaper3k"
       },
       "articles": [
         {
@@ -11062,7 +11062,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "PyTextRank"
+          "heuristic_algo": "Newspaper3k"
         }
       ],
       "sources": [
@@ -12668,7 +12668,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "KLSum"
+        "heuristic_algo": "Newspaper3k"
       },
       "articles": [
         {
@@ -12711,7 +12711,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "KLSum"
+          "heuristic_algo": "Newspaper3k"
         }
       ],
       "sources": [
@@ -13408,7 +13408,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "SumBasic"
+        "heuristic_algo": "LexRank"
       },
       "articles": [
         {
@@ -13447,7 +13447,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "SumBasic"
+          "heuristic_algo": "LexRank"
         }
       ],
       "sources": [
@@ -13610,7 +13610,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Luhn"
+        "heuristic_algo": "PyTextRank"
       },
       "articles": [
         {
@@ -13651,7 +13651,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Luhn"
+          "heuristic_algo": "PyTextRank"
         }
       ],
       "sources": [
@@ -13711,7 +13711,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "KLSum"
+        "heuristic_algo": "LexRank"
       },
       "articles": [
         {
@@ -13752,7 +13752,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "KLSum"
+          "heuristic_algo": "LexRank"
         }
       ],
       "sources": [
@@ -13917,7 +13917,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "KLSum"
+        "heuristic_algo": "Newspaper3k"
       },
       "articles": [
         {
@@ -13958,7 +13958,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "KLSum"
+          "heuristic_algo": "Newspaper3k"
         }
       ],
       "sources": [
@@ -15142,7 +15142,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Newspaper3k"
+        "heuristic_algo": "LexRank"
       },
       "articles": [
         {
@@ -15183,7 +15183,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Newspaper3k"
+          "heuristic_algo": "LexRank"
         }
       ],
       "sources": [
@@ -15437,7 +15437,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Newspaper3k"
+        "heuristic_algo": "SumBasic"
       },
       "articles": [
         {
@@ -15476,7 +15476,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Newspaper3k"
+          "heuristic_algo": "SumBasic"
         }
       ],
       "sources": [
@@ -15828,7 +15828,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Newspaper3k"
+        "heuristic_algo": "PyTextRank"
       },
       "articles": [
         {
@@ -15869,7 +15869,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Newspaper3k"
+          "heuristic_algo": "PyTextRank"
         }
       ],
       "sources": [
@@ -16348,7 +16348,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Newspaper3k"
+        "heuristic_algo": "PyTextRank"
       },
       "articles": [
         {
@@ -16391,7 +16391,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Newspaper3k"
+          "heuristic_algo": "PyTextRank"
         }
       ],
       "sources": [
@@ -16668,7 +16668,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "LexRank"
+        "heuristic_algo": "PyTextRank"
       },
       "articles": [
         {
@@ -16711,7 +16711,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "PyTextRank"
         }
       ],
       "sources": [
@@ -19035,7 +19035,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "SumBasic"
+        "heuristic_algo": "LexRank"
       },
       "articles": [
         {
@@ -19076,7 +19076,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "SumBasic"
+          "heuristic_algo": "LexRank"
         }
       ],
       "sources": [
@@ -19136,7 +19136,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "LexRank"
+        "heuristic_algo": "Reduction"
       },
       "articles": [
         {
@@ -19177,7 +19177,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "Reduction"
         }
       ],
       "sources": [
@@ -20166,7 +20166,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "PyTextRank"
+        "heuristic_algo": "LexRank"
       },
       "articles": [
         {
@@ -20209,7 +20209,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "PyTextRank"
+          "heuristic_algo": "LexRank"
         }
       ],
       "sources": [
@@ -21297,7 +21297,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "KLSum"
+        "heuristic_algo": "LexRank"
       },
       "articles": [
         {
@@ -21335,7 +21335,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "KLSum"
+          "heuristic_algo": "LexRank"
         }
       ],
       "sources": [
@@ -21506,7 +21506,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "KLSum"
+        "heuristic_algo": "SumBasic"
       },
       "articles": [
         {
@@ -21549,7 +21549,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "KLSum"
+          "heuristic_algo": "SumBasic"
         },
         {
           "id": "74c9419955bc528c",
@@ -22363,7 +22363,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "KLSum"
+        "heuristic_algo": "LexRank"
       },
       "articles": [
         {
@@ -22406,7 +22406,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "KLSum"
+          "heuristic_algo": "LexRank"
         }
       ],
       "sources": [
@@ -22467,7 +22467,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "PyTextRank"
+        "heuristic_algo": "KLSum"
       },
       "articles": [
         {
@@ -22508,7 +22508,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "PyTextRank"
+          "heuristic_algo": "KLSum"
         }
       ],
       "sources": [
@@ -23020,7 +23020,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Newspaper3k"
+        "heuristic_algo": "PyTextRank"
       },
       "articles": [
         {
@@ -23062,7 +23062,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Newspaper3k"
+          "heuristic_algo": "PyTextRank"
         }
       ],
       "sources": [
@@ -23309,7 +23309,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "LexRank"
+        "heuristic_algo": "KLSum"
       },
       "articles": [
         {
@@ -23347,7 +23347,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "LexRank"
+          "heuristic_algo": "KLSum"
         }
       ],
       "sources": [
@@ -24005,7 +24005,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Luhn"
+        "heuristic_algo": "Newspaper3k"
       },
       "articles": [
         {
@@ -24048,7 +24048,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Luhn"
+          "heuristic_algo": "Newspaper3k"
         }
       ],
       "sources": [
@@ -24105,7 +24105,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "KLSum"
+        "heuristic_algo": "Newspaper3k"
       },
       "articles": [
         {
@@ -24142,7 +24142,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "KLSum"
+          "heuristic_algo": "Newspaper3k"
         }
       ],
       "sources": [
@@ -24206,7 +24206,7 @@
         "listening_lines": [],
         "human_feedback": 0,
         "is_trained": false,
-        "heuristic_algo": "Reduction"
+        "heuristic_algo": "SumBasic"
       },
       "articles": [
         {
@@ -24249,7 +24249,7 @@
           "listening_lines": [],
           "human_feedback": 0,
           "is_trained": false,
-          "heuristic_algo": "Reduction"
+          "heuristic_algo": "SumBasic"
         }
       ],
       "sources": [
