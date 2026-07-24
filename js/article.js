@@ -564,30 +564,41 @@ function renderBodyContent(lang) {
   
   // Handle YouTube
   if (articleData.type === 'youtube' && articleData.video_id) {
+    const hasListening = articleData.listening_lines && articleData.listening_lines.length > 0;
+    
+    let transcriptHtml = '';
+    if (hasListening) {
+      const linesHtml = articleData.listening_lines.map(line => {
+        return `<p class="yt-line" data-start="${line.time}" data-dur="${line.duration}">${line.text}</p>`;
+      }).join('');
+      
+      transcriptHtml = `
+      <div id="yt-transcript-box" style="margin-top: 24px;">
+        <h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">
+          <i class="ph-fill ph-headphones"></i> Luyện nghe (Listening Mode)
+        </h3>
+        <div id="yt-transcript-content" style="max-height: 300px; overflow-y: auto; padding: 16px; background: rgba(0,0,0,0.15); border-radius: 12px; font-size: 15px; color: var(--text-secondary); line-height: 1.8; border: 1px solid var(--border-light);">
+          <style>
+            .yt-line { padding: 4px 8px; border-radius: 6px; transition: all 0.3s; cursor: pointer; margin: 4px 0; }
+            .yt-line:hover { background: rgba(255,255,255,0.05); }
+            .yt-line.active { background: rgba(59, 130, 246, 0.2); color: #fff; font-weight: 500; border-left: 3px solid var(--accent-primary); }
+          </style>
+          ${linesHtml}
+        </div>
+      </div>
+      `;
+    }
+
     bodyEl.innerHTML = `
       <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:16px; margin-bottom:24px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
         <iframe id="yt-player" src="https://www.youtube.com/embed/${articleData.video_id}?enablejsapi=1" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0" allowfullscreen></iframe>
       </div>
       ${summaryCardHtml}
-      ${contentText && contentText.includes('data-start') ? `
-      <div id="yt-transcript-box" style="margin-top: 24px;">
-        <h3 style="font-size:16px; color:var(--text-primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">
-          <i class="ph-fill ph-subtitles"></i> Phụ đề & Thời gian thực
-        </h3>
-        <div id="yt-transcript-content" style="max-height: 300px; overflow-y: auto; padding: 16px; background: rgba(0,0,0,0.15); border-radius: 12px; font-size: 15px; color: var(--text-secondary); line-height: 1.8; border: 1px solid var(--border-light);">
-          <style>
-            .yt-line { padding: 4px 8px; border-radius: 6px; transition: all 0.3s; cursor: pointer; }
-            .yt-line:hover { background: rgba(255,255,255,0.05); }
-            .yt-line.active { background: rgba(59, 130, 246, 0.2); color: #fff; font-weight: 500; border-left: 3px solid var(--accent-primary); }
-          </style>
-          ${contentText.replace(/<p/g, '<p class="yt-line"')}
-        </div>
-      </div>
-      ` : ''}
+      ${transcriptHtml}
     `;
     
     // Tích hợp YouTube IFrame API để theo dõi thời gian
-    if (contentText && contentText.includes('data-start')) {
+    if (hasListening) {
       if (!window.YT) {
         const tag = document.createElement('script');
         tag.src = "https://www.youtube.com/iframe_api";

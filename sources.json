@@ -3,13 +3,15 @@
     "name": "CS50",
     "url": "https://www.youtube.com/@cs50",
     "region": "intl",
-    "type": "youtube"
+    "type": "youtube",
+    "is_english_learning": true
   },
   {
     "name": "FreeCodeCamp",
     "url": "https://www.youtube.com/@freecodecamp",
     "region": "intl",
-    "type": "youtube"
+    "type": "youtube",
+    "is_english_learning": true
   },
   {
     "name": "GenK AI",
@@ -21,7 +23,8 @@
     "name": "TED-Ed",
     "url": "https://www.youtube.com/@TEDEd",
     "region": "intl",
-    "type": "youtube"
+    "type": "youtube",
+    "is_english_learning": true
   },
   {
     "name": "Thanh niên",
@@ -45,7 +48,8 @@
     "name": "Veritasium",
     "url": "https://www.youtube.com/@veritasium",
     "region": "intl",
-    "type": "youtube"
+    "type": "youtube",
+    "is_english_learning": true
   },
   {
     "name": "VietNamToday",
