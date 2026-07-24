@@ -117,8 +117,9 @@ def _clean_line(text):
     if not text:
         return ""
 
-    line = str(text).replace("\n", " ").strip()
-    line = re.sub(r"^\[.*?\]$|^\(.*?\)$", "", line).strip()
+    line = str(text).replace("\n", " ")
+    line = re.sub(r"\[.*?\]|\(.*?\)", "", line)
+    line = re.sub(r"^[✦>♪\s]+", "", line).strip()
     return line
 
 

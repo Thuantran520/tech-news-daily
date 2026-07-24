@@ -148,7 +148,7 @@ OUTPUT_PATH = "data/news.json"
 
 MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
 MAX_SCRAPE_WORKERS = 5             # Tăng số luồng scrape song song để tăng tốc
-EXPORT_WINDOW_DAYS = 2             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
+EXPORT_WINDOW_DAYS = 4             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
 # Cấu hình User-Agent giống Chrome để tăng tỷ lệ scrape thành công
 SCRAPE_CONFIG = use_config()
@@ -982,8 +982,9 @@ def get_youtube_transcript(url, use_proxy=None):
                         start = t.start if hasattr(t, 'start') else (t.get('start', 0) if isinstance(t, dict) else 0)
                         duration = t.duration if hasattr(t, 'duration') else (t.get('duration', 0) if isinstance(t, dict) else 0)
                         
-                        line = str(text_val).replace('\n', ' ').strip()
-                        line = re.sub(r'^\[.*?\]$|^\(.*?\)$', '', line).strip()
+                        line = str(text_val).replace('\n', ' ')
+                        line = re.sub(r'\[.*?\]|\(.*?\)', '', line)
+                        line = re.sub(r'^[✦>♪\s]+', '', line).strip()
                         if not line:
                             continue
                             
@@ -1145,6 +1146,8 @@ def _parse_vtt(vtt_text):
             continue
             
         line = re.sub(r'<[^>]+>', '', line)
+        line = re.sub(r'\[.*?\]|\(.*?\)', '', line)
+        line = re.sub(r'^[✦>♪\s]+', '', line).strip()
         if line:
             current_text.append(line)
             
@@ -2100,6 +2103,9 @@ def prune_old_articles(conn, keep_days=90):
     now_ts_utc = int(datetime.now(timezone.utc).timestamp())
     conn.execute("UPDATE articles SET published_ts = ? WHERE published_ts > ?", (now_ts_utc, now_ts_utc))
     cur = conn.execute("DELETE FROM articles WHERE published_ts < ?", (cutoff_ts,))
+    
+    youtube_cutoff_ts = int(datetime.now(timezone.utc).timestamp()) - (5 * 86400)
+    cur = conn.execute("DELETE FROM articles WHERE type = 'youtube' AND published_ts < ?", (youtube_cutoff_ts,))
     
     # Xóa các bài viết thuộc nguồn đã bị xóa khỏi sources.json
     try:
