@@ -7,6 +7,10 @@ gộp nhóm tin tức cùng chủ đề (clustering), lưu vào SQLite và xuấ
 
 import json
 import html
+try:
+    import html2text
+except ImportError:
+    pass
 import os
 import re
 import time
@@ -1283,7 +1287,7 @@ def scrape_and_process_item(item):
     if "cvefeed.io/vuln/detail/CVE-" in item.get("link", ""):
         print(f"  [CVEFeed] Đang bóc tách dữ liệu hiển thị riêng cho: {item['link']}")
         try:
-            import requests, html
+            import requests
             from bs4 import BeautifulSoup
             req_headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -1409,7 +1413,6 @@ def scrape_and_process_item(item):
         if transcript and len(transcript.strip()) > 50:
             item["original_content"] = transcript.strip()
             item["content"] = transcript.strip()
-            import json
             item["listening_lines"] = json.dumps(listening_lines, ensure_ascii=False) if listening_lines else "[]"
             has_youtube_transcript = True
         else:
@@ -1513,21 +1516,18 @@ def scrape_and_process_item(item):
                         print(f"  [{best_name}] Trích xuất thành công (Điểm: {best_score:.1f})")
                 
                 if best_raw_text:
-                    import html
                     extracted = "<doc>" + html.escape(best_raw_text.strip()) + "</doc>"
                 
                 # Fallback thông minh với readability-lxml
                 if not extracted:
                     try:
                         from readability import Document
-                        import html2text
                         doc = Document(downloaded)
                         h = html2text.HTML2Text()
                         h.ignore_links = True
                         h.ignore_images = True
                         raw_text = h.handle(doc.summary())
                         if len(raw_text.strip()) > 100:
-                            import html
                             extracted = "<doc>" + html.escape(raw_text.strip()) + "</doc>"
                             print("  [Readability] Fallback trích xuất thành công.")
                     except Exception as e:
@@ -1541,7 +1541,6 @@ def scrape_and_process_item(item):
                         elem.decompose()
                     raw_text = ' '.join(soup.stripped_strings)
                     if len(raw_text) > 100:
-                        import html
                         extracted = "<doc>" + html.escape(raw_text) + "</doc>"
                         print("  [BeautifulSoup] Fallback thô thiển thành công.")
                         
@@ -1550,7 +1549,6 @@ def scrape_and_process_item(item):
                     if item["region"] == "intl":
                         print(f"  [Dịch nội dung] Đang dịch sang Tiếng Việt: {item['title'][:40]}...")
                         item["content"] = translate_content(extracted.strip())
-                        import json
                         item["reading_paragraphs"] = json.dumps(
                             build_reading_paragraphs(best_raw_text if best_raw_text else raw_text),
                             ensure_ascii=False
