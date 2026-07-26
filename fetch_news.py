@@ -1010,20 +1010,25 @@ def get_youtube_transcript(url, use_proxy=None):
                     if text:
                         return text, listening_lines
             except Exception as e:
+                is_ip_blocked = False
+                err_msg = str(e)
+                if "blocking" in err_msg.lower() or "bot" in err_msg.lower() or "could not retrieve" in err_msg.lower():
+                    is_ip_blocked = True
+                    
                 try:
                     log_transcript_failure(video_id, e, log_path="data/youtube_errors.log")
                 except NameError:
-                    err_msg = str(e)
                     if "Subtitles are disabled" not in err_msg and "Could not retrieve" not in err_msg:
                         clean_err = err_msg.replace(chr(10), ' ').strip()
                         print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
-            # Layer 2: yt-dlp fallback
-            yt_dlp_res = _get_transcript_via_ytdlp(video_id)
-            if yt_dlp_res:
-                yt_dlp_text, yt_dlp_lines = yt_dlp_res
-                if yt_dlp_text:
-                    return yt_dlp_text, yt_dlp_lines
-                
+            
+            # Layer 2: yt-dlp fallback (Bỏ qua nếu IP đã bị YouTube chặn để tránh spam lỗi bot)
+            if not locals().get('is_ip_blocked', False) and os.environ.get("GITHUB_ACTIONS") != "true":
+                yt_dlp_res = _get_transcript_via_ytdlp(video_id)
+                if yt_dlp_res:
+                    yt_dlp_text, yt_dlp_lines = yt_dlp_res
+                    if yt_dlp_text:
+                        return yt_dlp_text, yt_dlp_lines
             # Layer 3: Direct YouTube Page HTML metadata & Chapter Timestamps extraction fallback
             try:
                 page_url = f"https://www.youtube.com/watch?v={video_id}"
