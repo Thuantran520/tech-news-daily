@@ -120,17 +120,19 @@ function setLang(lang) {
   
   const btnVn = document.getElementById('lang-btn-vn');
   const btnEn = document.getElementById('lang-btn-en');
+  const btnBi = document.getElementById('lang-btn-bi');
   
-  if (lang === 'vn') {
-    btnVn.style.background = 'var(--bg-card)';
-    btnVn.style.color = 'var(--text-primary)';
-    btnEn.style.background = 'transparent';
-    btnEn.style.color = 'var(--text-secondary)';
-  } else {
-    btnEn.style.background = 'var(--bg-card)';
-    btnEn.style.color = 'var(--text-primary)';
-    btnVn.style.background = 'transparent';
-    btnVn.style.color = 'var(--text-secondary)';
+  if (btnVn) {
+    btnVn.style.background = lang === 'vn' ? 'var(--bg-card)' : 'transparent';
+    btnVn.style.color = lang === 'vn' ? 'var(--text-primary)' : 'var(--text-secondary)';
+  }
+  if (btnEn) {
+    btnEn.style.background = lang === 'en' ? 'var(--bg-card)' : 'transparent';
+    btnEn.style.color = lang === 'en' ? 'var(--text-primary)' : 'var(--text-secondary)';
+  }
+  if (btnBi) {
+    btnBi.style.background = lang === 'bi' ? 'var(--bg-card)' : 'transparent';
+    btnBi.style.color = lang === 'bi' ? 'var(--text-primary)' : 'var(--text-secondary)';
   }
   
   renderBodyContent(lang);
@@ -733,9 +735,10 @@ function renderSummaryRatingWidget(articleId) {
     
     if (lang === 'en') {
       html += `<style>.lang-vi, .translated-text { display: none !important; }</style>`;
-    } else {
+    } else if (lang === 'vn') {
       html += `<style>.lang-en, .original-text { display: none !important; }</style>`;
     }
+    // For 'bi' (bilingual), we don't hide either, so both show up together in a synchronized way.
     
     const secDetails = detectSecurityDetails(articleData, contentText);
     const targetCount = parseInt(localStorage.getItem('pref_num_sentences') || '5');
@@ -847,6 +850,8 @@ function renderSummaryRatingWidget(articleId) {
 
 document.getElementById('lang-btn-vn').addEventListener('click', () => setLang('vn'));
 document.getElementById('lang-btn-en').addEventListener('click', () => setLang('en'));
+const btnBi = document.getElementById('lang-btn-bi');
+if (btnBi) btnBi.addEventListener('click', () => setLang('bi'));
 
 
 // Bookmark (Save) management for article page

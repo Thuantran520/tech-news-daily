@@ -314,23 +314,14 @@ function renderFeed(searchQuery = '', append = false) {
   }
   let filtered = allItems;
   
-  if (currentFilter === 'english') {
-    filtered = filtered.filter(i => i.is_english_learning);
-  } else {
-    // Hide english learning articles from other tabs except saved and when a specific source is selected
-    if (currentFilter !== 'saved' && !currentSourceFilter) {
-      filtered = filtered.filter(i => !i.is_english_learning);
-    }
-    
-    if (currentFilter === 'vn') {
-      filtered = filtered.filter(i => i.region === 'vn');
-    } else if (currentFilter === 'intl') {
-      filtered = filtered.filter(i => i.region === 'intl' || i.region === 'science');
-    } else if (currentFilter === 'science') {
-      filtered = filtered.filter(i => i.region === 'science');
-    } else if (currentFilter === 'saved') {
-      filtered = filtered.filter(i => savedArticles.includes(i.id));
-    }
+  if (currentFilter === 'vn') {
+    filtered = filtered.filter(i => i.region === 'vn');
+  } else if (currentFilter === 'intl') {
+    filtered = filtered.filter(i => i.region === 'intl' || i.region === 'science');
+  } else if (currentFilter === 'science') {
+    filtered = filtered.filter(i => i.region === 'science');
+  } else if (currentFilter === 'saved') {
+    filtered = filtered.filter(i => savedArticles.includes(i.id));
   }
   
   if (currentSourceFilter) {

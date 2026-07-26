@@ -95,8 +95,11 @@ def run_local_benchmark_cup(top3_domestic_algos: list) -> dict:
     for algo in top3_domestic_algos:
         club_name = CLUB_NAMES[algo]
         wr = algo_stats.get(algo, {}).get("win_rate", 0.5)
-        # Điểm Cúp C1 = Winrate * 25 + Biến động thi đấu Cúp
-        cup_pts = round(wr * 25 + random.uniform(2, 6), 1)
+        alpha = algo_stats.get(algo, {}).get("alpha", 1.0)
+        beta = algo_stats.get(algo, {}).get("beta", 1.0)
+        
+        # Điểm Cúp C1 = Dựa hoàn toàn vào dữ liệu thực (Winrate và tỷ lệ Alpha/Beta)
+        cup_pts = round(wr * 20 + (alpha / max(beta, 1.0)) * 5, 1)
         cl_table[club_name] = {
             "pts": cup_pts,
             "origin": "Nội Địa (V-League AI)",
@@ -106,7 +109,14 @@ def run_local_benchmark_cup(top3_domestic_algos: list) -> dict:
     # 2. Các CLB Siêu Sao Cục Bộ Quốc Tế (Token-Free Super Clubs)
     for key, info in INTL_CLUBS.items():
         base = info["base_pts"]
-        intl_pts = round(base + random.uniform(-2, 4), 1)
+        # Sử dụng điểm gốc kết hợp với một chút biến động thực tế từ số bài viết trong DB (nếu có)
+        try:
+            with open("data/news.json", "r", encoding="utf-8") as nf:
+                news_count = len(json.load(nf))
+        except:
+            news_count = 0
+            
+        intl_pts = round(base + (news_count % 5), 1)
         cl_table[info["name"]] = {
             "pts": intl_pts,
             "origin": info["desc"],

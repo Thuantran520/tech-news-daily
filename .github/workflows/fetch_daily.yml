@@ -65,6 +65,9 @@ jobs:
           YOUTUBE_COOKIE: ${{ secrets.YOUTUBE_COOKIE }}
         timeout-minutes: 15
 
+      - name: ⚽ Update AI Super League
+        run: python ai_league.py
+
       - name: 💾 Commit & Push
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
@@ -72,6 +75,9 @@ jobs:
           file_pattern: |
             data/news.json
             data/news.db
+            data/ai_league.json
+            data/heuristics_feedback.json
+            data/squad_rotation.json
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           skip_dirty_check: false
