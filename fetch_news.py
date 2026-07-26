@@ -882,6 +882,12 @@ def get_youtube_transcript(url, use_proxy=None):
         tmp_dir_obj = tempfile.TemporaryDirectory()
         try:
             proxy_url = os.environ.get("PROXY_URL")
+            if proxy_url and not globals().get('_PROXY_LOGGED_ONCE'):
+                import re
+                masked = re.sub(r'(://)([^:]+):([^@]+)@', r'\1***:***@', proxy_url)
+                print(f"  [Proxy] 🌐 Đã bật đường hầm Proxy: {masked}")
+                globals()['_PROXY_LOGGED_ONCE'] = True
+                
             proxies_dict = {"http": proxy_url, "https": proxy_url} if proxy_url else None
             
             cookie_file = None
