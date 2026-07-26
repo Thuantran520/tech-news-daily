@@ -589,6 +589,18 @@ function renderBodyContent(lang) {
         </div>
       </div>
       `;
+    } else if (contentText) {
+      const formattedContent = contentText.split('\\n').filter(p => p.trim()).map(p => `<p style="margin-bottom: 16px;">${p}</p>`).join('');
+      transcriptHtml = `
+      <div id="yt-description-box" style="margin-top: 24px; padding: 20px; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-light);">
+        <h3 style="font-size:16px; color:var(--text-primary); margin-bottom:16px; border-bottom:1px solid var(--border-strong); padding-bottom:8px;">
+          <i class="ph-fill ph-file-text"></i> Nội dung / Phụ đề
+        </h3>
+        <div style="font-size: 15px; color: var(--text-secondary); line-height: 1.8;">
+          ${formattedContent}
+        </div>
+      </div>
+      `;
     }
 
     bodyEl.innerHTML = `

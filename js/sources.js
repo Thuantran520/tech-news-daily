@@ -319,7 +319,7 @@ formsContainer.addEventListener('click', (e) => {
                   ${descHtml}
                   <div class="card-footer" style="margin-top: 10px;">
                     <div style="display:flex; gap:6px;">
-                      <span class="tag ${region === 'vn' ? 'tag-vn' : 'tag-intl'}" style="font-size: 10px; padding: 2px 6px;">${region === 'vn' ? 'VN' : 'INTL'}</span>
+                      <span class="tag ${region === 'vn' ? 'tag-vn' : 'tag-intl'}" style="font-size: 10px; padding: 2px 6px;">${region === 'vn' ? 'VN' : 'QUỐC TẾ'}</span>
                       <span class="tag ${typeClass}" style="font-size: 10px; padding: 2px 6px; ${color ? `background: ${color}; color: #fff;` : ''}">${type}</span>
                     </div>
                   </div>
@@ -526,7 +526,7 @@ function renderSources() {
     <div style="background: var(--bg-dark); border: 1px solid var(--border-strong); padding: 16px; border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
       <div style="min-width: 0; flex: 1; margin-right: 12px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap: wrap;">
-          <span class="tag ${s.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${s.region === 'vn' ? 'VN' : 'INTL'}</span>
+          <span class="tag ${s.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${s.region === 'vn' ? 'VN' : 'QUỐC TẾ'}</span>
           <span class="tag" style="background:${s.color || 'rgba(255,255,255,0.1)'};color:#fff">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
           ${s.url_hot_is_hot ? '<span class="tag tag-hot">🔥 NÓNG</span>' : ''}
           ${s.title_only ? '<span class="tag" style="background:rgba(59,130,246,0.2);color:#60a5fa">🔗 DIRECT</span>' : ''}

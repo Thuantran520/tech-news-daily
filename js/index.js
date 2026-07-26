@@ -582,7 +582,7 @@ function renderFeed(searchQuery = '', append = false) {
               </div>` : ''}
           <div class="card-footer">
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="tag ${item.region === 'vn' ? 'tag-vn' : (item.region === 'science' ? 'tag-science' : 'tag-intl')}">${item.region === 'vn' ? 'VN' : (item.region === 'science' ? 'KHOA HỌC' : 'INTL')}</span>
+              <span class="tag ${item.region === 'vn' ? 'tag-vn' : (item.region === 'science' ? 'tag-science' : 'tag-intl')}">${item.region === 'vn' ? 'VN' : (item.region === 'science' ? 'KHOA HỌC' : 'QUỐC TẾ')}</span>
               <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px ${hexToRgba(item.color, 0.4)};` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
               ${extraTagsHtml}
               ${item.has_ai_summary ? `<span class="ai-badge">✨ AI</span>` : ''}
