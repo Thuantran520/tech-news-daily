@@ -57,6 +57,9 @@ jobs:
       - name: 📦 Install dependencies
         run: pip install -r requirements.txt
 
+      - name: 📦 Install ffmpeg (cho yt-dlp)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: 🔍 Download NLTK data
         run: |
           python -c "
