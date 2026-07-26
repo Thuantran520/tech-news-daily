@@ -349,7 +349,11 @@ def translate_content(xml_text, target_lang="vi"):
         return ET.tostring(root, encoding="utf-8").decode("utf-8")
     except Exception as e:
         print(f"  [Dịch XML lỗi]: {e}")
-        return xml_text
+        # Thử dịch thô văn bản nếu không parse được XML
+        try:
+            return translate_text(xml_text, target_lang)
+        except Exception:
+            return xml_text
 
 
 def migrate_translate_existing_articles(conn):
@@ -2365,7 +2369,7 @@ def main():
             if not success_ai:
                 algo = get_best_heuristic_algo()
                 item["heuristic_algo"] = algo
-                sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"), algo=algo)
+                sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"), lang="vietnamese", algo=algo)
                 item["summary"] = sum_text
                 item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
                 item["has_ai_summary"] = 0
