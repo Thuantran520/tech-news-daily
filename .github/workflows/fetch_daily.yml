@@ -58,7 +58,7 @@ jobs:
           rm -f data/news.json
 
       - name: 🕷️ Run Fetch News
-        run: python fetch_news.py --no-youtube
+        run: python fetch_news.py
         env:
           PYTHONUNBUFFERED: 1
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
