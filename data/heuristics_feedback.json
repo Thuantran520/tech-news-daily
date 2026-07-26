@@ -13,8 +13,8 @@
     "last_updated": "2026-07-24T01:33:44.960Z"
   },
   "LSA": {
-    "alpha": 2.0,
-    "beta": 1.0,
+    "alpha": 2,
+    "beta": 1,
     "reasons": {
       "Thiếu thông tin quan trọng": 1
     },
@@ -32,7 +32,7 @@
     "last_updated": "2026-07-24T05:00:20.893Z"
   },
   "Luhn": {
-    "alpha": 2.0,
+    "alpha": 2,
     "beta": 3.4000000000000004,
     "reasons": {},
     "up": 0,
@@ -43,7 +43,7 @@
     "last_updated": "2026-07-23T18:45:38.854Z"
   },
   "SumBasic": {
-    "alpha": 2.0,
+    "alpha": 2,
     "beta": 4.6,
     "reasons": {
       "Thiếu thông tin quan trọng": 2
@@ -71,17 +71,19 @@
     "last_updated": "2026-07-24T01:32:44.552Z"
   },
   "_last_vote": {
-    "articleId": "74c352d9eabed332",
+    "articleId": "2565f6399ab4ddd3",
     "algo": "KLSum",
-    "rating": "up",
-    "ts": "2026-07-24T05:01:14.479Z"
+    "rating": "down",
+    "ts": "2026-07-26T01:56:13.354Z"
   },
   "KLSum": {
     "alpha": 3,
-    "beta": 1,
+    "beta": 2,
     "reasons": {},
-    "history": {},
-    "last_updated": "2026-07-24T05:01:14.479Z"
+    "history": {
+      "Thiếu thông tin quan trọng": 1
+    },
+    "last_updated": "2026-07-26T01:56:13.354Z"
   },
   "Reduction": {
     "alpha": 1,
