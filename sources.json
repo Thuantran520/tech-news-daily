@@ -1,33 +1,12 @@
 [
   {
-    "name": "CS50",
-    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCcabW7890RKJzL968QWEykA",
-    "region": "intl",
-    "type": "youtube",
-    "is_english_learning": true
-  },
-  {
-    "name": "FreeCodeCamp",
-    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8butISFwT-Wl7EV0hUK0BQ",
-    "region": "intl",
-    "type": "youtube",
-    "is_english_learning": true
-  },
-  {
     "name": "GenK AI",
     "url": "https://genk.vn/rss/ai.rss",
     "region": "vn",
     "type": "rss"
   },
   {
-    "name": "TED-Ed",
-    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsooa4yRKGN_zEE8iknghZA",
-    "region": "intl",
-    "type": "youtube",
-    "is_english_learning": true
-  },
-  {
-    "name": "Thanh niên",
+    "name": "Thanh ni\u00ean",
     "url": "https://thanhnien.vn/rss/cong-nghe.rss",
     "region": "vn",
     "type": "rss"
@@ -39,31 +18,10 @@
     "type": "rss"
   },
   {
-    "name": "Tuổi trẻ",
+    "name": "Tu\u1ed5i tr\u1ebb",
     "url": "https://tuoitre.vn/nhip-song-so.rss",
     "region": "vn",
     "type": "rss"
-  },
-  {
-    "name": "Veritasium",
-    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA",
-    "region": "intl",
-    "type": "youtube",
-    "is_english_learning": true
-  },
-  {
-    "name": "VietNamToday",
-    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCCRSc5ARkjJxX6nvefsX7Cg",
-    "region": "intl",
-    "type": "youtube",
-    "url_hot_is_hot": false,
-    "url_hot": "",
-    "title_only": false,
-    "skip_translate_title": false,
-    "color": "#3b82f6",
-    "custom_icon": "",
-    "glow_intensity": 0.5,
-    "glow_fill": false
   },
   {
     "name": "Viettimes",
@@ -135,19 +93,6 @@
     "type": "auto",
     "url_hot_is_hot": false,
     "url_hot": ""
-  },
-  {
-    "name": "Chương trình Infographic",
-    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCoZjARoVLAd4I8u5oSf5tBA",
-    "region": "vn",
-    "type": "youtube",
-    "url_hot_is_hot": false,
-    "url_hot": "",
-    "title_only": false,
-    "color": "#ff668c",
-    "custom_icon": "",
-    "glow_intensity": 0.5,
-    "glow_fill": false
   },
   {
     "name": "CVE Feed",
