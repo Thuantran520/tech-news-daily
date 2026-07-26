@@ -2450,6 +2450,20 @@ def main():
     print(f"  - {scraped} bài viết cào được nội dung đầy đủ và tóm tắt")
     print(f"  - {estimated} bài phải ước lượng ngày đăng do nguồn thiếu pubDate")
 
+    try:
+        with open(OUTPUT_PATH, 'r', encoding='utf-8') as f:
+            news_data = json.load(f)
+            items = news_data.get('items', [])
+            yt_items = [i for i in items if i.get('type') == 'youtube']
+            if yt_items:
+                yt_with_transcript = [i for i in yt_items if i.get('listening_lines') and len(i['listening_lines']) > 0]
+                yt_fallback = [i for i in yt_items if not i.get('listening_lines')]
+                print(f"  - YouTube: {len(yt_items)} video tổng cộng")
+                print(f"    + {len(yt_with_transcript)} video lấy được phụ đề (transcript)")
+                print(f"    + {len(yt_fallback)} video phải dùng mô tả thay thế (fallback)")
+    except Exception as e:
+        pass
+
     # Tự động kích hoạt huấn luyện mô hình khi tích lũy đủ 50 phản hồi người dùng
     try:
         from smart_summarizer import load_feedback
