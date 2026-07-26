@@ -1491,6 +1491,7 @@ def scrape_and_process_item(item):
             item["content"] = transcript.strip()
             item["listening_lines"] = json.dumps(listening_lines, ensure_ascii=False) if listening_lines else "[]"
             has_youtube_transcript = True
+            print(f"  [YouTube] ✅ Cào phụ đề thành công qua Proxy: {item['title'][:40]}...")
         else:
             item["listening_lines"] = "[]"
             print(f"  [YouTube] Không lấy được transcript phụ đề. Sẽ cào thông tin trang làm fallback...")
