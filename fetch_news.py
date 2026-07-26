@@ -1069,6 +1069,11 @@ def _get_transcript_via_ytdlp(video_id):
                 '--skip-download',
                 '--no-warnings',
                 '--quiet',
+                '--extractor-args', 'youtube:player_client=android',
+                '--add-header', 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+                '--add-header', 'Accept-Language: vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
+                '--add-header', 'Sec-Fetch-Mode: navigate',
+                '--add-header', 'Referer: https://www.google.com/',
                 '-o', os.path.join(tmpdir, '%(id)s')
             ]
             
