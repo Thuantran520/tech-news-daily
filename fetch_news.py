@@ -1019,12 +1019,13 @@ def get_youtube_transcript(url, use_proxy=None):
                 if "blocking" in err_msg.lower() or "bot" in err_msg.lower() or "could not retrieve" in err_msg.lower():
                     is_ip_blocked = True
                     
-                try:
-                    log_transcript_failure(video_id, e, log_path="data/youtube_errors.log")
-                except NameError:
-                    if "Subtitles are disabled" not in err_msg and "Could not retrieve" not in err_msg:
-                        clean_err = err_msg.replace(chr(10), ' ').strip()
-                        print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
+                if not is_ip_blocked:
+                    try:
+                        log_transcript_failure(video_id, e, log_path="data/youtube_errors.log")
+                    except NameError:
+                        if "Subtitles are disabled" not in err_msg and "Could not retrieve" not in err_msg:
+                            clean_err = err_msg.replace(chr(10), ' ').strip()
+                            print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
             
             # Layer 2: yt-dlp fallback (Bỏ qua nếu IP đã bị YouTube chặn để tránh spam lỗi bot, ngoại trừ khi có proxy)
             if proxy_url or (not locals().get('is_ip_blocked', False) and os.environ.get("GITHUB_ACTIONS") != "true"):
@@ -1094,7 +1095,8 @@ def _get_transcript_via_ytdlp(video_id):
             
             if result.returncode != 0:
                 clean_err = result.stderr.replace('\n', ' ').strip()
-                print(f"  [yt-dlp] Lỗi {result.returncode}: {clean_err[:150]}...")
+                if "429" not in clean_err and "Sign in to confirm" not in clean_err and "bot" not in clean_err.lower():
+                    print(f"  [yt-dlp] Lỗi {result.returncode}: {clean_err[:150]}...")
             
             vtt_content = None
             desc_content = None
