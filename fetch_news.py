@@ -881,6 +881,9 @@ def get_youtube_transcript(url, use_proxy=None):
         # Prepare cookie file for both layers
         tmp_dir_obj = tempfile.TemporaryDirectory()
         try:
+            proxy_url = os.environ.get("PROXY_URL")
+            proxies_dict = {"http": proxy_url, "https": proxy_url} if proxy_url else None
+            
             cookie_file = None
             youtube_cookie = resolve_youtube_cookie()
             if youtube_cookie:
@@ -896,15 +899,16 @@ def get_youtube_transcript(url, use_proxy=None):
                 
                 if hasattr(YouTubeTranscriptApi, 'list_transcripts'):
                     if cookie_file:
-                        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id, cookies=cookie_file)
+                        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id, proxies=proxies_dict, cookies=cookie_file)
                     else:
-                        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+                        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id, proxies=proxies_dict)
                 else:
-                    session = None
+                    import requests
+                    session = requests.Session()
+                    if proxies_dict:
+                        session.proxies.update(proxies_dict)
                     if cookie_file:
-                        import requests
                         from http.cookiejar import MozillaCookieJar
-                        session = requests.Session()
                         cj = MozillaCookieJar(cookie_file)
                         cj.load(ignore_discard=True, ignore_expires=True)
                         session.cookies.update(cj)
@@ -1022,8 +1026,8 @@ def get_youtube_transcript(url, use_proxy=None):
                         clean_err = err_msg.replace(chr(10), ' ').strip()
                         print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
             
-            # Layer 2: yt-dlp fallback (Bỏ qua nếu IP đã bị YouTube chặn để tránh spam lỗi bot)
-            if not locals().get('is_ip_blocked', False) and os.environ.get("GITHUB_ACTIONS") != "true":
+            # Layer 2: yt-dlp fallback (Bỏ qua nếu IP đã bị YouTube chặn để tránh spam lỗi bot, ngoại trừ khi có proxy)
+            if proxy_url or (not locals().get('is_ip_blocked', False) and os.environ.get("GITHUB_ACTIONS") != "true"):
                 yt_dlp_res = _get_transcript_via_ytdlp(video_id)
                 if yt_dlp_res:
                     yt_dlp_text, yt_dlp_lines = yt_dlp_res
@@ -1074,6 +1078,10 @@ def _get_transcript_via_ytdlp(video_id):
                 with open(cookie_file, 'w', encoding='utf-8') as f:
                     f.write(youtube_cookie)
                 cmd.extend(['--cookies', cookie_file])
+                
+            proxy_url = os.environ.get("PROXY_URL")
+            if proxy_url:
+                cmd.extend(['--proxy', proxy_url])
                 
             cmd.append(f'https://www.youtube.com/watch?v={video_id}')
             

@@ -63,6 +63,7 @@ jobs:
           PYTHONUNBUFFERED: 1
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_COOKIE: ${{ secrets.YOUTUBE_COOKIE }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
         timeout-minutes: 15
 
       - name: ⚽ Update AI Super League
