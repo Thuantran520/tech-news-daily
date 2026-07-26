@@ -140,6 +140,12 @@ def update_league_match_results():
         losses = int(beta - 1.0)
         total_mp = wins + losses
         
+        if algo not in league["table"]:
+            league["table"][algo] = {
+                "club_name": CLUB_NAMES.get(algo, algo),
+                "mp": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "gd": 0, "pts": 0
+            }
+        
         club = league["table"][algo]
         club["mp"] = total_mp
         club["w"] = wins
