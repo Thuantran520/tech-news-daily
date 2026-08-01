@@ -421,7 +421,7 @@ async function fetchSourcesFromGithub() {
   
   try {
     const headers = { 'Accept': 'application/vnd.github.v3+json' };
-    if(token) headers['Authorization'] = `token ${token}`;
+    if(token) headers['Authorization'] = `Bearer ${token}`;
     
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/sources.json`, { headers });
     if(!res.ok) throw new Error(res.statusText);
@@ -463,7 +463,7 @@ async function pushSourcesToGithub() {
       method: 'PUT',
       headers: {
         'Accept': 'application/vnd.github.v3+json',
-        'Authorization': `token ${token}`,
+        'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -487,7 +487,7 @@ async function pushSourcesToGithub() {
         method: 'POST',
         headers: {
           'Accept': 'application/vnd.github.v3+json',
-          'Authorization': `token ${token}`
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ ref: 'main' })
       });
