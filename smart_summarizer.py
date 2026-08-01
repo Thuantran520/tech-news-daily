@@ -420,7 +420,7 @@ def adapt_weights(feedback_signal: float, feature_deltas: dict):
 #  3. THOMPSON SAMPLING BANDIT — Chọn thuật toán tốt nhất
 # ══════════════════════════════════════════════════════════════════════════════
 
-def select_algo(feedback: Optional[dict] = None, explore_rate: float = 0.10) -> str:
+def select_algo(feedback: Optional[dict] = None, explore_rate: float = 0.02) -> str:
     """
     Thompson Sampling: Mỗi algo được mô hình hoá bằng Beta(alpha, beta).
     Sample từ mỗi phân phối, chọn algo có sample cao nhất.

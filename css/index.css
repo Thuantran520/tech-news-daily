@@ -452,7 +452,7 @@
 
 
 .empty-state {
-  column-span: all;
+  grid-column: 1 / -1;
   text-align: center;
   padding: 80px 20px;
   margin-top: 24px;
@@ -489,7 +489,7 @@ input[type="radio"]:checked + .region-btn {
 .news-card:hover {
   transform: translateY(-4px);
   border-color: var(--hover-glow-color, #3b82f6);
-  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6), 0 0 20px rgba(59, 130, 246, 0.25);
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6);
   background: #111827;
 }
 
@@ -668,7 +668,7 @@ input[type="radio"]:checked + .region-btn {
 
 /* Loading */
 .loading {
-  column-span: all;
+  grid-column: 1 / -1;
   text-align: center;
   padding: 60px 20px;
   color: var(--text-muted);

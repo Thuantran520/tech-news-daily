@@ -1757,13 +1757,7 @@ def upsert_articles(conn, items):
     
     def extract_keywords(text):
         if not text: return set()
-        import string
-        text = text.lower()
-        for p in string.punctuation:
-            text = text.replace(p, ' ')
-        # Chỉ lấy các từ dài >= 3 ký tự (bỏ qua hư từ ngắn) hoặc chứa số
-        words = [w for w in text.split() if len(w) >= 3 or any(c.isdigit() for c in w)]
-        return set(words)
+        return get_words(text)
         
     recent_features = []
     for r in recent_articles:
@@ -1849,7 +1843,8 @@ def get_words(title):
         r'\btrình làng\b': 'ra mắt', r'\bcông bố\b': 'ra mắt', r'\bgiới thiệu\b': 'ra mắt', r'\bphát hành\b': 'ra mắt',
         r'\blỗ hổng\b': 'bảo mật', r'\bhacker\b': 'tấn công', r'\bmã độc\b': 'tấn công', r'\bvirus\b': 'tấn công',
         r'\bsmartphone\b': 'điện thoại', r'\btrí tuệ nhân tạo\b': 'ai',
-        r'\bdoanh thu\b': 'tài chính', r'\blợi nhuận\b': 'tài chính', r'\bcổ phiếu\b': 'tài chính'
+        r'\bdoanh thu\b': 'tài chính', r'\blợi nhuận\b': 'tài chính', r'\bcổ phiếu\b': 'tài chính',
+        r'\bgalaxy z\b': 'samsung_fold', r'\bz fold\b': 'samsung_fold', r'\bz flip\b': 'samsung_flip'
     }
     for k, v in synonyms.items():
         title = re.sub(k, v, title)
@@ -2128,9 +2123,8 @@ def export_recent_to_json(conn, active_sources=None):
 
 
 def prune_old_articles(conn, keep_days=90):
-    # 3. Xoá các bài viết cũ (quá hạn)
-    # Và sửa lỗi các bài bị kẹt ở tương lai (do lỗi múi giờ cũ)
-    cutoff_ts = int(datetime.now(timezone.utc).timestamp()) - (keep_days * 86400)
+    # 3. Xoá các bài viết cũ khỏi DB (giữ 30 ngày để chống trùng lặp tin cũ bị đẩy lại lên feed)
+    cutoff_ts = int(datetime.now(timezone.utc).timestamp()) - (30 * 86400)
     now_ts_utc = int(datetime.now(timezone.utc).timestamp())
     conn.execute("UPDATE articles SET published_ts = ? WHERE published_ts > ?", (now_ts_utc, now_ts_utc))
     cur = conn.execute("DELETE FROM articles WHERE published_ts < ?", (cutoff_ts,))

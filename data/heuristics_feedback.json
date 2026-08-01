@@ -1,29 +1,23 @@
 {
   "TextRank": {
-    "alpha": 3,
-    "beta": 260.1999999999997,
-    "reasons": {
-      "Thiếu thông tin quan trọng": 1,
-      "Văn phong lủng củng/Khó hiểu": 2,
-      "Nội dung sai lệch/Không liên quan (nội dụng cuối bị sai lệch không liên quan)": 1
-    },
-    "up": 34,
-    "down": 3,
+    "alpha": 1,
+    "beta": 1,
+    "reasons": {},
+    "up": 0,
+    "down": 0,
     "history": {},
     "last_updated": "2026-07-24T01:33:44.960Z"
   },
   "LSA": {
-    "alpha": 2.0,
-    "beta": 14.199999999999998,
-    "reasons": {
-      "Thiếu thông tin quan trọng": 1
-    },
+    "alpha": 1,
+    "beta": 1,
+    "reasons": {},
     "up": 0,
     "down": 0,
     "history": {}
   },
   "LexRank": {
-    "alpha": 6,
+    "alpha": 1,
     "beta": 1,
     "up": 0,
     "down": 0,
@@ -32,43 +26,40 @@
     "last_updated": "2026-07-26T01:56:24.290Z"
   },
   "Luhn": {
-    "alpha": 2.0,
-    "beta": 5.800000000000001,
+    "alpha": 1,
+    "beta": 1,
     "reasons": {},
     "up": 0,
     "down": 0,
-    "history": {
-      "Quá dài/Lan man": 1
-    },
+    "history": {},
     "last_updated": "2026-07-23T18:45:38.854Z"
   },
   "SumBasic": {
-    "alpha": 2.0,
-    "beta": 18.999999999999996,
-    "reasons": {
-      "Thiếu thông tin quan trọng": 2
-    },
-    "down": 1,
+    "alpha": 1,
+    "beta": 1,
+    "reasons": {},
+    "down": 0,
     "up": 0,
-    "history": {
-      "Thiếu thông tin quan trọng": 1
-    },
+    "history": {},
     "last_updated": "2026-07-23T18:43:32.095Z"
   },
   "PyTextRank": {
-    "alpha": 3,
+    "alpha": 1,
     "beta": 1,
     "reasons": {},
     "history": {},
-    "last_updated": "2026-07-24T01:32:10.440Z"
+    "last_updated": "2026-07-24T01:32:10.440Z",
+    "up": 0,
+    "down": 0
   },
   "Newspaper3k": {
-    "alpha": 3,
+    "alpha": 1,
     "beta": 1,
     "reasons": {},
     "history": {},
-    "up": null,
-    "last_updated": "2026-07-24T01:32:44.552Z"
+    "up": 0,
+    "last_updated": "2026-07-24T01:32:44.552Z",
+    "down": 0
   },
   "_last_vote": {
     "articleId": "140af86b2357854e",
@@ -77,18 +68,20 @@
     "ts": "2026-07-26T01:56:24.290Z"
   },
   "KLSum": {
-    "alpha": 3,
-    "beta": 40.400000000000006,
+    "alpha": 1,
+    "beta": 1,
     "reasons": {},
-    "history": {
-      "Thiếu thông tin quan trọng": 1
-    },
-    "last_updated": "2026-07-26T01:56:13.354Z"
+    "history": {},
+    "last_updated": "2026-07-26T01:56:13.354Z",
+    "up": 0,
+    "down": 0
   },
   "Reduction": {
     "alpha": 1,
     "beta": 1,
     "reasons": {},
-    "history": {}
+    "history": {},
+    "up": 0,
+    "down": 0
   }
 }

@@ -367,7 +367,7 @@
             <!-- VVIP Stadium Toggle -->
             <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.07);">
               <div>
-                <div style="font-weight:600;color:var(--text-main);font-size:13px;">🏟️ VVIP Stadium</div>
+                <div style="font-weight:600;color:var(--text-main);font-size:13px;"><i class="ph-bold ph-activity"></i> Live Node Topology</div>
                 <div style="font-size:11px;color:var(--text-muted);">Mở khoá Live View</div>
               </div>
               <label class="switch">
@@ -378,8 +378,8 @@
             <!-- DNA Mutation Toggle -->
             <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.07);">
               <div>
-                <div style="font-weight:600;color:var(--text-main);font-size:13px;">🧬 Đột biến ADN CLB</div>
-                <div style="font-size:11px;color:var(--text-muted);">Kích hoạt Training (GitHub)</div>
+                <div style="font-weight:600;color:var(--text-main);font-size:13px;"><i class="ph-bold ph-arrows-clockwise"></i> Tối ưu hóa Mô hình</div>
+                <div style="font-size:11px;color:var(--text-muted);">Kích hoạt Retraining (GitHub)</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="dna-toggle" onchange="toggleDNA()">
@@ -409,14 +409,14 @@
         <!-- ROW 3: League & Coach -->
         <div class="col-span-6 stat-card" style="border-color: rgba(59,130,246,0.3);">
           <div class="stat-label" style="color:#3b82f6;">
-            <i class="ph-bold ph-trophy"></i> ⚽ Giải AI Super League 2026
+            <i class="ph-bold ph-chart-bar"></i> Bảng Xếp Hạng Hiệu Suất AI
           </div>
           <div id="league-container" style="margin-top: 12px; overflow-x:auto;"><span style="color:var(--text-muted);font-size:13px;">Đang tải bảng xếp hạng...</span></div>
         </div>
 
         <div class="col-span-6 stat-card" style="border-color: rgba(236,72,153,0.3);">
           <div class="stat-label" style="color:#ec4899;">
-            <i class="ph-bold ph-sword"></i> ⚔️ Nhật Ký Huấn Luyện Viên
+            <i class="ph-bold ph-terminal"></i> Nhật Ký Tối Ưu Hóa (System Logs)
           </div>
           <div id="match-history-container" style="margin-top: 12px;"><span style="color:var(--text-muted);font-size:13px;">Đang tải nhật ký...</span></div>
         </div>
@@ -557,15 +557,15 @@
         const lData = await resLeague.json();
         const lContainer = document.getElementById('league-container');
         const algoFunBadges = {
-          "FC TextRank": "🏋️ FC TextRank", "Real LSA": "🔬 Real LSA",
-          "Newspaper3k United": "📰 Newspaper3k Utd", "LexRank City": "📐 LexRank City",
-          "Luhn Hotspur": "📊 Luhn Hotspur", "SumBasic Munich": "🎲 SumBasic Munich",
-          "PyTextRank PSG": "🧠 PyTextRank PSG",
-          "KLSum Athletic": "⚖️ KLSum Athletic", "Reduction Rovers": "✂️ Reduction Rovers"
+          "FC TextRank": "🤖 TextRank", "Real LSA": "🔬 LSA",
+          "Newspaper3k United": "📰 Newspaper3k", "LexRank City": "📐 LexRank",
+          "Luhn Hotspur": "📊 Luhn", "SumBasic Munich": "🎲 SumBasic",
+          "PyTextRank PSG": "🧠 PyTextRank",
+          "KLSum Athletic": "⚖️ KLSum", "Reduction Rovers": "✂️ Reduction"
         };
         const sortedClubs = Object.values(lData.table || {}).sort((a,b) => b.pts - a.pts);
         let html = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
-        html += '<thead><tr style="border-bottom:1px solid rgba(255,255,255,0.1);color:var(--text-muted);font-size:11px;"><th style="padding:6px">Hạng</th><th style="padding:6px">CLB</th><th style="padding:6px">ST</th><th style="padding:6px;color:#10b981">T</th><th style="padding:6px;color:#ef4444">B</th><th style="padding:6px;color:#f59e0b">Điểm</th></tr></thead><tbody>';
+        html += '<thead><tr style="border-bottom:1px solid rgba(255,255,255,0.1);color:var(--text-muted);font-size:11px;"><th style="padding:6px">Hạng</th><th style="padding:6px">Mô hình</th><th style="padding:6px">Runs</th><th style="padding:6px;color:#10b981">Thành công</th><th style="padding:6px;color:#ef4444">Thất bại</th><th style="padding:6px;color:#f59e0b">Score</th></tr></thead><tbody>';
         sortedClubs.forEach((c, idx) => {
           const medal = ['🥇','🥈','🥉'][idx] || (idx+1);
           const name = algoFunBadges[c.club_name] || c.club_name;
@@ -573,7 +573,7 @@
         });
         html += '</tbody></table>';
         if (lData.intl_champions_league_table) {
-          html += '<div style="margin-top:10px;padding:8px;background:rgba(59,130,246,0.1);border-radius:6px;font-size:12px;"><strong style="color:#60a5fa;">🌍 Cúp Quốc Tế Champions League:</strong><br>';
+          html += '<div style="margin-top:10px;padding:8px;background:rgba(59,130,246,0.1);border-radius:6px;font-size:12px;"><strong style="color:#60a5fa;">🌍 Top Enterprise Models:</strong><br>';
           Object.entries(lData.intl_champions_league_table).forEach(([club, info]) => {
             html += `<span style="display:inline-block;margin-top:4px;margin-right:10px;color:var(--text-main);">• ${club}: <b style="color:#f59e0b">${info.pts}pts</b></span>`;
           });
@@ -593,7 +593,7 @@
         const cData = await resCoach.json();
         window._coachData = cData; // Lưu để VVIP Stadium dùng
         const mContainer = document.getElementById('match-history-container');
-        let html = `<div style="font-size:12px;margin-bottom:10px;color:var(--text-muted);">Vô địch: <b style="color:#f59e0b;">🏆 ${cData.champion||'?'}</b> &nbsp;|&nbsp; Cần phụ đạo: <b style="color:#ef4444;">⚠️ ${cData.struggler||'?'}</b></div>`;
+        let html = `<div style="font-size:12px;margin-bottom:10px;color:var(--text-muted);">Top Performer: <b style="color:#f59e0b;">🌟 ${cData.champion||'?'}</b> &nbsp;|&nbsp; Needs Optimization: <b style="color:#ef4444;">⚠️ ${cData.struggler||'?'}</b></div>`;
         // Scroll wrapper — giới hạn chiều cao, scroll được
         html += '<div style="max-height:260px;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:6px;">';
         if (cData.tactics) {
@@ -617,7 +617,7 @@
         // Cập nhật VVIP Stadium nếu đã mở khoá
         if (localStorage.getItem('vvip_stadium_unlocked') === '1') renderVVIPStadium();
       } catch(e) {
-        document.getElementById('match-history-container').innerHTML = `<span style="color:#f59e0b;font-size:12px;">⚠️ Chưa có nhật ký HLV. Chạy ai_coach.py để tạo.</span>`;
+        document.getElementById('match-history-container').innerHTML = `<span style="color:#f59e0b;font-size:12px;">⚠️ Chưa có nhật ký hệ thống. Chạy ai_coach.py để tạo.</span>`;
       }
     }
 
@@ -635,12 +635,12 @@
       if (isChecked) {
         localStorage.setItem('vvip_stadium_unlocked', '1');
         renderVVIPStadium();
-        showToast('🏟️ VVIP Stadium Mode đã bật! Sân bóng hoạt hình đã hiển thị.', '#10b981');
+        showToast('📍 Live Node Topology Mode đã bật! Sơ đồ mạng nơ-ron đã hiển thị.', '#10b981');
       } else {
         localStorage.removeItem('vvip_stadium_unlocked');
         document.getElementById('vvip-stadium').style.display = 'none';
         if (vvipAnimationInterval) clearInterval(vvipAnimationInterval);
-        showToast('Đã tắt VVIP Stadium Mode.', '#f59e0b');
+        showToast('Đã tắt Live Node Topology Mode.', '#f59e0b');
       }
     }
 
@@ -662,7 +662,7 @@
           }
         }
 
-        showToast('🧬 Bắt đầu quy trình Tăng Cường Đột Biến ADN...', '#f59e0b');
+        showToast('🔄 Bắt đầu quy trình Tối Ưu Hóa Mô Hình (Retraining)...', '#f59e0b');
         try {
           const response = await fetch('https://api.github.com/repos/Thuantran520/tech-news-daily/actions/workflows/train_weekly.yml/dispatches', {
             method: 'POST',
@@ -720,7 +720,7 @@
       if (!isTrainingActive) return;
       isTrainingActive = false;
       if (checkStatusInterval) clearInterval(checkStatusInterval);
-      showToast('🎉 Huấn luyện hoàn tất! Đang cập nhật dữ liệu MVP mới...', '#f59e0b');
+      showToast('🎉 Tối ưu hóa hoàn tất! Đang cập nhật dữ liệu mô hình mới...', '#f59e0b');
       fetchStats();
       fetchLeagueAndStore();
       setTimeout(renderVVIPStadium, 2000);
@@ -746,8 +746,8 @@
       const coachRaw = window._coachData || {};
       
       const themeColors = isTrainingActive 
-        ? { bg1: '#450a0a', bg2: '#0a0a0f', border: '#ef4444', text: '#ef4444', textLight: '#fca5a5', headerBg1: 'rgba(239,68,68,0.2)', headerBg2: 'rgba(245,158,11,0.2)', title: '🔥 BATTLE & TRAINING IN PROGRESS', sub: 'GitHub Actions Live Workflow' }
-        : { bg1: '#052e16', bg2: '#0a0a0f', border: '#10b981', text: '#10b981', textLight: '#6ee7b7', headerBg1: 'rgba(16,185,129,0.2)', headerBg2: 'rgba(59,130,246,0.2)', title: '🏟️ VVIP STADIUM MODE', sub: 'AI Super League — Active Training Camp' };
+        ? { bg1: '#450a0a', bg2: '#0a0a0f', border: '#ef4444', text: '#ef4444', textLight: '#fca5a5', headerBg1: 'rgba(239,68,68,0.2)', headerBg2: 'rgba(245,158,11,0.2)', title: '🔥 TRAINING IN PROGRESS', sub: 'GitHub Actions Live Workflow' }
+        : { bg1: '#052e16', bg2: '#0a0a0f', border: '#10b981', text: '#10b981', textLight: '#6ee7b7', headerBg1: 'rgba(16,185,129,0.2)', headerBg2: 'rgba(59,130,246,0.2)', title: '📍 LIVE NODE TOPOLOGY', sub: 'AI Subsystem — Active Monitoring' };
 
       el.style.display = 'block';
       el.innerHTML = `
