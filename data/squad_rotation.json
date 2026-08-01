@@ -12,10 +12,10 @@
     "status": "READY"
   },
   "LexRank": {
-    "stamina": 85,
-    "consecutive_starts": 1,
+    "stamina": 100,
+    "consecutive_starts": 0,
     "total_matches": 27,
-    "status": "ACTIVE"
+    "status": "READY"
   },
   "Luhn": {
     "stamina": 100,
@@ -30,10 +30,10 @@
     "status": "READY"
   },
   "PyTextRank": {
-    "stamina": 100,
-    "consecutive_starts": 0,
-    "total_matches": 13,
-    "status": "READY"
+    "stamina": 10,
+    "consecutive_starts": 20,
+    "total_matches": 33,
+    "status": "TIRED"
   },
   "Newspaper3k": {
     "stamina": 100,
