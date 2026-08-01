@@ -6,38 +6,38 @@ from smart_summarizer import ALGO_LIST, load_feedback, get_algo_stats
 
 LEAGUE_DATA_PATH = "data/ai_league.json"
 
-# Tên các CLB bóng đá đại diện cho 7 thuật toán nội địa
+# Tên các đại diện cho 7 thuật toán nội địa
 CLUB_NAMES = {
-    "TextRank": "FC TextRank",
-    "LSA": "Real LSA",
-    "Newspaper3k": "Newspaper3k United",
-    "LexRank": "LexRank City",
-    "Luhn": "Luhn Hotspur",
-    "SumBasic": "SumBasic Munich",
-    "PyTextRank": "PyTextRank PSG",
-    "KLSum": "KLSum Athletic",
-    "Reduction": "Reduction Rovers"
+    "TextRank": "Thuật toán TextRank",
+    "LSA": "Thuật toán LSA",
+    "Newspaper3k": "Thuật toán Newspaper3k",
+    "LexRank": "Thuật toán LexRank",
+    "Luhn": "Thuật toán Luhn",
+    "SumBasic": "Thuật toán SumBasic",
+    "PyTextRank": "Thuật toán PyTextRank",
+    "KLSum": "Thuật toán KLSum",
+    "Reduction": "Thuật toán Reduction"
 }
 
-# Các CLB Siêu Sao Quốc Tế (Chạy 100% CỤC BỘ — KHÔNG TỐN TOKEN API!)
+# Các Mô Hình Nâng Cao (Chạy 100% CỤC BỘ — KHÔNG TỐN TOKEN API!)
 INTL_CLUBS = {
     "EnsembleAllStars": {
-        "name": "🛡️ FC Ensemble All-Stars",
+        "name": "🛡️ Mô hình Ensemble All-Stars",
         "desc": "Mô hình Lai ghép Đa Thuật Toán (Local Hybrid Ensemble)",
         "base_pts": 18
     },
     "NeuralHeuristic": {
-        "name": "⚡ FC Neural Engine Pro",
+        "name": "⚡ Mô hình Neural Engine Pro",
         "desc": "Mô hình Thần kinh Cục bộ (Local Neural Knowledge)",
         "base_pts": 22
     },
     "UltraScorer": {
-        "name": "🧠 FC Ultra Scorer",
+        "name": "🧠 Mô hình Ultra Scorer",
         "desc": "Mô hình Tối ưu Trọng số Siêu Cấp Cục bộ",
         "base_pts": 20
     },
     "RapidExtract": {
-        "name": "🚀 FC Rapid Extract",
+        "name": "🚀 Mô hình Rapid Extract",
         "desc": "Mô hình Trích xuất Tốc độ Cao Cục bộ",
         "base_pts": 16
     }

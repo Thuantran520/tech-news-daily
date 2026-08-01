@@ -12,17 +12,17 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-gradient: linear-gradient(135deg, #09090b 0%, #18181b 100%);
-      --card-bg: rgba(24, 24, 27, 0.6);
-      --card-border: rgba(255, 255, 255, 0.08);
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.12);
       --text-main: #f8fafc;
-      --text-muted: #a1a1aa;
+      --text-muted: #cbd5e1;
       --accent-primary: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.4);
+      --accent-glow: rgba(59, 130, 246, 0.2);
       --accent-emerald: #10b981;
-      --accent-emerald-glow: rgba(16, 185, 129, 0.3);
+      --accent-emerald-glow: rgba(16, 185, 129, 0.2);
       --accent-purple: #8b5cf6;
-      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
     }
     
     * {
@@ -556,19 +556,12 @@
         if (!resLeague.ok) throw new Error('ai_league.json not found');
         const lData = await resLeague.json();
         const lContainer = document.getElementById('league-container');
-        const algoFunBadges = {
-          "FC TextRank": "🤖 TextRank", "Real LSA": "🔬 LSA",
-          "Newspaper3k United": "📰 Newspaper3k", "LexRank City": "📐 LexRank",
-          "Luhn Hotspur": "📊 Luhn", "SumBasic Munich": "🎲 SumBasic",
-          "PyTextRank PSG": "🧠 PyTextRank",
-          "KLSum Athletic": "⚖️ KLSum", "Reduction Rovers": "✂️ Reduction"
-        };
         const sortedClubs = Object.values(lData.table || {}).sort((a,b) => b.pts - a.pts);
         let html = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
         html += '<thead><tr style="border-bottom:1px solid rgba(255,255,255,0.1);color:var(--text-muted);font-size:11px;"><th style="padding:6px">Hạng</th><th style="padding:6px">Mô hình</th><th style="padding:6px">Runs</th><th style="padding:6px;color:#10b981">Thành công</th><th style="padding:6px;color:#ef4444">Thất bại</th><th style="padding:6px;color:#f59e0b">Score</th></tr></thead><tbody>';
         sortedClubs.forEach((c, idx) => {
           const medal = ['🥇','🥈','🥉'][idx] || (idx+1);
-          const name = algoFunBadges[c.club_name] || c.club_name;
+          const name = c.club_name;
           html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.05);"><td style="padding:6px">${medal}</td><td style="padding:6px;color:#60a5fa;font-weight:500">${name}</td><td style="padding:6px">${c.mp}</td><td style="padding:6px;color:#10b981">${c.w}</td><td style="padding:6px;color:#ef4444">${c.l}</td><td style="padding:6px;color:#f59e0b;font-weight:700">${c.pts}pts</td></tr>`;
         });
         html += '</tbody></table>';
