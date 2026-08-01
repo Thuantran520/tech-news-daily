@@ -102,31 +102,26 @@ def gemini_api_summarize(text, is_international=False):
         
         model = genai.GenerativeModel(AI_MODEL_NAME, safety_settings=safety_settings)
         
-        if is_international:
-            prompt_content = (
-                "Đóng vai một biên tập viên công nghệ. Hãy tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn.\n"
-                "Bạn BẮT BUỘC phải trả về bằng định dạng JSON với 2 key là 'vi' (bản tóm tắt tiếng Việt) và 'en' (bản tóm tắt tiếng Anh gốc). Không giải thích thêm.\n\n"
-                f"Nội dung:\n{safe_text}"
-            )
-        else:
-            prompt_content = f"Tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn, đi thẳng vào trọng tâm. Không giải thích gì thêm, không dùng từ ngữ thừa:\n\n{safe_text}"
+        prompt_content = (
+            "Đóng vai một biên tập viên công nghệ. Hãy tóm tắt bài báo sau thành 1 đến 2 câu cực kỳ ngắn gọn.\n"
+            "Bạn BẮT BUỘC phải trả về bằng định dạng JSON với 2 key là 'vi' (bản tóm tắt tiếng Việt) và 'en' (bản tóm tắt tiếng Anh). Không giải thích thêm.\n\n"
+            f"Nội dung:\n{safe_text}"
+        )
             
         response = model.generate_content(prompt_content)
         summary = response.text.strip()
         
-        if is_international:
-            try:
-                import json
-                start = summary.find("{")
-                end = summary.rfind("}") + 1
-                if start != -1 and end != -1:
-                    json_str = summary[start:end]
-                    data = json.loads(json_str)
-                    return {"vi": data.get("vi", ""), "en": data.get("en", "")}
-            except Exception as e:
-                print(f"  [Gemini API Lỗi Parse JSON] {e} - Raw: {summary}")
-                return summary
-
+        try:
+            import json
+            start = summary.find("{")
+            end = summary.rfind("}") + 1
+            if start != -1 and end != -1:
+                json_str = summary[start:end]
+                data = json.loads(json_str)
+                return {"vi": data.get("vi", ""), "en": data.get("en", "")}
+        except Exception as e:
+            print(f"  [Gemini API Lỗi Parse JSON] {e} - Raw: {summary}")
+            
         return summary
 
     except Exception as e:
@@ -1068,138 +1063,11 @@ def get_youtube_transcript(url, use_proxy=None):
 
 
 def _get_transcript_via_ytdlp(video_id):
-    """Use yt-dlp to extract subtitles - works on GitHub Actions."""
-    try:
-        import subprocess, tempfile, os
-        with tempfile.TemporaryDirectory() as tmpdir:
-            cmd = [
-                'yt-dlp',
-                '--write-subs', '--write-auto-subs', '--write-description',
-                '--sub-langs', 'vi,vi-VN,en,en-US,en-GB,all',
-                '--sub-format', 'vtt/best',
-                '--skip-download',
-                '--no-warnings',
-                '--quiet',
-                '--extractor-args', 'youtube:player_client=android',
-                '--add-header', 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-                '--add-header', 'Accept-Language: vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
-                '--add-header', 'Sec-Fetch-Mode: navigate',
-                '--add-header', 'Referer: https://www.google.com/',
-                '-o', os.path.join(tmpdir, '%(id)s')
-            ]
-            
-            youtube_cookie = resolve_youtube_cookie()
-            if youtube_cookie:
-                cookie_file = os.path.join(tmpdir, 'cookies.txt')
-                with open(cookie_file, 'w', encoding='utf-8') as f:
-                    f.write(youtube_cookie)
-                cmd.extend(['--cookies', cookie_file])
-                
-            proxy_url = os.environ.get("PROXY_URL")
-            if proxy_url:
-                cmd.extend(['--proxy', proxy_url])
-                
-            cmd.append(f'https://www.youtube.com/watch?v={video_id}')
-            
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-            
-            if result.returncode != 0:
-                clean_err = result.stderr.replace('\n', ' ').strip()
-                if "429" not in clean_err and "Sign in to confirm" not in clean_err and "bot" not in clean_err.lower():
-                    print(f"  [yt-dlp] Lỗi {result.returncode}: {clean_err[:150]}...")
-            
-            vtt_content = None
-            desc_content = None
-            
-            # Find the downloaded files
-            for fname in os.listdir(tmpdir):
-                if fname.endswith('.vtt'):
-                    with open(os.path.join(tmpdir, fname), 'r', encoding='utf-8') as f:
-                        vtt_content = f.read()
-                elif fname.endswith('.description'):
-                    with open(os.path.join(tmpdir, fname), 'r', encoding='utf-8') as f:
-                        desc_content = f.read()
-                        
-            if vtt_content:
-                return _parse_vtt(vtt_content)
-            elif desc_content:
-                return desc_content, []
-    except Exception as e:
-        print(f'  [yt-dlp] Lỗi: {e}')
     return None
 
 
 def _parse_vtt(vtt_text):
-    """Parse WebVTT subtitle format to plain text and listening lines."""
-    import re
-    lines = vtt_text.split('\n')
-    text_lines = []
-    listening_lines = []
-    
-    current_time = 0.0
-    current_dur = 0.0
-    current_text = []
-    
-    def time_to_sec(t_str):
-        parts = t_str.strip().split(':')
-        sec = 0.0
-        for part in parts:
-            sec = sec * 60 + float(part)
-        return sec
-        
-    for line in lines:
-        line = line.strip()
-        if not line or line.startswith('WEBVTT') or line.startswith('NOTE'):
-            continue
-            
-        m = re.match(r'([\d:.]+)\s*-->\s*([\d:.]+)', line)
-        if m:
-            if current_text:
-                joined_text = " ".join(current_text)
-                text_lines.append(joined_text)
-                listening_lines.append({
-                    "time": current_time,
-                    "duration": current_dur,
-                    "text": joined_text
-                })
-                current_text = []
-            
-            try:
-                start_str, end_str = m.group(1), m.group(2)
-                current_time = time_to_sec(start_str)
-                current_dur = max(0.5, time_to_sec(end_str) - current_time)
-            except:
-                pass
-            continue
-            
-        if re.match(r'^\d+$', line):
-            continue
-            
-        line = re.sub(r'<[^>]+>', '', line)
-        line = re.sub(r'\[.*?\]|\(.*?\)', '', line)
-        line = re.sub(r'^[✦>♪\s]+', '', line).strip()
-        if line:
-            current_text.append(line)
-            
-    if current_text:
-        joined_text = " ".join(current_text)
-        text_lines.append(joined_text)
-        listening_lines.append({
-            "time": current_time,
-            "duration": current_dur,
-            "text": joined_text
-        })
-        
-    final_text_lines = []
-    final_listening = []
-    prev_text = None
-    for item in listening_lines:
-        if item["text"] != prev_text:
-            final_text_lines.append(item["text"])
-            final_listening.append(item)
-            prev_text = item["text"]
-            
-    return " ".join(final_text_lines), final_listening
+    return "", []
 
 
 def scrape_video_metadata(html_content, url):
@@ -2342,8 +2210,17 @@ def main():
                 
                 if ai_result:
                     if isinstance(ai_result, dict):
-                        item["summary"] = ai_result.get("vi", "")
-                        # Bỏ dòng ghi đè original_summary để giữ lại nguyên gốc (chứa điểm CVSS)
+                        orig_sum = item.get("original_summary", "")
+                        en_text = ai_result.get("en", "")
+                        vi_text = ai_result.get("vi", "")
+                        
+                        if "<b>CVSS:</b>" in orig_sum or "CVE-" in orig_sum:
+                            item["original_summary"] = orig_sum + "<br><br>" + en_text
+                            item["summary"] = orig_sum + "<br><br>" + vi_text
+                        else:
+                            item["original_summary"] = en_text
+                            item["summary"] = vi_text
+                            
                         item["highlights"] = json.dumps([], ensure_ascii=False)
                         item["highlights_en"] = json.dumps([], ensure_ascii=False)
                         item["has_ai_summary"] = 1
