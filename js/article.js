@@ -187,8 +187,8 @@ function smartSentenceSplit(text) {
   return resultSentences;
 }
 
-function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
-  if (!text) return "";
+function generateExtractiveSummary(text, lang, numSentences = 5, title = "", returnRaw = false) {
+  if (!text) return returnRaw ? [] : "";
   
   // 1. Clean HTML tags
   const parser = new DOMParser();
@@ -228,11 +228,11 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
   });
 
   if (sentences.length === 0) {
-    return `<p style="color: var(--text-muted); font-style: italic; margin: 0;">Chưa có nội dung tóm tắt chi tiết.</p>`;
+    return returnRaw ? [] : `<p style="color: var(--text-muted); font-style: italic; margin: 0;">Chưa có nội dung tóm tắt chi tiết.</p>`;
   }
 
   if (sentences.length <= numSentences) {
-    return formatSummaryList(sentences);
+    return returnRaw ? sentences.map((s,i) => ({sentence: s, index: i})) : formatSummaryList(sentences);
   }
   
   // 4. Extended Stop Words List
@@ -343,6 +343,7 @@ function generateExtractiveSummary(text, lang, numSentences = 5, title = "") {
   
   selected.sort((a, b) => a.index - b.index);
   
+  if (returnRaw) return selected;
   return formatSummaryList(selected.map(s => s.sentence));
 }
 
@@ -689,7 +690,7 @@ function detectSecurityDetails(articleData, contentText) {
   const cveMatches = [...new Set(fullText.match(/CVE-\d{4}-\d{4,7}/gi) || [])].map(c => c.toUpperCase());
   
   // CVSS score / severity match
-  const cvssMatch = upperText.match(/CVSS(?:\s*v?\d(?:\.\d)?)?[\s:]*([0-9]\.[0-9])/i) || upperText.match(/SCORE[\s:]*([0-9]\.[0-9])/i);
+  const cvssMatch = upperText.match(/CVSS(?:\s*v?\d(?:\.\d)?)?[\s:]*([0-9]\.[0-9])/i) || upperText.match(/SCORE[\s:]*([0-9]\.[0-9])/i) || upperText.match(/(?:CRITICAL|HIGH|MEDIUM|LOW)\s*\(([0-9]\.[0-9])\)/i);
   const cvssScore = cvssMatch ? cvssMatch[1] : null;
   
   let severity = null;
@@ -772,11 +773,69 @@ function renderSummaryRatingWidget(articleId) {
     let cveVnContent = secDetails.isSecurity ? (articleData.summary || articleData.content || '') : (articleData.content || '');
 
     if (lang === 'bi' && hasAnyOriginal && !isVideo) {
-      let vnDet = generateExtractiveSummary(cveVnContent, 'vn', targetCount, displayTitle);
-      let enDet = generateExtractiveSummary(cveEnContent, 'en', targetCount, displayTitle);
-      detailedSummaryHtml = `<div class="lang-vi">${vnDet}</div><div class="lang-en" style="margin-top:12px; color:var(--text-muted); padding-left:8px; border-left:2px solid rgba(255,255,255,0.1);">${enDet}</div>`;
+      if (secDetails.isSecurity) {
+        let cleanVN = cveVnContent.replace(/<[^>]*>?/gm, '').replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT.*?\))/i, '').trim();
+        let cleanEN = cveEnContent.replace(/<[^>]*>?/gm, '').trim();
+        
+        detailedSummaryHtml = `
+          <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); padding: 18px; border-radius: 8px; margin-bottom: 16px;">
+            <div class="lang-vi" style="font-size: 15px; color: var(--text-primary); line-height: 1.6; margin-bottom: 12px;">${cleanVN.replace(/\n/g, '<br>')}</div>
+            <div class="lang-en" style="font-size: 14.5px; color: var(--text-muted); line-height: 1.6; padding-left: 12px; border-left: 2px solid rgba(255,255,255,0.1);">${cleanEN.replace(/\n/g, '<br>')}</div>
+          </div>`;
+      } else {
+        let pVN = (cveVnContent || '').split('\n').filter(p => p.trim());
+        let pEN = (cveEnContent || '').split('\n').filter(p => p.trim());
+        
+        if (pVN.length === pEN.length && pVN.length > 0) {
+          let selectedVN = generateExtractiveSummary(cveVnContent, 'vn', targetCount, displayTitle, true);
+          if (selectedVN && selectedVN.length > 0) {
+            let formattedItems = selectedVN.map(sel => {
+              let cleanVN = sel.sentence.replace(/^[*-]\s*/, '').trim();
+              cleanVN = cleanVN.replace(/(\b\d+(?:[\.,]\d+)?%\b|\b\$\d+(?:[\.,]\d+)?(?:\s*(?:tỷ|triệu|billion|million|k))?\b|\b\d+(?:[\.,]\d+)?\s*(?:GB|TB|RAM|Hz|GHz|MP|W|mAh)\b)/gi, '<strong class="metric-highlight">$1</strong>');
+              
+              let bestMatchIndex = 0;
+              let searchStr = sel.sentence.substring(0, 35).replace(/\s+/g, '').toLowerCase();
+              for (let i = 0; i < pVN.length; i++) {
+                if (pVN[i].replace(/\s+/g, '').toLowerCase().includes(searchStr)) {
+                  bestMatchIndex = i;
+                  break;
+                }
+              }
+              
+              let matchEN = pEN[bestMatchIndex] || '';
+              let cleanEN = matchEN.replace(/^[*-]\s*/, '').replace(/<[^>]*>?/gm, '').trim();
+              cleanEN = cleanEN.replace(/(\b\d+(?:[\.,]\d+)?%\b|\b\$\d+(?:[\.,]\d+)?(?:\s*(?:tỷ|triệu|billion|million|k))?\b|\b\d+(?:[\.,]\d+)?\s*(?:GB|TB|RAM|Hz|GHz|MP|W|mAh)\b)/gi, '<strong class="metric-highlight">$1</strong>');
+              
+              return `
+                <li class="detailed-summary-item" style="margin-bottom: 18px;">
+                  <div class="lang-vi" style="margin-bottom: 8px;"><span class="summary-bullet">✦</span><span class="summary-item-text">${cleanVN}</span></div>
+                  <div class="lang-en" style="color:var(--text-muted); padding-left:24px; border-left:2px solid rgba(255,255,255,0.1);"><span class="summary-item-text" style="font-size:14.5px;">${cleanEN}</span></div>
+                </li>
+              `;
+            }).join('');
+            detailedSummaryHtml = `<ul class="detailed-summary-list">${formattedItems}</ul>`;
+          } else {
+            detailedSummaryHtml = `<p style="color: var(--text-muted); font-style: italic; margin: 0;">Chưa có nội dung tóm tắt chi tiết.</p>`;
+          }
+        } else {
+          // fallback if paragraph length mismatch
+          let vnDet = generateExtractiveSummary(cveVnContent, 'vn', targetCount, displayTitle);
+          let enDet = generateExtractiveSummary(cveEnContent, 'en', targetCount, displayTitle);
+          detailedSummaryHtml = `<div class="lang-vi">${vnDet}</div><div class="lang-en" style="margin-top:12px; color:var(--text-muted); padding-left:8px; border-left:2px solid rgba(255,255,255,0.1);">${enDet}</div>`;
+        }
+      }
     } else if (lang === 'en' && secDetails.isSecurity) {
-      detailedSummaryHtml = generateExtractiveSummary(cveEnContent, 'en', targetCount, displayTitle);
+      let cleanEN = cveEnContent.replace(/<[^>]*>?/gm, '').trim();
+      detailedSummaryHtml = `
+        <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); padding: 18px; border-radius: 8px; margin-bottom: 16px;">
+          <div style="font-size: 15px; color: var(--text-primary); line-height: 1.6;">${cleanEN.replace(/\n/g, '<br>')}</div>
+        </div>`;
+    } else if (secDetails.isSecurity) {
+      let cleanVN = cveVnContent.replace(/<[^>]*>?/gm, '').replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT.*?\))/i, '').trim();
+      detailedSummaryHtml = `
+        <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); padding: 18px; border-radius: 8px; margin-bottom: 16px;">
+          <div style="font-size: 15px; color: var(--text-primary); line-height: 1.6;">${cleanVN.replace(/\n/g, '<br>')}</div>
+        </div>`;
     } else {
       detailedSummaryHtml = generateExtractiveSummary(contentText, lang, targetCount, displayTitle);
     }
