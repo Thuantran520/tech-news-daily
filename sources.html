@@ -613,10 +613,7 @@
   <script>
     console.log("%c🛑 HỆ THỐNG BẢO MẬT TECH NEWS DAILY", "color: #f43f5e; font-size: 24px; font-weight: 800;");
     console.log("%cGiao diện cao cấp được nâng cấp.", "color: #10b981; font-size: 14px;");
-    document.addEventListener('contextmenu', e => e.preventDefault());
-    document.onkeydown = function(e) {
-      if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) || (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) return false;
-    };
+    // Removed contextmenu blocker to allow pasting tokens
   </script>
 </body>
 </html>
