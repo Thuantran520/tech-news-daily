@@ -415,10 +415,16 @@ function renderBodyContent(lang) {
         }
       }
 
+      const isSecurityArticle = (articleData.source === 'CVE' || articleData.source === 'CISA' || articleData.source === 'CISA News' || (articleData.link && articleData.link.includes('cvefeed')));
       // Dùng highlights_en nếu có, fallback về highlights tiếng Việt
-      const currentHighlights = lang === 'en'
+      let currentHighlights = lang === 'en'
         ? (articleData.highlights_en?.length ? articleData.highlights_en : (articleData.highlights || []))
         : (articleData.highlights || []);
+      
+      // Fix broken English highlights for CVEs
+      if (isSecurityArticle && lang === 'en') {
+        currentHighlights = null;
+      }
 
       if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
         hlList.innerHTML = currentHighlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
@@ -760,10 +766,17 @@ function renderSummaryRatingWidget(articleId) {
     const secDetails = detectSecurityDetails(articleData, contentText);
     const targetCount = parseInt(localStorage.getItem('pref_num_sentences') || '5');
     let detailedSummaryHtml = '';
+    
+    // Fix broken original_content for CVEs
+    let cveEnContent = secDetails.isSecurity ? (articleData.original_summary || '') : (articleData.original_content || '');
+    let cveVnContent = secDetails.isSecurity ? (articleData.summary || articleData.content || '') : (articleData.content || '');
+
     if (lang === 'bi' && hasAnyOriginal && !isVideo) {
-      let vnDet = generateExtractiveSummary(articleData.content || '', 'vn', targetCount, displayTitle);
-      let enDet = generateExtractiveSummary(articleData.original_content || '', 'en', targetCount, displayTitle);
+      let vnDet = generateExtractiveSummary(cveVnContent, 'vn', targetCount, displayTitle);
+      let enDet = generateExtractiveSummary(cveEnContent, 'en', targetCount, displayTitle);
       detailedSummaryHtml = `<div class="lang-vi">${vnDet}</div><div class="lang-en" style="margin-top:12px; color:var(--text-muted); padding-left:8px; border-left:2px solid rgba(255,255,255,0.1);">${enDet}</div>`;
+    } else if (lang === 'en' && secDetails.isSecurity) {
+      detailedSummaryHtml = generateExtractiveSummary(cveEnContent, 'en', targetCount, displayTitle);
     } else {
       detailedSummaryHtml = generateExtractiveSummary(contentText, lang, targetCount, displayTitle);
     }
@@ -811,10 +824,14 @@ function renderSummaryRatingWidget(articleId) {
         .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
         .trim();
       
+      const cveMainTitle = lang === 'en' ? "Security Advisory & Vulnerability (CVE)" : (lang === 'bi' ? "Báo cáo bảo mật & Lỗ hổng (CVE) / Security Advisory" : "Báo cáo bảo mật & Lỗ hổng (CVE)");
+      const cveSubTitle = lang === 'en' ? "Security Advisory Summary" : (lang === 'bi' ? "Tóm tắt cảnh báo bảo mật / Summary" : "Tóm tắt cảnh báo bảo mật");
+      const cveDetailsTitle = lang === 'en' ? "Technical Details & Impact:" : (lang === 'bi' ? "Chi tiết kỹ thuật & Tác động / Details:" : "Chi tiết kỹ thuật & Tác động:");
+      
       const secOverviewBox = (cleanSecSummary && cleanSecSummary.length > 0 && !cleanSecSummary.includes('Chưa có ý chính')) ? `
         <div style="background: rgba(244, 63, 94, 0.08); border-left: 4px solid var(--accent-rose); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
           <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-rose); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
-            <i class="ph-fill ph-shield-checkered"></i> Tóm tắt cảnh báo bảo mật
+            <i class="ph-fill ph-shield-checkered"></i> ${cveSubTitle}
           </div>
           ${cleanSecSummary.replace(/\n/g, '<br>')}
         </div>
@@ -823,12 +840,12 @@ function renderSummaryRatingWidget(articleId) {
       html += `
         <div class="security-summary-card">
           <div class="security-summary-title">
-            <i class="ph-fill ph-shield-warning"></i> Báo cáo bảo mật & Lỗ hổng (CVE)
+            <i class="ph-fill ph-shield-warning"></i> ${cveMainTitle}
           </div>
           ${badgesHtml ? `<div class="security-badge-group">${badgesHtml}</div>` : ''}
           ${secOverviewBox}
           <div style="font-size: 13px; font-weight: 700; color: var(--accent-rose); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
-            <i class="ph-bold ph-list-dashes"></i> Chi tiết kỹ thuật & Tác động:
+            <i class="ph-bold ph-list-dashes"></i> ${cveDetailsTitle}
           </div>
           ${detailedSummaryHtml.replace(/summary-bullet/g, 'security-bullet')}
           ${ratingWidget}
