@@ -429,20 +429,26 @@
         const lData = await resLeague.json();
         const lContainer = document.getElementById('league-container');
         const algoFunBadges = {
-          "FC TextRank": "🏋️ FC TextRank", "Real LSA": "🔬 Real LSA",
-          "Newspaper3k United": "📰 Newspaper3k Utd", "LexRank City": "📐 LexRank City",
-          "Luhn Hotspur": "📊 Luhn Hotspur", "SumBasic Munich": "🎲 SumBasic Munich",
-          "PyTextRank PSG": "🧠 PyTextRank PSG",
-          "KLSum Athletic": "⚖️ KLSum Athletic", "Reduction Rovers": "✂️ Reduction Rovers"
+          "Thuật toán TextRank": "Thuật toán TextRank", "Thuật toán LSA": "Thuật toán LSA",
+          "Thuật toán Newspaper3k": "Thuật toán Newspaper3k", "Thuật toán LexRank": "Thuật toán LexRank",
+          "Thuật toán Luhn": "Thuật toán Luhn", "Thuật toán SumBasic": "Thuật toán SumBasic",
+          "Thuật toán PyTextRank": "Thuật toán PyTextRank"
         };
         const sortedClubs = Object.values(lData.table || {}).sort((a,b) => b.pts - a.pts);
+        let html = '<table style="width:100%;border-collapse:collapse;font-size:13px;">';
+        html += '<thead><tr style="border-bottom:1px solid rgba(255,255,255,0.1);color:var(--text-muted);font-size:11px;"><th style="padding:6px">Hạng</th><th style="padding:6px">CLB</th><th style="padding:6px">ST</th><th style="padding:6px;color:#10b981">T</th><th style="padding:6px;color:#ef4444">B</th><th style="padding:6px;color:#f59e0b">Điểm</th></tr></thead><tbody>';
         sortedClubs.forEach((c, idx) => {
           const medal = ['🥇','🥈','🥉'][idx] || (idx+1);
           const name = algoFunBadges[c.club_name] || c.club_name;
+          html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.05);"><td style="padding:6px">${medal}</td><td style="padding:6px;color:#60a5fa;font-weight:500">${name}</td><td style="padding:6px">${c.mp}</td><td style="padding:6px;color:#10b981">${c.w}</td><td style="padding:6px;color:#ef4444">${c.l}</td><td style="padding:6px;color:#f59e0b;font-weight:700">${c.pts}pts</td></tr>`;
         });
+        html += '</tbody></table>';
         if (lData.intl_champions_league_table) {
+          html += '<div style="margin-top:10px;padding:8px;background:rgba(59,130,246,0.1);border-radius:6px;font-size:12px;"><strong style="color:#60a5fa;">🌍 Top Enterprise Models:</strong><br>';
           Object.entries(lData.intl_champions_league_table).forEach(([club, info]) => {
+            html += `<span style="display:inline-block;margin-top:4px;margin-right:10px;color:var(--text-main);">• ${club}: <b style="color:#f59e0b">${info.pts}pts</b></span>`;
           });
+          html += '</div>';
         }
         lContainer.innerHTML = html;
       } catch(e) {

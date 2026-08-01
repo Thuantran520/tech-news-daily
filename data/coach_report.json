@@ -1,17 +1,17 @@
 {
-  "timestamp": "2026-07-23T10:15:35.609955+00:00",
+  "timestamp": "2026-08-01T18:40:38.479363+00:00",
   "champion": "TextRank",
-  "struggler": "Newspaper3k",
+  "struggler": "Reduction",
   "tactics": {
     "TextRank": {
-      "status": "🥇 Vô địch (Cần xoay vòng nếu mệt)",
-      "win_rate": 0.917,
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
+      "win_rate": 0.5,
       "stamina": 100,
       "rotation_status": "READY",
       "consecutive_starts": 0,
       "specialist_coach": "🏋️ Trợ lý HLV Đồ thị Graph (TextRank Specialist)",
       "specialist_advice": "Tập trung tối ưu liên kết đồ thị giữa các câu và độ phủ tiêu đề.",
-      "suggested_mutation_rate": 0.05
+      "suggested_mutation_rate": 0.12
     },
     "LSA": {
       "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
@@ -54,14 +54,14 @@
       "suggested_mutation_rate": 0.12
     },
     "PyTextRank": {
-      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
+      "status": "🔋 Quá tải thể lực (Cần nghỉ ngơi)",
       "win_rate": 0.5,
-      "stamina": 100,
-      "rotation_status": "READY",
-      "consecutive_starts": 0,
+      "stamina": 10,
+      "rotation_status": "TIRED",
+      "consecutive_starts": 20,
       "specialist_coach": "🧠 Trợ lý HLV Spacy POS (PyTextRank Specialist)",
       "specialist_advice": "Phân tích cú pháp chuyên sâu (POS) và thực thể tên riêng.",
-      "suggested_mutation_rate": 0.12
+      "suggested_mutation_rate": 0.08
     },
     "Newspaper3k": {
       "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
@@ -71,6 +71,26 @@
       "consecutive_starts": 0,
       "specialist_coach": "📰 Trợ lý HLV Báo chí & NLP (Newspaper3k Specialist)",
       "specialist_advice": "Ưu tiên cấu trúc kim tự tháp ngược, Sapo và các đoạn phát biểu.",
+      "suggested_mutation_rate": 0.12
+    },
+    "KLSum": {
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
+      "win_rate": 0.5,
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "⚖️ Trợ lý HLV Kullback-Leibler (KLSum Specialist)",
+      "specialist_advice": "Đảm bảo phân phối từ khóa sát với bài viết gốc nhất.",
+      "suggested_mutation_rate": 0.12
+    },
+    "Reduction": {
+      "status": "🥈 Tiềm năng (Sẵn sàng bứt phá)",
+      "win_rate": 0.5,
+      "stamina": 100,
+      "rotation_status": "READY",
+      "consecutive_starts": 0,
+      "specialist_coach": "✂️ Trợ lý HLV Đồ thị Cắt tỉa (Reduction Specialist)",
+      "specialist_advice": "Loại bỏ các cạnh đồ thị yếu để tạo ra tóm tắt gọn gàng.",
       "suggested_mutation_rate": 0.12
     }
   }

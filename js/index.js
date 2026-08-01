@@ -97,6 +97,14 @@ async function loadNews() {
     const oldNews = remaining.filter(item => !hotIds.has(item.id));
     allItems = [...newNews, ...hotNews, ...oldNews];
     
+    // Assign 'science' region to specific sources for filtering
+    const scienceSources = ['ScienceDaily', 'MIT Tech Review', 'Nature', 'Space'];
+    allItems.forEach(item => {
+      if (scienceSources.some(s => item.source && item.source.includes(s))) {
+        item.region = 'science';
+      }
+    });
+
     document.getElementById('stat-total').textContent = data.total || 0;
     
     // Đếm lượt Thích/Tệ từ localStorage
@@ -545,17 +553,17 @@ function renderFeed(searchQuery = '', append = false) {
 
           const onClickSave = `onclick="savePageState()"`;
           const modelBadgeMap = {
-            "TextRank": "🏋️‍♂️ FC TextRank",
-            "LSA": "🔬 Real LSA",
-            "Newspaper3k": "📰 Newspaper3k Utd",
-            "LexRank": "📐 LexRank City",
-            "Luhn": "📊 Luhn Hotspur",
-            "SumBasic": "🎲 SumBasic Munich",
-            "PyTextRank": "🧠 PyTextRank PSG",
-            "KLSum": "⚖️ KLSum Athletic",
-            "Reduction": "✂️ Reduction Rovers"
+            "TextRank": "Thuật toán TextRank",
+            "LSA": "Thuật toán LSA",
+            "Newspaper3k": "Thuật toán Newspaper3k",
+            "LexRank": "Thuật toán LexRank",
+            "Luhn": "Thuật toán Luhn",
+            "SumBasic": "Thuật toán SumBasic",
+            "PyTextRank": "Thuật toán PyTextRank",
+            "KLSum": "Thuật toán KLSum",
+            "Reduction": "Thuật toán Reduction"
           };
-          const algoDisplayName = item.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[item.heuristic_algo] || item.heuristic_algo || '🏋️‍♂️ FC TextRank');
+          const algoDisplayName = item.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[item.heuristic_algo] || item.heuristic_algo || 'Thuật toán TextRank');
 
           return `
       <a href="${cardHref}" ${cardTarget} ${onClickSave} class="news-card sway-hover ${morphClass} ${textOnlyClass}" style="${cardStyle}">

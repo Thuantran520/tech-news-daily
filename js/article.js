@@ -387,17 +387,17 @@ function renderBodyContent(lang) {
       if (!articleData.has_ai_summary && !articleData.title_only) {
         const algo = articleData.heuristic_algo || 'TextRank';
         const modelBadgeMap = {
-          "TextRank": "🏋️‍♂️ FC TextRank",
-          "LSA": "🔬 Real LSA",
-          "Newspaper3k": "📰 Newspaper3k Utd",
-          "LexRank": "📐 LexRank City",
-          "Luhn": "📊 Luhn Hotspur",
-          "SumBasic": "🎲 SumBasic Munich",
-          "PyTextRank": "🧠 PyTextRank PSG",
-          "KLSum": "⚖️ KLSum Athletic",
-          "Reduction": "✂️ Reduction Rovers"
+          "TextRank": "Thuật toán TextRank",
+          "LSA": "Thuật toán LSA",
+          "Newspaper3k": "Thuật toán Newspaper3k",
+          "LexRank": "Thuật toán LexRank",
+          "Luhn": "Thuật toán Luhn",
+          "SumBasic": "Thuật toán SumBasic",
+          "PyTextRank": "Thuật toán PyTextRank",
+          "KLSum": "Thuật toán KLSum",
+          "Reduction": "Thuật toán Reduction"
         };
-        const algoDisplayName = articleData.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[algo] || algo || '🏋️‍♂️ FC TextRank');
+        const algoDisplayName = articleData.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[algo] || algo || 'Thuật toán TextRank');
         const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
         if (votedData) {
           ratingHtml = `<div style="margin-top: 16px; font-size: 13px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
@@ -517,8 +517,13 @@ function renderBodyContent(lang) {
         mainSummary = generateExtractiveSummary(textToSummarize, lang, 4, displayTitle);
       }
     } else {
-      mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
-      detailedSummary = generateExtractiveSummary(contentText, lang, parseInt(localStorage.getItem('pref_num_sentences') || '5'), displayTitle);
+      let vnSummary = articleData.summary ? articleData.summary.replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
+      if (lang === 'bi' && hasAnyOriginal) {
+        let enSummary = articleData.original_summary ? articleData.original_summary.replace(/\n/g, '<br>') : '';
+        mainSummary = `<div class="lang-vi" style="margin-bottom:8px">${vnSummary}</div><div class="lang-en" style="color:var(--text-muted); padding-left:8px; border-left:2px solid rgba(255,255,255,0.1);">${enSummary}</div>`;
+      } else {
+        mainSummary = summaryText ? summaryText.replace(/\n/g, '<br>') : 'Chưa có ý chính từ nguồn.';
+      }
     }
     
     summaryCardHtml = `
@@ -754,7 +759,14 @@ function renderSummaryRatingWidget(articleId) {
     
     const secDetails = detectSecurityDetails(articleData, contentText);
     const targetCount = parseInt(localStorage.getItem('pref_num_sentences') || '5');
-    const detailedSummaryHtml = generateExtractiveSummary(contentText, lang, targetCount, displayTitle);
+    let detailedSummaryHtml = '';
+    if (lang === 'bi' && hasAnyOriginal && !isVideo) {
+      let vnDet = generateExtractiveSummary(articleData.content || '', 'vn', targetCount, displayTitle);
+      let enDet = generateExtractiveSummary(articleData.original_content || '', 'en', targetCount, displayTitle);
+      detailedSummaryHtml = `<div class="lang-vi">${vnDet}</div><div class="lang-en" style="margin-top:12px; color:var(--text-muted); padding-left:8px; border-left:2px solid rgba(255,255,255,0.1);">${enDet}</div>`;
+    } else {
+      detailedSummaryHtml = generateExtractiveSummary(contentText, lang, targetCount, displayTitle);
+    }
     const ratingWidget = renderSummaryRatingWidget(articleData.id);
     
     if (secDetails.isSecurity) {
