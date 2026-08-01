@@ -825,17 +825,17 @@
       
       vvipAnimationInterval = setInterval(() => {
         PLAYERS.forEach((p, idx) => {
-          const node = document.getElementById(\`node-\${idx}\`);
-          const led = document.getElementById(\`node-led-\${idx}\`);
-          const cpu = document.getElementById(\`node-cpu-\${idx}\`);
-          const log = document.getElementById(\`node-log-\${idx}\`);
+          const node = document.getElementById(`node-${idx}`);
+          const led = document.getElementById(`node-led-${idx}`);
+          const cpu = document.getElementById(`node-cpu-${idx}`);
+          const log = document.getElementById(`node-log-${idx}`);
           if (!node) return;
 
           // Randomize active state
           const isActive = Math.random() > 0.4;
           if (isActive) {
             node.style.borderColor = p.color;
-            node.style.boxShadow = \`0 0 10px \${p.color}22\`;
+            node.style.boxShadow = `0 0 10px ${p.color}22`;
             led.style.background = '#10b981';
             led.style.boxShadow = '0 0 5px #10b981';
             cpu.innerText = Math.floor(Math.random() * 80) + 20;
@@ -846,7 +846,7 @@
               const now = new Date();
               const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0') + ':' + now.getSeconds().toString().padStart(2, '0');
               const newLog = document.createElement('div');
-              newLog.innerText = \`[\${time}] [sys_\${p.algo.toLowerCase()}] \${log.innerText}\`;
+              newLog.innerText = `[${time}] [sys_${p.algo.toLowerCase()}] ${log.innerText}`;
               terminal.appendChild(newLog);
               if (terminal.children.length > 6) terminal.removeChild(terminal.firstChild);
             }
