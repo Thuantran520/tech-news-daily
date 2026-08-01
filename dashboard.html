@@ -497,14 +497,18 @@
         const datasetsMap = {};
         
         lines.forEach(line => {
-          const entry = JSON.parse(line);
-          const t = new Date(entry.timestamp);
-          labels.push(t.getHours() + ':' + t.getMinutes().toString().padStart(2, '0'));
-          
-          Object.keys(entry.algo_win_rates).forEach(algo => {
-             if (!datasetsMap[algo]) datasetsMap[algo] = [];
-             datasetsMap[algo].push((entry.algo_win_rates[algo] * 100).toFixed(1));
-          });
+          try {
+            const entry = JSON.parse(line);
+            const t = new Date(entry.timestamp);
+            labels.push(t.getHours() + ':' + t.getMinutes().toString().padStart(2, '0'));
+            
+            Object.keys(entry.algo_win_rates).forEach(algo => {
+               if (!datasetsMap[algo]) datasetsMap[algo] = [];
+               datasetsMap[algo].push((entry.algo_win_rates[algo] * 100).toFixed(1));
+            });
+          } catch(err) {
+            console.error('Error parsing line:', line);
+          }
         });
 
         // Chỉ lấy tối đa 15 điểm gần nhất để biểu đồ không quá nát
@@ -627,8 +631,8 @@
       const isChecked = document.getElementById('vvip-toggle').checked;
       if (isChecked) {
         localStorage.setItem('vvip_stadium_unlocked', '1');
-        renderVVIPStadium();
-        showToast('📍 Live Node Topology Mode đã bật! Sơ đồ mạng nơ-ron đã hiển thị.', '#10b981');
+        renderNodeTopology();
+        showToast('📍 Live Node Topology Mode đã bật! Bảng giám sát mô hình đã hiển thị.', '#10b981');
       } else {
         localStorage.removeItem('vvip_stadium_unlocked');
         document.getElementById('vvip-stadium').style.display = 'none';
@@ -701,7 +705,7 @@
       isTrainingActive = true;
       localStorage.setItem('vvip_stadium_unlocked', '1');
       document.getElementById('vvip-toggle').checked = true;
-      renderVVIPStadium();
+      renderNodeTopology();
       
       if (checkStatusInterval) clearInterval(checkStatusInterval);
       setTimeout(() => {
@@ -716,7 +720,7 @@
       showToast('🎉 Tối ưu hóa hoàn tất! Đang cập nhật dữ liệu mô hình mới...', '#f59e0b');
       fetchStats();
       fetchLeagueAndStore();
-      setTimeout(renderVVIPStadium, 2000);
+      setTimeout(renderNodeTopology, 2000);
     }
 
     const PLAYERS = [
@@ -731,7 +735,7 @@
     ];
     let vvipAnimationInterval;
 
-    function renderVVIPStadium() {
+    function renderNodeTopology() {
       const el = document.getElementById('vvip-stadium');
       if (!el) return;
       if (localStorage.getItem('vvip_stadium_unlocked') !== '1') { el.style.display='none'; return; }
@@ -739,132 +743,122 @@
       const coachRaw = window._coachData || {};
       
       const themeColors = isTrainingActive 
-        ? { bg1: '#450a0a', bg2: '#0a0a0f', border: '#ef4444', text: '#ef4444', textLight: '#fca5a5', headerBg1: 'rgba(239,68,68,0.2)', headerBg2: 'rgba(245,158,11,0.2)', title: '🔥 TRAINING IN PROGRESS', sub: 'GitHub Actions Live Workflow' }
-        : { bg1: '#052e16', bg2: '#0a0a0f', border: '#10b981', text: '#10b981', textLight: '#6ee7b7', headerBg1: 'rgba(16,185,129,0.2)', headerBg2: 'rgba(59,130,246,0.2)', title: '📍 LIVE NODE TOPOLOGY', sub: 'AI Subsystem — Active Monitoring' };
+        ? { bg1: '#450a0a', border: '#ef4444', text: '#ef4444', textLight: '#fca5a5', headerBg1: 'rgba(239,68,68,0.2)', headerBg2: 'rgba(245,158,11,0.2)', title: '🔥 TRAINING IN PROGRESS', sub: 'GitHub Actions Live Workflow' }
+        : { bg1: '#020617', border: '#10b981', text: '#10b981', textLight: '#6ee7b7', headerBg1: 'rgba(16,185,129,0.2)', headerBg2: 'rgba(59,130,246,0.2)', title: '📍 LIVE NODE TOPOLOGY', sub: 'AI Subsystem — Active Monitoring' };
 
       el.style.display = 'block';
       el.innerHTML = `
         <div style="
-          background: radial-gradient(ellipse at 50% 120%, ${themeColors.bg1} 0%, ${themeColors.bg2} 60%);
-          border: 2px solid ${themeColors.border}44;
-          border-radius: 20px;
+          background: ${themeColors.bg1};
+          border: 1px solid ${themeColors.border}44;
+          border-radius: 12px;
           overflow: hidden;
           position: relative;
           padding: 0;
-          box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+          font-family: monospace;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.5);
         ">
           <!-- Header -->
           <div style="
             background: linear-gradient(90deg, ${themeColors.headerBg1}, ${themeColors.headerBg2});
             border-bottom: 1px solid ${themeColors.border}44;
-            padding: 14px 20px;
+            padding: 10px 16px;
             display: flex; justify-content: space-between; align-items: center;
           ">
             <div>
-              <div style="font-weight:800;font-size:15px;color:${themeColors.text};letter-spacing:1px;${isTrainingActive ? 'animation: pulse-subtle 1s infinite;' : ''}">${themeColors.title}</div>
+              <div style="font-weight:700;font-size:14px;color:${themeColors.text};letter-spacing:1px;${isTrainingActive ? 'animation: pulse-subtle 1s infinite;' : ''}">${themeColors.title}</div>
               <div style="font-size:11px;color:${themeColors.textLight};margin-top:2px;">${themeColors.sub}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <div style="width:8px;height:8px;border-radius:50%;background:${themeColors.text};box-shadow:0 0 8px ${themeColors.text};animation:pulse-subtle 1.5s infinite;"></div>
-              <span style="font-size:11px;color:${themeColors.text};font-weight:600;">LIVE</span>
+              <span style="font-size:11px;color:${themeColors.text};font-weight:600;">SYS_ONLINE</span>
             </div>
           </div>
 
-          <!-- The Field -->
-          <div id="stadium-field" style="position:relative; width: 100%; height: 350px; overflow: hidden; background: repeating-linear-gradient(90deg, transparent, transparent 49%, ${themeColors.text}11 49%, ${themeColors.text}11 51%, transparent 51%);">
-            <!-- Center circle -->
-            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:120px;height:120px;border:2px solid rgba(16,185,129,0.15);border-radius:50%;pointer-events:none;"></div>
-            <!-- Halfway line -->
-            <div style="position:absolute;top:0;left:50%;width:2px;height:100%;background:rgba(16,185,129,0.15);transform:translateX(-50%);pointer-events:none;"></div>
-            
+          <!-- Nodes Grid -->
+          <div style="padding: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
             ${PLAYERS.map((p, idx) => {
-              const isChamp = coachRaw.champion === p.algo;
               return `
-                <div class="bot-icon" id="bot-${idx}" style="
-                  position: absolute;
-                  width: 50px;
-                  height: 50px;
-                  background: rgba(0,0,0,0.7);
-                  border: 2px solid ${p.color};
-                  border-radius: 50%;
+                <div id="node-${idx}" style="
+                  background: rgba(255,255,255,0.03);
+                  border: 1px solid rgba(255,255,255,0.1);
+                  border-radius: 8px;
+                  padding: 12px;
                   display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  font-size: 24px;
-                  box-shadow: 0 0 15px ${p.glow};
-                  transition: all 1.5s cubic-bezier(0.25, 1, 0.5, 1);
-                  z-index: 10;
                   flex-direction: column;
+                  gap: 8px;
+                  transition: all 0.2s ease;
                 ">
-                  ${p.emoji}
-                  ${isChamp ? '<div style="position:absolute;top:-8px;right:-8px;font-size:14px;filter:drop-shadow(0 0 5px gold);">👑</div>' : ''}
-                  <div style="position:absolute; bottom: -18px; font-size: 10px; font-weight: bold; color: ${p.color}; white-space: nowrap; background: rgba(0,0,0,0.5); padding: 2px 4px; border-radius: 4px;">
-                    ${p.algo}
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <div id="node-led-${idx}" style="width:6px;height:6px;border-radius:50%;background:gray;box-shadow:0 0 5px gray;"></div>
+                      <span style="color:#f8fafc;font-size:12px;font-weight:700;">node_${p.algo.toLowerCase()}</span>
+                    </div>
+                    <span style="font-size:10px;color:var(--text-muted);background:rgba(255,255,255,0.1);padding:2px 4px;border-radius:4px;">CPU: <span id="node-cpu-${idx}">0</span>%</span>
                   </div>
-                  <!-- Mini task bubble -->
-                  <div id="bot-task-${idx}" style="position:absolute; top: -30px; left: 50%; transform: translateX(-50%); font-size: 10px; background: rgba(255,255,255,0.9); color: black; padding: 4px 8px; border-radius: 12px; font-weight: bold; opacity: 0; transition: opacity 0.3s; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
-                    Task...
+                  <div id="node-log-${idx}" style="font-size:10px;color:${p.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px;opacity:0.8;">
+                    > Waiting for tasks...
                   </div>
                 </div>
               `;
             }).join('')}
           </div>
           
-          <!-- Scoreboard / Status -->
-          <div style="background:rgba(0,0,0,0.6);border-top:1px solid rgba(16,185,129,0.2);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;">
-             <div style="font-size:11px;color:#10b981;font-weight:700;">🏆 MVP: <span style="font-size:14px;font-weight:800;color:#f59e0b;margin-left:4px;">${coachRaw.champion || '?'}</span></div>
-             <div style="font-size:11px;color:#ef4444;font-weight:700;">⚠️ CẦN TRAIN: <span style="font-size:14px;font-weight:800;color:#ef4444;margin-left:4px;">${coachRaw.struggler || '?'}</span></div>
+          <!-- Terminal Logs Window -->
+          <div style="background:#000; border-top:1px solid ${themeColors.border}44; padding:12px; height: 120px; overflow-y: hidden; display: flex; flex-direction: column; justify-content: flex-end;">
+            <div id="global-terminal" style="font-size:11px; color:#4ade80; display:flex; flex-direction:column; gap:4px; line-height: 1.4;">
+            </div>
           </div>
         </div>
       `;
-      startBotAnimation();
+      startNodeMonitoring();
     }
 
-    function startBotAnimation() {
+    function startNodeMonitoring() {
       if (vvipAnimationInterval) clearInterval(vvipAnimationInterval);
-      const field = document.getElementById('stadium-field');
-      if (!field) return;
-      
-      const width = field.clientWidth - 60;
-      const height = field.clientHeight - 80;
       
       const tasks = isTrainingActive 
-        ? ["Backprop... 🔥", "Tính đạo hàm 💥", "Loss function 📉", "Tối ưu weights ⚙️", "Cross-valid ⚔️", "Update Matrix 💥"]
-        : ["Đọc báo 📰", "Phân tích NLP 🧠", "Tính ma trận 📐", "So sánh diff 🔍", "Crawl dữ liệu 🕷️", "Đánh giá 📊"];
+        ? ["OPTIMIZING WEIGHTS...", "BACKPROPAGATION INITIATED", "CALCULATING LOSS", "VALIDATING DATASET", "UPDATING NEURAL GRAPH"]
+        : ["FETCHING RSS FEED...", "NLP SUMMARIZATION", "COMPUTING JACCARD SIMILARITY", "TF-IDF SCORING", "EXTRACTING ENTITIES"];
       
-      const intervalSpeed = isTrainingActive ? 1200 : 2500;
-      const taskChance = isTrainingActive ? 0.6 : 0.35;
+      const terminal = document.getElementById('global-terminal');
       
-      // Initialize positions
-      PLAYERS.forEach((p, idx) => {
-        const bot = document.getElementById(`bot-${idx}`);
-        if(bot) {
-           bot.style.transition = `all ${isTrainingActive ? '0.8s' : '1.5s'} cubic-bezier(0.25, 1, 0.5, 1)`;
-           bot.style.left = Math.floor(Math.random() * width) + 'px';
-           bot.style.top = Math.floor(Math.random() * height) + 'px';
-        }
-      });
-
       vvipAnimationInterval = setInterval(() => {
         PLAYERS.forEach((p, idx) => {
-          const bot = document.getElementById(`bot-${idx}`);
-          const taskBubble = document.getElementById(`bot-task-${idx}`);
-          if (bot) {
-            // random movement inside bounds
-            const newX = Math.floor(Math.random() * width);
-            const newY = Math.floor(Math.random() * height);
-            bot.style.left = newX + 'px';
-            bot.style.top = newY + 'px';
+          const node = document.getElementById(\`node-\${idx}\`);
+          const led = document.getElementById(\`node-led-\${idx}\`);
+          const cpu = document.getElementById(\`node-cpu-\${idx}\`);
+          const log = document.getElementById(\`node-log-\${idx}\`);
+          if (!node) return;
+
+          // Randomize active state
+          const isActive = Math.random() > 0.4;
+          if (isActive) {
+            node.style.borderColor = p.color;
+            node.style.boxShadow = \`0 0 10px \${p.color}22\`;
+            led.style.background = '#10b981';
+            led.style.boxShadow = '0 0 5px #10b981';
+            cpu.innerText = Math.floor(Math.random() * 80) + 20;
+            log.innerText = "> " + tasks[Math.floor(Math.random() * tasks.length)];
             
-            // random task popup
-            if (Math.random() < taskChance && taskBubble) {
-              taskBubble.innerText = tasks[Math.floor(Math.random() * tasks.length)];
-              taskBubble.style.opacity = '1';
-              setTimeout(() => { if(taskBubble) taskBubble.style.opacity = '0'; }, intervalSpeed - 500);
+            // Add to terminal
+            if (terminal && Math.random() > 0.7) {
+              const now = new Date();
+              const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0') + ':' + now.getSeconds().toString().padStart(2, '0');
+              const newLog = document.createElement('div');
+              newLog.innerText = \`[\${time}] [sys_\${p.algo.toLowerCase()}] \${log.innerText}\`;
+              terminal.appendChild(newLog);
+              if (terminal.children.length > 6) terminal.removeChild(terminal.firstChild);
             }
+          } else {
+            node.style.borderColor = 'rgba(255,255,255,0.1)';
+            node.style.boxShadow = 'none';
+            led.style.background = 'gray';
+            led.style.boxShadow = 'none';
+            cpu.innerText = Math.floor(Math.random() * 5);
           }
         });
-      }, intervalSpeed);
+      }, isTrainingActive ? 800 : 1500);
     }
 
     // Add keyframes for fade in
@@ -882,8 +876,8 @@
     fetchLeagueAndStore();
     // Kiểm tra VVIP mode ngay khi load
     if (localStorage.getItem('vvip_stadium_unlocked') === '1') {
-      // Render sau khi coach data load xong
-      setTimeout(renderVVIPStadium, 1200);
+      // Render sau khi data load xong
+      setTimeout(renderNodeTopology, 1200);
     }
     setInterval(() => {
       fetchStats();
