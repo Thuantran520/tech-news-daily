@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lý thuyết béo phì ở tuổi 42 có thể sai</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">ScienceDaily</span>
-        <h1>Lý thuyết béo phì ở tuổi 42 có thể sai</h1>
+        <header>
+            <span class="source-tag">ScienceDaily</span>
+            <h1>Lý thuyết béo phì ở tuổi 42 có thể sai</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Chỉ số BMI của trẻ em thường thay đổi như thế nào BMI có xu hướng tuân theo một mô hình dễ nhận biết trong thời thơ ấu.</li><li>Tăng trưởng cơ bắp bình thường có thể không cần can thiệp Phân tích cho thấy sự gia tăng quen thuộc về chỉ số BMI ở trẻ em không nhất thiết là bằng chứng của một quá trình liên quan đến béo phì.</li><li>Agbaje cho biết kết quả cung cấp thêm bằng chứng cho thấy mô hình này là một phần cố định của sự tăng trưởng bình thường chứ không phải là một quá trình bệnh tật.</li><li>Sự tăng trưởng khối lượng không có chất béo hoặc khối nạc có thể là lời giải thích sinh lý chính xác cho việc thiết lập lại thành phần cơ thể xảy ra trong thời thơ ấu.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Lý thuyết béo phì ở tuổi 42 có thể sai
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Chỉ số BMI của trẻ em thường thay đổi như thế nào BMI có xu hướng tuân theo một mô hình dễ nhận biết trong thời thơ ấu.</li><li>Tăng trưởng cơ bắp bình thường có thể không cần can thiệp Phân tích cho thấy sự gia tăng quen thuộc về chỉ số BMI ở trẻ em không nhất thiết là bằng chứng của một quá trình liên quan đến béo phì.</li><li>Agbaje cho biết kết quả cung cấp thêm bằng chứng cho thấy mô hình này là một phần cố định của sự tăng trưởng bình thường chứ không phải là một quá trình bệnh tật.</li><li>Sự tăng trưởng khối lượng không có chất béo hoặc khối nạc có thể là lời giải thích sinh lý chính xác cho việc thiết lập lại thành phần cơ thể xảy ra trong thời thơ ấu.</li></ul></div><div class="lang-block en"><ul><li>So, the term &#x27;adiposity rebound&#x27; is wrong; it is a BMI fallacy; it is simply muscle mass build-up or growth.&quot; Agbaje believes the findings could change how excess body fat is identified in young people.</li><li>Researchers Call the Rebound a BMI Fallacy &quot;We do not need to push the adiposity rebound theory in pediatric literature any further because it is not a real disease state or a critical period that warrants clinical intervention.</li><li>The pattern has long been described as the &quot;adiposity rebound,&quot; based on the idea that body fat first decreases and then returns.</li><li>Despite the long-term nutritional program, there was no difference between the groups in the average age at which BMI declined and then began rising again by age 6.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Lý thuyết béo phì ở tuổi 42 có thể sai
 - Ngày:
 - Ngày 31 tháng 7 năm 2026
 - Nguồn:
@@ -60,7 +191,78 @@ Agbaje cũng báo cáo rằng nhóm nghiên cứu của ông đã phát hành m�
 Tài liệu do Hiệp hội Nghiên cứu Béo phì Châu Âu cung cấp. Lưu ý: Nội dung có thể được chỉnh sửa về phong cách và độ dài. Tạp chí tham khảo:
 - Andrew O Agbaje. Sự phục hồi của mỡ hoặc quá trình đồng hóa khối lượng không có chất béo ở trẻ em—Thách thức câu đố về BMI của 42 tuổi với tỷ lệ vòng eo trên chiều cao: Giải thưởng Flemming Quaade khai mạc ASNF-NNF 2025 cho sự đổi mới trong bài giảng về bệnh béo phì ở trẻ em. Tạp chí Dinh dưỡng, 2026; 156 (5): 101437 DOI: 10.1016/j.tjnut.2026.101437
 Trích dẫn trang này:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>A 42-year-old childhood obesity theory may be wrong
+- Date:
+- July 31, 2026
+- Source:
+- European Association for the Study of Obesity
+- Summary:
+- New research challenges the decades-old idea that children experience an “adiposity rebound” when their BMI begins rising around age 6. Although BMI returns to earlier levels, a more reliable measure showed that body fat does not rebound at all. The increase appears to come from growing muscle and lean tissue as children prepare for later growth. Researchers say this normal process has been mistakenly treated as an obesity warning sign for 42 years.
+- Share:
+New findings challenge a 42-year-old theory about why children&#x27;s body mass index (BMI) declines after infancy and then begins climbing steadily from about age 6. The pattern has long been described as the &quot;adiposity rebound,&quot; based on the idea that body fat first decreases and then returns.
+However, the new analysis suggests that the later increase in BMI is not caused by a rebound in fat. Instead, it may largely reflect the normal growth of muscle and other lean tissue.
+The research, led by Professor Andrew Agbaje, a physician and associate professor of clinical epidemiology and child health at the University of Eastern Finland, Kuopio, Finland, was presented at this year&#x27;s European Congress on Obesity in Istanbul, Turkey and published in The Journal of Nutrition.
+Why the Adiposity Rebound Theory Matters
+Questioning the existence of the &quot;adiposity rebound&quot; could have important consequences for childhood health care. Since the theory was introduced, some physicians, including pediatricians, have treated the pattern as a meaningful warning sign that might be prevented or modified through diet and lifestyle changes.
+If the rise in BMI is actually a normal result of muscle development, however, efforts to stop it may be addressing a problem that does not exist.
+The concept dates back to 1984, when French researcher Marie Françoise Rolland-Cachera and her colleagues described &quot;adiposity rebound&quot; in a paper published in The American Journal of Clinical Nutrition.
+The researchers reported a connection between the age at which a child&#x27;s BMI began rising again and the child&#x27;s BMI adiposity at age 16 years. An early rebound (before age 5.5 years) was associated with greater adiposity later in adolescence than a rebound occurring after age 7 years. Some later studies reported similar associations.
+How Children&#x27;s BMI Normally Changes
+BMI tends to follow a recognizable pattern during childhood. It rises quickly during infancy and reaches a high point at about age 1 year. It then gradually declines, reaching its lowest level at around age 4 years, before beginning to rise again.
+By age 6 years, a child typically returns to the same BMI recorded at age 2 years. This pattern occurs across the childhood population and became known as the &quot;rebound.&quot;
+Researchers have often focused on the timing of the decline and subsequent rise. They proposed that children whose BMI begins climbing at a younger age may reach a higher BMI later in life and face a greater risk of BMI-obesity.
+The theory was based partly on statistical models suggesting that when BMI reaches its lowest point earlier, it also begins rising earlier, potentially leading to a higher BMI in later childhood or adolescence.
+A Statistical Link May Not Reflect Biology
+Professor Agbaje argues that the BMI pattern should not be compared with major biological transitions such as puberty.
+Puberty occurs in nearly every child who reaches adulthood, but unusually early puberty has been linked to health risks supported by known biological mechanisms. According to Agbaje, no comparable biological explanation supports the idea that an early &quot;adiposity rebound&quot; causes later obesity.
+&quot;Puberty is a defining moment in human biology that alters the whole body, but adiposity rebound is not; it is a natural growth process unattached to any problem, whether it is early rebound or late. So the previous associations relating early BMI-based adiposity rebound to later life obesity are misleading analyses. Positive statistical associations do not always equate to biological plausibility.&quot;
+Over the past several decades, researchers have also conducted clinical trials intended to influence the timing of the supposed rebound. Agbaje says the results provide further evidence that the pattern is a fixed part of normal growth rather than a disease process.
+A Long-Term Diet Trial Could Not Change the Pattern
+One randomized controlled trial in Finland followed participants from 7 months of age until age 20 years.
+Infants in the intervention group were introduced to a heart-healthy diet with a relatively low intake of saturated fat and cholesterol. Parents and children received dietary counseling and nutrition education from the time the children were 7 months old through early adulthood. The control group did not receive the intervention.
+Despite the long-term nutritional program, there was no difference between the groups in the average age at which BMI declined and then began rising again by age 6.
+&quot;This is just one example showing clinical trials could not change the so-called &#x27;adiposity rebound&#x27; because it is simply a normal part of life and not a disease process or risk.&quot;
+Measuring Body Fat More Directly
+To determine whether body fat truly rebounds, Agbaje examined a measurement that more closely reflects adiposity than BMI.
+BMI is calculated using weight and height, but it cannot distinguish between fat, muscle, bone, and other tissues. A rise in BMI can therefore occur even when a person is gaining healthy muscle rather than excess fat.
+The new study used waist circumference-to-height ratio (WHtR), which estimates body fat/adiposity with around 90% accuracy when compared with the gold standard (dual-energy X-ray absorptiometry) measure of fat mass.
+Agbaje analyzed information from 2410 multiracial children aged 2 -- 19 years who participated in the US National Health and Nutrition Examination Survey (NHANES) 2021-2023 cycle. The analysis compared childhood patterns in both BMI and WHtR.
+The average BMI at age 2 years was 17.1 kg/m2. After declining significantly between age 2 and age 6 years (see graph in full paper), BMI returned to that same average level by age 6 years. On its own, this result appeared to support the traditional adiposity rebound theory.
+Body Fat Did Not Actually Rebound
+The WHtR results told a different story.
+The average WHtR at age 2 years was 0.54, but children never returned to that level at age 6 years or at any other point during childhood and adolescence.
+WHtR continued to fall until about age 7 years. It then increased through the rest of childhood and late adolescence, but it never recovered to the level recorded at age 2 years.
+According to Agbaje, this means there was no true rebound in fat mass. Instead, the increase in BMI seen between about ages 5 and 7 appears to be caused by the growth of muscle and other lean tissue.
+&quot;Children in effect undergo a body composition reset at the plateau around age 4 years, which prepares them for the growth stages after that age,&quot; he explains.
+A BMI Pattern Mistaken for Fat Gain
+Agbaje describes the adiposity rebound theory as a BMI-driven &quot;false discovery.&quot; He compares it with the so-called &quot;obesity paradox&quot; reported in some adult studies.
+The &quot;obesity paradox&quot; refers to findings suggesting that people living with obesity may, under certain circumstances, have lower mortality rates than people with a BMI in the normal range. In studies of heart failure and mortality, BMI has sometimes produced a U-shaped pattern that appears to suggest that a higher BMI protects against heart disease.
+Later research indicated that the apparent protection may come from greater muscle mass rather than excess body fat. Because BMI counts muscle as part of total weight, it can create misleading associations.
+When WHtR was examined in randomized clinical trials involving heart failure, the relationship was linear. Greater fat mass was consistently associated with worse cardiovascular disease. Agbaje argues that this makes WHtR more useful than BMI for identifying excess fat and the health risks connected with it.
+Researchers Call the Rebound a BMI Fallacy
+&quot;We do not need to push the adiposity rebound theory in pediatric literature any further because it is not a real disease state or a critical period that warrants clinical intervention. It is a statistical anomaly. Fat-free mass or lean mass growth is likely the accurate physiological explanation for the body composition reset that occurs in early childhood. It is a natural phenomenon for survival, which we have erroneously considered a disease process, and we have been trying to treat or prevent it for 42 years. So, the term &#x27;adiposity rebound&#x27; is wrong; it is a BMI fallacy; it is simply muscle mass build-up or growth.&quot;
+Agbaje believes the findings could change how excess body fat is identified in young people.
+&quot;This is a pivotal moment in history in the definition and accurate diagnosis of childhood excess body fat, with the possibility of adopting WHtR as a practical and clinically useful universal tool in diagnosing excess fat in children and adolescents.&quot;
+Normal Muscle Growth May Need No Intervention
+The analysis suggests that the familiar rise in childhood BMI is not necessarily evidence of an obesity-related process. It may instead represent a healthy transition as children build muscle and prepare for later stages of growth.
+&quot;Our new analysis suggests that this adiposity rebound phenomenon is not an obesity problem; this is an increase in muscle mass, and it is a good thing for healthy, normal growth. No clinical intervention is needed to address a non-existent problem in children. Let&#x27;s allow children to grow in peace.&quot;
+Agbaje also reports that his research team has released a freely accessible WHtR calculator designed to help detect excess fat in children and adolescents.
+Story Source:
+Materials provided by European Association for the Study of Obesity. Note: Content may be edited for style and length.
+Journal Reference:
+- Andrew O Agbaje. Adiposity Rebound or Fat-Free Mass Anabolism in Children—Challenging a 42-Year-Old BMI Puzzle with Waist-to-Height Ratio: The ASNF-NNF 2025 Inaugural Flemming Quaade Award for Innovation in Childhood Obesity Lecture. The Journal of Nutrition, 2026; 156 (5): 101437 DOI: 10.1016/j.tjnut.2026.101437
+Cite This Page:</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

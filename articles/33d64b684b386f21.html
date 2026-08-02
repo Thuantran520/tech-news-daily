@@ -4,38 +4,306 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lỗ hổng ví phần cứng Coldcard có liên quan đến vụ trộm Bitcoin trị giá 70 triệu USD trong 41 phút</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">The Hackers News</span>
-        <h1>Lỗ hổng ví phần cứng Coldcard có liên quan đến vụ trộm Bitcoin trị giá 70 triệu USD trong 41 phút</h1>
+        <header>
+            <span class="source-tag">The Hackers News</span>
+            <h1>Lỗ hổng ví phần cứng Coldcard có liên quan đến vụ trộm Bitcoin trị giá 70 triệu USD trong 41 phút</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiea5Kw_2TLtPI4Ts3s3anmPIQr3S8VxO0G9yL-UV1dSlRrW1Z_L41XoHcSFuk2ThCBDKLFy-xZl_y7DnA0FM2nWHk4G1TpV2iMx6-X6EDT3gK7s0pJu6e1wMUoEsuPifcXseXuqOIHL3W9voWoD_se5gKJPyii4X0mJY7sxJ3uOPlTWVfAyrKs4ixa-18/s1600/coldcard.jpg' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Lỗi tích hợp chương trình cơ sở vào tháng 3 năm 2021 đã chuyển quá trình tạo hạt giống sang trình tạo số giả ngẫu nhiên phần mềm xác định (PRNG) thay vì trình tạo số ngẫu nhiên phần cứng STM32 (RNG).</li><li>Bản dựng cạnh: trước 6.6.0X cho Mk4 và Mk5, trước 6.6.0QX cho Q. Coinkite cho biết một hạt giống được xây dựng với ít nhất 50 lần tung xúc xắc công bằng, độc lập, riêng tư sẽ không gặp rủi ro chỉ vì lỗi này.</li><li>Block đã tìm ra lỗi trong cấu hình sản xuất của Coldcard, trong đó xác định MICROPY_HW_ENABLE_RNG bằng 0 vì Coinkite cung cấp trình bao bọc RNG phần cứng của riêng nó.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Một kẻ tấn công đã rút hết 1.196 địa chỉ Bitcoin trong 41 phút vào ngày 30 tháng 7, lấy đi 1.082,65 BTC trị giá khoảng 70,2 triệu USD vào thời điểm đó. Galaxy Research đã lập bản đồ quá trình quét và gắn nó với một lỗ hổng phần sụn trong Coldcard, ví phần cứng chỉ có Bitcoin do công ty Coinkite của Canada sản xuất.</p><p class='block-text'>Lỗi tích hợp chương trình cơ sở vào tháng 3 năm 2021 đã chuyển quá trình tạo hạt giống sang trình tạo số giả ngẫu nhiên phần mềm xác định (PRNG) thay vì trình tạo số ngẫu nhiên phần cứng STM32 (RNG).</p><p class='block-text'>Block cho biết kẻ tấn công có thể xác định hoặc hạn chế đầy đủ UID của thiết bị, trạng thái hẹn giờ và lịch sử cuộc gọi RNG trước đó có thể tái tạo luồng đầu ra ứng viên ngoại tuyến mà không cần truy cập vào thiết bị. Hạt giống ứng cử viên sau đó có thể được kiểm tra bằng cách lấy địa chỉ của chúng và so sánh chúng với dữ liệu blockchain công khai.</p><p class='block-text'>Coinkite đã gửi chương trình cơ sở khẩn cấp cho mọi kiểu máy bị ảnh hưởng và bản phát hành vào ngày 31 tháng 7, nhưng việc cài đặt nó không sửa chữa được hạt giống hiện có. Coinkite yêu cầu chủ sở hữu có hạt giống bị lộ hãy tạo một hạt giống mới trên phần sụn đã được vá và di chuyển tiền của họ.</p><p class='block-text'>Việc khôi phục hạt giống cũ về chương trình cơ sở đã cập nhật hoặc một ví khác sẽ làm phát sinh điểm yếu. Không có báo cáo công khai nào đã xây dựng lại hạt giống của nạn nhân và khớp nó với một địa chỉ đã thoát.</p><p class='block-text'>Block đã tìm ra lỗi trong cấu hình sản xuất của Coldcard, trong đó xác định MICROPY_HW_ENABLE_RNG bằng 0 vì Coinkite cung cấp trình bao bọc RNG phần cứng của riêng nó. Thư viện libngu kiểm tra xem macro có tồn tại hay không chứ không phải liệu nó có được bật hay không, liên kết bản dựng với dự phòng Yasmarang của MicroPython. Dự phòng MicroPython được khởi tạo từ các thanh ghi ID và bộ đếm thời gian duy nhất của chip và không thu thập entropy mới sau khi khởi tạo.</p><p class='block-text'>Coinkite ước tính entropy hiệu quả ở khoảng 40 bit trên Mk3 và khoảng 72 bit trên Mk4, Mk5 và Q, so với 128 bit đối với hạt giống BIP-39 12 từ. Block không đưa ra một con số thực tế. Nó đặt mức trần có điều kiện dưới 240,7 và 273,3 và cảnh báo rằng mức trần sau không tương đương với bảo mật mật mã 73-bit. Nó không công bố điểm chuẩn vũ phu.</p><h2 class='block-title'>Nguồn hình ảnh: Nghiên cứu thiên hà</h2><p class='block-text'>Việc gieo lại mô hình sau sẽ tăng số lượng ứng viên, nhưng Block cho biết chi phí thực tế phụ thuộc vào thông tin UID có sẵn, thời gian khởi động, các lệnh gọi RNG trước đó và chi phí phái sinh.</p><p class='block-text'>Mức độ hiển thị phụ thuộc vào chương trình cơ sở đang chạy khi hạt giống được tạo, không phải phiên bản được cài đặt hiện tại:</p><p class='block-text'>Mk2 và Mk3: Coinkite liệt kê Mk3 phiên bản 4.0.1 đến 4.1.9, cố định ở 4.2.0 và không đặt tên Mk2. Chặn đặt cả phiên bản Mk2 và Mk3 4.0.0 đến 4.1.9 vào đường dẫn dễ bị tấn công.</p><p class='block-text'>Coinkite liệt kê Mk3 phiên bản 4.0.1 đến 4.1.9, cố định ở 4.2.0 và không đặt tên Mk2. Chặn đặt cả phiên bản Mk2 và Mk3 4.0.0 đến 4.1.9 vào đường dẫn dễ bị tấn công. Mk4 và Mk5: mọi thứ trước 5.6.0.</p><p class='block-text'>bất cứ điều gì trước 5.6.0. Hỏi: bất kỳ điều gì trước 1.5.0Q.</p><p class='block-text'>bất cứ điều gì trước 1.5.0Q. Bản dựng cạnh: trước 6.6.0X cho Mk4 và Mk5, trước 6.6.0QX cho Q.</p><p class='block-text'>Coinkite cho biết một hạt giống được xây dựng với ít nhất 50 lần tung xúc xắc công bằng, độc lập, riêng tư sẽ không gặp rủi ro chỉ vì lỗi này. Nếu số lượng hoặc quyền riêng tư của các cuộn không chắc chắn, Coinkite khuyên bạn nên di chuyển. Cụm mật khẩu BIP-39 mạnh, duy nhất tạo ra một ví riêng biệt mà các từ hạt giống không thể tự tiếp cận được, nhưng công ty vẫn khuyến nghị thay thế hạt giống.</p><p class='block-text'>Multisig chỉ hữu ích khi số đại biểu không được xây dựng hoàn toàn từ các thiết bị bị ảnh hưởng. TAPSIGNER, OPENDIME và SATSCARD sử dụng các cơ sở mã khác nhau và không bị ảnh hưởng.</p><p class='block-text'>Không ai nêu tên kẻ tấn công. Galaxy, công ty đã lập bản đồ quét 1.196 địa chỉ, cho biết họ không tìm thấy giao dịch Bitcoin nào khác trong 30 ngày trước đó có cùng chữ ký 30 sat/vB, không thay đổi.</p><p class='block-text'>Nó cảnh báo rằng mô hình này xác định người điều hành chứ không phải hành vi trộm cắp, bởi vì một lần quét "trông giống như thể chủ sở hữu đồng xu chọn di chuyển đồng xu".</p><p class='block-text'>Tiết lộ này diễn ra sau nghiên cứu Ill Bloom của Coinspect vào đầu tháng 7, một lỗ hổng PRNG yếu riêng biệt trong các ví phần mềm cũ hơn có liên quan đến hơn 5 triệu USD bị rút khỏi các địa chỉ trên Bitcoin, Ethereum, Tron, Rootstock và Polygon kể từ tháng 5.</p>
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Lỗi tích hợp chương trình cơ sở vào tháng 3 năm 2021 đã chuyển quá trình tạo hạt giống sang trình tạo số giả ngẫu nhiên phần mềm xác định (PRNG) thay vì trình tạo số ngẫu nhiên phần cứng STM32 (RNG).</li><li>Bản dựng cạnh: trước 6.6.0X cho Mk4 và Mk5, trước 6.6.0QX cho Q. Coinkite cho biết một hạt giống được xây dựng với ít nhất 50 lần tung xúc xắc công bằng, độc lập, riêng tư sẽ không gặp rủi ro chỉ vì lỗi này.</li><li>Block đã tìm ra lỗi trong cấu hình sản xuất của Coldcard, trong đó xác định MICROPY_HW_ENABLE_RNG bằng 0 vì Coinkite cung cấp trình bao bọc RNG phần cứng của riêng nó.</li></ul></div><div class="lang-block en"><ul><li>The MicroPython fallback was initialized from the chip&#x27;s unique ID and timer registers and collected no fresh entropy after initialization.</li><li>An attacker drained 1,196 Bitcoin addresses in 41 minutes on July 30, taking 1,082.65 BTC worth about $70.2 million at the time.</li><li>Galaxy Research mapped the sweep and tied it to a firmware flaw in Coldcard, the Bitcoin-only hardware wallet made by Canadian firm Coinkite.</li><li>A March 2021 firmware integration error routed seed generation to a deterministic software pseudorandom number generator (PRNG) instead of the STM32 hardware random number generator (RNG).</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Một kẻ tấn công đã rút hết 1.196 địa chỉ Bitcoin trong 41 phút vào ngày 30 tháng 7, lấy đi 1.082,65 BTC trị giá khoảng 70,2 triệu USD vào thời điểm đó. Galaxy Research đã lập bản đồ quá trình quét và gắn nó với một lỗ hổng phần sụn trong Coldcard, ví phần cứng chỉ có Bitcoin do công ty Coinkite của Canada sản xuất.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>An attacker drained 1,196 Bitcoin addresses in 41 minutes on July 30, taking 1,082.65 BTC worth about $70.2 million at the time. Galaxy Research mapped the sweep and tied it to a firmware flaw in Coldcard, the Bitcoin-only hardware wallet made by Canadian firm Coinkite.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Lỗi tích hợp chương trình cơ sở vào tháng 3 năm 2021 đã chuyển quá trình tạo hạt giống sang trình tạo số giả ngẫu nhiên phần mềm xác định (PRNG) thay vì trình tạo số ngẫu nhiên phần cứng STM32 (RNG).</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>A March 2021 firmware integration error routed seed generation to a deterministic software pseudorandom number generator (PRNG) instead of the STM32 hardware random number generator (RNG).</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Block cho biết kẻ tấn công có thể xác định hoặc hạn chế đầy đủ UID của thiết bị, trạng thái hẹn giờ và lịch sử cuộc gọi RNG trước đó có thể tái tạo luồng đầu ra ứng viên ngoại tuyến mà không cần truy cập vào thiết bị. Hạt giống ứng cử viên sau đó có thể được kiểm tra bằng cách lấy địa chỉ của chúng và so sánh chúng với dữ liệu blockchain công khai.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Block says an attacker who can determine or sufficiently constrain the device UID, timer state, and prior RNG-call history can reproduce candidate output streams offline without accessing the device. Candidate seeds can then be checked by deriving their addresses and comparing them with public blockchain data.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Coinkite đã gửi chương trình cơ sở khẩn cấp cho mọi kiểu máy bị ảnh hưởng và bản phát hành vào ngày 31 tháng 7, nhưng việc cài đặt nó không sửa chữa được hạt giống hiện có. Coinkite yêu cầu chủ sở hữu có hạt giống bị lộ hãy tạo một hạt giống mới trên phần sụn đã được vá và di chuyển tiền của họ.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Coinkite shipped emergency firmware for every affected model and release track on July 31, but installing it does not repair an existing seed. Coinkite tells owners with exposed seeds to generate a new one on patched firmware and move their coins.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Việc khôi phục hạt giống cũ về chương trình cơ sở đã cập nhật hoặc một ví khác sẽ làm phát sinh điểm yếu. Không có báo cáo công khai nào đã xây dựng lại hạt giống của nạn nhân và khớp nó với một địa chỉ đã thoát.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Restoring the old seed to updated firmware or another wallet carries the weakness forward. No public report has reconstructed a victim&#x27;s seed and matched it to a drained address.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Block đã tìm ra lỗi trong cấu hình sản xuất của Coldcard, trong đó xác định MICROPY_HW_ENABLE_RNG bằng 0 vì Coinkite cung cấp trình bao bọc RNG phần cứng của riêng nó. Thư viện libngu kiểm tra xem macro có tồn tại hay không chứ không phải liệu nó có được bật hay không, liên kết bản dựng với dự phòng Yasmarang của MicroPython. Dự phòng MicroPython được khởi tạo từ các thanh ghi ID và bộ đếm thời gian duy nhất của chip và không thu thập entropy mới sau khi khởi tạo.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Block traced the fault to Coldcard&#x27;s production config, which defines MICROPY_HW_ENABLE_RNG as zero because Coinkite supplies its own hardware-RNG wrapper. The libngu library checked whether the macro existed rather than whether it was enabled, binding the build to MicroPython&#x27;s Yasmarang fallback. The MicroPython fallback was initialized from the chip&#x27;s unique ID and timer registers and collected no fresh entropy after initialization.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Coinkite ước tính entropy hiệu quả ở khoảng 40 bit trên Mk3 và khoảng 72 bit trên Mk4, Mk5 và Q, so với 128 bit đối với hạt giống BIP-39 12 từ. Block không đưa ra một con số thực tế. Nó đặt mức trần có điều kiện dưới 240,7 và 273,3 và cảnh báo rằng mức trần sau không tương đương với bảo mật mật mã 73-bit. Nó không công bố điểm chuẩn vũ phu.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Coinkite estimates effective entropy at roughly 40 bits on the Mk3 and about 72 bits on the Mk4, Mk5 and Q, against 128 bits for a 12-word BIP-39 seed. Block does not give one practical figure. It sets conditional ceilings below 240.7 and 273.3 and warns that the latter is not equivalent to 73-bit cryptographic security. It published no brute-force benchmark.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Nguồn hình ảnh: Nghiên cứu thiên hà</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Image Source: Galaxy Research</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Việc gieo lại mô hình sau sẽ tăng số lượng ứng viên, nhưng Block cho biết chi phí thực tế phụ thuộc vào thông tin UID có sẵn, thời gian khởi động, các lệnh gọi RNG trước đó và chi phí phái sinh.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The later-model reseed raises the number of candidates, but Block says practical cost depends on available UID information, boot timing, prior RNG calls and derivation cost.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mức độ hiển thị phụ thuộc vào chương trình cơ sở đang chạy khi hạt giống được tạo, không phải phiên bản được cài đặt hiện tại:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Exposure depends on the firmware running when the seed was created, not the version installed now:</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mk2 và Mk3: Coinkite liệt kê Mk3 phiên bản 4.0.1 đến 4.1.9, cố định ở 4.2.0 và không đặt tên Mk2. Chặn đặt cả phiên bản Mk2 và Mk3 4.0.0 đến 4.1.9 vào đường dẫn dễ bị tấn công.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Mk2 and Mk3: Coinkite lists Mk3 versions 4.0.1 through 4.1.9, fixed in 4.2.0, and does not name Mk2. Block places both Mk2 and Mk3 versions 4.0.0 through 4.1.9 on the vulnerable path.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Coinkite liệt kê Mk3 phiên bản 4.0.1 đến 4.1.9, cố định ở 4.2.0 và không đặt tên Mk2. Chặn đặt cả phiên bản Mk2 và Mk3 4.0.0 đến 4.1.9 vào đường dẫn dễ bị tấn công. Mk4 và Mk5: mọi thứ trước 5.6.0.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Coinkite lists Mk3 versions 4.0.1 through 4.1.9, fixed in 4.2.0, and does not name Mk2. Block places both Mk2 and Mk3 versions 4.0.0 through 4.1.9 on the vulnerable path. Mk4 and Mk5: anything before 5.6.0.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>bất cứ điều gì trước 5.6.0. Hỏi: bất kỳ điều gì trước 1.5.0Q.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>anything before 5.6.0. Q: anything before 1.5.0Q.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>bất cứ điều gì trước 1.5.0Q. Bản dựng cạnh: trước 6.6.0X cho Mk4 và Mk5, trước 6.6.0QX cho Q.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>anything before 1.5.0Q. Edge builds: before 6.6.0X for Mk4 and Mk5, before 6.6.0QX for Q.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Coinkite cho biết một hạt giống được xây dựng với ít nhất 50 lần tung xúc xắc công bằng, độc lập, riêng tư sẽ không gặp rủi ro chỉ vì lỗi này. Nếu số lượng hoặc quyền riêng tư của các cuộn không chắc chắn, Coinkite khuyên bạn nên di chuyển. Cụm mật khẩu BIP-39 mạnh, duy nhất tạo ra một ví riêng biệt mà các từ hạt giống không thể tự tiếp cận được, nhưng công ty vẫn khuyến nghị thay thế hạt giống.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Coinkite says a seed built with at least 50 fair, independent, private dice rolls is not at risk from this bug alone. If the number or privacy of the rolls is uncertain, Coinkite says to migrate. A strong, unique BIP-39 passphrase creates a separate wallet the seed words cannot reach on their own, but the company still recommends replacing the seed.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Multisig chỉ hữu ích khi số đại biểu không được xây dựng hoàn toàn từ các thiết bị bị ảnh hưởng. TAPSIGNER, OPENDIME và SATSCARD sử dụng các cơ sở mã khác nhau và không bị ảnh hưởng.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Multisig helps only when the quorum is not built entirely from affected devices. TAPSIGNER, OPENDIME and SATSCARD use different codebases and are unaffected.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Không ai nêu tên kẻ tấn công. Galaxy, công ty đã lập bản đồ quét 1.196 địa chỉ, cho biết họ không tìm thấy giao dịch Bitcoin nào khác trong 30 ngày trước đó có cùng chữ ký 30 sat/vB, không thay đổi.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>No one has named the attacker. Galaxy, which mapped the 1,196-address sweep, said it found no other Bitcoin transactions in the previous 30 days with the same 30 sat/vB, no-change signature.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Nó cảnh báo rằng mô hình này xác định người điều hành chứ không phải hành vi trộm cắp, bởi vì một lần quét "trông giống như thể chủ sở hữu đồng xu chọn di chuyển đồng xu".</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>It warned that the pattern identifies the operator, not the theft, because a sweep &quot;looks the same as if a coin owner chose to move coins.&quot;</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tiết lộ này diễn ra sau nghiên cứu Ill Bloom của Coinspect vào đầu tháng 7, một lỗ hổng PRNG yếu riêng biệt trong các ví phần mềm cũ hơn có liên quan đến hơn 5 triệu USD bị rút khỏi các địa chỉ trên Bitcoin, Ethereum, Tron, Rootstock và Polygon kể từ tháng 5.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The disclosure follows Coinspect&#x27;s Ill Bloom research in early July, a separate weak-PRNG flaw in older software wallets tied to more than $5 million drained from addresses across Bitcoin, Ethereum, Tron, Rootstock and Polygon since May.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

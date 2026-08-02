@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Các cuộc tấn công vào công ty cấp nước ở Minnesota phơi bày rủi ro mạng của ngành</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Dark Reading</span>
-        <h1>Các cuộc tấn công vào công ty cấp nước ở Minnesota phơi bày rủi ro mạng của ngành</h1>
+        <header>
+            <span class="source-tag">Dark Reading</span>
+            <h1>Các cuộc tấn công vào công ty cấp nước ở Minnesota phơi bày rủi ro mạng của ngành</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/bltdd2572a409133e33/6a6bb64522716cf19f0b542e/water_Bilanol_shutterstock.jpg?width=720&quality=80&disable=upscale' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Scott Caveza, kỹ sư nghiên cứu nhân viên cấp cao tại Tenable, cho biết quy trình hoạt động gợi ý nhiều sự tham gia của Bộ chỉ huy điện tử điện tử của Quân đoàn Vệ binh Cách mạng Hồi giáo (IRGC-CEC) và CyberAv3ngers.</li><li>Bản thân CISA đã mô tả những kẻ tấn công đang thao túng các tệp dự án PLC và thay đổi dữ liệu hiển thị trên giao diện người máy (HMI) và hệ thống SCADA để phá vỡ môi trường mục tiêu.</li><li>Tính nhạy cảm của ngành nước Tufts cho biết, ngành công nghiệp nước rất dễ bị tấn công theo cơ hội vì tương đối thiếu sự chuẩn bị cho an ninh mạng.</li><li>Denis Calderone, CTO của Suzu Labs, chỉ ra các ví dụ như PLC được kết nối qua modem di động, cho phép truy cập từ xa thông qua giao diện TeamViewer hoặc AnyDesk và HMI Web mà không cần bất kỳ xác thực nào.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Các cuộc tấn công vào công ty cấp nước ở Minnesota phơi bày rủi ro mạng của ngành
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Scott Caveza, kỹ sư nghiên cứu nhân viên cấp cao tại Tenable, cho biết quy trình hoạt động gợi ý nhiều sự tham gia của Bộ chỉ huy điện tử điện tử của Quân đoàn Vệ binh Cách mạng Hồi giáo (IRGC-CEC) và CyberAv3ngers.</li><li>Bản thân CISA đã mô tả những kẻ tấn công đang thao túng các tệp dự án PLC và thay đổi dữ liệu hiển thị trên giao diện người máy (HMI) và hệ thống SCADA để phá vỡ môi trường mục tiêu.</li><li>Tính nhạy cảm của ngành nước Tufts cho biết, ngành công nghiệp nước rất dễ bị tấn công theo cơ hội vì tương đối thiếu sự chuẩn bị cho an ninh mạng.</li><li>Denis Calderone, CTO của Suzu Labs, chỉ ra các ví dụ như PLC được kết nối qua modem di động, cho phép truy cập từ xa thông qua giao diện TeamViewer hoặc AnyDesk và HMI Web mà không cần bất kỳ xác thực nào.</li></ul></div><div class="lang-block en"><ul><li>&quot;While the incident affected certain automated control functions, established contingency procedures were immediately implemented,&quot; to ensure water and wastewater operations remained uninterrupted, the city said in a statement.</li><li>Minnesota Water Utility Attacks Expose Sector&#x27;s Cyber-Risks A likely Iran-backed actor targeted more than 30 community water systems in Minnesota in a sobering reminder of rising threats to US critical infrastructure.</li><li>A coordinated cyberattack targeting more than 30 community water systems in Minnesota this week underscored the growing threat to often poorly protected operational technology (OT) from adversaries seeking to disrupt critical infrastructure services across the US.</li><li>The attacks, which US government officials have reportedly attributed to Iran, disrupted automated systems in some Minnesota communities, forcing them to switch to manual operations for brief periods.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các cuộc tấn công vào công ty cấp nước ở Minnesota phơi bày rủi ro mạng của ngành
 Một kẻ có khả năng được Iran hậu thuẫn đã nhắm mục tiêu vào hơn 30 hệ thống cấp nước cộng đồng ở Minnesota nhằm nhắc nhở nghiêm túc về các mối đe dọa ngày càng tăng đối với cơ sở hạ tầng quan trọng của Hoa Kỳ. Một cuộc tấn công mạng phối hợp nhắm vào hơn 30 hệ thống nước cộng đồng ở Minnesota trong tuần này đã nhấn mạnh mối đe dọa ngày càng tăng đối với công nghệ vận hành (OT) thường được bảo vệ kém từ những đối thủ đang tìm cách phá vỡ các dịch vụ cơ sở hạ tầng quan trọng trên khắp Hoa Kỳ. Các cuộc tấn công mà các quan chức chính phủ Mỹ được cho là do Iran thực hiện đã làm gián đoạn hệ thống tự động ở một số cộng đồng ở Minnesota, buộc họ phải chuyển sang hoạt động thủ công trong thời gian ngắn. Tuy nhiên, các cuộc tấn công dường như không ảnh hưởng lớn đến các dịch vụ cấp nước, an toàn nước hoặc nước thải, dựa trên các tuyên bố công khai của các quan chức cộng đồng và đơn vị Dịch vụ CNTT (MNIT) của Minnesota. Các cuộc tấn công theo cảnh báo gần đây của Chính phủ Hoa Kỳ
 Các cuộc tấn công xảy ra vài ngày sau khi Cơ quan An ninh Cơ sở hạ tầng và An ninh mạng Hoa Kỳ (CISA) cập nhật cảnh báo từ đầu năm nay về các nhóm đe dọa liên kết với Iran nhắm mục tiêu vào các bộ điều khiển logic lập trình (PLC) và các thiết bị OT kết nối Internet khác tại các tổ chức cơ sở hạ tầng quan trọng trên khắp Hoa Kỳ, bao gồm cả hệ thống nước. Lời khuyên đã xác định cụ thể các PLC của Rockwell Automation/Allen Bradley, Schneider Electric và Siemens là mối quan tâm của những kẻ tấn công, đồng thời cảnh báo rằng bất kỳ PLC nào tiếp xúc với Internet đều có thể là mục tiêu tiềm năng. Trong một tư vấn hôm thứ Năm, FBI mô tả các cuộc tấn công có phạm vi rộng hơn và ảnh hưởng đến hệ thống cấp nước và nước thải ở ít nhất bảy bang với một số cuộc tấn công làm suy giảm hoạt động cấp nước. Tư vấn của FBI cho biết những kẻ tấn công đang nhắm mục tiêu vào các thiết bị OT bao gồm PLC Rockwell Automation/Allen-Bradley, cụ thể là các thiết bị dòng MicroLogix 1100 và 1400. FBI cho biết: “Sau khi truy cập từ xa vào các thiết bị kết nối Internet, các hacker đã thay đổi địa chỉ IP và mật khẩu, dẫn đến mất chức năng giám sát và kiểm soát”. Khuyến nghị các tổ chức bị ảnh hưởng nên loại bỏ PLC "khỏi việc tiếp xúc trực tiếp với Internet thông qua cổng an toàn và tường lửa, thiết lập mật khẩu mạnh, duy nhất và sử dụng danh sách kiểm soát truy cập (ACL) để chỉ cho phép liên lạc được ủy quyền giữa các thiết bị hệ thống điều khiển dự kiến."
 MNIT đang điều tra các vụ tấn công ngày 26 và 27 tháng 7 với sự cộng tác của Bộ An toàn Công cộng, Bộ Y tế Minnesota, CISA, FBI, Cơ quan Bảo vệ Môi trường Hoa Kỳ và các bên liên quan khác. Nó chưa công bố bất kỳ thông tin cụ thể nào về các cuộc tấn công, bao gồm loại hệ thống tự động mà kẻ tấn công có thể đã nhắm mục tiêu hoặc bằng cách nào. Bản thân CISA đã mô tả những kẻ tấn công đang thao túng các tệp dự án PLC và thay đổi dữ liệu hiển thị trên giao diện người máy (HMI) và hệ thống SCADA để phá vỡ môi trường mục tiêu. Thành phố Braham, Minn., Cách Minneapolis khoảng 50 dặm về phía bắc, hôm 27/7 đã kêu gọi người dân giảm thiểu việc sử dụng nước vì nhà máy nước của thành phố “ngưng hoạt động không rõ lý do”. Thị trưởng Braham Nate George cập nhật tuyên bố một ngày sau đó để báo cáo rằng vấn đề đã được giải quyết mà không có bất kỳ sự gián đoạn nào đối với các dịch vụ cấp nước. Cuộc tấn công mạng đã buộc thành phố Maple Plain, Minn., phải ban bố tình trạng khẩn cấp tại địa phương để có thể điều phối các nguồn lực và đẩy nhanh các biện pháp khẩn cấp nhằm ứng phó với cuộc tấn công. Thành phố cho biết trong một tuyên bố: “Mặc dù sự cố ảnh hưởng đến một số chức năng kiểm soát tự động nhất định, nhưng các quy trình dự phòng đã được thiết lập đã được thực hiện ngay lập tức” để đảm bảo hoạt động cấp nước và xử lý nước thải không bị gián đoạn. Các quan chức ở Nam St. Paul, Minn., đã sử dụng ngôn ngữ tương tự để mô tả một sự cố mạng liên quan đến việc điều khiển tự động gắn liền với hệ thống cấp nước của thành phố và cho biết các biện pháp dự phòng hiện có đảm bảo hoạt động bình thường của nước và nước thải. Thành phố Plymouth, Minn., báo cáo sự gián đoạn liên lạc tại hai tháp nước của thành phố và nhiều trạm nâng trong thành phố nhưng cho biết chất lượng nước và mực nước vẫn không bị ảnh hưởng. Tất cả các dấu hiệu đều hướng tới Iran
@@ -44,7 +175,38 @@ Tính nhạy cảm của ngành nước
 Tufts cho biết, ngành công nghiệp nước rất dễ bị tấn công theo cơ hội vì tương đối thiếu sự chuẩn bị cho an ninh mạng. So với các công ty điện lực ngang hàng gần nhất, được yêu cầu thực hiện gần 50 biện pháp kiểm soát phòng ngừa do liên bang ủy quyền, Đạo luật Cơ sở hạ tầng Nước của Hoa Kỳ (AWIA) chỉ yêu cầu các thành viên của mình tiến hành đánh giá rủi ro. Ông lưu ý: “Ở vùng nước, sự chuẩn bị về mạng không đồng đều và đó chính là vấn đề”. Có những tiện ích hoạt động tốt hoạt động dựa trên đánh giá rủi ro, nhưng nhiều hệ thống cộng đồng chỉ có một số ít nhân viên và không có nhóm mạng chuyên dụng. "Họ đang được yêu cầu bảo vệ công nghệ công nghiệp bằng ngân sách thành phố trong khi vẫn duy trì nguồn nước hoạt động suốt ngày đêm."
 Theo các chuyên gia, một yếu tố trầm trọng khác là việc đưa OT quan trọng lên Internet. Denis Calderone, CTO của Suzu Labs, chỉ ra các ví dụ như PLC được kết nối qua modem di động, cho phép truy cập từ xa thông qua giao diện TeamViewer hoặc AnyDesk và HMI Web mà không cần bất kỳ xác thực nào. Calderone nói: “Các thiết bị được kết nối Internet, các nhà khai thác không xem xét đến các rủi ro hoặc không nhận ra điều đó vì kết nối đi qua một cổng di động đã được nhà tích hợp cài đặt nhiều năm trước và không bao giờ xuất hiện trên bất kỳ sơ đồ mạng hoặc đánh giá bảo mật nào”. Một yếu tố khác cần xem xét là OT thường được coi là vấn đề của người khác. Calderone nói: “Một thị trấn 1.800 người không có đội an ninh mạng. "Họ có một đội công trình công cộng đảm bảo nước luôn chảy. Khoảng cách giữa những gì các cộng đồng này cần để đảm bảo an ninh và những gì họ có đủ nguồn lực để làm là rất lớn."
 Patrick Gillespie, giám đốc thực hành OT tại GuidePoint Security, cho biết Hoa Kỳ có hơn 148.000 hệ thống nước uống công cộng và khi tính cả các hệ thống xử lý nước thải thuộc sở hữu công, con số đó lên tới từ 165.000 đến 170.000. Nhiều tổ chức trong số này là những tổ chức nhỏ, ở nông thôn hoặc được điều hành ở thành phố và có nhân sự an ninh mạng, nguồn tài chính, năng lực mua sắm cũng như khả năng tiếp cận kiến ​​thức chuyên môn về OT chuyên biệt còn hạn chế. Gillespie nói: “Mặc dù các tiện ích thuộc sở hữu của nhà đầu tư lớn có thể tài trợ cho các biện pháp phòng ngừa như giám sát an ninh, lực lượng ứng phó sự cố và các đội bảo mật chuyên trách, nhưng nhiều hệ thống cộng đồng nhỏ lại không thể. “Đây chính là lý do khiến ngành nước trở thành mục tiêu thực sự hấp dẫn đối với những kẻ xấu”.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Minnesota Water Utility Attacks Expose Sector&#x27;s Cyber-Risks
+A likely Iran-backed actor targeted more than 30 community water systems in Minnesota in a sobering reminder of rising threats to US critical infrastructure.
+A coordinated cyberattack targeting more than 30 community water systems in Minnesota this week underscored the growing threat to often poorly protected operational technology (OT) from adversaries seeking to disrupt critical infrastructure services across the US.
+The attacks, which US government officials have reportedly attributed to Iran, disrupted automated systems in some Minnesota communities, forcing them to switch to manual operations for brief periods. However, the attacks don&#x27;t appear to have affected water supply, water safety, or wastewater services in a major way, based on public statements by community officials and Minnesota&#x27;s IT Services (MNIT) unit.
+Attacks Follow Recent US Government Warning
+The attacks come days after the US Cybersecurity and Infrastructure Security Agency (CISA) updated a warning from earlier this year about Iran-affiliated threat groups targeting programmable logic controllers (PLCs) and other Internet-connected OT devices at critical infrastructure organizations across the US, including water systems. The advisory specifically identified PLCs from Rockwell Automation/Allen Bradley, Schneider Electric, and Siemens as being of interest to the attackers, while warning that any Internet-exposed PLC could be a potential target.
+In an advisory Thursday, the FBI described the attacks as broader and impacting water and wastewater systems in at least seven states with some of the attacks degrading water operations. The FBI advisory said attackers were targeting OT devices including Rockwell Automation/Allen-Bradley PLCs, specifically MicroLogix 1100 and 1400 series devices. &quot;After remotely accessing internet-facing devices, the actors changed the IP addresses and passwords, resulting in a loss of monitoring and control functionality,&quot; the FBI said. It recommended that affected organizations remove PLCs &quot;from direct Internet exposure via secure gateway and firewalls, setting up strong, unique passwords, and utilizing access control list (ACL) to allow only authorized communication between expected control system devices.&quot;
+MNIT is investigating the July 26 and July 27 attacks in collaboration with the state&#x27;s Department of Public Safety, Minnesota Department of Health, CISA, FBI, the US Environmental Protection Agency, and other stakeholders. It hasn&#x27;t released any specifics on the attacks yet, including what kind of automated systems the attackers might have targeted, or how. CISA itself has described the attackers as manipulating PLC project files and altering data displayed on human machine interface (HMI) and SCADA systems to disrupt target environments.
+The city of Braham, Minn., about 50 miles north of Minneapolis, urged residents on July 27 to minimize water use because its water plant was &quot;offline for an unknown reason.&quot; Braham Mayor Nate George updated the statement a day later to report the issue had been resolved without any disruption to water services. The cyberattack forced the city of Maple Plain, Minn., to declare a local state of emergency so it could coordinate resources and expedite emergency measures to respond to the attack. &quot;While the incident affected certain automated control functions, established contingency procedures were immediately implemented,&quot; to ensure water and wastewater operations remained uninterrupted, the city said in a statement.
+Officials in South St. Paul, Minn., used similar language to describe a cyber incident involving automated controls tied to the city&#x27;s water utility system, and said existing contingency measures ensured normal water and wastewater operations. The city of Plymouth, Minn., reported disruptions to communications at two of the city&#x27;s water towers and multiple lift stations within the city but said water quality and water levels remained unaffected.
+All Signs Point to Iran
+Minnesota officials have not attributed the attacks to any actor, but some researchers believe they bear the fingerprints of Iranian threat groups.
+Scott Caveza, senior staff research engineer at Tenable, says the operational tradecraft heavily suggests involvement of Islamic Revolutionary Guard Corps Cyber-Electronic Command (IRGC-CEC) and CyberAv3ngers. &quot;The tactics mirror the group&#x27;s known capabilities: exploiting Internet-facing PLCs and native vendor engineering software to bypass authentication and extract project files,&quot; Caveza says. &quot;The timing of attack, which occurred days after an update to a CISA advisory warning of active Iranian targeting of US water sector PLCs, is also indicative of a possible Iranian connection.&quot;
+Unlike financially motivated actors whose attacks might spillover into OT environments, Iranian state-directed groups like CyberAv3ngers, specifically target the OT environment, Caveza notes. &quot;They invest in understanding PLC protocols, use the same vendor engineering tools as legitimate operators, and build purpose-specific capabilities.&quot; The likely objective is geopolitical leverage through demonstrated access to critical infrastructure, not monetization, he adds.
+The fact that the attacks hit more than 30 water systems almost simultaneously is noteworthy as well. Sean Tufts, field chief technology officer (CTO) at Claroty, says that while attackers are constantly scanning for the same exposed operational technology across many organizations, the level of geographic concentration in the recent attacks suggests there may be more connecting these systems than simple coincidence.
+MicroLogix controllers, he says, could be one common denominator. &quot;They are widely used across critical infrastructure, so the attackers most likely searched broadly for Internet-exposed devices and found a cluster in Minnesota,&quot; Tufts notes. &quot;But the scale also raises questions about whether the affected utilities share a common IT backbone, integrator, remote-access pathway or another ecosystem-level dependency.&quot;
+The Susceptibility of the Water Industry
+The water industry, Tufts says, is susceptible to opportunistic attacks because of its relative lack of cybersecurity preparedness. Compared to their nearest vertical peer, electric utilities, which are required to implement nearly 50 federally mandated preventive controls, America&#x27;s Water Infrastructure Act (AWIA) only requires its members to conduct a risk assessment. &quot;In water, cyber preparedness is uneven, and that is the problem,&quot; he notes. There are well-run utilities that act on the risk assessment, but many community systems have only a handful of employees and no dedicated cyber team. &quot;They are being asked to defend industrial technology with municipal budgets while keeping water running around the clock.&quot;
+Another exacerbating factor, according to experts, is exposing critical OT to the Internet. Denis Calderone, CTO of Suzu Labs, points to examples like PLCs connected through cellular modems, enabling remote access via TeamViewer or AnyDesk and HMI Web interfaces exposed without any authentication. &quot;The devices are on the Internet, the operators either aren&#x27;t considering the risks, or just don&#x27;t realize it because the connection goes through a cellular gateway that was installed by an integrator years ago and never showed up on any network diagram or security assessment,&quot; Calderone says.
+Another factor to consider is that OT is often treated as someone else&#x27;s problem. &quot;A town of 1,800 people doesn&#x27;t have a cybersecurity team,&quot; Calderone says. &quot;They have a public works crew that keeps the water running. The gap between what these communities need for security and what they have the resources to do is enormous.&quot;
+The US has more than 148,000 public drinking-water systems and when publicly owned wastewater treatment systems are included, that number goes up to between 165,000 and 170,000, points out Patrick Gillespie, OT practice director at GuidePoint Security. Many of these organizations are small, rural, or municipally operated and have limited cybersecurity personnel, funding, procurement capacity, and access to specialized OT expertise. &quot;While large investor-owned utilities may be able to fund preventative measures like security monitoring, incident-response retainers, and dedicated security teams, many small community systems cannot,&quot; Gillespie says. &quot;This is what makes the water sector a really attractive target for bad actors.&quot;</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

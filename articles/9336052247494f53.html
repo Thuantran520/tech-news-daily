@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Các nhà khoa học tìm thấy quá trình tiến hóa lặp lại ở quần đảo Galápagos</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">ScienceDaily</span>
-        <h1>Các nhà khoa học tìm thấy quá trình tiến hóa lặp lại ở quần đảo Galápagos</h1>
+        <header>
+            <span class="source-tag">ScienceDaily</span>
+            <h1>Các nhà khoa học tìm thấy quá trình tiến hóa lặp lại ở quần đảo Galápagos</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Các nhà nghiên cứu cũng tìm thấy sự khác biệt lớn về di truyền giữa các quần thể bị cô lập, cho thấy các loài mới có thể đang hình thành ngay bây giờ.</li><li>Nhiều quần thể Scalsia có thể đại diện cho các dòng tiến hóa riêng biệt mà các nhà khoa học vẫn chưa chính thức công nhận.</li><li>Trong quá trình này, các sinh vật phát triển một cách độc lập các giải pháp tương tự để giải quyết các thách thức môi trường, mặc dù những thay đổi di truyền cơ bản có thể khác nhau.</li><li>Lý thuyết này giải thích cách các quần thể có thể thay đổi dần dần khi các cá thể có đặc điểm phù hợp với môi trường xung quanh có nhiều khả năng sống sót và sinh sản hơn.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Các nhà khoa học tìm thấy quá trình tiến hóa lặp lại ở quần đảo Galápagos
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Các nhà nghiên cứu cũng tìm thấy sự khác biệt lớn về di truyền giữa các quần thể bị cô lập, cho thấy các loài mới có thể đang hình thành ngay bây giờ.</li><li>Nhiều quần thể Scalsia có thể đại diện cho các dòng tiến hóa riêng biệt mà các nhà khoa học vẫn chưa chính thức công nhận.</li><li>Trong quá trình này, các sinh vật phát triển một cách độc lập các giải pháp tương tự để giải quyết các thách thức môi trường, mặc dù những thay đổi di truyền cơ bản có thể khác nhau.</li><li>Lý thuyết này giải thích cách các quần thể có thể thay đổi dần dần khi các cá thể có đặc điểm phù hợp với môi trường xung quanh có nhiều khả năng sống sót và sinh sản hơn.</li></ul></div><div class="lang-block en"><ul><li>- Share: The Galápagos Islands have long been one of the most important places in the study of evolution.</li><li>&quot;Even more surprising was that each time this trait evolved, it did so through different genes -- even though all of them belong to the same biological system controlling leaf development,&quot; says Bieker.</li><li>Many Scalesia populations may represent distinct evolutionary lineages that have not yet been formally described,&quot; says Martin.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các nhà khoa học tìm thấy quá trình tiến hóa lặp lại ở quần đảo Galápagos
 Hoa cúc Galápagos cho thấy sự tiến hóa lặp lại những ý tưởng tốt nhất của nó bằng các công cụ di truyền khác nhau. - Ngày:
 - Ngày 30 tháng 7 năm 2026
 - Nguồn:
@@ -50,7 +181,57 @@ Bằng chứng di truyền chỉ ra rằng câu chuyện tiến hóa của Scals
 Tài liệu do Đại học Khoa học và Công nghệ Na Uy cung cấp. Lưu ý: Nội dung có thể được chỉnh sửa về phong cách và độ dài. Tạp chí tham khảo:
 - Vanessa C. Bieker, Siyu Li, José Cerca, Paul Battlay, Mohsen Falahati Anbaran, Amit Sharma, Patricia Jaramillo Díaz, Mario Fernández-Mazuecos, Jazmín Ramos-Madrigal, Sarah L. F. Martin, Luisa Santos-Bay, Gitte Petersen, Ole Seberg, Pablo Vargas, Rasmus Nielsen, M. Thomas P. Gilbert, Gonzalo Rivas-Torres, James Leebens-Mack, Loren H. Rieseberg, Lene R. Nielsen, Neelima Sinha, Michael D. Martin. Cơ sở di truyền của biến thể lá thích nghi ở hoa cúc khổng lồ Galápagos. Truyền thông Thiên nhiên, 2026; 17 (1) DOI: 10.1038/s41467-026-71865-3
 Trích dẫn trang này:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Scientists found evolution repeating itself in the Galápagos Islands
+Galápagos daisies show evolution repeating its best ideas with different genetic tools.
+- Date:
+- July 30, 2026
+- Source:
+- Norwegian University of Science and Technology
+- Summary:
+- More than 150 years after Darwin’s finches helped reshape biology, Galápagos plants are exposing another evolutionary surprise. Giant daisies repeatedly developed similar heat-tolerant leaf shapes, but each lineage used a different combination of genes. Researchers also found major genetic differences among isolated populations, suggesting new species may be forming right now.
+- Share:
+The Galápagos Islands have long been one of the most important places in the study of evolution. When Charles Darwin visited the islands in 1835 aboard the HMS Beagle, he collected a variety of birds and returned with them to England. At first, he believed the specimens included sparrows, woodpeckers, finches -- and a single tit. Scientists later determined that the birds were all closely related finches whose differently shaped beaks had evolved to suit different foods.
+The finches eventually became powerful evidence for Darwin&#x27;s theory of evolution by natural selection. The theory explains how populations can gradually change as individuals with traits suited to their surroundings are more likely to survive and reproduce.
+The birds also demonstrate a process known as parallel evolution. In this process, organisms independently develop similar solutions to environmental challenges, even though the underlying genetic changes may be different.
+Darwin&#x27;s Islands Continue to Reveal Evolution
+&quot;More than 150 years after Darwin&#x27;s work on the Galápagos transformed our understanding of life on Earth, these islands continue to reveal new biology,&quot; says Professor Michael D. Martin at the Norwegian University of Science and Technology&#x27;s (NTNU) University Museum.
+Martin is part of a large international research team that includes scientists from the Royal Botanic Gardens, Kew; the University of California, Davis; the University of Copenhagen; the Charles Darwin Foundation, Galápagos; the University of Georgia, Athens; the University of British Columbia; and several other institutions.
+The team investigated evolution in Scalesia, a group of plants commonly called the Galápagos giant daisies. Their findings were recently published in Nature Communications.
+Galápagos Giant Daisies Evolved Rapidly
+&quot;Just like Darwin&#x27;s famous finches, these plants evolved rapidly after arriving on the Galápagos from mainland South America,&quot; explains Vanessa Bieker, a researcher at the Royal Botanic Gardens, Kew, and the first author of the new publication.
+Scalesia is a relatively young plant genus. Every species that exists today emerged during the past one million years. Despite that short evolutionary history, the plants have adapted to remarkably different habitats across the islands, including humid highland forests and hot, dry lowlands.
+&quot;The appearance of different species varies dramatically, from low shrubs to tall trees. Most striking are the leaves, which range from large and entire to small and deeply lobed,&quot; says Martin.
+These lobed leaves often have intricate, serrated edges. Scientists think the shape may help plants survive dry and hot conditions by limiting water loss and releasing heat more effectively. Until now, however, the genetic changes behind this adaptation remained unclear.
+Different Genes Produced the Same Leaf Shape
+The researchers analyzed the complete genomes of every known Scalesia species. Their results showed that deeply lobed leaves evolved independently several times in separate branches of the Scalesia family tree.
+The findings also suggest that new species may currently be developing. Numerous Scalesia populations could represent separate evolutionary lineages that scientists have not yet formally recognized.
+&quot;Even more surprising was that each time this trait evolved, it did so through different genes -- even though all of them belong to the same biological system controlling leaf development,&quot; says Bieker.
+&quot;This provides a clear example of parallel evolution: nature arriving at the same solution multiple times, but through different genetic pathways. Instead of being controlled by a single &#x27;master gene&#x27;, evolution appears to draw on an entire network of interacting genes, tweaking different components to produce similar outcomes.&quot;
+Rather than relying on one gene to determine leaf shape, evolution appears to modify different parts of a larger genetic network. Those separate genetic changes can ultimately produce similar physical traits.
+The discovery gives scientists a clearer picture of how complex features can repeatedly emerge in unrelated populations or in different branches of the same evolutionary family.
+Evolution May Still Be Creating New Species
+The genetic evidence indicates that the evolutionary story of Scalesia is not finished.
+&quot;Populations within the same species show large genetic differences and have been isolated from one another for long periods. This means new species may be in the process of forming. Many Scalesia populations may represent distinct evolutionary lineages that have not yet been formally described,&quot; says Martin.
+Because these isolated populations may be following separate evolutionary paths, the researchers argue that each one should be managed as an individual conservation unit. This approach could change how conservationists protect the distinctive plants and ecosystems of the Galápagos.
+The study also provides an unusually detailed view of adaptive radiation, the process through which one ancestral species rapidly gives rise to many forms suited to different habitats.
+&quot;Our findings highlight the flexibility and creativity of evolution,&quot; says Bieker.
+Darwin&#x27;s famous bird collections were not his only important discoveries on the islands. He also gathered numerous plants during his visit. Seventy-eight of those specimens were later used to identify species that were entirely new to science -- including four species of Scalesia.
+Story Source:
+Materials provided by Norwegian University of Science and Technology. Note: Content may be edited for style and length.
+Journal Reference:
+- Vanessa C. Bieker, Siyu Li, José Cerca, Paul Battlay, Mohsen Falahati Anbaran, Amit Sharma, Patricia Jaramillo Díaz, Mario Fernández-Mazuecos, Jazmín Ramos-Madrigal, Sarah L. F. Martin, Luisa Santos-Bay, Gitte Petersen, Ole Seberg, Pablo Vargas, Rasmus Nielsen, M. Thomas P. Gilbert, Gonzalo Rivas-Torres, James Leebens-Mack, Loren H. Rieseberg, Lene R. Nielsen, Neelima Sinha, Michael D. Martin. The genomic basis of adaptive leaf variation in the Galápagos giant daisies. Nature Communications, 2026; 17 (1) DOI: 10.1038/s41467-026-71865-3
+Cite This Page:</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

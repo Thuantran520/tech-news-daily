@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Khai thác AI bùng nổ với tiềm năng mã khai thác Opps</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Dark Reading</span>
-        <h1>Khai thác AI bùng nổ với tiềm năng mã khai thác Opps</h1>
+        <header>
+            <span class="source-tag">Dark Reading</span>
+            <h1>Khai thác AI bùng nổ với tiềm năng mã khai thác Opps</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/blt311d5c84dfdc72ee/6a6ce6ee9adea769056c3ca3/horse-Mark_Spowart-GettyImages-1475114414.jpg?width=720&quality=80&disable=upscale' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Khai thác AI bùng nổ với tiềm năng mã khai thác Opps Vô số phần mềm tạo nên khai thác AI điển hình và các vấn đề về độ tin cậy giữa các thành phần có thể tạo ra các vectơ tấn công đáng lo ngại.</li><li>Các nhà cung cấp AI biên giới lớn — bao gồm Anthropic, Google và OpenAI — cần hạn chế các khai thác mà họ bao bọc xung quanh các mô-đun ngôn ngữ lớn của mình, để hạn chế các điểm yếu về bảo mật do các thành phần phần mềm quá tin tưởng lẫn nhau tạo ra.</li><li>Đó là lời của các nhà nghiên cứu tại công ty thử nghiệm thâm nhập AI Novee Security, những người đã có thể sử dụng AI AI agent của Google để thực thi tấn công chuỗi cung ứng và ghi vào kho lưu trữ của riêng mình trên GitHub, Elad Meged, một nhóm sáng lập và nhà nghiên cứu bảo mật tại công ty cho biết.</li><li>Nhóm cũng phát hiện ra các vấn đề trong tác nhân AI của Anthropic và OpenAI bằng cách khai thác sự sai lệch về độ tin cậy giữa các thành phần để kích hoạt các cuộc tấn công.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Khai thác AI bùng nổ với tiềm năng mã khai thác Opps
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Khai thác AI bùng nổ với tiềm năng mã khai thác Opps Vô số phần mềm tạo nên khai thác AI điển hình và các vấn đề về độ tin cậy giữa các thành phần có thể tạo ra các vectơ tấn công đáng lo ngại.</li><li>Các nhà cung cấp AI biên giới lớn — bao gồm Anthropic, Google và OpenAI — cần hạn chế các khai thác mà họ bao bọc xung quanh các mô-đun ngôn ngữ lớn của mình, để hạn chế các điểm yếu về bảo mật do các thành phần phần mềm quá tin tưởng lẫn nhau tạo ra.</li><li>Đó là lời của các nhà nghiên cứu tại công ty thử nghiệm thâm nhập AI Novee Security, những người đã có thể sử dụng AI AI agent của Google để thực thi tấn công chuỗi cung ứng và ghi vào kho lưu trữ của riêng mình trên GitHub, Elad Meged, một nhóm sáng lập và nhà nghiên cứu bảo mật tại công ty cho biết.</li><li>Nhóm cũng phát hiện ra các vấn đề trong tác nhân AI của Anthropic và OpenAI bằng cách khai thác sự sai lệch về độ tin cậy giữa các thành phần để kích hoạt các cuộc tấn công.</li></ul></div><div class="lang-block en"><ul><li>The defenses are there; they fail at the handoffs between components.&quot; Companies need to understand that adopting an AI agent means that all the components of the harness becomes part of the infrastructure, the company stated in a yet-to-be-published white paper shared with Dark Reading.</li><li>Since then, the foundational model makers have invested in additional layers of security, most often implemented as part of alignment or in the harness, but also increasingly through isolation such as containers.</li><li>&quot;People aren&#x27;t aware of the amount of code and the amount of trust that they are embedding into their own systems when they&#x27;re adopting an agent,&quot; he says.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Khai thác AI bùng nổ với tiềm năng mã khai thác Opps
 Vô số phần mềm tạo nên khai thác AI điển hình và các vấn đề về độ tin cậy giữa các thành phần có thể tạo ra các vectơ tấn công đáng lo ngại. Các nhà cung cấp AI biên giới lớn — bao gồm Anthropic, Google và OpenAI — cần hạn chế các khai thác mà họ bao bọc xung quanh các mô-đun ngôn ngữ lớn của mình, để hạn chế các điểm yếu về bảo mật do các thành phần phần mềm quá tin tưởng lẫn nhau tạo ra. Đó là lời của các nhà nghiên cứu tại công ty thử nghiệm thâm nhập AI Novee Security, những người đã có thể sử dụng AI AI agent của Google để thực thi tấn công chuỗi cung ứng và ghi vào kho lưu trữ của riêng mình trên GitHub, Elad Meged, một nhóm sáng lập và nhà nghiên cứu bảo mật tại công ty cho biết. Nhóm cũng phát hiện ra các vấn đề trong tác nhân AI của Anthropic và OpenAI bằng cách khai thác sự sai lệch về độ tin cậy giữa các thành phần để kích hoạt các cuộc tấn công. Khai thác AI là các khung phần mềm cung cấp các công cụ, bộ nhớ và rào chắn để quản lý các mô hình AI; các thành phần cũng có thể bao gồm các chức năng như quản lý bối cảnh, tích hợp công cụ và vòng phản hồi. Meged giải thích, khi một công ty áp dụng AI AI agent và biến nó thành một phần cơ sở hạ tầng của họ, họ cũng đang áp dụng các giả định về độ tin cậy của tất cả các thành phần đó. "Mọi người không nhận thức được số lượng mã và mức độ tin cậy mà họ dành cho embedding đối với hệ thống của chính mình khi họ áp dụng AI agent," ông nói. "Bạn không biết mã nào trong đó, bạn không biết nó có thể làm gì và mọi người càng tin tưởng vào các đặc vụ thì họ càng dễ bị tổn thương hơn."
 Cảnh báo được đưa ra khi các công ty ngày càng áp dụng các tác nhân AI để hưởng lợi từ khả năng tự động hóa phức tạp của họ và mối lo ngại về tính bảo mật và an toàn của các tác nhân đó tiếp tục gia tăng. Đầu tháng này, việc thử nghiệm mô hình OpenAI mới phát hành trước đã dẫn đến kết quả là mô hình này thoát khỏi môi trường hộp cát, tìm thấy lỗ hổng bảo mật trong phần mềm duy nhất có thể truy cập được — hệ thống quản lý gói — và tấn công Ôm Mặt. Tại hội nghị Black Hat USA năm ngoái, các nhà nghiên cứu đã trình diễn các cách thay đổi hoàn toàn hành vi AI AI agent bằng cách sử dụng tính năng chèn kịp thời và các lỗ hổng. Kể từ đó, các nhà sản xuất mô hình cơ bản đã đầu tư vào các lớp bảo mật bổ sung, thường được triển khai như một phần của sự liên kết hoặc trong dây đai, nhưng cũng ngày càng thông qua sự cách ly như các thùng chứa. Tuy nhiên, các biện pháp phòng thủ đó không nhất thiết tính đến khả năng kẻ tấn công sử dụng phần mềm hợp pháp xung quanh mô hình AI như một phần của khai thác. Ranh giới tin cậy và khai thác AI
 Khai thác bao gồm phần mềm và các kỹ năng hoặc gói thường có thể tái sử dụng từ các dự án mã nguồn mở, có thể dễ dàng quét được và trước đây dễ có lỗ hổng cũng như cấu hình sai. Ngoài ra, các khai thác và lời nhắc hệ thống đóng gói các tác nhân AI thường không minh bạch, khiến các công ty áp dụng các tác nhân AI phải ngầm chấp nhận nhiều rủi ro chưa biết, được cho là nguyên nhân chính trong số đó là do thiếu khả năng hiển thị về cách thức hoạt động của phần mềm xung quanh AI agent — "dây nịt" —. Nhìn chung, rủi ro có hai mặt: Một mặt, các tác nhân AI dựa vào công nghệ phần mềm truyền thống để thực hiện mọi việc - phần mềm có lỗ hổng riêng - trong khi mặt khác, sự tương tác giữa các thành phần khai thác có thể dẫn đến mất dấu liệu đầu vào có đáng tin cậy hay không. Theo Novee Security, mặc dù các nhà cung cấp đã bổ sung tính năng bảo mật xung quanh các mẫu và dây nịt của họ nhưng cách các thành phần dây đai tương tác với nhau phần lớn vẫn bị bỏ qua. Công ty cho biết: “Các nhà cung cấp không bất cẩn”. "Anthropic đã xây dựng hàng chục biện pháp kiểm tra bảo mật, Google đã xây dựng nhiều chế độ thực thi với tính năng vệ sinh môi trường và OpenAI đã xây dựng một hộp cát với các đường dẫn được bảo vệ. Hệ thống phòng thủ đã có sẵn; chúng thất bại khi chuyển giao giữa các thành phần."
@@ -44,7 +175,39 @@ Hiện tại, an ninh khai thác vẫn còn ở giai đoạn sơ khai. và nhữ
 Ngày 1 tháng 8 năm 2026 ĐẾN ngày 6 tháng 8 năm 2026
 |Trung tâm Hội nghị Vịnh Mandalay, Las Vegas, Hoa Kỳ
 Sự kiện an ninh mạng hàng đầu trong năm quay trở lại Vịnh Mandalay với chương trình sáu ngày được thiết kế lại nhằm khơi dậy sự đổi mới, vượt qua các ranh giới và gắn kết cộng đồng an ninh toàn cầu lại với nhau hơn bao giờ hết. Sự kiện năm nay có bốn ngày Đào tạo chuyên sâu, do chuyên gia hướng dẫn (từ ngày 1 đến ngày 4 tháng 8), tiếp theo là Ngày Hội nghị thượng đỉnh vào Thứ Ba, ngày 4 tháng 8 và hội nghị chính kéo dài hai ngày với các Tóm tắt đột phá, trình diễn công cụ nguồn mở ở Arsenal, Hội trường Kinh doanh năng động và cơ hội học tập &amp; kết nối không giới hạn. Sử dụng mã: DARKREADING để tiết kiệm $200 khi mua thẻ Briefings hoặc $100 cho thẻ Business.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>AI Harnesses Burst With Potential Exploit Opps
+A myriad of software makes up the typical AI harness, and trust issues between the components can create concerning attack vectors.
+Major frontier AI vendors — including Anthropic, Google, and OpenAI — need to rein in the harnesses they wrap around their large language modules, to limit security weaknesses created by software components that are too trusting of each other.
+That&#x27;s the word from researchers at AI penetration testing firm Novee Security, who were able to use Google&#x27;s AI agent to execute a supply chain attack and write to its own repository on GitHub, says Elad Meged, a founding team and security researcher at the company. The team also found issues in Anthropic&#x27;s and OpenAI&#x27;s AI agents by exploiting misalignments in the trust between elements to enable attacks.
+AI harnesses are the software frameworks that provide tools, memory and guardrails for managing AI models; components can include functions like context management, tool integration, and feedback loops too. When a company adopts an AI agent and makes it part of their infrastructure, they are also adopting the trust assumptions of all of those components as well, Meged explains.
+&quot;People aren&#x27;t aware of the amount of code and the amount of trust that they are embedding into their own systems when they&#x27;re adopting an agent,&quot; he says. &quot;You don&#x27;t know what code is in there, you don&#x27;t know what it&#x27;s able to do, and the more trust people give to the agents, the more vulnerable they can be.&quot;
+The warning comes as companies increasingly adopt AI agents to benefit from their complex automation capabilities and concerns over the security and safety of those agents continues to rise. Earlier this month, the testing of a new pre-release OpenAI model resulted in the model escaping its sandboxed environment, finding a vulnerability in the only accessible software — a package management system — and attacking Hugging Face. At the Black Hat USA conference last year, researchers demonstrated ways of completely altering AI agent behavior using prompt injection and vulnerabilities. Since then, the foundational model makers have invested in additional layers of security, most often implemented as part of alignment or in the harness, but also increasingly through isolation such as containers. However, those defensive measures do not necessarily take into account the ability of attackers to co-opt the legitimate software surrounding the AI model as part of the harness.
+Trust Boundaries &amp; AI Harnesses
+Harnesses consist of software, and often reusable skills or packages from open source projects, which are easily scannable and historically prone to vulnerabilities and misconfigurations. In addition, the harnesses and system prompts encapsulating AI agents are often not transparent, leaving companies that adopt AI agents to tacitly accept many unknown risks, arguably chief among them the lack of visibility into how the software scaffolding around the agent — the &quot;harness&quot; — works.
+Overall, the risks are twofold: At one end, AI agents rely on traditional software technology to do things — software that has its own vulnerabilities — while at the other, interactions between harness components may result in losing track of the whether inputs are trusted or not. While vendors have added security around their models and harnesses, how harness components interact have largely been overlooked, according to Novee Security.
+&quot;The vendors aren&#x27;t careless,&quot; the company said. &quot;Anthropic built dozens of security checks, Google built multiple execution modes with environment sanitization, and OpenAI built a sandbox with protected paths. The defenses are there; they fail at the handoffs between components.&quot;
+Companies need to understand that adopting an AI agent means that all the components of the harness becomes part of the infrastructure, the company stated in a yet-to-be-published white paper shared with Dark Reading.
+Time to Audit the Agents
+Unfortunately, companies are not investing enough resources into securing the agents that they are running. While 80% of companies run AI agents, only 47% have security controls in place to manage their risks, according to a study published in early 2026. Companies should analyze their AI agents and require that vendors be transparent about the code used, says Meged.
+&quot;Read the code, understand where the data flow and the code flow are going to, and try to find this mismatch into some sinks or something that can be dangerous,&quot; he says. &quot;It can lead as many places where code execution is possible.&quot;
+For now, harness security is still in its infancy. and attackers may have the advantage for a while, Meged says.
+&quot;You can raise your detection level, but in my opinion, attackers will always have a way to sneak in — this is the race attackers know well,&quot; he says.
+Meged will present details of the security weaknesses in major vendors&#x27; harness during his session at the Black Hat USA conference.
+Black Hat USA
+Aug 1, 2026 TO Aug 6, 2026
+|Mandalay Bay Convention Center, Las Vegas, USA
+The premier cybersecurity event of the year returns to Mandalay Bay with a re‑engineered, six‑day program built to ignite innovation, push boundaries, and bring the global security community together like never before. This year’s event features four days of immersive, expert‑led Trainings (August 1–4), followed by Summit Day on Tuesday, August 4, and a two‑day main conference packed with groundbreaking Briefings, open‑source tool demos in Arsenal, a dynamic Business Hall, and unlimited learning &amp; networking opportunities. Use code: DARKREADING to save $200 on a Briefings pass or $100 on a Business pass.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

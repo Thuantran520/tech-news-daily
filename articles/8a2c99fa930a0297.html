@@ -4,39 +4,199 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Android TV Box giá rẻ đóng vai trò là điện thoại và biến băng thông rộng của chủ sở hữu thành proxy</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">The Hackers News</span>
-        <h1>Android TV Box giá rẻ đóng vai trò là điện thoại và biến băng thông rộng của chủ sở hữu thành proxy</h1>
+        <header>
+            <span class="source-tag">The Hackers News</span>
+            <h1>Android TV Box giá rẻ đóng vai trò là điện thoại và biến băng thông rộng của chủ sở hữu thành proxy</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjhxfc7_NuArKSujgjgzPzENagYVTlBxcvnFBXSbptnFs_TI1o-Zt5SINHtPEO5MNkJ3vwkKUTX68vwmCzVxRQVFcgnb9eXwAsLKayCtzMLVRuqwV3RDaWTgQNOm0CVXcV_jX1v4x4mgEthTDjAsZdF4BSPSuTTRqKnM6qbIhPVjZP38dHmpptNurSmXRM/s1600/android-tv.jpg' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Để giúp bạn xác nhận xem thiết bị có được xây dựng với hệ điều hành Android TV và được chứng nhận Play Protect hay không, trang web Android TV của chúng tôi cung cấp danh sách đối tác cập nhật nhất.</li><li>Các nhà nghiên cứu cho biết họ đã sử dụng tệp sell.json công khai của Taboola để kết nối các miền với các đơn vị thu doanh thu ở Hồng Kông và Singapore.</li><li>Hồ sơ bằng sáng chế công khai của Trung Quốc xác định một cách độc lập rằng Chiết Giang Fengwo là người được chuyển nhượng các công nghệ giám sát và thực thi con người kỹ thuật số có liên quan.</li><li>Nếu một thiết bị không được chứng nhận Play Protect, Google sẽ không có hồ sơ về kết quả kiểm tra tính tương thích và bảo mật.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Bitsight cho biết một số hộp Android TV giá rẻ đã xuất xưởng các ứng dụng viết lại danh tính phần cứng của chúng để bắt chước điện thoại Samsung, Huawei, Xiaomi hoặc Vivo, sau đó nhấp vào quảng cáo trên các trang web do cùng các nhà khai thác điều hành. Các nhà nghiên cứu đặt tên cho hoạt động này là Fuyao và gán nó cho Chiết Giang Fengwo IoT Technology Co., Ltd., một công ty Trung Quốc đại lục được thành lập vào năm 2019. Các ứng dụng tương tự có công việc thứ hai. Khi một hộp phát hiện tín hiệu HDMI, nó thường chuyển sang chuyển tiếp lưu lượng truy cập của người khác thông qua đường dây băng thông rộng của chủ sở hữu dưới dạng nút thoát SOCKS5. Khi tắt HDMI, nó sẽ quay lại chờ các tác vụ lừa đảo quảng cáo. Bitsight đã phát hiện ra hoạt động này bằng cách đăng ký một miền hết hạn được sử dụng làm nhà máy cửa hậu và bộ thu thập dữ liệu từ xa. Hầu hết các thiết bị có thể nhận dạng đều báo cáo tên mẫu H96_MAX_V11, mặc dù Bitsight cho biết chế độ xem lỗ hổng của họ nghiêng về các mẫu cũ hơn của một thương hiệu và không thiết lập danh sách đầy đủ các mẫu bị ảnh hưởng. Trong một ngày, sau khi lọc các thiết bị mang ứng dụng Fuyao, hố sụt đã nhận được 65.957 báo cáo từ khoảng 38.000 địa chỉ MAC duy nhất. Hầu hết các báo cáo mô tả các thiết bị này là điện thoại. Đó không phải là số lượng thiết bị được xác nhận vì hệ thống có thể xoay số nhận dạng giả mạo. Báo cáo riêng cho thấy Fengwo đang quảng cáo hơn 120.000 “con người kỹ thuật số AI”, nhưng không xác định thuật ngữ tiếp thị đó có ý nghĩa gì. Những số liệu này không thể thay thế cho nhau và không có số liệu nào xác định quy mô vật lý của đội tàu. Google nói với The Hacker News rằng các thiết bị không có thương hiệu không phải là thiết bị Android được chứng nhận Play Protect. Máy chủ ra lệnh và kiểm soát (C2) đẩy các cấu hình điện thoại hoàn chỉnh đến từng thiết bị, hợp nhất cấu hình cơ bản với khác biệt của từng kiểu máy và xóa các thuộc tính chipset có thể làm lộ bảng Rockchip, Amlogic hoặc Allwinner bên dưới. Fuyao sử dụng thị giác máy trong quy trình tự động hóa của mình để xác định vị trí quảng cáo. Ứng dụng Script mang mô hình phát hiện đối tượng của YOLOv8 có tên lourui_2, được đào tạo trên 12 thành phần màn hình, bao gồm các vùng biểu ngữ chung và tiện ích Taboola. Ứng dụng này kết hợp mô hình với dữ liệu trợ năng của Android và nhận dạng ký tự quang học của Google ML Kit. Pedro Falé, một nhà nghiên cứu về mối đe dọa của Bitsight, đã viết rằng hoạt động này “kết hợp ba hệ thống tầm nhìn và lý luận vào một giao diện duy nhất”.
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Để giúp bạn xác nhận xem thiết bị có được xây dựng với hệ điều hành Android TV và được chứng nhận Play Protect hay không, trang web Android TV của chúng tôi cung cấp danh sách đối tác cập nhật nhất.</li><li>Các nhà nghiên cứu cho biết họ đã sử dụng tệp sell.json công khai của Taboola để kết nối các miền với các đơn vị thu doanh thu ở Hồng Kông và Singapore.</li><li>Hồ sơ bằng sáng chế công khai của Trung Quốc xác định một cách độc lập rằng Chiết Giang Fengwo là người được chuyển nhượng các công nghệ giám sát và thực thi con người kỹ thuật số có liên quan.</li><li>Nếu một thiết bị không được chứng nhận Play Protect, Google sẽ không có hồ sơ về kết quả kiểm tra tính tương thích và bảo mật.</li></ul></div><div class="lang-block en"><ul><li>Bitsight modeled gross returns at $1.25 per device per day, or about $47,500 daily if 38,000 devices were active.</li><li>&quot;These off-brand devices were not Play Protect certified Android devices.</li><li>Neither filing describes advertising, and the records do not establish that the company operated Fuyao or engaged in ad fraud.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Bitsight cho biết một số hộp Android TV giá rẻ đã xuất xưởng các ứng dụng viết lại danh tính phần cứng của chúng để bắt chước điện thoại Samsung, Huawei, Xiaomi hoặc Vivo, sau đó nhấp vào quảng cáo trên các trang web do cùng các nhà khai thác điều hành. Các nhà nghiên cứu đặt tên cho hoạt động này là Fuyao và gán nó cho Chiết Giang Fengwo IoT Technology Co., Ltd., một công ty Trung Quốc đại lục được thành lập vào năm 2019. Các ứng dụng tương tự có công việc thứ hai. Khi một hộp phát hiện tín hiệu HDMI, nó thường chuyển sang chuyển tiếp lưu lượng truy cập của người khác thông qua đường dây băng thông rộng của chủ sở hữu dưới dạng nút thoát SOCKS5. Khi tắt HDMI, nó sẽ quay lại chờ các tác vụ lừa đảo quảng cáo. Bitsight đã phát hiện ra hoạt động này bằng cách đăng ký một miền hết hạn được sử dụng làm nhà máy cửa hậu và bộ thu thập dữ liệu từ xa. Hầu hết các thiết bị có thể nhận dạng đều báo cáo tên mẫu H96_MAX_V11, mặc dù Bitsight cho biết chế độ xem lỗ hổng của họ nghiêng về các mẫu cũ hơn của một thương hiệu và không thiết lập danh sách đầy đủ các mẫu bị ảnh hưởng. Trong một ngày, sau khi lọc các thiết bị mang ứng dụng Fuyao, hố sụt đã nhận được 65.957 báo cáo từ khoảng 38.000 địa chỉ MAC duy nhất. Hầu hết các báo cáo mô tả các thiết bị này là điện thoại. Đó không phải là số lượng thiết bị được xác nhận vì hệ thống có thể xoay số nhận dạng giả mạo. Báo cáo riêng cho thấy Fengwo đang quảng cáo hơn 120.000 “con người kỹ thuật số AI”, nhưng không xác định thuật ngữ tiếp thị đó có ý nghĩa gì. Những số liệu này không thể thay thế cho nhau và không có số liệu nào xác định quy mô vật lý của đội tàu. Google nói với The Hacker News rằng các thiết bị không có thương hiệu không phải là thiết bị Android được chứng nhận Play Protect. Máy chủ ra lệnh và kiểm soát (C2) đẩy các cấu hình điện thoại hoàn chỉnh đến từng thiết bị, hợp nhất cấu hình cơ bản với khác biệt của từng kiểu máy và xóa các thuộc tính chipset có thể làm lộ bảng Rockchip, Amlogic hoặc Allwinner bên dưới. Fuyao sử dụng thị giác máy trong quy trình tự động hóa của mình để xác định vị trí quảng cáo. Ứng dụng Script mang mô hình phát hiện đối tượng của YOLOv8 có tên lourui_2, được đào tạo trên 12 thành phần màn hình, bao gồm các vùng biểu ngữ chung và tiện ích Taboola. Ứng dụng này kết hợp mô hình với dữ liệu trợ năng của Android và nhận dạng ký tự quang học của Google ML Kit. Pedro Falé, một nhà nghiên cứu về mối đe dọa của Bitsight, đã viết rằng hoạt động này “kết hợp ba hệ thống tầm nhìn và lý luận vào một giao diện duy nhất”.
 Người vận hành tập hợp logic chiến dịch trong trình chỉnh sửa tùy chỉnh được xây dựng trên Blockly, khung lập trình kéo và thả của Google. Họ xuất từng quy trình gian lận dưới dạng JavaScript, tải nó lên S3 và gửi vào hộp để thực thi. Trên bốn thiết bị thử nghiệm, Bitsight đã phát hiện được khoảng 40 nhiệm vụ gian lận, 21 chiến dịch riêng biệt và 166 mô-đun riêng biệt. Một nhận xét của nhà phát triển đã được khôi phục cho biết hệ thống mẫu cho phép một nhóm nhỏ kỹ sư lành nghề hỗ trợ những người điều hành chiến dịch có tay nghề thấp hơn, cắt giảm chi phí. Chuỗi thanh toán của Fuyao chạy qua mạng xuất bản. Bitsight đã ánh xạ 144 tên miền thuộc sở hữu của nhà điều hành trên bảy cụm thụ hưởng. Ít nhất 84 người trong số họ đã tải thẻ Taboola lên trang chủ. Các nhà nghiên cứu cho biết họ đã sử dụng tệp sell.json công khai của Taboola để kết nối các miền với các đơn vị thu doanh thu ở Hồng Kông và Singapore. Lợi nhuận gộp được mô hình hóa của Bitsight ở mức 1,25 USD mỗi thiết bị mỗi ngày hoặc khoảng 47.500 USD mỗi ngày nếu 38.000 thiết bị hoạt động. Nó ước tính riêng doanh thu hàng năm có thể đạt 40 triệu USD với quy mô nhóm được quảng cáo, với lý do gắn cờ gian lận 30-40% và tỷ lệ lấp đầy quảng cáo là 70%, nhưng không hiển thị tính toán đầy đủ. Đó là những ước tính, không phải doanh thu quan sát được. Sự ghi nhận của Fengwo dựa trên Bitsight, trong đó trích dẫn dữ liệu chứng chỉ TLS được chia sẻ, các tệp wiki bị lộ, địa chỉ email được sử dụng lại, liên kết doanh thu và bằng sáng chế. Hồ sơ bằng sáng chế công khai của Trung Quốc xác định một cách độc lập rằng Chiết Giang Fengwo là người được chuyển nhượng các công nghệ giám sát và thực thi con người kỹ thuật số có liên quan. CN117421142B, được cấp vào tháng 11 năm 2024, bao gồm tính năng theo dõi luồng thực thi cho các mô-đun hành vi kỹ thuật số của con người, trong khi CN117478834A mô tả việc giám sát màn hình từ xa thông qua hình thu nhỏ được lưu trữ trên đám mây và so sánh khung hình chính. Cả hai hồ sơ đều không mô tả quảng cáo và hồ sơ không chứng minh rằng công ty điều hành Fuyao hoặc tham gia gian lận quảng cáo. Các nguồn được kiểm tra cũng không xác định được ai đã cài đặt ứng dụng hoặc chúng xuất hiện ở thời điểm nào trong chuỗi cung ứng thiết bị. Tính đến 7:48 tối. IST vào ngày 31 tháng 7 năm 2026, chỉ mục blog của Bitsight vẫn chỉ liệt kê tổng quan về Fuyao vào ngày 30 tháng 7 và The Hacker News không thể tìm thấy thông tin tiếp theo về kỹ thuật đã hứa trong các tìm kiếm trang web có tiêu đề chính xác. Tài liệu được kiểm tra vẫn thiếu danh sách đầy đủ các gói bị ảnh hưởng, bản dựng chương trình cơ sở và chỉ báo mạng. Do đó, hướng dẫn nhận dạng cụ thể của Fuyao vẫn chưa đầy đủ. Người phát ngôn của Google cho biết: "Những thiết bị không có thương hiệu này không phải là thiết bị Android được chứng nhận Play Protect. Nếu một thiết bị không được chứng nhận Play Protect, Google sẽ không có hồ sơ về kết quả kiểm tra tính tương thích và bảo mật. Các thiết bị Android được chứng nhận Play Protect trải qua quá trình kiểm tra rộng rãi để đảm bảo chất lượng và sự an toàn cho người dùng. Để giúp bạn xác nhận xem thiết bị có được xây dựng với hệ điều hành Android TV và được chứng nhận Play Protect hay không, trang web Android TV của chúng tôi cung cấp danh sách đối tác cập nhật nhất. Bạn cũng có thể thực hiện các bước này để kiểm tra xem thiết bị của mình có được chứng nhận Play Protect hay không". FBI đã đưa ra lời khuyên vào tháng 6 năm 2025 rằng chủ sở hữu nên đánh giá các thiết bị được kết nối, ngắt kết nối những thiết bị đáng ngờ, cập nhật chương trình cơ sở và coi các hộp phát trực tuyến chung được bán theo lời hứa về nội dung miễn phí là nghi ngờ.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Bitsight says some cheap Android TV boxes have shipped with apps that rewrite their hardware identity to mimic Samsung, Huawei, Xiaomi, or Vivo phones, then click ads on websites run by the same operators.
+Researchers named the operation Fuyao and attributed it to Zhejiang Fengwo IoT Technology Co., Ltd., a mainland China company founded in 2019.
+The same apps have a second job. When a box detects an HDMI signal, it usually switches to relaying other people&#x27;s traffic through the owner&#x27;s broadband line as a SOCKS5 exit node. With HDMI off, it goes back to waiting for ad-fraud tasks.
+Bitsight found the operation by registering an expired domain used as a factory backdoor and telemetry collector. Most identifiable devices reported the model name H96_MAX_V11, though Bitsight said its sinkhole view was skewed toward older models from one brand and did not establish a complete affected-model list.
+In one day, after filtering for devices carrying the Fuyao apps, the sinkhole received 65,957 reports from about 38,000 unique MAC addresses. Most reports described the devices as phones. That is not a confirmed device count because the system can rotate spoofed identifiers.
+The report separately shows Fengwo advertising more than 120,000 &quot;AI digital humans,&quot; but does not establish what that marketing term counts. These figures are not interchangeable, and none establishes the physical fleet size. Google told The Hacker News that the off-brand devices were not Play Protect certified Android devices.
+The command-and-control (C2) server pushes complete phone profiles to each device, merging a base configuration with a per-model diff and deleting chipset properties that would expose a Rockchip, Amlogic, or Allwinner board underneath.
+Fuyao uses machine vision inside its automation workflow to locate ads. The Script app carries a YOLOv8s object-detection model named lourui_2, trained on 12 screen elements, including generic banner regions and Taboola widgets. The app combines the model with Android accessibility data and Google ML Kit optical character recognition.
+Pedro Falé, a Bitsight threat researcher, wrote that the operation &quot;fuses three vision and reasoning systems into a single interface.&quot;
+Operators assemble campaign logic in a custom editor built on Blockly, Google&#x27;s drag-and-drop programming framework. They export each fraud routine as JavaScript, upload it to S3, and send it to the box for execution.
+Across four test devices, Bitsight captured about 40 fraud tasks, 21 unique campaigns, and 166 unique modules. A recovered developer comment said the template system let a small group of skilled engineers support less-skilled campaign operators, cutting costs.
+Fuyao&#x27;s payout chain runs through a publishing network. Bitsight mapped 144 operator-owned domains across seven beneficiary clusters. At least 84 of them loaded a Taboola tag on the homepage. The researchers said they used Taboola&#x27;s public sellers.json file to connect the domains to revenue-collecting entities in Hong Kong and Singapore. Bitsight modeled gross returns at $1.25 per device per day, or about $47,500 daily if 38,000 devices were active.
+It separately estimated annual revenue could reach $40 million at the advertised fleet size, citing 30-40% fraud flagging and a 70% ad-fill rate, but did not show the full calculation. Those are estimates, not observed revenue.
+Attribution to Fengwo rests on Bitsight, which cited shared TLS certificate data, exposed wiki files, reused email addresses, revenue links, and patents.
+Public Chinese patent records independently identify Zhejiang Fengwo as the assignee of related digital-human execution and monitoring technologies. CN117421142B, granted in November 2024, covers execution-flow tracking for digital-human behavior modules, while CN117478834A describes monitoring remote screens through cloud-hosted thumbnails and keyframe comparison. Neither filing describes advertising, and the records do not establish that the company operated Fuyao or engaged in ad fraud.
+The sources checked also do not establish who installed the apps or at what point in the device supply chain they appeared.
+As of 7:48 p.m. IST on July 31, 2026, Bitsight&#x27;s blog index still listed only the July 30 overview for Fuyao, and The Hacker News could not find either promised technical follow-up in exact-title site searches. The material checked still lacked a complete list of affected packages, firmware builds, and network indicators. Fuyao-specific identification guidance therefore remains incomplete.
+&quot;These off-brand devices were not Play Protect certified Android devices. If a device isn&#x27;t Play Protect certified, Google doesn&#x27;t have a record of security and compatibility test results. Play Protect certified Android devices undergo extensive testing to ensure quality and user safety. To help you confirm whether or not a device is built with Android TV OS and Play Protect certified, our Android TV website provides the most up-to-date list of partners. You can also take these steps to check if your device is Play Protect certified,&quot; a Google spokesperson said.
+The FBI advised in June 2025 that owners assess connected devices, disconnect suspicious ones, keep firmware current, and treat generic streaming boxes sold on promises of free content as suspect.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

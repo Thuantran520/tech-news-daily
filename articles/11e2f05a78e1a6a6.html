@@ -4,38 +4,481 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>chữ viết trên mạng</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Hacker News Front Page</span>
-        <h1>chữ viết trên mạng</h1>
+        <header>
+            <span class="source-tag">Hacker News Front Page</span>
+            <h1>chữ viết trên mạng</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Ứng dụng CLI có thể chạy tập lệnh trên máy tính để bàn và máy chủ.</li><li>sử dụng math var worlds = ['World', '世界', 'दुनिया'] worlds.append(math.random()) cho các thế giới -&gt; w: print "Xin chào, $(w)!" -- Tùy chọn gõ tĩnh.</li><li>func fib(n int) int: coyield if n &lt; 2: return n return fib(n - 1) + fib(n - 2) -- Đếm các cuộc gọi fib.</li><li>var count = 0 var Fiber = coinit(fib, 30) var res Any = 0 while Fiber.status() != .done: res = coresume Fiber count += 1 print "$(res) $(count)" Các trường hợp sử dụng.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Cyber ​​là một ngôn ngữ mới để viết kịch bản nhanh, hiệu quả và đồng thời.</p><p class='block-text'>Trong nháy mắt. Dễ học.</p><p class='block-text'>Các loại động và tĩnh.</p><p class='block-text'>Đồng thời với sợi.</p><p class='block-text'>Bộ nhớ an toàn.</p><p class='block-text'>FFI và có thể nhúng.</p><p class='block-text'>Máy ảo và JIT nhanh.</p><p class='block-text'>Nền tảng chéo.</p><p class='block-text'>sử dụng math var worlds = ['World', '世界', 'दुनिया'] worlds.append(math.random()) cho các thế giới -&gt; w: print "Xin chào, $(w)!" -- Tùy chọn gõ tĩnh. func fib(n int) int: coyield if n &lt; 2: return n return fib(n - 1) + fib(n - 2) -- Đếm các cuộc gọi fib. var count = 0 var Fiber = coinit(fib, 30) var res Any = 0 while Fiber.status() != .done: res = coresume Fiber count += 1 print "$(res) $(count)"</p><p class='block-text'>Các trường hợp sử dụng.</p><p class='block-text'>Cyber ​​muốn cung cấp kịch bản nhanh chóng và thú vị.</p><p class='block-text'>Trình biên dịch và VM có thể được nhúng vào các ứng dụng, trò chơi và công cụ.</p><p class='block-text'>Ứng dụng CLI có thể chạy tập lệnh trên máy tính để bàn và máy chủ.</p><p class='block-text'>Hiệu suất.</p><p class='block-text'>Cyber ​​rất nhanh trên nhiều tiêu chuẩn khác nhau. Ngôn ngữ được thiết kế chú trọng đến hiệu suất ngay từ đầu. Xem thêm Điểm chuẩn hoặc đọc thêm về Hiệu suất.</p><h2 class='block-title'>Nguồn Fibonacci đệ quy (VM)</h2><p class='block-text'>Điều này kiểm tra tốc độ của các lệnh gọi hàm với số lượng lệnh gọi ngày càng tăng.</p><h2 class='block-title'>cyber 19ms 2,9 MB</h2><h2 class='block-title'>luajit 21ms 1,4 MB</h2><h2 class='block-title'>wasm3 31ms 1,4 MB</h2><h2 class='block-title'>luau 34ms 2,1 MB</h2><h2 class='block-title'>lua 39ms 1,3 MB</h2><h2 class='block-title'>quickjs 57ms 1,9 MB</h2><h2 class='block-title'>wren 71ms 1,5 MB</h2><h2 class='block-title'>java 44ms 31ms 35,2 MB</h2><h2 class='block-title'>python3 70ms 15ms 10,2 MB</h2><h2 class='block-title'>hồng ngọc 54ms 31ms 29,6 MB</h2><h2 class='block-title'>nút 56ms 39ms 31,9 MB</h2><h2 class='block-title'>Nguồn Fibonacci đệ quy (JIT)</h2><h2 class='block-title'>cyber 5ms 2,9 MB</h2><h2 class='block-title'>luajit 5ms 1,6 MB</h2><h2 class='block-title'>luau 20ms 2,3 MB</h2><h2 class='block-title'>java 3ms 31ms 38,3 MB</h2><h2 class='block-title'>nút 6 mili giây 35 mili giây 34,0 MB</h2><h2 class='block-title'>ruby-yjit 13ms 30ms 30,1 MB</h2><p class='block-text'>Hiển thị thời gian tập lệnh (màu cam), thời gian tải (màu xám) và mức sử dụng bộ nhớ cao nhất.</p><p class='block-text'>Đặc trưng.</p><p class='block-text'>Để có cái nhìn tổng quan toàn diện về ngôn ngữ và các tính năng của nó, hãy xem Tài liệu.</p><p class='block-text'>Tương tác.</p><p class='block-text'>libcyber cho phép Cyber ​​​​được nhúng vào ứng dụng của bạn. CLI và thư viện lõi của Cyber ​​được xây dựng bằng libcyber.</p><p class='block-text'>FFI API cho phép tập lệnh của bạn sử dụng bất kỳ thư viện tương thích C-ABI nào. cbindgen.cy cũng được tạo như một công cụ để tự động tạo các liên kết đầy đủ chỉ từ tệp tiêu đề C. Một số ràng buộc ví dụ bao gồm Raylib và LLVM.</p><p class='block-text'>Hỗ trợ chúng tôi.</p><p class='block-text'>Mạng vẫn đang phát triển nên các ý tưởng luôn được chào đón! Vui lòng gửi vấn đề trên GitHub hoặc truy cập Discord của chúng tôi.</p><p class='block-text'>Nếu bạn cảm thấy hào phóng, hãy cân nhắc hỗ trợ dự án thông qua Nhà tài trợ Github hoặc Patreon!</p>
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Ứng dụng CLI có thể chạy tập lệnh trên máy tính để bàn và máy chủ.</li><li>sử dụng math var worlds = ['World', '世界', 'दुनिया'] worlds.append(math.random()) cho các thế giới -&gt; w: print "Xin chào, $(w)!" -- Tùy chọn gõ tĩnh.</li><li>func fib(n int) int: coyield if n &lt; 2: return n return fib(n - 1) + fib(n - 2) -- Đếm các cuộc gọi fib.</li><li>var count = 0 var Fiber = coinit(fib, 30) var res Any = 0 while Fiber.status() != .done: res = coresume Fiber count += 1 print "$(res) $(count)" Các trường hợp sử dụng.</li></ul></div><div class="lang-block en"><ul><li>Use math var worlds = [&#x27;World&#x27;, &#x27;世界&#x27;, &#x27;दुनिया&#x27;] worlds.append(math.random()) for worlds -&gt; w: print &quot;Hello, $(w)!&quot; -- Optional static typing.</li><li>The language was designed with performance in mind from the start.</li><li>Cyber is a new language for fast, efficient, and concurrent scripting.</li><li>use math var worlds = [&#x27;World&#x27;, &#x27;世界&#x27;, &#x27;दुनिया&#x27;] worlds.append(math.random()) for worlds -&gt; w: print &quot;Hello, $(w)!&quot; -- Optional static typing.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Cyber ​​là một ngôn ngữ mới để viết kịch bản nhanh, hiệu quả và đồng thời.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Cyber is a new language for fast, efficient, and concurrent scripting.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Trong nháy mắt. Dễ học.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>At a glance. Easy to learn.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các loại động và tĩnh.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Dynamic and static types.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Đồng thời với sợi.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Concurrency with fibers.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Bộ nhớ an toàn.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Memory safe.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>FFI và có thể nhúng.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>FFI and Embeddable.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Máy ảo và JIT nhanh.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Fast VM and JIT.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Nền tảng chéo.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Cross platform.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>sử dụng math var worlds = ['World', '世界', 'दुनिया'] worlds.append(math.random()) cho các thế giới -&gt; w: print "Xin chào, $(w)!" -- Tùy chọn gõ tĩnh. func fib(n int) int: coyield if n &lt; 2: return n return fib(n - 1) + fib(n - 2) -- Đếm các cuộc gọi fib. var count = 0 var Fiber = coinit(fib, 30) var res Any = 0 while Fiber.status() != .done: res = coresume Fiber count += 1 print "$(res) $(count)"</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>use math var worlds = [&#x27;World&#x27;, &#x27;世界&#x27;, &#x27;दुनिया&#x27;] worlds.append(math.random()) for worlds -&gt; w: print &quot;Hello, $(w)!&quot; -- Optional static typing. func fib(n int) int: coyield if n &lt; 2: return n return fib(n - 1) + fib(n - 2) -- Counts fib calls. var count = 0 var fiber = coinit(fib, 30) var res any = 0 while fiber.status() != .done: res = coresume fiber count += 1 print &quot;$(res) $(count)&quot;</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các trường hợp sử dụng.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Use cases.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Cyber ​​muốn cung cấp kịch bản nhanh chóng và thú vị.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Cyber wants to provide fast and delightful scripting.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Trình biên dịch và VM có thể được nhúng vào các ứng dụng, trò chơi và công cụ.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The compiler and VM can be embedded into applications, games, and engines.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Ứng dụng CLI có thể chạy tập lệnh trên máy tính để bàn và máy chủ.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The CLI app can run scripts on desktops and servers.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Hiệu suất.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Performance.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Cyber ​​rất nhanh trên nhiều tiêu chuẩn khác nhau. Ngôn ngữ được thiết kế chú trọng đến hiệu suất ngay từ đầu. Xem thêm Điểm chuẩn hoặc đọc thêm về Hiệu suất.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Cyber is fast on various benchmarks. The language was designed with performance in mind from the start. See more Benchmarks or read more about Performance.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Nguồn Fibonacci đệ quy (VM)</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Recursive Fibonacci (VM) source</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Điều này kiểm tra tốc độ của các lệnh gọi hàm với số lượng lệnh gọi ngày càng tăng.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>This tests how fast function calls are with a growing call stack.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>cyber 19ms 2,9 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>cyber 19ms 2.9 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>luajit 21ms 1,4 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>luajit 21ms 1.4 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>wasm3 31ms 1,4 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>wasm3 31ms 1.4 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>luau 34ms 2,1 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>luau 34ms 2.1 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>lua 39ms 1,3 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>lua 39ms 1.3 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>quickjs 57ms 1,9 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>quickjs 57ms 1.9 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>wren 71ms 1,5 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>wren 71ms 1.5 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>java 44ms 31ms 35,2 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>java 44ms 31ms 35.2 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>python3 70ms 15ms 10,2 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>python3 70ms 15ms 10.2 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>hồng ngọc 54ms 31ms 29,6 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>ruby 54ms 31ms 29.6 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>nút 56ms 39ms 31,9 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>node 56ms 39ms 31.9 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Nguồn Fibonacci đệ quy (JIT)</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Recursive Fibonacci (JIT) source</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>cyber 5ms 2,9 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>cyber 5ms 2.9 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>luajit 5ms 1,6 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>luajit 5ms 1.6 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>luau 20ms 2,3 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>luau 20ms 2.3 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>java 3ms 31ms 38,3 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>java 3ms 31ms 38.3 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>nút 6 mili giây 35 mili giây 34,0 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>node 6ms 35ms 34.0 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>ruby-yjit 13ms 30ms 30,1 MB</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>ruby-yjit 13ms 30ms 30.1 MB</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Hiển thị thời gian tập lệnh (màu cam), thời gian tải (màu xám) và mức sử dụng bộ nhớ cao nhất.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Showing script time (orange), load time (gray), and peak memory usage.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Đặc trưng.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Features.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Để có cái nhìn tổng quan toàn diện về ngôn ngữ và các tính năng của nó, hãy xem Tài liệu.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>To get a comprehensive overview of the language and its features, see the Documentation.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tương tác.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Interop.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>libcyber cho phép Cyber ​​​​được nhúng vào ứng dụng của bạn. CLI và thư viện lõi của Cyber ​​được xây dựng bằng libcyber.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>libcyber allows Cyber to be embedded into your applications. Cyber&#x27;s CLI and core library were built using libcyber.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>FFI API cho phép tập lệnh của bạn sử dụng bất kỳ thư viện tương thích C-ABI nào. cbindgen.cy cũng được tạo như một công cụ để tự động tạo các liên kết đầy đủ chỉ từ tệp tiêu đề C. Một số ràng buộc ví dụ bao gồm Raylib và LLVM.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The FFI API allows your scripts to use any C-ABI compatible library. cbindgen.cy was also created as a tool to automatically generate full bindings from just a C header file. Some example bindings include Raylib and LLVM.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Hỗ trợ chúng tôi.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Support us.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mạng vẫn đang phát triển nên các ý tưởng luôn được chào đón! Vui lòng gửi vấn đề trên GitHub hoặc truy cập Discord của chúng tôi.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Cyber is still evolving so ideas are always welcome! Feel free to file issues on GitHub or hop on over to our Discord.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Nếu bạn cảm thấy hào phóng, hãy cân nhắc hỗ trợ dự án thông qua Nhà tài trợ Github hoặc Patreon!</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>If you&#x27;re feeling generous, consider supporting the project via Github Sponsors or Patreon!</h2>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

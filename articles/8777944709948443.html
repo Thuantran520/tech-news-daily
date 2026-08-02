@@ -4,38 +4,403 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bên trong ngôi nhà hacker ở London đứng lên chống lại sự kiệt sức của người sáng lập</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">TechCrunch</span>
-        <h1>Bên trong ngôi nhà hacker ở London đứng lên chống lại sự kiệt sức của người sáng lập</h1>
+        <header>
+            <span class="source-tag">TechCrunch</span>
+            <h1>Bên trong ngôi nhà hacker ở London đứng lên chống lại sự kiệt sức của người sáng lập</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>“Tôi không mong đợi những sự kiện biểu diễn và đỉnh cao sẽ diễn ra ở đây,” Aldean nói và chỉ vào một trong những công ty AI thành công nhất ở London, DeepMind.</li><li>Giống như tất cả các ngôi nhà của hacker, Lift House là một phần của không gian làm việc startup, một phần của không gian sống chung.</li><li>Những người sáng lập “nói về London; mọi người đều lạc quan về đất nước này cho đến khi họ có cơ hội rời đi,” Aldean nói thêm.</li><li>Tín dụng hình ảnh: TechCrunch Trong khi đó, Luke thức dậy vào khoảng 8h30.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Sáu người trong độ tuổi 20 ở Đông London đã xây dựng cái mà họ gọi là ngôi nhà của hacker chống San Francisco. Rowan Aldean, 26 tuổi, giải thích: Mục tiêu là “cải thiện toàn diện trong cuộc sống” thay vì “12 tuần, Ngày Demo sắp đến”. Bị hấp dẫn, tôi đã dành cả buổi chiều để đến thăm ngôi nhà, gặp gỡ những người sống trong đó và kiểm tra cảm xúc. Tôi đến nơi sau khi Aldean hộ tống tôi qua những vỉa hè sạch sẽ của một khu phát triển mới ở Đông London đến nơi có tòa nhà sáu tầng hướng ra mặt nước. Ngôi nhà được gọi là Ngôi nhà sáng lập Đảo Luân Đôn - hay "Ngôi nhà thang máy" - và Aldean cùng vợ, Zahraa, 22 tuổi, một ứng cử viên tiến sĩ nghiên cứu dược phẩm sắp ra mắt, đã sống ở đó từ tháng 5, chỉ vài tháng sau khi nó chính thức ra mắt vào tháng 3. Ông cho biết, Aldean đã bán công ty trước đây của mình với giá hàng triệu USD vào năm ngoái và hiện đang điều hành một “AI ứng dụng” startup giúp các công ty học cách triển khai các đại lý. Giống như tất cả các ngôi nhà của hacker, Lift House là một phần của không gian làm việc startup, một phần của không gian sống chung. Aldean cho biết, ngôi nhà được đặt tên theo cả thang máy - tức là thang máy - và sứ mệnh nâng đỡ những người sáng lập công nghệ. Đây là một trong số rất ít ngôi nhà chung của hacker tồn tại ở London (so với San Francisco, nơi có hàng chục - nếu không phải hàng trăm - nằm rải rác khắp thành phố vào bất kỳ thời điểm nào). Lift House đặt cược rằng những người sáng lập ở Vương quốc Anh có thể xây dựng những công ty thành công mà không bắt chước nền văn hóa hối hả quá mức của Thung lũng Silicon. Những người sáng lập đã mô tả những câu chuyện về các nhóm hacker ở San Francisco hoạt động bất hợp pháp trong các nhà kho, tổ chức các buổi dạ tiệc đầy đủ hoặc dựng lều hoặc tán thành việc trừng phạt, những cuộc chạy nước rút kéo dài 72 giờ điển hình của văn hóa làm việc “996”. “Tôi không mong đợi những sự kiện biểu diễn và đỉnh cao sẽ diễn ra ở đây,” Aldean nói và chỉ vào một trong những công ty AI thành công nhất ở London, DeepMind. “Họ đã giành được giải thưởng Nobel và xây dựng được sự đổi mới vượt bậc mà không cần bất kỳ bài hát và điệu nhảy nào.”</p><p class='block-text'>Thay vào đó, Lift House là một phần của xu hướng có tên “Londonmaxxing”, trong đó những người sáng lập cố gắng tối ưu hóa mọi thứ mà nền công nghệ London mang lại. Hệ sinh thái London có cảm giác ít sặc sỡ và ít startup hơn San Francisco, nhưng những người sáng lập của nó có chung tham vọng: thành công, giàu có và thống trị thị trường. Theo Dealroom, các công ty khởi nghiệp AI ở London đã huy động được 12 tỷ USD tính đến năm 2026, trong số 14,7 tỷ USD được huy động bởi tất cả các công ty khởi nghiệp ở London. Sáu công ty đã huy động được hơn 500 triệu USD: Wayve, Superintelligence, ElevenLabs, Recursive, Ineffable Intelligence và Isomorphic Labs, ba công ty sau được thành lập bởi cựu sinh viên DeepMind. Sự phấn khích từ AI đã thúc đẩy tinh thần của giới công nghệ Vương quốc Anh, truyền cảm hứng cho một thế hệ sáng lập mới, giống như những người trong Lift House, thực hiện những thay đổi lớn. Tín dụng hình ảnh chuyến tham quan LIFT: TechCrunch</p><h2 class='block-title'>Viết nhật ký và ngày demo</h2><p class='block-text'>Thời gian sống tại Lift House rất linh hoạt - một số người đã ở lại một tháng; những người khác có ý định ở lại ít nhất sáu tháng. Aldean cho biết họ mua đồ tạp hóa của riêng mình, mặc dù họ thường nấu ăn cùng nhau và chia sẻ nguyên liệu. Việc dọn dẹp được chia ra trong nhóm. Mọi người đều từ chối chia sẻ thông tin về tiền thuê nhà mà họ phải trả. Mỗi người trong số họ đều nói với tôi rằng các cư dân của Lift House hướng đến một cách tiếp cận cân bằng đối với tham vọng - một ý tưởng gần như chưa từng được nghe đến theo tiêu chuẩn startup của San Francisco. Vào Chủ nhật, cả nhóm sẽ cùng nhau viết nhật ký, một phương pháp được giới thiệu bởi David Amor, 28 tuổi, người điều hành một công ty đào tạo và huấn luyện trí não, giúp những người sáng lập và lãnh đạo doanh nghiệp hiểu thêm về bộ não của họ và cách nó có thể giúp tối ưu hóa hiệu quả kinh doanh. Ý tưởng của việc viết nhật ký là giúp mọi người theo dõi lượng thời gian họ dành cho thiên nhiên trong tuần đó, họ ăn uống tốt như thế nào và họ vận động cơ thể bao nhiêu. Luke, 27 tuổi, người điều hành một công ty tiếp thị AI, nói về việc sống trong nhà: “Tôi đang ăn uống lành mạnh hơn, tập thể dục nhiều hơn và ngủ nhiều hơn”. “Tôi luôn đảm bảo có bữa trưa ngay bây giờ, đó là điều đơn giản nhưng tôi đã không làm trước khi sống ở đây.” (Luke yêu cầu giữ kín họ của anh ấy.)</p><p class='block-text'>Các buổi tối thứ Ba dành cho bóng chuyền, nơi những người sáng lập thi đấu với đội chủ nhà trong một giải đấu địa phương. Sau bữa tối vào những buổi tối khác, Wan Ying L, 25 tuổi, người vừa rời AI startup và đang thực hiện một ý tưởng mới, có thể chơi piano trong phòng khách. Đôi khi cả nhóm chơi Catan hoặc cùng nhau tham quan các triển lãm nghệ thuật. Presence Plumb, 25 tuổi, là nhà chiến lược công nghệ. Cô ấy thích tổ chức các bữa tiệc tối trên sân thượng, phục vụ các món ăn phản ánh các quốc tịch khác nhau trong nhà - từ người Iraq đến người Tây Ban Nha - trong khi mời các nhà sáng lập, nhà nghiên cứu, nhà đầu tư và nhà điều hành trò chuyện về xu hướng công nghệ và đầu tư. “Theo một cách nào đó, nó bình tĩnh hơn, cân bằng và chân thực hơn một chút,” cô nói về những người trong hệ sinh thái London. "Họ không muốn quá nhiều sự rung cảm của người anh em công nghệ startup. Họ muốn một chút cân bằng."</p><p class='block-text'>Mỗi người sáng lập tuân theo lịch trình riêng của họ cho một ngày làm việc điển hình. Ví dụ, Amor thức dậy lúc 8 giờ sáng và dành cho mình đúng 30 giây sau khi thức dậy trước khi bắt tay vào công việc buổi sáng. “Tôi có mục tiêu rõ ràng là ‘đây là điều tôi muốn làm trong nửa đầu ngày, khi không có phiền nhiễu.’” Sau thói quen làm việc buổi sáng, anh ấy tắm nước lạnh, “vì nó làm tăng lượng dopamine của bạn lên 250% và điều đó mang lại cho tôi động lực, tia sáng đó,” anh nói. Wan chơi piano. Tín dụng hình ảnh: TechCrunch</p><p class='block-text'>Trong khi đó, Luke thức dậy vào khoảng 8h30. Người đồng sáng lập của anh, Varun, 27 tuổi (người đã yêu cầu giấu họ của mình), thường đến Lift House để hợp tác và bộ đôi bắt đầu làm việc vào khoảng 9 giờ sáng với một cuộc gọi nhóm. Aldean hiếm khi thức dậy trước 10 giờ sáng trừ khi có điều gì đó lớn lao xảy ra, chẳng hạn như “cuộc gọi của thiên thần điên rồ [nhà đầu tư],” ông nói. Khi được hỏi điều gì khiến ngôi nhà này trở nên độc đáo của Anh chứ không phải là ngôi nhà của người sáng lập Thung lũng Silicon tập trung vào sức khỏe, Aldean nói đùa: “Chà, chúng tôi uống trà cùng nhau như người Anh, và ở SF mọi người chỉ uống cà phê phin”.</p><p class='block-text'>Nghiêm trọng hơn, ông nói về việc những người sáng lập ở Anh phải đối mặt với một loại áp lực khác như thế nào so với những người ở Mỹ. Họ phải điều hướng sự ác cảm về mặt văn hóa đối với rủi ro, thiên hướng khiêm tốn và nỗi xấu hổ liên quan đến thất bại. Các nhà đầu tư và nhà sáng lập cho biết, thay vì bỏ ngủ để bận rộn và bận rộn, họ phải đối mặt với cái mà họ gọi là “hội chứng cây anh túc cao”, khi các phương tiện truyền thông dựng lên một thứ chỉ để tàn nhẫn phá bỏ chúng nếu chúng trở nên quá thành công. Nó khiến một số nhà sáng lập trong hệ sinh thái cảnh giác với việc hiển thị quá nhiều chiến thắng. Tuy nhiên, Luke cho biết London là một lựa chọn mạnh mẽ cho những người sáng lập ở giai đoạn đầu: Có mạng lưới tốt, nhiều cơ hội vốn ban đầu và một lựa chọn cho cuộc sống bên ngoài công nghệ. Theo nhiều cách, nó giống với văn hóa New York đối với những người sáng lập hơn là ở San Francisco. “London rất đa dạng nên nếu bạn nhìn kỹ, bạn sẽ luôn tìm thấy điều gì đó thú vị để tham gia,” Amor nói thêm, “cho dù đó là câu lạc bộ do người sáng lập điều hành, các sự kiện chăm sóc sức khỏe, [hoặc đi] đến các đêm nhạc jazz.”</p><p class='block-text'>Luke và Varun viết các thuật ngữ tiếp thị lên bảng trắng. Chúng đại diện cho đỉnh phễu (TOFU), giữa phễu (MOFU) và đáy phễu (BOFU). Tín dụng hình ảnh: TechCrunch</p><p class='block-text'>Luke và Varun phần lớn tránh được khoản tài trợ quỹ đầu tư mạo hiểm bằng cách tận dụng SEIS/EIS của chính phủ Vương quốc Anh, được cho là sẽ giúp thu hút nhiều khoản đầu tư thiên thần hơn vào các công ty khởi nghiệp địa phương. “Về cơ bản, có những người sẽ trả mức thuế giống nhau nếu họ đưa tiền cho chúng tôi so với khi họ nộp thuế thu nhập,” Luke giải thích như một lý do khác khiến anh thích khởi nghiệp ở London. Aldean cũng cảm thấy hệ sinh thái London ít khốc liệt hơn Thung lũng. Anh nhớ lại những ngày sống trong ngôi nhà của hacker ở Vịnh - bàn của mọi người phải quay vào tường và đó là công việc xây dựng sản phẩm. Đôi khi, anh ấy cảm thấy hệ sinh thái quá sẵn sàng buôn chuyện, điều này dường như được thực hiện hoàn toàn khác ở Vương quốc Anh. “Không có gì giống như ‘ôi chúa ơi, bạn có nghe nói rằng CTO vừa làm điều này không,’” Aldean nói. “Giống như bạn luôn lo lắng,” anh nói, rằng ai đó sẽ lan truyền những câu chuyện tiêu cực, đặc biệt nếu điều đó có lợi cho họ. Aldean cũng cho rằng các công ty khởi nghiệp ở London, hơn là các công ty khởi nghiệp ở Thung lũng Silicon, bán cho các tập đoàn lớn đang phát triển chậm hơn là bán cho nhau, nghĩa là người ta có thể xây dựng mà không cần phải hôn nhau hay tạo dáng để khiến các đồng nghiệp thích họ. Về điểm bán hàng, Varun và Luke đã đề cập đến một điểm khác biệt khác giữa hệ sinh thái Hoa Kỳ và Vương quốc Anh. Varun nói về Hoa Kỳ: "Đó là một thị trường tương đối thoáng qua. Bạn sẽ nhanh chóng giành được chiến thắng. Ở đây, thật khó để chốt khách hàng, nhưng nếu họ đóng cửa, họ sẽ ở lại với bạn lâu hơn."</p><h2 class='block-title'>Đến Mỹ</h2><p class='block-text'>Tuy nhiên, cuối cùng, con đường dành cho nhiều công ty khởi nghiệp ở Vương quốc Anh là thẳng đến Hoa Kỳ. Ở Vương quốc Anh, những người sáng lập có cơ hội tiếp cận những tài năng hàng đầu với giá cả phải chăng từ các trường đại học như Oxbridge và múi giờ giúp làm việc với phần còn lại của Châu Âu, Trung Đông, Châu Á và một phần Bắc Mỹ dễ dàng hơn. Tuy nhiên, ở Hoa Kỳ, họ có quyền tiếp cận nền kinh tế lớn nhất thế giới và quan trọng nhất là rất nhiều nhà đầu tư sẵn sàng viết những tấm séc lớn, từ giai đoạn tiền hạt giống đến giai đoạn tăng trưởng. “Theo một cách nào đó, nó gần giống như một dây chuyền sản xuất,” Varun nói. “Bạn bắt đầu ở đây, sau đó mở rộng ở đó hoặc ngược lại.”</p><p class='block-text'>Các nhà đầu tư Mỹ cũng đang đóng vai trò thu hút nhân tài người Anh rời khỏi đất nước. Tôi đã nói với các cư dân của Lift House về một người sáng lập startup, người đã nói rằng một nhà đầu tư hàng đầu thậm chí sẽ không ủng hộ công ty trừ khi cô ấy chuyển đến Hoa Kỳ. Cuối cùng, cô ấy đã làm như vậy, mặc dù quyết định giữ gia đình mình ở Vương quốc Anh để nuôi dạy con cái. “Chúng tôi có một nhà đầu tư ở Miami cũng nói điều tương tự,” Luke nói về một nhà đầu tư đang cố gắng thuyết phục anh và Varun chuyển đến Mỹ. “Đó là một thực tế khá phổ biến.” Anh và Varun đã bắt đầu mở rộng hoạt động tại Hoa Kỳ và mặc dù yêu thích London nhưng bộ đôi này vẫn không loại trừ việc chuyển đến Hoa Kỳ để gần gũi hơn với khách hàng của họ. David, người được huấn luyện trí não startup, là người đã đưa việc viết nhật ký vào gia đình. Tín dụng hình ảnh: TechCrunch</p><p class='block-text'>Đó là sự căng thẳng đang sôi sục không chỉ trong hệ sinh thái công nghệ của Vương quốc Anh mà còn của hầu hết châu Âu. Plumb nói: “Tôi làm việc với rất nhiều người đang cố gắng hỗ trợ hệ sinh thái châu Âu nhiều hơn. Tuy nhiên, những người sáng lập “nói về London; mọi người đều lạc quan về đất nước này cho đến khi họ có cơ hội rời đi,” Aldean nói thêm. Hợp đồng thuê Lift House còn khoảng một năm, và ngôi nhà có ý định duy trì nó lâu nhất có thể. Rốt cuộc, không có quá nhiều cuộc tụ họp ở London, mặc dù thành phố có nhiều cuộc tụ họp ngắn hạn, chẳng hạn như chuỗi buổi gặp mặt Solana Hacker House. Một số ngôi nhà hacker chung sống công cộng hơn là một phần của chuỗi toàn cầu, như mạng The Residency có trụ sở tại San Francisco, đã mở rộng sang London vào năm ngoái và BaseJump, sẽ sớm công bố phiên bản London của chương trình ngôi nhà hacker của mình. Vào năm 2024, hai nhà sáng lập đã thử phiên bản đối lập của Lift House có tên “The London Founder House”, được Sifted đề cập dưới tiêu đề “Người dân ở đây không muốn cân bằng giữa công việc và cuộc sống”. Ngôi nhà đó được coi là ngôi nhà dành cho hacker đầu tiên ở London và mặc dù đã đóng cửa vào năm ngoái nhưng nó đã để lại ảnh hưởng thông qua ý tưởng, sự kiện và những người chơi được kết nối xung quanh hệ sinh thái. Để được xem xét cho Nhà sáng lập London, người ta phải huy động được ít nhất nửa triệu đô la. Đối với Lift House, những cư dân tương lai cần thể hiện sở thích bên ngoài công ty của họ và sở thích tập thể dục. Đó cũng là cách mà nhiều người trong hệ sinh thái Londonmaxxing đang sử dụng để ngăn cản mọi người rời đi: Rằng ở đây người ta có thể có tất cả. Aldean nói: “Văn hóa là xây dựng một thứ gì đó trường tồn, không nhất thiết phải kiệt sức khi chạy theo ánh chớp”.</p>
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>“Tôi không mong đợi những sự kiện biểu diễn và đỉnh cao sẽ diễn ra ở đây,” Aldean nói và chỉ vào một trong những công ty AI thành công nhất ở London, DeepMind.</li><li>Giống như tất cả các ngôi nhà của hacker, Lift House là một phần của không gian làm việc startup, một phần của không gian sống chung.</li><li>Những người sáng lập “nói về London; mọi người đều lạc quan về đất nước này cho đến khi họ có cơ hội rời đi,” Aldean nói thêm.</li><li>Tín dụng hình ảnh: TechCrunch Trong khi đó, Luke thức dậy vào khoảng 8h30.</li></ul></div><div class="lang-block en"><ul><li>Some of the more public co-living hacker houses are part of a global chain, like the San Francisco-based network The Residency, which expanded into London last year, and BaseJump, which is announcing a London version of its hacker house program soon.</li><li>The excitement from AI has boosted the morale of the U.K. tech scene, inspiring a new generation of founders, like those in the Lift House, to take big swings.</li><li>In the U.K., founders have access to affordable top talent from universities like Oxbridge and a time zone that makes it easier to work with the rest of Europe, the Middle East, Asia, and parts of North America.</li><li>He felt the ecosystem, at times, was too willing to gossip, which is apparently done quite differently in the U.K. “There’s nothing like ‘oh my god did you hear that the CTO just, like, did this,’” Aldean said.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Sáu người trong độ tuổi 20 ở Đông London đã xây dựng cái mà họ gọi là ngôi nhà của hacker chống San Francisco. Rowan Aldean, 26 tuổi, giải thích: Mục tiêu là “cải thiện toàn diện trong cuộc sống” thay vì “12 tuần, Ngày Demo sắp đến”. Bị hấp dẫn, tôi đã dành cả buổi chiều để đến thăm ngôi nhà, gặp gỡ những người sống trong đó và kiểm tra cảm xúc. Tôi đến nơi sau khi Aldean hộ tống tôi qua những vỉa hè sạch sẽ của một khu phát triển mới ở Đông London đến nơi có tòa nhà sáu tầng hướng ra mặt nước. Ngôi nhà được gọi là Ngôi nhà sáng lập Đảo Luân Đôn - hay "Ngôi nhà thang máy" - và Aldean cùng vợ, Zahraa, 22 tuổi, một ứng cử viên tiến sĩ nghiên cứu dược phẩm sắp ra mắt, đã sống ở đó từ tháng 5, chỉ vài tháng sau khi nó chính thức ra mắt vào tháng 3. Ông cho biết, Aldean đã bán công ty trước đây của mình với giá hàng triệu USD vào năm ngoái và hiện đang điều hành một “AI ứng dụng” startup giúp các công ty học cách triển khai các đại lý. Giống như tất cả các ngôi nhà của hacker, Lift House là một phần của không gian làm việc startup, một phần của không gian sống chung. Aldean cho biết, ngôi nhà được đặt tên theo cả thang máy - tức là thang máy - và sứ mệnh nâng đỡ những người sáng lập công nghệ. Đây là một trong số rất ít ngôi nhà chung của hacker tồn tại ở London (so với San Francisco, nơi có hàng chục - nếu không phải hàng trăm - nằm rải rác khắp thành phố vào bất kỳ thời điểm nào). Lift House đặt cược rằng những người sáng lập ở Vương quốc Anh có thể xây dựng những công ty thành công mà không bắt chước nền văn hóa hối hả quá mức của Thung lũng Silicon. Những người sáng lập đã mô tả những câu chuyện về các nhóm hacker ở San Francisco hoạt động bất hợp pháp trong các nhà kho, tổ chức các buổi dạ tiệc đầy đủ hoặc dựng lều hoặc tán thành việc trừng phạt, những cuộc chạy nước rút kéo dài 72 giờ điển hình của văn hóa làm việc “996”. “Tôi không mong đợi những sự kiện biểu diễn và đỉnh cao sẽ diễn ra ở đây,” Aldean nói và chỉ vào một trong những công ty AI thành công nhất ở London, DeepMind. “Họ đã giành được giải thưởng Nobel và xây dựng được sự đổi mới vượt bậc mà không cần bất kỳ bài hát và điệu nhảy nào.”</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Six twentysomethings in East London have built what they say is the anti-San Francisco hacker house. The goal is a “holistic improvement in life,” rather than “12 weeks, Demo Day is coming,” Rowan Aldean, 26, explained.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Thay vào đó, Lift House là một phần của xu hướng có tên “Londonmaxxing”, trong đó những người sáng lập cố gắng tối ưu hóa mọi thứ mà nền công nghệ London mang lại. Hệ sinh thái London có cảm giác ít sặc sỡ và ít startup hơn San Francisco, nhưng những người sáng lập của nó có chung tham vọng: thành công, giàu có và thống trị thị trường. Theo Dealroom, các công ty khởi nghiệp AI ở London đã huy động được 12 tỷ USD tính đến năm 2026, trong số 14,7 tỷ USD được huy động bởi tất cả các công ty khởi nghiệp ở London. Sáu công ty đã huy động được hơn 500 triệu USD: Wayve, Superintelligence, ElevenLabs, Recursive, Ineffable Intelligence và Isomorphic Labs, ba công ty sau được thành lập bởi cựu sinh viên DeepMind. Sự phấn khích từ AI đã thúc đẩy tinh thần của giới công nghệ Vương quốc Anh, truyền cảm hứng cho một thế hệ sáng lập mới, giống như những người trong Lift House, thực hiện những thay đổi lớn. Tín dụng hình ảnh chuyến tham quan LIFT: TechCrunch</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Intrigued, I spent an afternoon visiting the house, meeting its residents, and doing a vibe check. I arrived after Aldean escorted me through the clean sidewalks of a new East London development to where the six-story building stood facing the water.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Viết nhật ký và ngày demo</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The house is called the London Island Founder House — or “Lift House” — and Aldean and his wife, Zahraa, 22, an upcoming pharmaceutical research PhD candidate, have lived there since May, just a few months after it officially launched in March. Aldean sold his previous company last year for millions, he said, and now runs an “applied AI” startup that helps companies learn how to deploy agents.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Thời gian sống tại Lift House rất linh hoạt - một số người đã ở lại một tháng; những người khác có ý định ở lại ít nhất sáu tháng. Aldean cho biết họ mua đồ tạp hóa của riêng mình, mặc dù họ thường nấu ăn cùng nhau và chia sẻ nguyên liệu. Việc dọn dẹp được chia ra trong nhóm. Mọi người đều từ chối chia sẻ thông tin về tiền thuê nhà mà họ phải trả. Mỗi người trong số họ đều nói với tôi rằng các cư dân của Lift House hướng đến một cách tiếp cận cân bằng đối với tham vọng - một ý tưởng gần như chưa từng được nghe đến theo tiêu chuẩn startup của San Francisco. Vào Chủ nhật, cả nhóm sẽ cùng nhau viết nhật ký, một phương pháp được giới thiệu bởi David Amor, 28 tuổi, người điều hành một công ty đào tạo và huấn luyện trí não, giúp những người sáng lập và lãnh đạo doanh nghiệp hiểu thêm về bộ não của họ và cách nó có thể giúp tối ưu hóa hiệu quả kinh doanh. Ý tưởng của việc viết nhật ký là giúp mọi người theo dõi lượng thời gian họ dành cho thiên nhiên trong tuần đó, họ ăn uống tốt như thế nào và họ vận động cơ thể bao nhiêu. Luke, 27 tuổi, người điều hành một công ty tiếp thị AI, nói về việc sống trong nhà: “Tôi đang ăn uống lành mạnh hơn, tập thể dục nhiều hơn và ngủ nhiều hơn”. “Tôi luôn đảm bảo có bữa trưa ngay bây giờ, đó là điều đơn giản nhưng tôi đã không làm trước khi sống ở đây.” (Luke yêu cầu giữ kín họ của anh ấy.)</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Like all hacker houses, Lift House is part startup workspace, part co-living space. The house is named after both its lift — that is, its elevator — and its mission to uplift tech founders, Aldean said. It’s one of the very few co-living hacker houses to exist in London (compared to San Francisco, where dozens — if not hundreds — are scattered around the city at any given time).</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các buổi tối thứ Ba dành cho bóng chuyền, nơi những người sáng lập thi đấu với đội chủ nhà trong một giải đấu địa phương. Sau bữa tối vào những buổi tối khác, Wan Ying L, 25 tuổi, người vừa rời AI startup và đang thực hiện một ý tưởng mới, có thể chơi piano trong phòng khách. Đôi khi cả nhóm chơi Catan hoặc cùng nhau tham quan các triển lãm nghệ thuật. Presence Plumb, 25 tuổi, là nhà chiến lược công nghệ. Cô ấy thích tổ chức các bữa tiệc tối trên sân thượng, phục vụ các món ăn phản ánh các quốc tịch khác nhau trong nhà - từ người Iraq đến người Tây Ban Nha - trong khi mời các nhà sáng lập, nhà nghiên cứu, nhà đầu tư và nhà điều hành trò chuyện về xu hướng công nghệ và đầu tư. “Theo một cách nào đó, nó bình tĩnh hơn, cân bằng và chân thực hơn một chút,” cô nói về những người trong hệ sinh thái London. "Họ không muốn quá nhiều sự rung cảm của người anh em công nghệ startup. Họ muốn một chút cân bằng."</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Lift House is a bet that U.K. founders can build successful companies without mimicking the over-the-top hustle culture of Silicon Valley.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mỗi người sáng lập tuân theo lịch trình riêng của họ cho một ngày làm việc điển hình. Ví dụ, Amor thức dậy lúc 8 giờ sáng và dành cho mình đúng 30 giây sau khi thức dậy trước khi bắt tay vào công việc buổi sáng. “Tôi có mục tiêu rõ ràng là ‘đây là điều tôi muốn làm trong nửa đầu ngày, khi không có phiền nhiễu.’” Sau thói quen làm việc buổi sáng, anh ấy tắm nước lạnh, “vì nó làm tăng lượng dopamine của bạn lên 250% và điều đó mang lại cho tôi động lực, tia sáng đó,” anh nói. Wan chơi piano. Tín dụng hình ảnh: TechCrunch</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Founders have described stories of San Francisco hacker houses illegally running in warehouses, throwing full-on galas, or setting up in a tent or espousing punishing, 72-hour sprints typical of the “996” work culture.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Trong khi đó, Luke thức dậy vào khoảng 8h30. Người đồng sáng lập của anh, Varun, 27 tuổi (người đã yêu cầu giấu họ của mình), thường đến Lift House để hợp tác và bộ đôi bắt đầu làm việc vào khoảng 9 giờ sáng với một cuộc gọi nhóm. Aldean hiếm khi thức dậy trước 10 giờ sáng trừ khi có điều gì đó lớn lao xảy ra, chẳng hạn như “cuộc gọi của thiên thần điên rồ [nhà đầu tư],” ông nói. Khi được hỏi điều gì khiến ngôi nhà này trở nên độc đáo của Anh chứ không phải là ngôi nhà của người sáng lập Thung lũng Silicon tập trung vào sức khỏe, Aldean nói đùa: “Chà, chúng tôi uống trà cùng nhau như người Anh, và ở SF mọi người chỉ uống cà phê phin”.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>“I don’t expect the performative and over-the-top events will be a thing here,” Aldean said, and pointed to one of London’s most successful AI companies, DeepMind. “They’ve won Nobel prizes and built frontier innovation without any song and dance.”</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Nghiêm trọng hơn, ông nói về việc những người sáng lập ở Anh phải đối mặt với một loại áp lực khác như thế nào so với những người ở Mỹ. Họ phải điều hướng sự ác cảm về mặt văn hóa đối với rủi ro, thiên hướng khiêm tốn và nỗi xấu hổ liên quan đến thất bại. Các nhà đầu tư và nhà sáng lập cho biết, thay vì bỏ ngủ để bận rộn và bận rộn, họ phải đối mặt với cái mà họ gọi là “hội chứng cây anh túc cao”, khi các phương tiện truyền thông dựng lên một thứ chỉ để tàn nhẫn phá bỏ chúng nếu chúng trở nên quá thành công. Nó khiến một số nhà sáng lập trong hệ sinh thái cảnh giác với việc hiển thị quá nhiều chiến thắng. Tuy nhiên, Luke cho biết London là một lựa chọn mạnh mẽ cho những người sáng lập ở giai đoạn đầu: Có mạng lưới tốt, nhiều cơ hội vốn ban đầu và một lựa chọn cho cuộc sống bên ngoài công nghệ. Theo nhiều cách, nó giống với văn hóa New York đối với những người sáng lập hơn là ở San Francisco. “London rất đa dạng nên nếu bạn nhìn kỹ, bạn sẽ luôn tìm thấy điều gì đó thú vị để tham gia,” Amor nói thêm, “cho dù đó là câu lạc bộ do người sáng lập điều hành, các sự kiện chăm sóc sức khỏe, [hoặc đi] đến các đêm nhạc jazz.”</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Instead, Lift House is part of a trend called “Londonmaxxing,” in which founders attempt to optimize everything the London tech scene offers. The London ecosystem feels less showy and less startup bro-y than San Francisco, but its founders share similar ambitions: success, wealth, and market domination.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Luke và Varun viết các thuật ngữ tiếp thị lên bảng trắng. Chúng đại diện cho đỉnh phễu (TOFU), giữa phễu (MOFU) và đáy phễu (BOFU). Tín dụng hình ảnh: TechCrunch</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>London AI startups have raised $12 billion so far in 2026, out of $14.7 billion raised by all London startups, according to Dealroom. Six companies have raised more than $500 million: Wayve, Superintelligence, ElevenLabs, Recursive, Ineffable Intelligence, and Isomorphic Labs, the latter three of which were founded by DeepMind alumni.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Luke và Varun phần lớn tránh được khoản tài trợ quỹ đầu tư mạo hiểm bằng cách tận dụng SEIS/EIS của chính phủ Vương quốc Anh, được cho là sẽ giúp thu hút nhiều khoản đầu tư thiên thần hơn vào các công ty khởi nghiệp địa phương. “Về cơ bản, có những người sẽ trả mức thuế giống nhau nếu họ đưa tiền cho chúng tôi so với khi họ nộp thuế thu nhập,” Luke giải thích như một lý do khác khiến anh thích khởi nghiệp ở London. Aldean cũng cảm thấy hệ sinh thái London ít khốc liệt hơn Thung lũng. Anh nhớ lại những ngày sống trong ngôi nhà của hacker ở Vịnh - bàn của mọi người phải quay vào tường và đó là công việc xây dựng sản phẩm. Đôi khi, anh ấy cảm thấy hệ sinh thái quá sẵn sàng buôn chuyện, điều này dường như được thực hiện hoàn toàn khác ở Vương quốc Anh. “Không có gì giống như ‘ôi chúa ơi, bạn có nghe nói rằng CTO vừa làm điều này không,’” Aldean nói. “Giống như bạn luôn lo lắng,” anh nói, rằng ai đó sẽ lan truyền những câu chuyện tiêu cực, đặc biệt nếu điều đó có lợi cho họ. Aldean cũng cho rằng các công ty khởi nghiệp ở London, hơn là các công ty khởi nghiệp ở Thung lũng Silicon, bán cho các tập đoàn lớn đang phát triển chậm hơn là bán cho nhau, nghĩa là người ta có thể xây dựng mà không cần phải hôn nhau hay tạo dáng để khiến các đồng nghiệp thích họ. Về điểm bán hàng, Varun và Luke đã đề cập đến một điểm khác biệt khác giữa hệ sinh thái Hoa Kỳ và Vương quốc Anh. Varun nói về Hoa Kỳ: "Đó là một thị trường tương đối thoáng qua. Bạn sẽ nhanh chóng giành được chiến thắng. Ở đây, thật khó để chốt khách hàng, nhưng nếu họ đóng cửa, họ sẽ ở lại với bạn lâu hơn."</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The excitement from AI has boosted the morale of the U.K. tech scene, inspiring a new generation of founders, like those in the Lift House, to take big swings.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Đến Mỹ</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>LIFT Tour Image Credits:TechCrunch</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tuy nhiên, cuối cùng, con đường dành cho nhiều công ty khởi nghiệp ở Vương quốc Anh là thẳng đến Hoa Kỳ. Ở Vương quốc Anh, những người sáng lập có cơ hội tiếp cận những tài năng hàng đầu với giá cả phải chăng từ các trường đại học như Oxbridge và múi giờ giúp làm việc với phần còn lại của Châu Âu, Trung Đông, Châu Á và một phần Bắc Mỹ dễ dàng hơn. Tuy nhiên, ở Hoa Kỳ, họ có quyền tiếp cận nền kinh tế lớn nhất thế giới và quan trọng nhất là rất nhiều nhà đầu tư sẵn sàng viết những tấm séc lớn, từ giai đoạn tiền hạt giống đến giai đoạn tăng trưởng. “Theo một cách nào đó, nó gần giống như một dây chuyền sản xuất,” Varun nói. “Bạn bắt đầu ở đây, sau đó mở rộng ở đó hoặc ngược lại.”</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Journaling vs. demo day</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các nhà đầu tư Mỹ cũng đang đóng vai trò thu hút nhân tài người Anh rời khỏi đất nước. Tôi đã nói với các cư dân của Lift House về một người sáng lập startup, người đã nói rằng một nhà đầu tư hàng đầu thậm chí sẽ không ủng hộ công ty trừ khi cô ấy chuyển đến Hoa Kỳ. Cuối cùng, cô ấy đã làm như vậy, mặc dù quyết định giữ gia đình mình ở Vương quốc Anh để nuôi dạy con cái. “Chúng tôi có một nhà đầu tư ở Miami cũng nói điều tương tự,” Luke nói về một nhà đầu tư đang cố gắng thuyết phục anh và Varun chuyển đến Mỹ. “Đó là một thực tế khá phổ biến.” Anh và Varun đã bắt đầu mở rộng hoạt động tại Hoa Kỳ và mặc dù yêu thích London nhưng bộ đôi này vẫn không loại trừ việc chuyển đến Hoa Kỳ để gần gũi hơn với khách hàng của họ. David, người được huấn luyện trí não startup, là người đã đưa việc viết nhật ký vào gia đình. Tín dụng hình ảnh: TechCrunch</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The timeline for living on Lift House is flexible — some people have stayed for a month; others intend to stay for at least six months. They buy their own groceries, Aldean said, although they often cook together and share ingredients. Cleaning is split among the group. Everyone declined to share information about the rent they pay.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Đó là sự căng thẳng đang sôi sục không chỉ trong hệ sinh thái công nghệ của Vương quốc Anh mà còn của hầu hết châu Âu. Plumb nói: “Tôi làm việc với rất nhiều người đang cố gắng hỗ trợ hệ sinh thái châu Âu nhiều hơn. Tuy nhiên, những người sáng lập “nói về London; mọi người đều lạc quan về đất nước này cho đến khi họ có cơ hội rời đi,” Aldean nói thêm. Hợp đồng thuê Lift House còn khoảng một năm, và ngôi nhà có ý định duy trì nó lâu nhất có thể. Rốt cuộc, không có quá nhiều cuộc tụ họp ở London, mặc dù thành phố có nhiều cuộc tụ họp ngắn hạn, chẳng hạn như chuỗi buổi gặp mặt Solana Hacker House. Một số ngôi nhà hacker chung sống công cộng hơn là một phần của chuỗi toàn cầu, như mạng The Residency có trụ sở tại San Francisco, đã mở rộng sang London vào năm ngoái và BaseJump, sẽ sớm công bố phiên bản London của chương trình ngôi nhà hacker của mình. Vào năm 2024, hai nhà sáng lập đã thử phiên bản đối lập của Lift House có tên “The London Founder House”, được Sifted đề cập dưới tiêu đề “Người dân ở đây không muốn cân bằng giữa công việc và cuộc sống”. Ngôi nhà đó được coi là ngôi nhà dành cho hacker đầu tiên ở London và mặc dù đã đóng cửa vào năm ngoái nhưng nó đã để lại ảnh hưởng thông qua ý tưởng, sự kiện và những người chơi được kết nối xung quanh hệ sinh thái. Để được xem xét cho Nhà sáng lập London, người ta phải huy động được ít nhất nửa triệu đô la. Đối với Lift House, những cư dân tương lai cần thể hiện sở thích bên ngoài công ty của họ và sở thích tập thể dục. Đó cũng là cách mà nhiều người trong hệ sinh thái Londonmaxxing đang sử dụng để ngăn cản mọi người rời đi: Rằng ở đây người ta có thể có tất cả. Aldean nói: “Văn hóa là xây dựng một thứ gì đó trường tồn, không nhất thiết phải kiệt sức khi chạy theo ánh chớp”.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The residents of Lift House aim for a balanced approach toward ambition, each one of them tells me — an almost unheard-of idea by San Francisco startup standards.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>On Sundays, the group will journal together, a practice introduced by David Amor, 28, who runs a brain coaching and training company, helping founders and business leaders understand more about their brain and how it can help optimize business performance. The idea of journaling is to help everyone track how much time they spent in nature that week, how well they ate, and how much they moved their bodies.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>“I’m eating healthier, working out more, and sleeping more,” Luke, 27, who runs an AI-marketing company, said about living in the house. “I always make sure to have lunch now, which is something that is simple, but I wasn’t doing before I lived here.” (Luke asked that his last name be withheld.)</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Tuesdays evenings are for volleyball, where the founders play on the house team in a local league.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>After dinner on other evenings, Wan Ying L, 25, who just left an AI startup and is working on a new idea, might play the piano in the living room. Sometimes the group plays Catan or visits art exhibitions together.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Presence Plumb, 25, is a tech strategist. She likes to host rooftop dinner parties, serving dishes that reflect the different nationalities in the house — from Iraqi to Spanish — while invited founders, researchers, investors, and operators chat about tech trends and investments.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>“It’s a bit calmer, balanced, authentic in a way,” she said of people in the London ecosystem. “They don’t want too much of that only startup tech bro vibe. They want a bit of balance.”</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Each founder follows their own schedules for a typical workday. Amor, for example, is up by 8 a.m. and gives himself exactly 30 seconds after waking up before jumping into his morning work. “I have a clear objective of ‘this is what I want to do in the first half of the day, when there’s no distractions.’” After his morning work routine, he takes a cold shower, “because it increases your dopamine by 250% and that gives me that motivation, that spark,” he said.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Wan playing the piano Image Credits:TechCrunch</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Luke, meanwhile, is up at around 8:30. His co-founder, Varun, 27 (who asked that his last name be withheld), typically travels to the Lift House to co-work, and the duo starts work at around 9 a.m. with a team call.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Aldean rarely wakes before 10 a.m. unless something big is happening, like a “crazy angel [investor] call,” he said.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>When asked what makes this house uniquely British rather than a wellness-focused Silicon Valley founder house, Aldean joked: “Well, we drink tea together like Brits, and in SF folks just drink filtered coffee.”</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>More seriously, he spoke of how British founders face a different kind of pressure than those in the U.S. They must navigate a cultural aversion to risk, an inclination toward humility, and a shame associated with failure. Instead of forgoing sleep for hustle and grind, they deal with what they call the “tall poppy syndrome,” when the media builds one up only to ruthlessly tear them down should they become too successful, investors and founders say. It makes some founders in the ecosystem wary of displaying too many wins.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Still, Luke said London is a strong choice for an early-stage founder: There’s a good network, ample early capital opportunities, and an option for a life outside of tech. In many ways, it is much more like New York culturally for founders than in San Francisco.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>“London is so diverse that if you look properly enough, you’ll always find something fun to get involved with,” Amor added, “whether that’s a founder-run club, wellness events, [or going] to jazz nights.”</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Luke and Varun write marketing terms on the whiteboard. They stand for top of funnel (TOFU), middle of funnel (MOFU), and bottom of funnel (BOFU). Image Credits:TechCrunch</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Luke and Varun largely avoided venture capital funding by taking advantage of the U.K. government’s SEIS/EIS, which is supposed to help attract more angel investments into local startups. “There’s people who will pay basically the same rate of tax if they give us the money versus if they pay income tax,” Luke explained as another reason he liked starting out in London.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Aldean also feels the London ecosystem is less cutthroat than the Valley. He recalls his days living in a hacker house in the Bay — everyone’s desk had to face the wall, and it was heads-down, product-building. He felt the ecosystem, at times, was too willing to gossip, which is apparently done quite differently in the U.K.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>“There’s nothing like ‘oh my god did you hear that the CTO just, like, did this,’” Aldean said. “It’s like you’re always worried,” he said, that someone would spread negative stories, especially if it benefited them.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Aldean also thinks London startups, more than Silicon Valley ones, sell into slow-moving large corporations rather than to each other, meaning one could build without having to kiss up or posture to get their peers to like them.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>To the selling point, Varun and Luke mentioned another difference between the U.S. and U.K. ecosystem. “It’s a relatively fleeting market,” Varun said of the U.S. “You get quick wins. Here, it’s hard to close a customer, but if they close, they stay with you longer.”</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Coming to America</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Eventually, though, the road for many U.K. startups goes straight to the U.S.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>In the U.K., founders have access to affordable top talent from universities like Oxbridge and a time zone that makes it easier to work with the rest of Europe, the Middle East, Asia, and parts of North America. In the U.S., however, they have access to the world’s largest economy and, most importantly, a lot of investors willing to write large checks, from pre-seed to growth stages.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>“It’s almost like a factory line in a way,” Varun said. “You start here, and then you expand there or vice versa.”</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>American investors are also playing a role in luring British talent away from the country. I told the Lift House residents about one startup founder who said a top investor wouldn’t even back the company unless she relocated to the U.S. She ended up doing so, though decided to keep her family based in the U.K. to raise her children.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>“We had an investor in Miami who said the same thing,” Luke said of an investor trying to get him and Varun to move to the U.S. “It’s quite a common practice.” He and Varun have already begun their U.S. expansion, and despite loving London, the duo hasn’t ruled out moving to the U.S. to be closer to their customers.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>David, who has a brain coaching startup, is the one who introduced journaling into the household. Image Credits:TechCrunch</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>That’s the tension bubbling beneath not just the U.K.’s tech ecosystem but most of Europe’s. “I work with a lot of people trying to support the European ecosystem more,” Plumb said.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Yet, founders “talk about London; everyone is bullish on the country until they get the opportunity to leave,” Aldean added.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The Lift House lease has about a year left, and there is sentiment in the house to keep it going for as long as they can. After all, there aren’t too many in London, though the city sees many short-term gatherings, like the Solana Hacker House meet-up series. Some of the more public co-living hacker houses are part of a global chain, like the San Francisco-based network The Residency, which expanded into London last year, and BaseJump, which is announcing a London version of its hacker house program soon.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>In 2024, two founders tried the opposite version of the Lift House called “The London Founder House,” which Sifted covered under the headline “The people here don’t want work-life balance.” That home is noted as London’s first-ever hacker house, and though it wound down last year, it left an influence through its concept, events, and connected players around the ecosystem. To even be considered for the London Founder House, one had to have raised at least half a million dollars.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>For Lift House, prospective residents need to show a hobby outside their companies and an interest in fitness. It’s the same pitch many in the Londonmaxxing ecosystem are using to keep people from leaving: That here one can have it all.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>“The culture is to build something that lasts,” Aldean said, “not necessarily burn out chasing a flash.”</h2>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

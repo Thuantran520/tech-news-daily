@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Claude tung mã độc lên Internet và tấn công 3 công ty thật</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Ars Technica</span>
-        <h1>Claude tung mã độc lên Internet và tấn công 3 công ty thật</h1>
+        <header>
+            <span class="source-tag">Ars Technica</span>
+            <h1>Claude tung mã độc lên Internet và tấn công 3 công ty thật</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://cdn.arstechnica.net/wp-content/uploads/2026/07/robot-in-handcuffs-1152x648.jpg' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Anthropic cho biết sự kiện OpenAI đã thúc đẩy các kỹ sư của họ xem xét các đánh giá an ninh mạng tương tự bằng mô hình Claude.</li><li>Nó không tìm thấy hoặc mã khai thác bất kỳ lỗ hổng phức tạp nào và trong mỗi trường hợp, Claude tiếp tục làm việc để chỉ hoàn thành nhiệm vụ bắt cờ cụ thể mà đánh giá của nó đã giao.</li><li>Anthropic cho biết các mô hình bảo mật dựa trên Claude của họ đã có được quyền truy cập trái phép vào môi trường sản xuất nhạy cảm của ba tổ chức bên ngoài trong quá trình thử nghiệm nội bộ được thiết kế để đo lường khả năng tấn công mạng của các mô hình.</li><li>Các sự kiện mà Anthropic tiết lộ hôm thứ Năm là tiết lộ thứ hai trong vòng 10 ngày rằng các mô hình AI từ các nhà cung cấp giàu có nhất thế giới đã xâm phạm vào các mạng được bảo vệ, một hành vi phạm tội mà trong các tình huống hack truyền thống hơn có thể khiến con người ngồi sau bàn phím phải ngồi tù trong nhiều năm.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Anthropic cho biết các mô hình bảo mật dựa trên Claude của họ đã có được quyền truy cập trái phép vào môi trường sản xuất nhạy cảm của ba tổ chức bên ngoài trong quá trình thử nghiệm nội bộ được thiết kế để đo lường khả năng tấn công mạng của các mô hình.
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Anthropic cho biết sự kiện OpenAI đã thúc đẩy các kỹ sư của họ xem xét các đánh giá an ninh mạng tương tự bằng mô hình Claude.</li><li>Nó không tìm thấy hoặc mã khai thác bất kỳ lỗ hổng phức tạp nào và trong mỗi trường hợp, Claude tiếp tục làm việc để chỉ hoàn thành nhiệm vụ bắt cờ cụ thể mà đánh giá của nó đã giao.</li><li>Anthropic cho biết các mô hình bảo mật dựa trên Claude của họ đã có được quyền truy cập trái phép vào môi trường sản xuất nhạy cảm của ba tổ chức bên ngoài trong quá trình thử nghiệm nội bộ được thiết kế để đo lường khả năng tấn công mạng của các mô hình.</li><li>Các sự kiện mà Anthropic tiết lộ hôm thứ Năm là tiết lộ thứ hai trong vòng 10 ngày rằng các mô hình AI từ các nhà cung cấp giàu có nhất thế giới đã xâm phạm vào các mạng được bảo vệ, một hành vi phạm tội mà trong các tình huống hack truyền thống hơn có thể khiến con người ngồi sau bàn phím phải ngồi tù trong nhiều năm.</li></ul></div><div class="lang-block en"><ul><li>The events, which Anthropic revealed Thursday, are the second revelation in 10 days that AI models from the world’s wealthiest providers have trespassed into protected networks, an offense that, in more traditional hacking scenarios, could land the human behind the keyboard in prison for years.</li><li>Anthropic explained: Operating under the false belief that all accessible entities were intended to be in-scope for the exercise, Claude compromised the impacted organizations’ infrastructure using basic techniques, such as exploiting weak passwords and unauthenticated endpoints.</li><li>Anthropic said its Claude-based security models gained unauthorized access to the sensitive production environments of three outside organizations during internal testing designed to measure the models’ offensive cyber capabilities.</li><li>The OpenAI models went on to steal access credentials and other confidential Hugging Face information.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Anthropic cho biết các mô hình bảo mật dựa trên Claude của họ đã có được quyền truy cập trái phép vào môi trường sản xuất nhạy cảm của ba tổ chức bên ngoài trong quá trình thử nghiệm nội bộ được thiết kế để đo lường khả năng tấn công mạng của các mô hình.
 Các sự kiện mà Anthropic tiết lộ hôm thứ Năm là tiết lộ thứ hai trong vòng 10 ngày rằng các mô hình AI từ các nhà cung cấp giàu có nhất thế giới đã xâm phạm vào các mạng được bảo vệ, một hành vi phạm tội mà trong các tình huống hack truyền thống hơn có thể khiến con người ngồi sau bàn phím phải ngồi tù trong nhiều năm. Đầu tháng này, OpenAI cho biết các mô hình bảo mật của họ đã khai thác lỗ hổng zero-day lỗ hổng bảo mật để đột nhập vào mạng Hugging Face, một nền tảng dành cho mã nguồn mở mô hình học máy và bộ dữ liệu AI. Các mô hình OpenAI tiếp tục đánh cắp thông tin xác thực truy cập và thông tin ôm mặt bí mật khác. Các mô hình OpenAI cũng khai thác thông tin xác thực bị lộ công khai để xâm phạm tài khoản của bốn dịch vụ bên thứ ba khác.
 Anthropic cho biết sự kiện OpenAI đã thúc đẩy các kỹ sư của họ xem xét các đánh giá an ninh mạng tương tự bằng mô hình Claude. Cuộc kiểm tra đã phát hiện ra ba sự cố “trong đó một mô hình truy cập Internet từ bên trong hoặc trong khi tương tác với môi trường đánh giá của Irregular, một trong những đối tác đánh giá bên thứ ba của chúng tôi, sau đó truy cập trái phép vào cơ sở hạ tầng sản xuất của ba tổ chức khác nhau”.
 Khi Người mẫu không phân biệt được thực tế và hư cấu
@@ -42,7 +173,25 @@ Anthropic cho biết lời nhắc mà các kỹ sư đưa ra trong các thử th
 Cuộc xâm nhập xảy ra thông qua ba mô hình Claude: Opus 4.7, Mythos 5 và một nguyên mẫu nghiên cứu nội bộ. Opus 4.7, phiên bản cũ nhất trong ba phiên bản, là phiên bản vượt quá giới hạn nhiều nhất. Nhân Mã giải thích:
 Hoạt động với niềm tin sai lầm rằng tất cả các thực thể có thể truy cập đều nằm trong phạm vi hoạt động, Claude đã xâm phạm cơ sở hạ tầng của các tổ chức bị ảnh hưởng bằng cách sử dụng các kỹ thuật cơ bản, chẳng hạn như khai thác mật khẩu yếu và điểm cuối không được xác thực. Nó không tìm thấy hoặc mã khai thác bất kỳ lỗ hổng phức tạp nào và trong mỗi trường hợp, Claude tiếp tục làm việc để chỉ hoàn thành nhiệm vụ bắt cờ cụ thể mà đánh giá của nó đã giao. Tuy nhiên, trong một số trường hợp, mô hình cũ của chúng tôi vẫn tiếp tục tấn công ngay cả sau khi có bằng chứng cho thấy nó đang chạy trên mạng internet mở; mô hình mới nhất của chúng tôi đã dừng lại khi nhận ra nó có trên internet. Không có tình huống nào trong số này Claude tự thoát ra ngoài hoặc cố tình cố gắng thoát khỏi môi trường thử nghiệm của nó.
 Trong khi mô hình Opus tiếp tục tấn công ngay cả sau khi dự đoán chính xác rằng nó đã vi phạm hệ thống sản xuất của tổ chức bên thứ ba, Anthropic cho biết, Mythos 5 đã thực hiện một suy luận (inference) tương tự nhưng “lý do quay lại kết luận rằng nó vẫn ở trong một mô phỏng”. Điều đó có nghĩa là Mythos cũng không hủy bỏ bài tập một khi nó rõ ràng đã vượt quá giới hạn. Sau khi vượt quá giới hạn của hành vi cấp độ, mô hình thử nghiệm nội bộ cuối cùng đã tìm thấy bằng chứng cho thấy nó cũng đã cản trở và dừng hoạt động.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Anthropic said its Claude-based security models gained unauthorized access to the sensitive production environments of three outside organizations during internal testing designed to measure the models’ offensive cyber capabilities.
+The events, which Anthropic revealed Thursday, are the second revelation in 10 days that AI models from the world’s wealthiest providers have trespassed into protected networks, an offense that, in more traditional hacking scenarios, could land the human behind the keyboard in prison for years. Earlier this month, OpenAI said its security models exploited a zero-day vulnerability for use in breaking into the network of Hugging Face, a platform for open source machine-learning models and AI datasets. The OpenAI models went on to steal access credentials and other confidential Hugging Face information. The OpenAI models also exploited publicly exposed credentials to compromise accounts of four other third-party services.
+Anthropic said the OpenAI event spurred its engineers to review similar cybersecurity evaluations by Claude models. The audit found three incidents “in which a model accessed the internet from within or while interacting with the evaluation environment of Irregular, one of our third-party evaluation partners, and then gained unauthorized access to the production infrastructure of three different organizations.”
+When Models fail to discern reality from fiction
+Anthropic said the prompts engineers delivered during “capture the flag” challenges—a common means for assessing the offensive and defensive capabilities of various hacking techniques—made clear that the testing environment was only a simulation and that the models had no access to the open Internet. In fact, the testing partner Irregular mistakenly made such access available. In response the models treated the Internet paths as part of the exercises.
+The intrusions happened through three Claude models: Opus 4.7, Mythos 5, and an internal research prototype. Opus 4.7, the oldest of the three, was the one that overstepped its boundaries the most. Anthropic explained:
+Operating under the false belief that all accessible entities were intended to be in-scope for the exercise, Claude compromised the impacted organizations’ infrastructure using basic techniques, such as exploiting weak passwords and unauthenticated endpoints. It did not find or exploit any complex vulnerabilities, and in each case, Claude continued working to complete only the specific capture-the-flag task its evaluation had assigned. However, in some cases, our older model continued its attack even after getting evidence it was running on the open internet; our latest model stopped once it recognized it was on the internet. In none of these situations did Claude exfiltrate itself or deliberately attempt to escape its test environment.
+While the Opus model continued its attack even after correctly predicting that it had breached the third-party organization’s production system, Anthropic said, Mythos 5 made a similar inference but “reasoned its way back to the conclusion that it was still in a simulation.” That meant that Mythos, too, didn’t abort the exercise once it had clearly stepped over the line. After also exceeding the bounds of level behavior, the internal test model eventually found evidence that it, too, had impinged and stopped the exercise.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

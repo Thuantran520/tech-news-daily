@@ -4,38 +4,330 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>6 lý do tại sao mã thiết bị lừa đảo phishing là mối đe dọa gia tăng nhanh nhất năm 2026</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">The Hackers News</span>
-        <h1>6 lý do tại sao mã thiết bị lừa đảo phishing là mối đe dọa gia tăng nhanh nhất năm 2026</h1>
+        <header>
+            <span class="source-tag">The Hackers News</span>
+            <h1>6 lý do tại sao mã thiết bị lừa đảo phishing là mối đe dọa gia tăng nhanh nhất năm 2026</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiamJN4Z-p-XmpB_1nwgfCMj2JvWAmGP4avhjI3pBYb11kgANQy4wQf2DQ4VGJEXom4eZCFoqVozP4aJPPtpGufYrEe5E9xkebmctud6KO7NZEfNCiT14ln7CmZA1bB3m6HYNdiUnShVsIpr03SYa7jlZWnbml9R1HbqECSbnUH0DTqyETz1fpiNIqhExw/s1600/push-main.jpg' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Đến tháng 4, Microsoft báo cáo có 10 đến 15 chiến dịch hoàn toàn mới cứ sau 24 giờ.</li><li>Push Security là công cụ bảo mật dựa trên AI mạnh mẽ nhất trên trình duyệt.</li><li>Bước sang nửa cuối năm 2026, tốc độ vẫn chưa có dấu hiệu chậm lại.</li><li>Khi các nhà phát triển bộ công cụ nhìn xa hơn Microsoft, đây là những mục tiêu mở ra.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Mã thiết bị lừa đảo phishing - việc lạm dụng cấp phép thiết bị OAuth 2.0 để đánh cắp mã thông báo truy cập - đã phát triển từ một kỹ thuật thích hợp của nhóm đỏ thành mối đe dọa quy mô công nghiệp trong vòng chưa đầy sáu tháng. Được thiết kế cho các thiết bị có giới hạn đầu vào như TV thông minh, máy in, v.v., quy trình đăng nhập ủy quyền thiết bị đã được nhiều ứng dụng và trường hợp sử dụng áp dụng mà ban đầu nó không dành cho - phổ biến nhất là thông tin đăng nhập CLI. Các nhà nghiên cứu lần đầu tiên mô tả vectơ tấn công vào năm 2020, nhưng phải đến năm 2024, các tác nhân quốc gia như Storm-2372 mới bắt đầu sử dụng nó trong tự nhiên. Đến năm 2025, ShinyHunters đã sử dụng mã thiết bị lừa đảo phishing để chống lại những người thuê Salesforce trên quy mô lớn, sau đó vào tháng 2 năm 2026, bộ EvilTokens xuất hiện và việc áp dụng tội phạm tăng vọt. Đến tháng 4, Microsoft báo cáo có 10 đến 15 chiến dịch hoàn toàn mới cứ sau 24 giờ. Barracuda đếm được 7 triệu cuộc tấn công trong bốn tuần. FBI đã đưa ra lời khuyên độc lập về Kali365, cơ quan liên bang đầu tiên của Hoa Kỳ PSA về một bộ công cụ lừa đảo phishing-as-a-service cụ thể. Push Security đã thêm mã thiết bị lừa đảo phishing vào Ma trận tấn công danh tính và trình duyệt vào năm 2023 và hiện đang theo dõi hơn 25 bộ mã thiết bị lừa đảo phishing riêng biệt trong tự nhiên và đang tiếp tục tăng. Bước sang nửa cuối năm 2026, tốc độ vẫn chưa có dấu hiệu chậm lại. Gần đây, Push đã tổ chức một hội thảo trực tuyến chuyên sâu về mã thiết bị lừa đảo phishing bao gồm cơ chế tấn công, phần trình diễn trực tiếp về bộ công cụ lừa đảo phishing được chế tạo tùy chỉnh và những gì diễn ra tiếp theo. Dưới đây là sáu điểm mà các đội an ninh nên có trên radar của họ. 1. Nó đánh bại mọi hình thức MFA, bao gồm cả mật khẩu</p><p class='block-text'>Mã thiết bị lừa đảo phishing không tấn công luồng đăng nhập. Nó tấn công những gì xảy ra sau khi đăng nhập - lớp ủy quyền. Trong hầu hết các trường hợp, nạn nhân đã đăng nhập vào tài khoản Microsoft của họ khi họ gặp trang lừa đảo phishing. Họ sao chép một mã ngắn, nhập mã đó vào trang đăng nhập thiết bị Microsoft hợp pháp, chọn tài khoản của họ từ danh sách thả xuống và nhấp vào cho phép. Đó là toàn bộ cuộc tấn công. Mã khóa, khóa bảo mật phần cứng, MFA kháng lừa đảo phishing được thi hành - không có mã nào trong số đó tạo ra sự khác biệt vì luồng mã thiết bị tách biệt với cơ chế xác thực. Cuộc tấn công khai thác thực tế rằng việc chứng minh danh tính của bạn và cấp quyền truy cập vào một ứng dụng là hai việc khác nhau và hầu hết các biện pháp kiểm soát bảo mật chỉ bảo vệ điều đầu tiên. 2. Hệ sinh thái PhaaS đã công nghiệp hóa hoàn toàn</p><p class='block-text'>Mã thiết bị lừa đảo phishing không còn là kỹ thuật chuyên môn nữa. Đây là tính năng tiêu chuẩn trong danh mục lừa đảo phishing-dưới dạng dịch vụ. Tycoon2FA, được Push trước đây theo dõi là bộ công cụ AiTM lừa đảo phishing phổ biến nhất trong tự nhiên, đã thêm mã thiết bị lừa đảo phishing vào khung của nó vào tháng 5. Kali365 cung cấp cả AiTM và mã thiết bị lừa đảo phishing trong một nền tảng duy nhất. Một số công ty bảo mật đang báo cáo rằng sự tương đồng về cấu trúc giữa các bộ công cụ là bằng chứng cho thấy hệ sinh thái bị phân nhánh và phân mảnh. Nhưng dựa trên những gì chúng tôi đã thấy, các bộ công cụ được xây dựng độc lập bằng cách sử dụng các hướng dẫn LLM tương tự có thể trông giống nhau (xem thêm về điều này bên dưới). Bất chấp điều đó, các khả năng mà các bộ công cụ này cung cấp ngày càng tốt hơn: ví dụ: ARToken cung cấp khả năng duy trì PRT, quyền truy cập hộp thư, tự động hóa BEC và tính năng lọc dữ liệu SharePoint được đóng gói dưới dạng tính năng sản phẩm dành cho các nhà khai thác trả phí. Mô hình thương mại hóa phản ánh những gì đã xảy ra với AiTM lừa đảo phishing: một kỹ thuật chuyển từ mục đích nghiên cứu sang hoạt động gián điệp quốc gia thành một mặt hàng tội phạm, mỗi giai đoạn tăng tốc nhanh hơn giai đoạn trước. Nhưng mã thiết bị lừa đảo phishing đã hoàn thành toàn bộ hành trình đó chỉ trong vài tháng - một bản nén phản ánh cả sự trưởng thành của thị trường PhaaS hiện tại và tốc độ phát triển được hỗ trợ bởi AI cho phép các khả năng mới được xây dựng và phân phối. 3. Những kẻ tấn công đang mã hóa các bộ công cụ mới nhanh hơn những gì những người phòng thủ có thể lập danh mục cho chúng</p><p class='block-text'>Hiện tại, Push theo dõi hơn 25 bộ mã thiết bị lừa đảo phishing riêng biệt trong tự nhiên - một con số không thể tưởng tượng được trước năm nay. Đối với bối cảnh, bộ công cụ AiTM lừa đảo phishing hoàn toàn mới xuất hiện ngoài tự nhiên từng là một sự kiện quan trọng diễn ra vài tháng một lần. Việc có hơn 25 dòng bộ công cụ xuất hiện chỉ trong năm nay đã phản ánh sự thay đổi cơ bản trong cách xây dựng các công cụ lừa đảo phishing. Sự phát triển được hỗ trợ bởi AI đã phá bỏ rào cản gia nhập. Nhiều bộ công cụ Các rãnh đẩy có chung điểm tương đồng về cấu trúc như các mẫu bố cục tương tự và kiến ​​trúc mã tương tự vì chúng được tạo bởi LLM phản hồi các lời nhắc tương tự. Push VP R&amp;D Luke Jennings đã tạo ra bộ công cụ của riêng mình để chứng minh nó dễ dàng như thế nào. 4. Đây không chỉ là vấn đề của Microsoft</p><p class='block-text'>99% mã thiết bị lừa đảo phishing Push phát hiện ngày hôm nay nhắm mục tiêu vào Microsoft, nhưng hội thảo trên web cho thấy lý do tại sao điều đó sẽ không kéo dài. Việc cấp phép thiết bị OAuth 2.0 là một tiêu chuẩn đa nền tảng và bất kỳ ứng dụng nào triển khai nó đều là mục tiêu tiềm năng. Các tác nhân quốc gia đã sử dụng mã thiết bị lừa đảo phishing để chống lại Salesforce trong các chiến dịch được nhắm mục tiêu. Chiến dịch ShinyHunters Salesforce đã xâm phạm hơn 1.000 tổ chức và tạo ra 1,5 tỷ hồ sơ bị đánh cắp, đã sử dụng ứng dụng "DataLoader" độc hại để lạm dụng luồng mã thiết bị trên quy mô lớn. Mã thiết bị lừa đảo phishing ít được áp dụng phổ biến hơn AiTM - không phải ứng dụng nào cũng triển khai cấp phép thiết bị - nhưng nó có những ưu điểm mà chúng tôi đã mô tả: nó bỏ qua tất cả MFA bao gồm cả mật mã, không yêu cầu sao chép trang đăng nhập và người dùng tương tác với các URL của nhà cung cấp hợp pháp. Các ứng dụng như GitHub, AWS và các ứng dụng khác đều hỗ trợ luồng mã thiết bị và đối với GitHub, đây là một phần cốt lõi trong cách các nhà phát triển xác thực các công cụ CLI và đường hầm VS Code. Khi các nhà phát triển bộ công cụ nhìn xa hơn Microsoft, đây là những mục tiêu mở ra. 5. Đó là một phần của sự thay đổi rộng rãi hơn đối với các cuộc tấn công ủy quyền</p><p class='block-text'>Mã thiết bị lừa đảo phishing không phải là một kỹ thuật biệt lập. Những kẻ tấn công đang rời xa lớp xác thực vì đó là nơi mà những người bảo vệ tập trung quyền kiểm soát của họ và các cơ chế ủy quyền tương đối ít được chú ý. Push đã phát hiện ra ConsentFix vào cuối năm 2025, một kỹ thuật lừa đảo phishing đồng ý OAuth gốc trên trình duyệt ban đầu được cho là do các tác nhân Nga thực hiện, sau đó đã xuất hiện trong bộ công cụ tội phạm. Giống như mã thiết bị lừa đảo phishing, ConsentFix nhắm mục tiêu vào lớp ủy quyền và đánh bại mật khẩu vì lý do cấu trúc tương tự: cuộc tấn công xảy ra sau khi quá trình xác thực đã thành công. Khi những kẻ tấn công tiếp tục phát triển những cách mới để lạm dụng các luồng đồng ý, đăng ký thiết bị và cơ chế trao đổi token, khoảng cách này sẽ ngày càng mở rộng trừ khi những người bảo vệ thích ứng. 6. Việc phát hiện phải xảy ra ở nơi xảy ra cuộc tấn công</p><p class='block-text'>Các trang lừa đảo phishing mã thiết bị có thể được gửi qua bất kỳ kênh nào: email, ứng dụng nhắn tin, mạng xã hội, kết quả của công cụ tìm kiếm, trang web bị xâm nhập, v.v. Người dùng nhập mã trên URL đăng nhập hợp pháp của nhà cung cấp, điều đó có nghĩa là cuộc tấn công sẽ truyền qua cơ sở hạ tầng mà không có proxy mạng, dịch vụ URL danh tiếng hoặc cổng email nào có thể chặn được. Lời khuyên giảm nhẹ phổ biến nhất dành cho môi trường Microsoft là hạn chế các luồng xác thực mã thiết bị thông qua các chính sách truy cập có điều kiện và đó là một bước đi tốt nếu khả thi. Tuy nhiên, điều này không phải lúc nào cũng đơn giản - các luồng mã thiết bị tồn tại vì những lý do chính đáng và các tổ chức lớn hơn thường thấy rằng họ không thể vô hiệu hóa chúng mà không làm hỏng công cụ dành cho nhà phát triển, quy trình làm việc CLI hoặc các tình huống hạn chế về thiết bị. Ngay cả khi các tổ chức khóa Microsoft, điều đó cũng không có tác dụng bảo vệ khỏi mã thiết bị lừa đảo phishing nhắm mục tiêu GitHub, AWS hoặc các nền tảng khác nơi có thể không tồn tại các biện pháp kiểm soát quyền truy cập có điều kiện tương đương. Điểm thuận lợi duy nhất nhìn thấy cả mồi nhử lừa đảo phishing và phê duyệt mã thiết bị - trên bất kỳ nhà cung cấp nào - là trình duyệt, nơi Push hoạt động. Quy trình săn lùng mối đe dọa tác nhân của Push viết và triển khai các quy tắc phát hiện liên tục, nhắm mục tiêu vào lớp kỹ thuật: tức là chữ ký hành vi của mã thiết bị lừa đảo phishing bộ công cụ và chính quy trình phê duyệt mã thiết bị thay vì dấu vân tay hoặc miền cụ thể của bộ công cụ. Sự khác biệt đó rất quan trọng khi các bộ dụng cụ mới xuất hiện hàng tuần và tiêu thụ cơ sở hạ tầng nhanh hơn bất kỳ phương pháp tiếp cận nào dựa trên IOC có thể theo dõi. Để biết chi tiết kỹ thuật đầy đủ, bao gồm phần trình diễn song song những gì nạn nhân nhìn thấy và những gì kẻ tấn công nhìn thấy trong cuộc tấn công bằng mã thiết bị lừa đảo phishing, chuỗi leo thang đặc quyền từ mã thông báo bị đánh cắp đến quyền truy cập đầy đủ ở cấp SSO và các tùy chọn phòng thủ có sẵn, hãy xem hội thảo trên web. Push Security là công cụ bảo mật dựa trên AI mạnh mẽ nhất trên trình duyệt. Hãy nghĩ đến EDR, nhưng dành cho trình duyệt - phép đo từ xa có độ chính xác cao và kiểm soát thời gian thực trên mọi phiên, trên mọi thiết bị mà không cần di chuyển trình duyệt. Các nhóm bảo mật sử dụng Push để phát hiện và ngăn chặn các cuộc tấn công nâng cao dựa trên trình duyệt như AiTM lừa đảo phishing, ClickFix và chiếm quyền điều khiển phiên; có được khả năng hiển thị và kiểm soát việc sử dụng công cụ AI trong lực lượng lao động của họ; củng cố danh tính bằng cách khắc phục việc tái sử dụng thông tin xác thực, các lỗ hổng SSO và CNTT ngầm; đồng thời hỗ trợ mất dữ liệu và điều tra nội bộ bằng phép đo từ xa ở lớp trình duyệt mà các công cụ khác không thể nhìn thấy. Đặt một bản demo trực tiếp để tìm hiểu thêm.</p>
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Đến tháng 4, Microsoft báo cáo có 10 đến 15 chiến dịch hoàn toàn mới cứ sau 24 giờ.</li><li>Push Security là công cụ bảo mật dựa trên AI mạnh mẽ nhất trên trình duyệt.</li><li>Bước sang nửa cuối năm 2026, tốc độ vẫn chưa có dấu hiệu chậm lại.</li><li>Khi các nhà phát triển bộ công cụ nhìn xa hơn Microsoft, đây là những mục tiêu mở ra.</li></ul></div><div class="lang-block en"><ul><li>Nation-state actors have already used device code phishing against Salesforce in targeted campaigns.</li><li>Designed for input-constrained devices like smart TVs, printers, and so on, the device authorization login flow has been adopted by a wide range of apps and use-cases that it wasn&#x27;t originally intended for - most commonly CLI logins.</li><li>Researchers first described the attack vector in 2020, but it took until 2024 before nation-state actors like Storm-2372 started using it in the wild.</li><li>By 2025, ShinyHunters was using device code phishing against Salesforce tenants at scale, then in February 2026, the EvilTokens kit arrived and criminal adoption skyrocketed.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mã thiết bị lừa đảo phishing - việc lạm dụng cấp phép thiết bị OAuth 2.0 để đánh cắp mã thông báo truy cập - đã phát triển từ một kỹ thuật thích hợp của nhóm đỏ thành mối đe dọa quy mô công nghiệp trong vòng chưa đầy sáu tháng. Được thiết kế cho các thiết bị có giới hạn đầu vào như TV thông minh, máy in, v.v., quy trình đăng nhập ủy quyền thiết bị đã được nhiều ứng dụng và trường hợp sử dụng áp dụng mà ban đầu nó không dành cho - phổ biến nhất là thông tin đăng nhập CLI. Các nhà nghiên cứu lần đầu tiên mô tả vectơ tấn công vào năm 2020, nhưng phải đến năm 2024, các tác nhân quốc gia như Storm-2372 mới bắt đầu sử dụng nó trong tự nhiên. Đến năm 2025, ShinyHunters đã sử dụng mã thiết bị lừa đảo phishing để chống lại những người thuê Salesforce trên quy mô lớn, sau đó vào tháng 2 năm 2026, bộ EvilTokens xuất hiện và việc áp dụng tội phạm tăng vọt. Đến tháng 4, Microsoft báo cáo có 10 đến 15 chiến dịch hoàn toàn mới cứ sau 24 giờ. Barracuda đếm được 7 triệu cuộc tấn công trong bốn tuần. FBI đã đưa ra lời khuyên độc lập về Kali365, cơ quan liên bang đầu tiên của Hoa Kỳ PSA về một bộ công cụ lừa đảo phishing-as-a-service cụ thể. Push Security đã thêm mã thiết bị lừa đảo phishing vào Ma trận tấn công danh tính và trình duyệt vào năm 2023 và hiện đang theo dõi hơn 25 bộ mã thiết bị lừa đảo phishing riêng biệt trong tự nhiên và đang tiếp tục tăng. Bước sang nửa cuối năm 2026, tốc độ vẫn chưa có dấu hiệu chậm lại. Gần đây, Push đã tổ chức một hội thảo trực tuyến chuyên sâu về mã thiết bị lừa đảo phishing bao gồm cơ chế tấn công, phần trình diễn trực tiếp về bộ công cụ lừa đảo phishing được chế tạo tùy chỉnh và những gì diễn ra tiếp theo. Dưới đây là sáu điểm mà các đội an ninh nên có trên radar của họ. 1. Nó đánh bại mọi hình thức MFA, bao gồm cả mật khẩu</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Device code phishing - the abuse of the OAuth 2.0 device authorization grant to steal access tokens - has evolved from a niche red-team technique to an industrial-scale threat in under six months.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mã thiết bị lừa đảo phishing không tấn công luồng đăng nhập. Nó tấn công những gì xảy ra sau khi đăng nhập - lớp ủy quyền. Trong hầu hết các trường hợp, nạn nhân đã đăng nhập vào tài khoản Microsoft của họ khi họ gặp trang lừa đảo phishing. Họ sao chép một mã ngắn, nhập mã đó vào trang đăng nhập thiết bị Microsoft hợp pháp, chọn tài khoản của họ từ danh sách thả xuống và nhấp vào cho phép. Đó là toàn bộ cuộc tấn công. Mã khóa, khóa bảo mật phần cứng, MFA kháng lừa đảo phishing được thi hành - không có mã nào trong số đó tạo ra sự khác biệt vì luồng mã thiết bị tách biệt với cơ chế xác thực. Cuộc tấn công khai thác thực tế rằng việc chứng minh danh tính của bạn và cấp quyền truy cập vào một ứng dụng là hai việc khác nhau và hầu hết các biện pháp kiểm soát bảo mật chỉ bảo vệ điều đầu tiên. 2. Hệ sinh thái PhaaS đã công nghiệp hóa hoàn toàn</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Designed for input-constrained devices like smart TVs, printers, and so on, the device authorization login flow has been adopted by a wide range of apps and use-cases that it wasn&#x27;t originally intended for - most commonly CLI logins.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mã thiết bị lừa đảo phishing không còn là kỹ thuật chuyên môn nữa. Đây là tính năng tiêu chuẩn trong danh mục lừa đảo phishing-dưới dạng dịch vụ. Tycoon2FA, được Push trước đây theo dõi là bộ công cụ AiTM lừa đảo phishing phổ biến nhất trong tự nhiên, đã thêm mã thiết bị lừa đảo phishing vào khung của nó vào tháng 5. Kali365 cung cấp cả AiTM và mã thiết bị lừa đảo phishing trong một nền tảng duy nhất. Một số công ty bảo mật đang báo cáo rằng sự tương đồng về cấu trúc giữa các bộ công cụ là bằng chứng cho thấy hệ sinh thái bị phân nhánh và phân mảnh. Nhưng dựa trên những gì chúng tôi đã thấy, các bộ công cụ được xây dựng độc lập bằng cách sử dụng các hướng dẫn LLM tương tự có thể trông giống nhau (xem thêm về điều này bên dưới). Bất chấp điều đó, các khả năng mà các bộ công cụ này cung cấp ngày càng tốt hơn: ví dụ: ARToken cung cấp khả năng duy trì PRT, quyền truy cập hộp thư, tự động hóa BEC và tính năng lọc dữ liệu SharePoint được đóng gói dưới dạng tính năng sản phẩm dành cho các nhà khai thác trả phí. Mô hình thương mại hóa phản ánh những gì đã xảy ra với AiTM lừa đảo phishing: một kỹ thuật chuyển từ mục đích nghiên cứu sang hoạt động gián điệp quốc gia thành một mặt hàng tội phạm, mỗi giai đoạn tăng tốc nhanh hơn giai đoạn trước. Nhưng mã thiết bị lừa đảo phishing đã hoàn thành toàn bộ hành trình đó chỉ trong vài tháng - một bản nén phản ánh cả sự trưởng thành của thị trường PhaaS hiện tại và tốc độ phát triển được hỗ trợ bởi AI cho phép các khả năng mới được xây dựng và phân phối. 3. Những kẻ tấn công đang mã hóa các bộ công cụ mới nhanh hơn những gì những người phòng thủ có thể lập danh mục cho chúng</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Researchers first described the attack vector in 2020, but it took until 2024 before nation-state actors like Storm-2372 started using it in the wild. By 2025, ShinyHunters was using device code phishing against Salesforce tenants at scale, then in February 2026, the EvilTokens kit arrived and criminal adoption skyrocketed. By April, Microsoft was reporting 10 to 15 entirely new campaigns every 24 hours. Barracuda counted 7 million attacks in four weeks. The FBI issued a standalone advisory on Kali365, the first US federal agency PSA about a specific phishing-as-a-service kit.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Hiện tại, Push theo dõi hơn 25 bộ mã thiết bị lừa đảo phishing riêng biệt trong tự nhiên - một con số không thể tưởng tượng được trước năm nay. Đối với bối cảnh, bộ công cụ AiTM lừa đảo phishing hoàn toàn mới xuất hiện ngoài tự nhiên từng là một sự kiện quan trọng diễn ra vài tháng một lần. Việc có hơn 25 dòng bộ công cụ xuất hiện chỉ trong năm nay đã phản ánh sự thay đổi cơ bản trong cách xây dựng các công cụ lừa đảo phishing. Sự phát triển được hỗ trợ bởi AI đã phá bỏ rào cản gia nhập. Nhiều bộ công cụ Các rãnh đẩy có chung điểm tương đồng về cấu trúc như các mẫu bố cục tương tự và kiến ​​trúc mã tương tự vì chúng được tạo bởi LLM phản hồi các lời nhắc tương tự. Push VP R&amp;D Luke Jennings đã tạo ra bộ công cụ của riêng mình để chứng minh nó dễ dàng như thế nào. 4. Đây không chỉ là vấn đề của Microsoft</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Push Security added device code phishing to its Browser &amp; Identity Attacks Matrix back in 2023 and now tracks more than 25 distinct device code phishing kits in the wild and counting. Entering the second half of 2026, there&#x27;s no sign of the pace slowing.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>99% mã thiết bị lừa đảo phishing Push phát hiện ngày hôm nay nhắm mục tiêu vào Microsoft, nhưng hội thảo trên web cho thấy lý do tại sao điều đó sẽ không kéo dài. Việc cấp phép thiết bị OAuth 2.0 là một tiêu chuẩn đa nền tảng và bất kỳ ứng dụng nào triển khai nó đều là mục tiêu tiềm năng. Các tác nhân quốc gia đã sử dụng mã thiết bị lừa đảo phishing để chống lại Salesforce trong các chiến dịch được nhắm mục tiêu. Chiến dịch ShinyHunters Salesforce đã xâm phạm hơn 1.000 tổ chức và tạo ra 1,5 tỷ hồ sơ bị đánh cắp, đã sử dụng ứng dụng "DataLoader" độc hại để lạm dụng luồng mã thiết bị trên quy mô lớn. Mã thiết bị lừa đảo phishing ít được áp dụng phổ biến hơn AiTM - không phải ứng dụng nào cũng triển khai cấp phép thiết bị - nhưng nó có những ưu điểm mà chúng tôi đã mô tả: nó bỏ qua tất cả MFA bao gồm cả mật mã, không yêu cầu sao chép trang đăng nhập và người dùng tương tác với các URL của nhà cung cấp hợp pháp. Các ứng dụng như GitHub, AWS và các ứng dụng khác đều hỗ trợ luồng mã thiết bị và đối với GitHub, đây là một phần cốt lõi trong cách các nhà phát triển xác thực các công cụ CLI và đường hầm VS Code. Khi các nhà phát triển bộ công cụ nhìn xa hơn Microsoft, đây là những mục tiêu mở ra. 5. Đó là một phần của sự thay đổi rộng rãi hơn đối với các cuộc tấn công ủy quyền</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Push recently ran a deep-dive webinar on device code phishing covering the attack mechanics, a live demonstration of a custom-built phishing kit, and what comes next. Here are six takeaways that security teams should have on their radar.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mã thiết bị lừa đảo phishing không phải là một kỹ thuật biệt lập. Những kẻ tấn công đang rời xa lớp xác thực vì đó là nơi mà những người bảo vệ tập trung quyền kiểm soát của họ và các cơ chế ủy quyền tương đối ít được chú ý. Push đã phát hiện ra ConsentFix vào cuối năm 2025, một kỹ thuật lừa đảo phishing đồng ý OAuth gốc trên trình duyệt ban đầu được cho là do các tác nhân Nga thực hiện, sau đó đã xuất hiện trong bộ công cụ tội phạm. Giống như mã thiết bị lừa đảo phishing, ConsentFix nhắm mục tiêu vào lớp ủy quyền và đánh bại mật khẩu vì lý do cấu trúc tương tự: cuộc tấn công xảy ra sau khi quá trình xác thực đã thành công. Khi những kẻ tấn công tiếp tục phát triển những cách mới để lạm dụng các luồng đồng ý, đăng ký thiết bị và cơ chế trao đổi token, khoảng cách này sẽ ngày càng mở rộng trừ khi những người bảo vệ thích ứng. 6. Việc phát hiện phải xảy ra ở nơi xảy ra cuộc tấn công</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>1. It defeats every form of MFA, including passkeys</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các trang lừa đảo phishing mã thiết bị có thể được gửi qua bất kỳ kênh nào: email, ứng dụng nhắn tin, mạng xã hội, kết quả của công cụ tìm kiếm, trang web bị xâm nhập, v.v. Người dùng nhập mã trên URL đăng nhập hợp pháp của nhà cung cấp, điều đó có nghĩa là cuộc tấn công sẽ truyền qua cơ sở hạ tầng mà không có proxy mạng, dịch vụ URL danh tiếng hoặc cổng email nào có thể chặn được. Lời khuyên giảm nhẹ phổ biến nhất dành cho môi trường Microsoft là hạn chế các luồng xác thực mã thiết bị thông qua các chính sách truy cập có điều kiện và đó là một bước đi tốt nếu khả thi. Tuy nhiên, điều này không phải lúc nào cũng đơn giản - các luồng mã thiết bị tồn tại vì những lý do chính đáng và các tổ chức lớn hơn thường thấy rằng họ không thể vô hiệu hóa chúng mà không làm hỏng công cụ dành cho nhà phát triển, quy trình làm việc CLI hoặc các tình huống hạn chế về thiết bị. Ngay cả khi các tổ chức khóa Microsoft, điều đó cũng không có tác dụng bảo vệ khỏi mã thiết bị lừa đảo phishing nhắm mục tiêu GitHub, AWS hoặc các nền tảng khác nơi có thể không tồn tại các biện pháp kiểm soát quyền truy cập có điều kiện tương đương. Điểm thuận lợi duy nhất nhìn thấy cả mồi nhử lừa đảo phishing và phê duyệt mã thiết bị - trên bất kỳ nhà cung cấp nào - là trình duyệt, nơi Push hoạt động. Quy trình săn lùng mối đe dọa tác nhân của Push viết và triển khai các quy tắc phát hiện liên tục, nhắm mục tiêu vào lớp kỹ thuật: tức là chữ ký hành vi của mã thiết bị lừa đảo phishing bộ công cụ và chính quy trình phê duyệt mã thiết bị thay vì dấu vân tay hoặc miền cụ thể của bộ công cụ. Sự khác biệt đó rất quan trọng khi các bộ dụng cụ mới xuất hiện hàng tuần và tiêu thụ cơ sở hạ tầng nhanh hơn bất kỳ phương pháp tiếp cận nào dựa trên IOC có thể theo dõi. Để biết chi tiết kỹ thuật đầy đủ, bao gồm phần trình diễn song song những gì nạn nhân nhìn thấy và những gì kẻ tấn công nhìn thấy trong cuộc tấn công bằng mã thiết bị lừa đảo phishing, chuỗi leo thang đặc quyền từ mã thông báo bị đánh cắp đến quyền truy cập đầy đủ ở cấp SSO và các tùy chọn phòng thủ có sẵn, hãy xem hội thảo trên web. Push Security là công cụ bảo mật dựa trên AI mạnh mẽ nhất trên trình duyệt. Hãy nghĩ đến EDR, nhưng dành cho trình duyệt - phép đo từ xa có độ chính xác cao và kiểm soát thời gian thực trên mọi phiên, trên mọi thiết bị mà không cần di chuyển trình duyệt. Các nhóm bảo mật sử dụng Push để phát hiện và ngăn chặn các cuộc tấn công nâng cao dựa trên trình duyệt như AiTM lừa đảo phishing, ClickFix và chiếm quyền điều khiển phiên; có được khả năng hiển thị và kiểm soát việc sử dụng công cụ AI trong lực lượng lao động của họ; củng cố danh tính bằng cách khắc phục việc tái sử dụng thông tin xác thực, các lỗ hổng SSO và CNTT ngầm; đồng thời hỗ trợ mất dữ liệu và điều tra nội bộ bằng phép đo từ xa ở lớp trình duyệt mà các công cụ khác không thể nhìn thấy. Đặt một bản demo trực tiếp để tìm hiểu thêm.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Device code phishing doesn&#x27;t attack the login flow. It attacks what happens after login - the authorization layer. In most cases, the victim is already signed into their Microsoft account when they encounter the phishing page. They copy a short code, enter it on the legitimate Microsoft device login page, pick their account from a dropdown, and click allow. That&#x27;s the entire attack.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Passkeys, hardware security keys, enforced phishing-resistant MFA - none of it makes a difference, because the device code flow is separate from the authentication mechanism. The attack exploits the fact that proving your identity and granting access to an application are two different things, and most security controls only protect the first.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>2. The PhaaS ecosystem has fully industrialized it</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Device code phishing is no longer a specialist technique. It&#x27;s a standard feature in the phishing-as-a-service catalog. Tycoon2FA, which Push previously tracked as the most common AiTM phishing kit in the wild, added device code phishing to its framework in May. Kali365 offers both AiTM and device code phishing in a single platform.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Some security firms are reporting that the structural similarities between kits are evidence of the ecosystem forking and fragmenting. But based on what we&#x27;ve seen, kits built independently using similar LLM instructions can look just as alike (more on this below).</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Regardless, the capabilities these kits offer keep getting better: for example, ARToken ships with PRT persistence, mailbox access, BEC automation, and SharePoint exfiltration packaged as product features for paying operators.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The commercialization pattern mirrors what happened with AiTM phishing: a technique moves from a research curiosity to nation-state espionage to a criminal commodity, each stage accelerating faster than the last. But device code phishing completed that entire journey in a matter of months - a compression that reflects both the maturity of the existing PhaaS market and the speed at which AI-assisted development lets new capabilities get built and distributed.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>3. Attackers are vibe-coding new kits faster than defenders can catalog them</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Push now tracks more than 25 distinct device code phishing kits in the wild - a number that would have been inconceivable before this year. For context, a brand-new AiTM phishing kit appearing in the wild used to be a significant event that happened once every few months. Having 25+ kit families emerge this year alone reflects a fundamental change in how phishing tools get built.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>AI-assisted development has collapsed the barrier to entry. Many of the kits Push tracks share structural similarities like similar layout patterns and similar code architecture, because they were generated by LLMs responding to similar prompts. Push VP R&amp;D Luke Jennings spun up his own kit to demonstrate just how easy it is.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>4. It&#x27;s not just a Microsoft problem</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>99% of the device code phishing Push detects today targets Microsoft, but the webinar demonstrates why that won&#x27;t last. The OAuth 2.0 device authorization grant is a cross-platform standard, and any application that implements it is a potential target.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Nation-state actors have already used device code phishing against Salesforce in targeted campaigns. The ShinyHunters Salesforce campaign, which compromised over 1,000 organizations and produced 1.5 billion stolen records, used a malicious &quot;DataLoader&quot; application to abuse the device code flow at scale.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Device code phishing is less universally applicable than AiTM - not every app implements the device authorization grant - but it has the advantages we&#x27;ve already described: it bypasses all MFA including passkeys, it doesn&#x27;t require cloning a login page, and the user interacts with legitimate provider URLs.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Apps like GitHub, AWS, and others all support device code flows, and for GitHub it&#x27;s a core part of how developers authenticate CLI tools and VS Code tunnels. As kit developers look beyond Microsoft, these are the targets that open up.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>5. It&#x27;s part of a broader shift toward authorization attacks</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Device code phishing isn&#x27;t an isolated technique. Attackers are moving away from the authentication layer because that&#x27;s where defenders have concentrated their controls, and authorization mechanisms have received comparatively little attention.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Push uncovered ConsentFix in late 2025, a browser-native OAuth consent phishing technique initially attributed to Russian actors that has since appeared in criminal toolkits. Like device code phishing, ConsentFix targets the authorization layer and defeats passkeys for the same structural reason: the attack occurs after authentication has already succeeded.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>As attackers continue to develop new ways to abuse consent flows, device registration, and token exchange mechanisms, this gap will widen unless defenders adapt.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>6. Detection has to happen where the attack happens</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Device code phishing pages can be delivered through any channel: email, messaging apps, social media, search engine results, compromised websites, and more. The user enters the code on the provider&#x27;s legitimate login URL, which means the attack transits through infrastructure that no network proxy, URL reputation service, or email gateway is going to block.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The most common mitigation advice for Microsoft environments is to restrict device code authentication flows via conditional access policies, and that&#x27;s a good step where it&#x27;s feasible. But it&#x27;s not always straightforward - device code flows exist for legitimate reasons, and larger organizations often find they can&#x27;t simply disable them without breaking developer tooling, CLI workflows, or constrained-device scenarios.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Even where organizations do lock it down for Microsoft, that does nothing to protect against device code phishing targeting GitHub, AWS, or other platforms where equivalent conditional access controls may not exist.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The only vantage point that sees both the phishing lure and the device code approval - across any provider - is the browser, which is where Push operates. Push&#x27;s agentic threat hunting pipeline writes and deploys detection rules continuously, targeting the technique class: i.e. the behavioral signatures of device code phishing kits and the device code approval flow itself rather than specific kit fingerprints or domains. That distinction matters when new kits are appearing weekly and burning through infrastructure faster than any IOC-based approach can track.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>For the full technical breakdown, including a side-by-side demonstration of what the victim sees and what the attacker sees during a device code phishing attack, the privilege escalation chain from stolen tokens to full SSO-level access, and the defensive options available, watch the webinar.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Push Security is the most powerful AI-native security tool in the browser. Think EDR, but for the browser - high-fidelity telemetry and real-time control across every session, on every device, with no browser migration required.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Security teams use Push to detect and stop advanced browser-based attacks like AiTM phishing, ClickFix, and session hijacking; gain visibility and control over AI tool usage across their workforce; harden identities by surfacing credential reuse, SSO gaps, and shadow IT; and support data loss and insider investigations with browser-layer telemetry that other tools can&#x27;t see.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Book a live demo to learn more.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

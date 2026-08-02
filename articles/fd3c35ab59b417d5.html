@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CVE-2026-20316 Zero-Day Actively Exploited, Cisco Releases Fix</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">CVE Feed</span>
-        <h1>CVE-2026-20316 Zero-Day Actively Exploited, Cisco Releases Fix</h1>
+        <header>
+            <span class="source-tag">CVE Feed</span>
+            <h1>CVE-2026-20316 Zero-Day Actively Exploited, Cisco Releases Fix</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://upload.cvefeed.io/news/129957/thumbnail.jpg' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Cisco đã cập nhật thêm lời khuyên của mình cho CVE-2026-20079, một FMC an toàn quan trọng của Cisco lỗ hổng bảo mật được vá lần đầu vào tháng 3.</li><li>Các dấu hiệu của sự thỏa hiệp và các bản sửa lỗi nóng có sẵn Cisco đã cung cấp IoC để giúp xác định khả năng khai thác CVE-2026-20316.</li><li>Lỗ hổng được tiết lộ vào ngày 29 tháng 7 năm 2026, cho phép kẻ tấn công từ xa, không được xác thực đăng nhập vào các hệ thống dễ bị tấn công bằng cách sử dụng tài khoản có đặc quyền thấp tích hợp sẵn và truy cập dữ liệu nhạy cảm.</li><li>Cisco cho biết họ đã phát hiện hành vi khai thác tích cực vào tháng 7 và đã công bố các chỉ số về sự xâm phạm (IoC) để giúp các tổ chức xác định các cuộc tấn công tiềm ẩn.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Cisco đã phát hành các bản cập nhật bảo mật cho lỗ hổng zero-day lỗ hổng bảo mật, CVE-2026-20316 được khai thác tích cực, ảnh hưởng đến phần mềm Cisco Secure FMC (Trung tâm quản lý tường lửa an toàn). Lỗ hổng được tiết lộ vào ngày 29 tháng 7 năm 2026, cho phép kẻ tấn công từ xa, không được xác thực đăng nhập vào các hệ thống dễ bị tấn công bằng cách sử dụng tài khoản có đặc quyền thấp tích hợp sẵn và truy cập dữ liệu nhạy cảm.
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Cisco đã cập nhật thêm lời khuyên của mình cho CVE-2026-20079, một FMC an toàn quan trọng của Cisco lỗ hổng bảo mật được vá lần đầu vào tháng 3.</li><li>Các dấu hiệu của sự thỏa hiệp và các bản sửa lỗi nóng có sẵn Cisco đã cung cấp IoC để giúp xác định khả năng khai thác CVE-2026-20316.</li><li>Lỗ hổng được tiết lộ vào ngày 29 tháng 7 năm 2026, cho phép kẻ tấn công từ xa, không được xác thực đăng nhập vào các hệ thống dễ bị tấn công bằng cách sử dụng tài khoản có đặc quyền thấp tích hợp sẵn và truy cập dữ liệu nhạy cảm.</li><li>Cisco cho biết họ đã phát hiện hành vi khai thác tích cực vào tháng 7 và đã công bố các chỉ số về sự xâm phạm (IoC) để giúp các tổ chức xác định các cuộc tấn công tiềm ẩn.</li></ul></div><div class="lang-block en"><ul><li>Cisco confirmed that Cloud-Delivered FMC (cdFMC), Firewall Device Manager (FDM), Secure Firewall ASA Software, Secure Firewall Threat Defense (FTD) Software, and Security Cloud Control (formerly Defense Orchestrator) are not affected.</li><li>If exploitation is suspected, Cisco recommends contacting its Technical Assistance Center (TAC) and rotating all user credentials, cryptographic keys, and certificates on the affected Cisco Secure FMC device because exploitation has been ongoing.</li><li>The flaw, disclosed on July 29, 2026, allows a remote, unauthenticated attacker to log in to vulnerable systems using a built-in low-privilege account and access sensitive data.</li><li>Cisco said it detected active exploitation in July and has published indicators of compromise (IoCs) to help organizations identify potential attacks.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Cisco đã phát hành các bản cập nhật bảo mật cho lỗ hổng zero-day lỗ hổng bảo mật, CVE-2026-20316 được khai thác tích cực, ảnh hưởng đến phần mềm Cisco Secure FMC (Trung tâm quản lý tường lửa an toàn). Lỗ hổng được tiết lộ vào ngày 29 tháng 7 năm 2026, cho phép kẻ tấn công từ xa, không được xác thực đăng nhập vào các hệ thống dễ bị tấn công bằng cách sử dụng tài khoản có đặc quyền thấp tích hợp sẵn và truy cập dữ liệu nhạy cảm.
 Cisco cho biết họ đã phát hiện hành vi khai thác tích cực vào tháng 7 và đã công bố các chỉ số về sự xâm phạm (IoC) để giúp các tổ chức xác định các cuộc tấn công tiềm ẩn. lỗ hổng bảo mật được báo cáo bởi Jimi Sebree của Horizon3.ai.
 Thông tin xác thực tĩnh hiển thị các hệ thống Cisco Secure FMC
 Cisco mô tả CVE-2026-20316 là thông tin xác thực tĩnh lỗ hổng bảo mật (CWE-259) do sự hiện diện của thông tin xác thực được mã hóa cứng cho tài khoản có đặc quyền thấp trong giao diện web của Cisco Secure FMC. Một cuộc tấn công thành công cho phép truy cập trái phép vào thông tin nhạy cảm có sẵn cho tài khoản đó. Mặc dù lỗ hổng này có điểm cơ bản CVSS 3.1 là 5,3 nhưng Cisco đã chỉ định cho nó Xếp hạng tác động bảo mật cao vì nó có thể được kết hợp với các lỗ hổng Cisco Secure FMC khác để đạt được leo thang đặc quyền.
@@ -48,7 +179,31 @@ CISA thêm CVE-2026-20316 vào danh mục KEV
 Cơ quan An ninh mạng và Cơ sở hạ tầng Hoa Kỳ (CISA) đã bổ sung CVE-2026-20316 vào danh mục Các lỗ hổng bị khai thác đã biết (KEV) vào ngày 29 tháng 7, chỉ đạo các cơ quan dân sự liên bang khắc phục vấn đề trước ngày 1 tháng 8.
 Mặc dù Cisco thừa nhận hoạt động khai thác đang diễn ra và công bố IoC nhưng hãng này không tiết lộ thông tin chi tiết về các cuộc tấn công được quan sát thực tế và không có báo cáo công khai nào mô tả các chiến dịch này xuất hiện. Horizon3.ai cũng chưa công bố chi tiết kỹ thuật về lỗ hổng bảo mật.
 Cisco đã cập nhật thêm lời khuyên của mình cho CVE-2026-20079, một FMC an toàn quan trọng của Cisco lỗ hổng bảo mật được vá lần đầu vào tháng 3. Tiết lộ mới nhất theo sau một số trường hợp gần đây trong đó Cisco xác định việc khai thác tích cực nhắm mục tiêu vào các sản phẩm khác, bao gồm Trình quản lý SD-WAN của Catalyst và Trình quản lý Truyền thông Hợp nhất, nhấn mạnh việc tiếp tục tập trung vào việc bảo mật cơ sở hạ tầng mạng doanh nghiệp.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Cisco has released security updates for an actively exploited zero-day vulnerability, CVE-2026-20316, affecting Cisco Secure FMC (Secure Firewall Management Center) software. The flaw, disclosed on July 29, 2026, allows a remote, unauthenticated attacker to log in to vulnerable systems using a built-in low-privilege account and access sensitive data.
+Cisco said it detected active exploitation in July and has published indicators of compromise (IoCs) to help organizations identify potential attacks. The vulnerability was reported by Jimi Sebree of Horizon3.ai.
+Static credentials expose Cisco Secure FMC systems
+Cisco describes CVE-2026-20316 as a static credential vulnerability (CWE-259) caused by the presence of hardcoded credentials for a low-privilege account in the web interface of Cisco Secure FMC. A successful attack enables unauthorized access to sensitive information available to that account. Although the flaw carries a CVSS 3.1 base score of 5.3, Cisco assigned it a High Security Impact Rating because it can be chained with other Cisco Secure FMC vulnerabilities to achieve privilege escalation.
+According to Cisco’s advisory, “If the FMC management interface does not have public internet access, the attack surface that is associated with this vulnerability is reduced.” However, the company stressed that no workarounds are available and urged customers to install the released hot fixes.
+The vulnerability affects Cisco Secure FMC software regardless of device configuration. Cisco confirmed that Cloud-Delivered FMC (cdFMC), Firewall Device Manager (FDM), Secure Firewall ASA Software, Secure Firewall Threat Defense (FTD) Software, and Security Cloud Control (formerly Defense Orchestrator) are not affected.
+Indicators of compromise and available hot fixes
+Cisco provided IoCs to help identify potential exploitation of CVE-2026-20316. Administrators are advised to run cat /var/log/messages | grep license in expert mode. Log entries referencing /var/tmp/license.tmp may indicate compromise.
+If exploitation is suspected, Cisco recommends contacting its Technical Assistance Center (TAC) and rotating all user credentials, cryptographic keys, and certificates on the affected Cisco Secure FMC device because exploitation has been ongoing.
+The company released hot fixes for software releases 7.0, 7.2, 7.4, 7.6, 7.7, and 10.0. Cisco emphasized that upgrading to the fixed software is the only complete remediation for CVE-2026-20316.
+CISA adds CVE-2026-20316 to KEV catalog
+The U.S. Cybersecurity and Infrastructure Security Agency (CISA) added CVE-2026-20316 to its Known Exploited Vulnerabilities (KEV) catalog on July 29, directing federal civilian agencies to remediate the issue by August 1.
+While Cisco acknowledged ongoing exploitation and published IoCs, it has not disclosed details about the attacks observed in the wild, and no public reports describing the campaigns have emerged. Horizon3.ai has also not released technical details about the vulnerability.
+Cisco additionally updated its advisory for CVE-2026-20079, a critical Cisco Secure FMC vulnerability originally patched in March. The latest disclosure follows several recent instances in which Cisco identified active exploitation targeting other products, including Catalyst SD-WAN Manager and Unified Communications Manager, highlighting the continued focus on securing enterprise networking infrastructure.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ngày Siobahn Grady muốn mọi người biết chữ về AI</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Spectrum AI</span>
-        <h1>Ngày Siobahn Grady muốn mọi người biết chữ về AI</h1>
+        <header>
+            <span class="source-tag">Spectrum AI</span>
+            <h1>Ngày Siobahn Grady muốn mọi người biết chữ về AI</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://spectrum.ieee.org/media-library/smiling-woman-in-nccu-eagles-jersey-stands-with-arms-crossed-in-front-of-red-mural.png?id=67527627&width=980' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Để đáp lại, các trường đại học đang nỗ lực triển khai các khóa học, trung tâm nghiên cứu và quan hệ đối tác mới trong ngành để chuẩn bị cho sinh viên làm việc với lực lượng lao động ngày nay.</li><li>Năm 2020, cô thành lập Phòng thí nghiệm Trí tuệ nhân tạo và Nghiên cứu mới nổi tại NCCU, mang đến cho sinh viên cơ hội tham gia vào các dự án thực hành và khám phá AI ngoài lớp học.</li><li>Nhưng việc xây dựng một chương trình giảng dạy AI tiên tiến đòi hỏi phải có nguồn tài trợ và khả năng tiếp cận các mạng lưới ngành, những nguồn lực vẫn được phân bổ không đồng đều trong giáo dục đại học.</li><li>Các trường đại học Hoa Kỳ đang vật lộn với các đề xuất cắt giảm chi tiêu nghiên cứu liên bang và tăng cường giám sát các sáng kiến ​​tập trung vào sự đa dạng dưới thời chính quyền Trump.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Trí tuệ nhân tạo đang định hình lại các kỹ năng mà nhà tuyển dụng mong đợi ở sinh viên mới tốt nghiệp. Để đáp lại, các trường đại học đang nỗ lực triển khai các khóa học, trung tâm nghiên cứu và quan hệ đối tác mới trong ngành để chuẩn bị cho sinh viên làm việc với lực lượng lao động ngày nay. Nhưng việc xây dựng một chương trình giảng dạy AI tiên tiến đòi hỏi phải có nguồn tài trợ và khả năng tiếp cận các mạng lưới ngành, những nguồn lực vẫn được phân bổ không đồng đều trong giáo dục đại học. Tại Đại học Trung tâm Bắc Carolina, Siobahn Day Grady đang cố gắng thay đổi phương trình đó. Vào tháng 1 năm 2025, Grady, phó giáo sư tại Trường Khoa học Thông tin và Thư viện NCCU, đã thành lập viện nghiên cứu AI đầu tiên tại một trường cao đẳng hoặc đại học lịch sử dành cho người da đen, hay HBCU. Viện Trí tuệ nhân tạo và Nghiên cứu mới nổi (IAIER) một phần nhằm mục đích giúp sinh viên và giảng viên trong toàn trường đại học phát triển các kỹ năng cần thiết để điều hướng thị trường lao động ngày càng biến đổi bởi AI. Grady nói: “Đã từng có lúc mọi người có thể nói, ‘Tôi không làm công nghệ’ hoặc ‘Điều đó không dành cho tôi’. "Nhưng chúng ta đang ở giai đoạn mà bạn thực sự cần các kỹ năng kỹ thuật số. Giờ đây, nó đang phát triển thành kiến ​​thức về AI."
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Để đáp lại, các trường đại học đang nỗ lực triển khai các khóa học, trung tâm nghiên cứu và quan hệ đối tác mới trong ngành để chuẩn bị cho sinh viên làm việc với lực lượng lao động ngày nay.</li><li>Năm 2020, cô thành lập Phòng thí nghiệm Trí tuệ nhân tạo và Nghiên cứu mới nổi tại NCCU, mang đến cho sinh viên cơ hội tham gia vào các dự án thực hành và khám phá AI ngoài lớp học.</li><li>Nhưng việc xây dựng một chương trình giảng dạy AI tiên tiến đòi hỏi phải có nguồn tài trợ và khả năng tiếp cận các mạng lưới ngành, những nguồn lực vẫn được phân bổ không đồng đều trong giáo dục đại học.</li><li>Các trường đại học Hoa Kỳ đang vật lộn với các đề xuất cắt giảm chi tiêu nghiên cứu liên bang và tăng cường giám sát các sáng kiến ​​tập trung vào sự đa dạng dưới thời chính quyền Trump.</li></ul></div><div class="lang-block en"><ul><li>“There used to be a time where people could say, ‘I don’t do tech,’ or ‘That’s not for me,’” Grady says.</li><li>Yet less than two years since its launch, IAIER has emerged as a powerhouse for interdisciplinary AI education.</li><li>The institute’s growth has been fueled by a mix of workforce training, interdisciplinary research, and, especially important, industry engagement.</li><li>As a whole, U.S. universities are grappling with proposed cuts to federal research spending and increased scrutiny of diversity-focused initiatives under the Trump administration.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Trí tuệ nhân tạo đang định hình lại các kỹ năng mà nhà tuyển dụng mong đợi ở sinh viên mới tốt nghiệp. Để đáp lại, các trường đại học đang nỗ lực triển khai các khóa học, trung tâm nghiên cứu và quan hệ đối tác mới trong ngành để chuẩn bị cho sinh viên làm việc với lực lượng lao động ngày nay. Nhưng việc xây dựng một chương trình giảng dạy AI tiên tiến đòi hỏi phải có nguồn tài trợ và khả năng tiếp cận các mạng lưới ngành, những nguồn lực vẫn được phân bổ không đồng đều trong giáo dục đại học. Tại Đại học Trung tâm Bắc Carolina, Siobahn Day Grady đang cố gắng thay đổi phương trình đó. Vào tháng 1 năm 2025, Grady, phó giáo sư tại Trường Khoa học Thông tin và Thư viện NCCU, đã thành lập viện nghiên cứu AI đầu tiên tại một trường cao đẳng hoặc đại học lịch sử dành cho người da đen, hay HBCU. Viện Trí tuệ nhân tạo và Nghiên cứu mới nổi (IAIER) một phần nhằm mục đích giúp sinh viên và giảng viên trong toàn trường đại học phát triển các kỹ năng cần thiết để điều hướng thị trường lao động ngày càng biến đổi bởi AI. Grady nói: “Đã từng có lúc mọi người có thể nói, ‘Tôi không làm công nghệ’ hoặc ‘Điều đó không dành cho tôi’. "Nhưng chúng ta đang ở giai đoạn mà bạn thực sự cần các kỹ năng kỹ thuật số. Giờ đây, nó đang phát triển thành kiến ​​thức về AI."
 Cách tiếp cận này phản ánh sự thay đổi lớn hơn về số lượng trường đại học đang nghĩ về giáo dục AI. Các kỹ năng AI không còn bị giới hạn ở các khoa kỹ thuật và khoa học máy tính nữa—và tại NCCU, điều đó không còn nữa. Trường đại học vẫn chưa có chương trình khoa học máy tính chuyên dụng, mặc dù trường đang phát triển một chương trình cùng với chuyên ngành AI mới. Thách thức trong việc cung cấp các nguồn lực này đặc biệt gay gắt đối với các tổ chức có lịch sử của người Da đen. Theo một báo cáo năm 2025 của Trung tâm Tiến bộ Hoa Kỳ và Quỹ Cao đẳng Thurgood Marshall, mặc dù HBCU chiếm khoảng 3% trong số các trường đại học bốn năm ở Hoa Kỳ, nhưng họ nhận được ít hơn 1% tài trợ nghiên cứu và phát triển của liên bang. Báo cáo tương tự cho thấy 17 trong số 43 cơ quan liên bang phân bổ tài trợ nghiên cứu cho các trường đại học vào năm 2023 không cấp kinh phí cho HBCU. Tuy nhiên, chưa đầy hai năm kể từ khi ra mắt, IAIER đã nổi lên như một cường quốc về giáo dục AI liên ngành. Được hỗ trợ bởi khoản tài trợ trị giá 1 triệu đô la Mỹ của Google.org, viện đã thu hút hơn 2.800 sinh viên, giảng viên và cư dân cộng đồng thông qua các sáng kiến ​​nghiên cứu và đào tạo. Bây giờ thách thức là duy trì động lực đó để theo kịp nhu cầu ngày càng tăng. Grady nói: “Chúng tôi có một nguyên tắc chỉ đạo mà chúng tôi áp dụng trong khuôn viên trường của mình. “AI dành cho tất cả mọi người.”
 Tại sao một nhóm nghiên cứu là không đủ
 Sứ mệnh mở rộng kiến thức về AI xuất phát từ niềm đam mê công nghệ suốt đời của Grady. Cô nói: “Tôi sinh ra vào thời điểm Internet chưa tồn tại. “Kể từ khi Internet ra đời, nó đã thay đổi toàn bộ thế giới của chúng ta.”
@@ -43,7 +174,47 @@ Sau khi hoàn thành bằng tiến sĩ vào năm 2018, Grady gia nhập NCCU v�
 Là một phần trong mục tiêu tích hợp giáo dục AI giữa các ngành của viện, tất cả sinh viên năm nhất NCCU đều phải hoàn thành khóa học giới thiệu về AI, được thiết kế với sự hợp tác của IBM, để xây dựng các kỹ năng nhắc nhở cơ bản. Viện cũng đã làm việc với các nhóm phát triển giảng viên để giúp giảng viên tích hợp AI vào hoạt động giảng dạy của họ. Nghiên cứu là một phần khác của chiến lược. IAIER đã trao các khoản tài trợ ban đầu lên tới 10.000 USD cho các giảng viên khám phá các ứng dụng AI giữa các khoa. Nhóm đầu tiên tài trợ cho 11 dự án trải rộng trên công tác xã hội, lưu trữ kỹ thuật số, chăm sóc sức khỏe và khoa học thông tin. Ví dụ, một dự án đang tạo ra một phòng thí nghiệm AI nơi sinh viên tham gia các khóa học công tác xã hội có thể thực hành tương tác với khách hàng thông qua mô phỏng. Grady nói: “Thật thú vị khi thấy lăng kính mà các nhà nghiên cứu của chúng tôi sử dụng để cố gắng giải quyết các vấn đề phức tạp và đồng thời đưa học sinh của chúng tôi theo cùng với chúng”. Sự phát triển của viện được thúc đẩy bởi sự kết hợp giữa đào tạo lực lượng lao động, nghiên cứu liên ngành và đặc biệt quan trọng là sự tham gia của ngành. Grady nói: “Công nghiệp là nơi mà những tiến bộ thực sự diễn ra với tốc độ rất nhanh, không nhất thiết phải ở trình độ cao hơn”.
 Để thu hẹp khoảng cách đó, IAIER tổ chức các sự kiện kết nối sinh viên và giảng viên với các nhà nghiên cứu, nhà tuyển dụng và các nhà lãnh đạo công nghệ. Nó đã tổ chức các phiên họp với các công ty bao gồm Deloitte, FICO và Anthropic. Quan hệ đối tác với Google và IBM cho phép sinh viên đạt được các chứng chỉ và thông tin xác thực được công nhận. Và năm ngoái, viện đã tổ chức Hội nghị thượng đỉnh Học viện OpenAI đầu tiên được tổ chức tại HBCU, thu hút 444 người tham gia từ hơn 40 tổ chức. Duy trì tầm nhìn
 Sự tăng trưởng nhanh chóng của viện đã tạo ra một thách thức mới: tiếp tục đà phát triển của nó. Grady nói: “Nguồn tài trợ hiện nay là rào cản lớn nhất để [IAIER] duy trì sự bền vững. Khi sự quan tâm đến viện tiếp tục tăng lên, nhu cầu về các chương trình của viện bắt đầu vượt quá khả năng của viện. “Mọi người chỉ muốn nhiều hơn nữa,” cô nói. Nút thắt này phản ánh sự căng thẳng rộng lớn hơn trong giáo dục đại học. AI đang phát triển nhanh chóng, trong khi việc phát triển các chương trình học thuật mới, đào tạo giảng viên và xây dựng năng lực nghiên cứu cần có thời gian. Sự không chắc chắn được kết hợp bởi bối cảnh chính trị đang thay đổi. Nhìn chung, các trường đại học Hoa Kỳ đang vật lộn với các đề xuất cắt giảm chi tiêu nghiên cứu liên bang và tăng cường giám sát các sáng kiến ​​tập trung vào sự đa dạng dưới thời chính quyền Trump. Tuy nhiên, vào tháng 9 năm 2025, chính quyền cũng đã công bố khoản đầu tư một lần trị giá 500 triệu đô la vào HBCU và các tổ chức giáo dục đại học do chính quyền bộ lạc người Mỹ bản địa cấp phép. Trong khi đó, NCCU vẫn tiếp tục thu hút đầu tư mới. Tháng 9 năm ngoái, với sự hợp tác của Đại học Howard và hai tổ chức khác, IAIER đã nhận được giải thưởng trị giá gần 500.000 USD thông qua chương trình mạng lưới điều phối nghiên cứu của Quỹ Khoa học Quốc gia để giúp xác định các công việc AI mới nổi, xác định các kỹ năng theo yêu cầu cũng như cung cấp thông tin xác thực và chương trình giảng dạy trong tương lai. Grady cho biết công việc đó sẽ tiếp tục vào mùa thu này khi IAIER mở không gian vật lý chuyên dụng đầu tiên trong khuôn viên trường. Trong vài năm tới, Grady có kế hoạch mở rộng chương trình học thuật, triển khai chuyên ngành khoa học máy tính và chuyên ngành AI của trường đại học, tăng cơ hội nghiên cứu của giảng viên và tích hợp AI sâu hơn trong các hoạt động của trường. Cô cũng có kế hoạch tăng cường hợp tác sâu sắc hơn giữa viện với các đối tác trong ngành. Ngoài việc mở rộng chương trình, Grady nhận thấy thành công lâu dài của viện có liên quan đến việc xây dựng một mô hình mà các trường đại học khác có thể áp dụng. Cô nói: “Chúng tôi đang tạo ra một khuôn khổ có thể giúp ích không chỉ cho các HBCU mà còn giúp bất kỳ trường đại học nào muốn thực hiện công việc tương tự”.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Artificial intelligence is reshaping the skills employers expect from new graduates. In response, universities are scrambling to launch new courses, research centers, and industry partnerships that prepare students for today’s workforce. But building a cutting-edge AI curriculum demands funding and access to industry networks, resources that remain unevenly distributed across higher education.
+At North Carolina Central University, Siobahn Day Grady is trying to change that equation.
+In January 2025, Grady, an associate professor in the NCCU School of Library and Information Sciences, launched the first AI research institute at a historically Black college or university, or HBCU. The Institute for Artificial Intelligence and Emerging Research (IAIER) aims in part to help students and faculty across the university develop the skills needed to navigate a labor market increasingly transformed by AI.
+“There used to be a time where people could say, ‘I don’t do tech,’ or ‘That’s not for me,’” Grady says. “But we’re in a stage now where you do need digital skills. Now it’s evolving into AI literacy.”
+The approach reflects a broader shift in how many universities are thinking about AI education. AI skills are no longer confined to computer science and engineering departments—and at NCCU, they can’t be. The university does not yet have a dedicated computer science program, though it is developing one alongside a new AI minor.
+The challenge of providing these resources is especially acute for historically Black institutions. Although HBCUs account for roughly 3 percent of four-year institutions in the United States, they receive less than 1 percent of federal research and development funding, according to a 2025 report by the Center for American Progress and the Thurgood Marshall College Fund. The same report found that 17 of the 43 federal agencies that distributed research funding to universities in 2023 awarded no funding to HBCUs.
+Yet less than two years since its launch, IAIER has emerged as a powerhouse for interdisciplinary AI education. Backed by a US $1 million Google.org grant, the institute has engaged more than 2,800 students, faculty members, and community residents through research initiatives and training. Now the challenge is sustaining that momentum to keep up with rising demand.
+“We have a guiding principle that we lead with on our campus,” Grady says. “AI is for everyone.”
+Why one research group wasn’t enough
+The mission to expand AI literacy grew out of Grady’s lifelong curiosity about technology. “I was born during a time [when] the internet did not exist,” she says. “Ever since the internet came to be, it’s changed our entire world.”
+Grady was particularly drawn to the questions tech raises about privacy, identity, and human behavior. After receiving her bachelor’s degree in computer science and master’s degrees in AI and information science, Grady pursued a Ph.D. in computer science at the North Carolina Agricultural and Technical State University to dig into those questions.
+Her dissertation focused on authorship attribution in social media, using machine learning and natural-language processing to determine whether a person’s writing style could reveal their identity. “I’ve always been intrigued by how much data we give for free,” Grady says. That work introduced her to the power of AI systems to detect patterns hidden within large datasets.
+“We have a guiding principle that we lead with on our campus: AI is for everyone.”
+After completing her doctorate in 2018, Grady joined NCCU as an assistant professor in the School of Library and Information Sciences. There, she researched machine learning applications for health care and autonomous vehicles. In 2020, she launched the Laboratory for Artificial Intelligence and Emerging Research at NCCU, giving students opportunities to participate in hands-on projects and explore AI beyond the classroom.
+Then in 2024, an opportunity emerged to apply for a Google grant, and Grady began thinking beyond a single research group. Rather than building another faculty lab, she envisioned an institute that could serve the entire university during the AI boom. “We wanted to capitalize on the moment and make sure we don’t get left behind,” Grady says.
+Since receiving the $1 million grant, Grady and her team have built a university-wide AI initiative, launched new academic programs, organized conferences, secured external support, and created research opportunities.
+“We’ve really operated like a startup,” Grady says.
+AI beyond computer science
+As part of the institute’s goal of integrating AI education across disciplines, all NCCU freshmen are required to complete an introductory AI course, designed in partnership with IBM, to build foundational prompting skills. The institute has also worked with faculty development teams to help instructors integrate AI into their teaching.
+Research is another part of the strategy. IAIER has awarded seed grants of up to $10,000 to faculty members exploring AI applications across departments. The first cohort funded 11 projects spanning social work, digital archiving, health care, and information science. One project, for instance, is creating an AI lab where students in social work courses can practice client interactions through simulations.
+“It’s really interesting to see the lens that our researchers take in trying to solve complex problems and also bring our students along with them,” Grady says.
+The institute’s growth has been fueled by a mix of workforce training, interdisciplinary research, and, especially important, industry engagement. “Industry is where the advancements are really moving at that very fast rate,” Grady says, “not necessarily higher ed.”
+To bridge that gap, IAIER hosts events that connect students and faculty with researchers, employers, and technology leaders. It has held sessions with companies including Deloitte, FICO, and Anthropic. Partnerships with Google and IBM let students gain recognized certificates and credentials. And last year, the institute hosted the first OpenAI Academy Summit held at an HBCU, drawing 444 participants from more than 40 institutions.
+Sustaining the vision
+The institute’s rapid growth has created a new challenge: continuing its momentum.
+“Funding right now is the biggest barrier for [IAIER] to remain sustainable,” Grady says. As interest in the institute continues to grow, demand for its programs is beginning to outpace its capacity. “People just want more,” she says.
+The bottleneck reflects a broader tension across higher education. AI is evolving quickly, while developing new academic programs, training faculty, and building research capacity takes time. The uncertainty is compounded by a shifting political landscape. As a whole, U.S. universities are grappling with proposed cuts to federal research spending and increased scrutiny of diversity-focused initiatives under the Trump administration. However, in September 2025, the administration also announced a $500 million one-time investment in HBCUs and higher-ed institutions chartered by Native American tribal governments.
+Meanwhile, NCCU has continued to attract new investment. Last September, in a collaboration with Howard University and two other institutions, IAIER received a nearly $500,000 award through a National Science Foundation research coordination network program to help define emerging AI jobs, identify in-demand skills, and inform future credentials and curricula. That work will continue this fall when IAIER opens its first dedicated physical space on campus, Grady says.
+Over the next several years, Grady plans to expand academic programming, launch the university’s computer science major and its AI minor, increase faculty research opportunities, and integrate AI more deeply across campus operations. She also plans to deepen the institute’s collaborations with industry partners.
+Beyond program expansion, Grady sees the institute’s long-term success as linked to building a model other universities can adapt. “We’re creating a framework that can help not only HBCUs,” she says, “but also help any university looking to do similar work.”</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

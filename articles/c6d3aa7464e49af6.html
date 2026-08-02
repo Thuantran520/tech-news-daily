@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ThreatsDay: AI-Powered Hacking, 370 Chrome Flaws, SonicWall Attacks, DNS Hijacking + 22 More Stories</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">CVE Feed</span>
-        <h1>ThreatsDay: AI-Powered Hacking, 370 Chrome Flaws, SonicWall Attacks, DNS Hijacking + 22 More Stories</h1>
+        <header>
+            <span class="source-tag">CVE Feed</span>
+            <h1>ThreatsDay: AI-Powered Hacking, 370 Chrome Flaws, SonicWall Attacks, DNS Hijacking + 22 More Stories</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://upload.cvefeed.io/news/129870/thumbnail.jpg' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>- Tùy chỉnh mã độc tống tiền nhắm mục tiêu đến Nga Nhóm tống tiền có động cơ tài chính được gọi là Toy Ghouls (còn gọi là Bearlyfy và Labubu) đã nhắm mục tiêu vào các tổ chức ở Liên bang Nga, chủ yếu trong lĩnh vực sản xuất, dịch vụ tài chính, bán lẻ và công nghệ, với dòng mã độc tống tiền tùy chỉnh có tên là GenieLocker kể từ tháng 3 năm 2026.</li><li>Trong ít nhất một trường hợp, quyền truy cập ban đầu vào môi trường mục tiêu có được thông qua kết nối OpenVPN bắt nguồn từ mạng của đối tác bên ngoài, với những kẻ tấn công có thể khai thác mối quan hệ đáng tin cậy để vi phạm mục tiêu, tiến hành trinh sát, cung cấp các công cụ bổ sung để thu thập thông tin xác thực và thực hiện chuyển động ngang qua RDP và SSH để tiếp cận các máy chủ Windows và Linux khác.</li><li>- Đã triển khai các tải trọng đánh cắp tiền điện tửTrình tải phần mềm độc hại có tên là CastleLoader, trước đây được sử dụng để phân phối CastleStealer và một trojan truy cập từ xa dựa trên Python (RAT) thông qua mồi nhử kiểu ClickFix, hiện đã được sử dụng để phân phối hai tải trọng gắn liền với khung Needle Stealer: một trình giả mạo ví trên máy tính để bàn dựa trên Rust và một trình cài đặt tiện ích mở rộng trình duyệt độc hại dựa trên Golang.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Rất nhiều vấn đề bảo mật vẫn liên quan đến việc tin tưởng vào nhầm màn hình. Tuần này, màn hình đó có thể là trang đăng nhập, hướng dẫn cài đặt, cuộc gọi của nhà tuyển dụng hoặc một dịch vụ quen thuộc hoạt động hơi sai. Đằng sau nó: thông tin đăng nhập được sử dụng lại, hệ thống bị lộ, trình tải im lặng, lòng tin bị lạm dụng và các đường dẫn mã khai thác lẽ ra phải khó hơn. Một số phòng thủ được cải thiện. Những phần rời rạc vẫn được tìm thấy đầu tiên. Dù sao thì đây là mớ hỗn độn. Các mối đe dọa thay đổi mỗi tuần. Đăng ký và chúng tôi sẽ thông báo cho bạn khi có Bản tin Ngày đe dọa mới. - 
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>- Tùy chỉnh mã độc tống tiền nhắm mục tiêu đến Nga Nhóm tống tiền có động cơ tài chính được gọi là Toy Ghouls (còn gọi là Bearlyfy và Labubu) đã nhắm mục tiêu vào các tổ chức ở Liên bang Nga, chủ yếu trong lĩnh vực sản xuất, dịch vụ tài chính, bán lẻ và công nghệ, với dòng mã độc tống tiền tùy chỉnh có tên là GenieLocker kể từ tháng 3 năm 2026.</li><li>Trong ít nhất một trường hợp, quyền truy cập ban đầu vào môi trường mục tiêu có được thông qua kết nối OpenVPN bắt nguồn từ mạng của đối tác bên ngoài, với những kẻ tấn công có thể khai thác mối quan hệ đáng tin cậy để vi phạm mục tiêu, tiến hành trinh sát, cung cấp các công cụ bổ sung để thu thập thông tin xác thực và thực hiện chuyển động ngang qua RDP và SSH để tiếp cận các máy chủ Windows và Linux khác.</li><li>- Đã triển khai các tải trọng đánh cắp tiền điện tửTrình tải phần mềm độc hại có tên là CastleLoader, trước đây được sử dụng để phân phối CastleStealer và một trojan truy cập từ xa dựa trên Python (RAT) thông qua mồi nhử kiểu ClickFix, hiện đã được sử dụng để phân phối hai tải trọng gắn liền với khung Needle Stealer: một trình giả mạo ví trên máy tính để bàn dựa trên Rust và một trình cài đặt tiện ích mở rộng trình duyệt độc hại dựa trên Golang.</li></ul></div><div class="lang-block en"><ul><li>&quot;While several changes have been identified, such as a shift in infrastructure from Bitbucket to GitHub and updates to the malware itself, many characteristics remain consistent, including the abuse of legitimate services and the behavior of the malware,&quot; JPCERT/CC said late last year.</li><li>&quot;The payload (gc.key, j.pm, or goog.ct) is a file served from the attacker WebDAV share and is not a standard DLL by extension,&quot; CyberProof said.</li><li>&quot;The certificates obtained by the attacker covered every cubepilot.org subdomain, so credentials entered on any of our services on 24 July may have been captured - the portal and the forum included,&quot; CubePilot said.</li><li>&quot;MacSync is a six-stage kill chain, not a smash-and-grab,&quot; Huntress said.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Rất nhiều vấn đề bảo mật vẫn liên quan đến việc tin tưởng vào nhầm màn hình. Tuần này, màn hình đó có thể là trang đăng nhập, hướng dẫn cài đặt, cuộc gọi của nhà tuyển dụng hoặc một dịch vụ quen thuộc hoạt động hơi sai. Đằng sau nó: thông tin đăng nhập được sử dụng lại, hệ thống bị lộ, trình tải im lặng, lòng tin bị lạm dụng và các đường dẫn mã khai thác lẽ ra phải khó hơn. Một số phòng thủ được cải thiện. Những phần rời rạc vẫn được tìm thấy đầu tiên. Dù sao thì đây là mớ hỗn độn. Các mối đe dọa thay đổi mỗi tuần. Đăng ký và chúng tôi sẽ thông báo cho bạn khi có Bản tin Ngày đe dọa mới. - 
   lừa đảo phishing cung cấp XWormA Nhóm tội phạm mạng được gọi là xplogs22 đã được quan sát thấy nhắm mục tiêu vào Nga và các quốc gia CIS khác bằng email lừa đảo phishing cung cấp Xworm. Theo F6, nhóm này được cho là đã hoạt động kể từ tháng 11 năm 2023. Các cuộc tấn công trước đây do các tác nhân đe dọa thực hiện đã tận dụng Formbook và Snake Keylogger, trước khi chuyển sang XWorm vào khoảng tháng 7 năm 2025. Trong những tháng gần đây, các khách hàng Nga trong lĩnh vực ngân hàng cũng đã trở thành mục tiêu của một trojan Android có tên LunaSpy như một phần của các cuộc tấn công kỹ thuật xã hội. LunaSpy có thể ghi lại luồng camera, ghi lại âm thanh và màn hình cũng như thu thập dữ liệu nhạy cảm. phần mềm độc hại được ngụy trang dưới dạng một ứng dụng chống vi-rút để tránh bị phát hiện. - 
   Tùy chỉnh mã độc tống tiền nhắm mục tiêu đến Nga Nhóm tống tiền có động cơ tài chính được gọi là Toy Ghouls (còn gọi là Bearlyfy và Labubu) đã nhắm mục tiêu vào các tổ chức ở Liên bang Nga, chủ yếu trong lĩnh vực sản xuất, dịch vụ tài chính, bán lẻ và công nghệ, với dòng mã độc tống tiền tùy chỉnh có tên là GenieLocker kể từ tháng 3 năm 2026. Theo Kaspersky, nhóm này trước đây đã dựa vào các bộ mã hóa của bên thứ ba như RedAlert, LockBit và Babuk. Kaspersky cho biết: “GenieLocker, rõ ràng là một thiết kế tùy chỉnh, nâng cấp bộ công cụ của họ và giảm sự phụ thuộc vào phần mềm của bên thứ ba”. Trong ít nhất một trường hợp, quyền truy cập ban đầu vào môi trường mục tiêu có được thông qua kết nối OpenVPN bắt nguồn từ mạng của đối tác bên ngoài, với những kẻ tấn công có thể khai thác mối quan hệ đáng tin cậy để vi phạm mục tiêu, tiến hành trinh sát, cung cấp các công cụ bổ sung để thu thập thông tin xác thực và thực hiện chuyển động ngang qua RDP và SSH để tiếp cận các máy chủ Windows và Linux khác. Kaspersky cho biết: “Trong giai đoạn tấn công, những kẻ tấn công đã mã hóa các tệp trên máy Windows bị xâm nhập bằng phiên bản PE của GenieLocker mã độc tống tiền”. “Trên các máy chủ Linux và ESXi bị xâm nhập, chúng đã dừng các máy ảo đang hoạt động và mã hóa ổ đĩa bằng phiên bản ELF của GenieLocker.” Thông tin chi tiết về hoạt động này được F6 nêu bật lần đầu tiên vào tháng 3 năm 2026. - 
   Đã triển khai các tải trọng đánh cắp tiền điện tửTrình tải phần mềm độc hại có tên là CastleLoader, trước đây được sử dụng để phân phối CastleStealer và một trojan truy cập từ xa dựa trên Python (RAT) thông qua mồi nhử kiểu ClickFix, hiện đã được sử dụng để phân phối hai tải trọng gắn liền với khung Needle Stealer: một trình giả mạo ví trên máy tính để bàn dựa trên Rust và một trình cài đặt tiện ích mở rộng trình duyệt độc hại dựa trên Golang. Arctic Wolf cho biết họ cũng xác định được một biến thể trình tải shellcode mới lây lan thông qua các trình cài đặt được ký điện tử. Chiến dịch này có tên mã là Noidret. Việc giới thiệu các công cụ mới này được coi là một nỗ lực tập trung vào việc nhắm mục tiêu dành riêng cho tiền điện tử và thiết lập tính bền vững ở cấp độ trình duyệt. - 
@@ -67,7 +198,74 @@
   4.340 URL cực đoan bị gắn cờEuropol cho biết họ ủng hộ một hành động nhắm vào nội dung cực đoan bạo lực hư vô trực tuyến từ tháng 6 đến tháng 7 năm 2026 với mục đích phá vỡ hệ sinh thái trực tuyến The Com và hạn chế phổ biến tuyên truyền. Cơ quan này và các đối tác đã gắn cờ 4.340 URL "khủng khiếp" được liên kết với The Com để xóa. Bỉ, Phần Lan, Hungary, Ireland, Luxembourg, Hà Lan, Bồ Đào Nha, Tây Ban Nha và Thụy Điển đã tham gia vào nỗ lực này. Europol cho biết: “Các nhóm liên kết với The Com tuyển dụng thành viên và tuyển dụng nạn nhân trên mạng xã hội, ứng dụng nhắn tin và nền tảng trò chơi để thực hiện hành vi tự làm hại bản thân, tra tấn động vật, tấn công bạo lực và sản xuất tài liệu lạm dụng tình dục trẻ em”. "Họ phát tán tuyên truyền trên các nền tảng có thể truy cập để thu hút các cá nhân trẻ, đưa các thành viên và nạn nhân tiềm năng vào các diễn đàn và phòng trò chuyện riêng tư, nơi xảy ra hiện tượng cực đoan hóa và biến nạn nhân thành nạn nhân. Nạn nhân thường bị ép buộc phải ở dưới ảnh hưởng của thủ phạm thông qua (các) hành vi tống tiền." Các thành viên của tập thể lỏng lẻo cũng tham gia vào tội phạm mạng, tống tiền, doxxing, đánh đập, bắn súng ngoài đời thực, đâm và bạo lực thể chất khác. - 
   Trò chơi giả mạo cung cấp các bản tải xuống AmateraFake của trò chơi, mod, bản crack và phần mềm đang được sử dụng để phát tán RenPy Loader (còn gọi là RenEngine Loader). Malwarebytes cho biết: “Sau khi được cài đặt, trình tải sẽ bắt đầu một chuỗi lây nhiễm nhiều giai đoạn phức tạp, lạm dụng MSBuild và kỹ thuật EtherHiding trước khi cung cấp Amatera Stealer”. "Người ta cũng quan sát thấy RenPy Loader đang phân phối phần mềm độc hại khác, bao gồm Hijack Loader và Lumma Stealer, cho thấy tải trọng cuối cùng có thể khác nhau giữa các chiến dịch." 
 Hầu hết những thất bại đều im lặng cho đến khi có ai đó dựa vào chúng. Một đăng nhập hoạt động. Một đối tác được tin cậy. Một công cụ hoạt động như mong đợi. Sau đó, một giả định hóa ra là thực hiện tất cả công việc bảo mật. Đó là phần đáng để kiểm tra trước khi tuần sau tìm ra nó đầu tiên.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>A lot of security still comes down to trusting the wrong screen.
+This week, that screen might be a login page, an install guide, a recruiter call, or a familiar service behaving slightly wrong. Behind it: reused credentials, exposed systems, quiet loaders, abused trust, and exploit paths that should have been harder.
+Some defenses improved. The loose parts still got found first. Anyway, here&#x27;s the mess.
+The threats change every week. Subscribe, and we’ll alert you when each new ThreatsDay Bulletin is out.
+- 
+  Phishing delivers XWormA cybercrime group known as xplogs22 has been observed targeting Russia and other CIS countries with phishing emails that deliver Xworm. The group, per F6, is believed to have been active since November 2023. Prior attacks mounted by the threat actors leveraged Formbook and Snake Keylogger, before switching to XWorm around July 2025. In recent months, Russian customers of the banking sector have also been targeted by an Android trojan called LunaSpy as part of social engineering attacks. LunaSpy can capture camera streams, record audio and the screen, and collect sensitive data. The malware is disguised as an antivirus application to evade detection. 
+- 
+  Custom ransomware targets RussiaThe financially motivated extortion group known as Toy Ghouls (aka Bearlyfy and Labubu) has targeted organizations in the Russian Federation, primarily in the manufacturing, financial services, retail, and technology sectors, with a custom ransomware family called GenieLocker since March 2026. According to Kaspersky, the group previously relied on third-party encryptors like RedAlert, LockBit, and Babuk. &quot;GenieLocker, apparently a custom design, upgrades their toolkit and reduces their reliance on third-party software,&quot; Kaspersky said. In at least one case, initial access to the target environment was obtained via an OpenVPN connection originating from an external partner&#x27;s network, with the attackers likely exploiting the trusted relationship to breach the target, conduct reconnaissance, deliver additional tools for credential harvesting, and perform lateral movement via RDP and SSH to reach other Windows and Linux hosts. &quot;During the impact phase, the attackers encrypted files on the compromised Windows machines with the PE version of the GenieLocker ransomware,&quot; Kaspersky said. &quot;On the compromised Linux and ESXi servers, they stopped active virtual machines and encrypted their disks using the ELF version of GenieLocker.&quot; Details of the activity were first highlighted by F6 in March 2026. 
+- 
+  Crypto-stealing payloads deployedThe malware loader known as CastleLoader, which has been previously used to deliver CastleStealer and a Python-based remote access trojan (RAT) via ClickFix-style lures, has now been used to distribute two payloads tied to the Needle Stealer framework: a Rust-based desktop wallet spoofer, and a Golang-based malicious browser extension installer. Arctic Wolf said it also identified a new shellcode loader variant spreading via digitally signed installers. The campaign has been codenamed Noidret. The introduction of these new tools is seen as an attempt to focus on cryptocurrency-specific targeting and establish browser-level persistence. 
+- 
+  Fileless WebDAV executionSpeaking of ClickFix, CyberProof said it tracked a ClickFix variant that involves tricking victims into pasting a single command into the Windows Run dialog, which then communicates with a WebDAV endpoint and uses rundll32.exe to load a remote, non-DLL payload and call its first export by ordinal without having to leave any artifacts on disk. &quot;The payload (gc.key, j.pm, or goog.ct) is a file served from the attacker WebDAV share and is not a standard DLL by extension,&quot; CyberProof said. &quot;It is invoked by rundll32.exe through ordinal #1, which runs its primary routine while keeping the export name off the command line.&quot; 
+- 
+  Fake Claude guide spreads malwareVictims searching Google for how to install Claude on a Mac are being served sponsored results that lead them to a weaponized claude.ai/share conversation dressed up as an Apple Support install guide. The &quot;guide&quot; instructs them to open Terminal and paste a single curl command, ultimately leading to execution of MacSync Stealer. &quot;MacSync is a six-stage kill chain, not a smash-and-grab,&quot; Huntress said. &quot;The components are a thin zsh loader, a server-side AppleScript stealer that keeps the valuable logic off the endpoint and behind an api-key gate, a native Mach-O RAT for hands-on access, a separately signed helper built to steal a single TCC permission (Screen Recording), and a set of wallet-app trojans. Each stage sets up the ones that follow.&quot; 
+- 
+  Malware, intrusions, and influence opsA Russian-speaking threat group is said to be behind an active campaign called Operation STANDOFF that combines commodity-malware distribution, a proxy-botnet that conscripts victims into relay infrastructure, targeted hands-on-keyboard intrusion of enterprise networks, and an AI-driven, multi-channel influence and engagement-manipulation capabilities under one roof. &quot;The operation is materially more than a botnet,&quot; VMRay Labs said. &quot;It couples automated, scaled cybercrime with hands-on-keyboard, targeted intrusion and a coordinated influence capability, all on the same infrastructure and built by a common development team.&quot; The influence apparatus uses networks of fake Telegram accounts and AI-generated personas to artificially boost the visibility of content, push commercial promotions, and drive traffic to gambling and fraud-adjacent services. The activity uses a pay-per-install (PPI) loader masquerading as software installers that delivers Raccoon Stealer, RedLine, Amadey, SmokeLoader, Socelars, Glupteba, and XMRig cryptocurrency miner, while a second, targeted operations layer relies on a bespoke, multi-operator command-and-control console through which human operators conduct hands-on-keyboard intrusions of selected victims. 
+- 
+  Fleet takeover flaw exposedSecurity researcher Eaton Zveare has disclosed details of a vulnerability in My Eicher, a fleet management system developed by the Volvo Group and Eicher Motors for Indian commercial vehicle customers, that enabled the discovery of unauthenticated internal and. admin APIs that could be exploited to gain high-level access to systems and even enable account takeover. &quot;Account takeover made it possible to gain control over a person&#x27;s (or company&#x27;s) entire fleet, which could consist of hundreds of vehicles,&quot; Zveare said. Following responsible disclosure on November 3, 2025, the issue was addressed at some point by November 20. 
+- 
+  AI agents automate exploitationA Chinese-speaking threat actor has been carrying out an AI-enabled autonomous hacking campaign, targeting infrastructure using seven vulnerabilities in Langflow (CVE-2026-33017), n8n (CVE-2026-21858, CVE-2025-68613), Citrix NetScaler (CVE-2026-3055), Apache Tomcat (CVE-2026-34486), Marimo Notebook (CVE-2026-39987), Palo Alto Networks PAN-OS (CVE-2026-0300), and Microsoft Windows IKE Extensions (CVE-2026-33824). The actor, operating under the aliases knaithe and KnYuan, has leveraged DeepSeek, via the Hermes Agent framework, as their autonomous offensive operator, while orchestrating the operation through Telegram to enumerate targets, source exploit tools, and initiate attacks without human intervention. &quot;Hermes Agent provided orchestration (terminal access, Telegram-based command and control, and the skills system) while DeepSeek served as the reasoning engine for code generation, vulnerability assessment, target selection and decision-making,&quot; Unit 42 said. Additionally, the threat actor is said to have used Claude Code, Codex, and Qwen Code in a limited capacity. &quot;When initial exploitation failed due to the target environment&#x27;s restrictive configurations, their Hermes Agent autonomously conducted searches for known critical-severity Common Vulnerabilities and Exposures (CVEs),&quot; Unit 42 said. &quot;It initially surveyed 10 product families, scanning GitHub for trending proofs of concept (PoCs) and prioritizing vulnerabilities by attack surface.&quot; 
+- 
+  Trusted access fuels cryptominingDetails have emerged about a covert Linux XMRig campaign that exploits trusted access, and weaponizes Pluggable Authentication Modules (PAM) to create a forensic smokescreen and deploy a highly customized XMRig botnet implant. &quot;Initial access was achieved by exploiting a trusted third-party relationship, highlighting critical supply chain risks,&quot; Group-IB said. &quot;The threat actor escalated to root access, but weaponised the pam_rootok policy to seamlessly impersonate multiple low-privileged users to create a forensic smokescreen designed to confuse incident responders and establish a &#x27;hydra-like&#x27; redundant persistence across unmonitored accounts.&quot; The campaign is characterized by efforts to actively suppress system visibility by disabling logging services and removing authentication logs to blind standard file-based monitoring. The campaign was first observed in March 2026. 
+- 
+  Fake recruiter delivers stealerThreat actors are masquerading as recruiters and trucking victims into installing a malicious application disguised as an AI meeting tool called Relay. The malware targets both macOS and Windows users, and attempts to steal sensitive data including browser credentials, wallet-related information, Keychain data, and Telegram sessions, per SlowMist. 
+- 
+  900,000 customers affectedAustralian energy company Origin Energy said it completed the initial phase of its review into a security incident that took place earlier this month, finding that &quot;the information of approximately 900,000 current and former customers was accessed.&quot; The information accessed may include name, address, date of birth, phone number, last four digits of a credit card, or the BSB and last three digits of a bank account, and account details. 
+- 
+  Healthcare SaaS accounts targetedHealth-ISAC is warning of an increase in successful attacks conducted by ShinyHunters. &quot;The group appears to prioritize identity compromise and SaaS access over traditional ransomware deployment,&quot; it said. &quot;The operational pattern described in recent incident reporting aligns to a repeatable chain: vishing (voice social engineering) → helpdesk/MFA reset or device re-enrollment → Microsoft Entra (or Okta/Google) SSO account takeover → pivot into connected SaaS platforms → rapid data exfiltration for extortion leverage. Even when victim statements indicate limited operational impact, the described tradecraft is the key defensive lesson. SSO is the control plane, and ShinyHunters&#x27; leverage is created through data theft at cloud scale.&quot; 
+- 
+  Supply chain defenses tightenedGitHub has laid out the various steps it has taken to harden the supply chain at various stages and combat attacks that target weaknesses in package repositories and CI/CD systems for malware propagation. Some of these include: (1) npm adding preventive account protection for high-impact accounts, (2) safer pull_request_target defaults for GitHub Actions checkout, (3) better controls over who and what triggers GitHub Actions workflows, (4) read-only Actions cache for untrusted triggers, (5) support for CircleCI in npm trusted publishing, (6) Action workflow network firewall, (7) staged publishing for npm, (8) default package cooldown for Dependabot version updates, (9) self-service credential revocation for incident response, and (10) expanded credential revocation API support. 
+- 
+  Seven critical Chrome flaws fixedIn an update released on July 29, 2026, Google shipped patches to address 370 flaws in its Chrome browser, including seven that are rated critical in severity (from CVE-2026-17650 through CVE-2026-17656). Of these, 349 flaws were reported by Google itself, with the tech giant noting that the bugs were detected using AddressSanitizer, MemorySanitizer, UndefinedBehaviorSanitizer, Control Flow Integrity, libFuzzer, or AFL. None of the patched vulnerabilities have been flagged as actively exploited. The fixes are available in versions 151.0.7922.71/.72 for Windows and Mac and 151.0.7922.71 for Linux. Google has addressed over 1,800 vulnerabilities in Chrome since the beginning of the year. 
+- 
+  Edge devices need forensic visibilityThe U.K. National Cyber Security Centre (NCSC) has urged network device manufacturers to help incident response teams by making it easier to gather evidence after a compromise. &quot;Forensic observability is particularly important for edge devices such as firewalls, VPN gateways and other network appliances,&quot; NCSC said. &quot;These systems often sit at trust boundaries and are increasingly targeted by sophisticated threat actors. Forensic observability means giving defenders reliable ways to understand what a device is doing, what it has done and whether it can still be trusted after an incident. This includes telemetry, logging, configuration state, and the ability to collect forensic data from both memory and data at rest. Manufacturers should provide supported mechanisms for gathering the evidence needed to investigate incidents, assess impact, and restore trust in affected systems.&quot; 
+- 
+  Phishing pages built in real timeBarracuda has revealed that LogoKit has evolved from a standard phishing kit into a &quot;real-time deception platform&quot; capable of building customized phishing pages for each victim. &quot;LogoKit has moved beyond static fake login pages, such as pre-built replicas of popular brands, to the creation and use of real-time, highly personalized phishing experiences,&quot; it said. &quot;The platform uses legitimate commercial web services to recreate a victim&#x27;s corporate login experience, making phishing attacks more convincing and harder to detect. Every victim effectively receives a uniquely branded phishing page, making generic indicators of compromise harder to identify.&quot; This involves capturing a real-time screenshot of the victim&#x27;s legitimate website and building phishing pages tailored to them. LogoKit uses the commercial Thum.io service to &quot;create full, legitimate website screenshots for the phishing background and Clearbit to add legitimate brand logos.&quot; The attackers also rely on legitimate services, including Google Favicon, ImageKit and Microlink APIs, to dynamically load authentic logos and website imagery in real-time. LogoKit campaigns use phishing emails bearing warnings about passwords or delivery failures and timesheet updates to direct victims to the fake pages. 
+- 
+  Exploitation accelerates in 2026A new analysis from VulnCheck has revealed that despite a significant uptick in vulnerability discovery and disclosure, 23.43% of known exploited vulnerabilities (KEVs) showed evidence of exploitation on or before the day the CVE was published. &quot;At the same time, vulnerabilities appear to be being exploited faster, with the median time from CVE publication to KEV falling from 120 days in 2025 to 80 days during the first half of 2026,&quot; VulnCheck said. &quot;Of 1,061 vulnerabilities attributed to AI-assisted discovery, only 14, or 1.3%, have been confirmed as exploited in the wild, roughly matching the overall exploitation rate of all vulnerabilities in the first six months of the year.&quot; The top technology categories being targeted by exploitation activity include CMS systems, network edge devices, operating systems, server software, and AI infrastructure (e.g., Langflow, Majordomo, lollms, LiteLLM, and dify). 
+- 
+  Credential stuffing hits SonicWallAn active, broad, and opportunistic credential stuffing campaign has been observed since July 25, 2026, resulting in successful unauthorized logins to SonicWall VPN and firewall accounts. To date, 92 unique user accounts across 30 organizations have been impacted. &quot;The activity stems from five IPs and relies on infrastructure hosted on DigitalOcean to compromise numerous, seemingly unrelated organizations,&quot; Huntress said. &quot;Current telemetry indicates this is an automated credential validation attack, consistent with similar campaigns targeting SonicWall VPNs throughout 2025 and 2026.&quot; 
+- 
+  Threat actors get new namesGoogle Threat Intelligence Group (GTIG) said it will be rolling out a unified naming schema for tracking threat actors as part of its effort to standardize tracking across platforms and public reporting. &quot;The new naming convention aligns with industry standard threat actor naming systems,&quot; GTIG said. To that end, the new schema utilizes a cryptonym-based approach employing two-word combinations for each distinct threat actor, similar to those adopted by CrowdStrike (e.g., Mustang Panda) and Microsoft (e.g., Twill Typhoon). The first word is a term chosen to represent the specific actor, while the second word categorizes threat clusters by motivation, attribution, or activity type. Going forward, APT44 (aka Sandworm) will be referred to as Sandworm Relic, where Relic is the category name for threat actors of Russian origin. Similarly, those from China will be grouped under Castle, Iran under Ion, North Korea under Neptune, and cybercriminal gangs under Comet. GTIG said it will continue to use UNC (or uncategorized) for threat clusters that are still in the early stages of investigation. 
+- 
+  Hidden desktop hijacks sessionsA new remote access trojan (RAT) called MedusaHVNC is being sold as malware-as-a-service (MaaS), per BlackFog. The malware embeds a hidden virtual network computing (HVNC) module that opens a browser on a separate Windows desktop that&#x27;s out of sight of the victim. &quot;The browser still runs on the victim&#x27;s device, so it can load an existing profile, including cookies and session state,&quot; BlackFog said. &quot;This gives the operator access to live, logged-in sessions while the activity continues to come from the victim&#x27;s usual machine.&quot; The seller lists Chrome, Edge, Brave, Firefox, and Telegram as supported applications. The malware uses a 5-stage infection chain. It begins when the legitimate &quot;wscript.exe&quot; binary executes a JavaScript launcher, which then sets off the subsequent steps, including dropping additional payloads and using AutoIT to decrypt and launch MedusaHVNC, which then communicates with an external server to exfiltrate data. 
+- 
+  DNS hijack exposed credentialsCubePilot has announced an operational disruption stemming from a DNS hijacking attack. Unknown threat actors are said to have gained control of the cubepilot[.]org domain DNS settings on July 24, allowing them to intercept traffic intended for internal systems. The threat actors also obtained TLS certificates covering all cubepilot.org subdomains. &quot;The certificates obtained by the attacker covered every cubepilot.org subdomain, so credentials entered on any of our services on 24 July may have been captured - the portal and the forum included,&quot; CubePilot said. &quot;If you used the same password anywhere else, change it there now.&quot; CubePilot has since regained control of its domains and revoked the fraudulently issued certificates. 
+- 
+  Spear-phishing delivers SpyGlaceThe threat actor known as APT-C-60 has continued to target Japanese organizations with spear-phishing emails to deliver SpyGlace malware. &quot;While several changes have been identified, such as a shift in infrastructure from Bitbucket to GitHub and updates to the malware itself, many characteristics remain consistent, including the abuse of legitimate services and the behavior of the malware,&quot; JPCERT/CC said late last year. As of 2026, the spear-phishing emails contain a Proton Drive link to trick recipients into downloading a RAR archive containing a LNK file, which then deploys SpyGlace by downloading an intermediate payload from jsDelivr. &quot;By using legitimate services, the threat actor may be attempting to make communications and downloads appear to be normal access,&quot; JPCERT/CC said. 
+- 
+  AI agent validates exploitable flawsGoogle has launched a preview of CodeMender, an AI agent designed to scan codebases for security flaws, confirm they are exploitable and eliminate false positives, and generate fixes for developers to review. The tool supports C/C++, Go, Java, Python, Ruby, Rust, and TypeScript. &quot;The agent goes beyond static code-pattern analysis by simulating an attack with exploit code it builds and runs in an isolated, customer-managed sandbox,&quot; Google said. &quot;The agent uses this proof-of-concept exploit to verify that the security flaw poses a legitimate risk. This critical verification phase allows your security practitioners and developers to prioritize validated risks by eliminating false positives.&quot; CodeMender will add support for third-party frontier models later this year. 
+- 
+  4,340 extremist URLs flaggedEuropol said it supported an action targeting nihilistic violent extremist content online between June and July 2026 with an aim to disrupt The Com online ecosystem and restrict propaganda dissemination. The agency and its partners have flagged 4,340 &quot;horrific&quot; URLs linked to The Com for removal. Belgium, Finland, Hungary, Ireland, Luxembourg, Netherlands, Portugal, Spain, and Sweden participated in the effort. &quot;Groups affiliated with The Com recruit members and groom victims on social media, messaging apps, and gaming platforms to engage in self-harm, animal torture, violent attacks, and the production of child sexual abuse material,&quot; Europol said. &quot;They distribute propaganda on accessible platforms to attract young individuals, funnelling potential members and victims into private forums and chat rooms where radicalisation and victimisation occur. Victims are typically coerced into remaining under the perpetrators&#x27; influence through (s)extortion.&quot; Members of the loose-knit collective also participate in cybercrime, extortion, doxxing, swatting, real-life shootings, stabbings, and other physical violence. 
+- 
+  Fake games deliver AmateraFake downloads of games, mods, cracks, and software are being used to spread RenPy Loader (aka RenEngine Loader). &quot;Once installed, the loader starts a complex, multi-stage infection chain that abuses MSBuild and the EtherHiding technique before ultimately delivering Amatera Stealer,&quot; Malwarebytes said. &quot;RenPy Loader has also been observed delivering other malware, including Hijack Loader and Lumma Stealer, showing that the final payload can vary between campaigns.&quot; 
+Most failures stay quiet until someone relies on them.
+A login works. A partner is trusted. A tool behaves as expected. Then one assumption turns out to be doing all the security work.
+That is the part worth checking before next week finds it first.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI có thể biết liệu bộ não của bạn có già đi nhanh hơn bạn không</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">ScienceDaily</span>
-        <h1>AI có thể biết liệu bộ não của bạn có già đi nhanh hơn bạn không</h1>
+        <header>
+            <span class="source-tag">ScienceDaily</span>
+            <h1>AI có thể biết liệu bộ não của bạn có già đi nhanh hơn bạn không</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Các nhà nghiên cứu phát hiện ra rằng nguy cơ sa sút trí tuệ tăng lên khi bộ não có vẻ già hơn so với tuổi thực tế của người đó.</li><li>Phân tích cho thấy các mẫu nhỏ và có độ chi tiết cao trong sóng não khi ngủ có thể cung cấp thông tin mà các phép đo giấc ngủ tiêu chuẩn không thể phát hiện được.</li><li>Những người tham gia có độ tuổi từ 40 đến 94 và không ai mắc chứng mất trí nhớ khi nghiên cứu tương ứng của họ bắt đầu.</li><li>Họ áp dụng mô hình này với thông tin từ khoảng 7.000 người đã tham gia vào 5 nghiên cứu riêng biệt.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>AI có thể biết liệu bộ não của bạn có già đi nhanh hơn bạn không
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Các nhà nghiên cứu phát hiện ra rằng nguy cơ sa sút trí tuệ tăng lên khi bộ não có vẻ già hơn so với tuổi thực tế của người đó.</li><li>Phân tích cho thấy các mẫu nhỏ và có độ chi tiết cao trong sóng não khi ngủ có thể cung cấp thông tin mà các phép đo giấc ngủ tiêu chuẩn không thể phát hiện được.</li><li>Những người tham gia có độ tuổi từ 40 đến 94 và không ai mắc chứng mất trí nhớ khi nghiên cứu tương ứng của họ bắt đầu.</li><li>Họ áp dụng mô hình này với thông tin từ khoảng 7.000 người đã tham gia vào 5 nghiên cứu riêng biệt.</li></ul></div><div class="lang-block en"><ul><li>&quot;Better body management, such as lowering body mass index and increasing exercise to reduce the likelihood of apnea, may have an impact,&quot; said first author Haoqi Sun, PhD, assistant professor of neurology at Beth Israel Deaconess Medical Center, who developed the model with two co-authors.</li><li>Researchers used machine learning to analyze EEG recordings from about 7,000 adults and found that an older-than-expected “brain age” was tied to a sharply higher dementia risk.</li><li>&quot;We know that brain activity during sleep provides a measurable window into how well the brain is aging.&quot; The results also suggest that improving sleep health might affect the way the brain ages.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>AI có thể biết liệu bộ não của bạn có già đi nhanh hơn bạn không
 - Ngày:
 - Ngày 31 tháng 7 năm 2026
 - Nguồn:
@@ -51,7 +182,53 @@ Tác giả nghiên cứu và tài trợ
 Tài liệu được cung cấp bởi Đại học California - San Francisco. Lưu ý: Nội dung có thể được chỉnh sửa về phong cách và độ dài. Tạp chí tham khảo:
 - Haoqi Sun, Sasha Milton, Yi Fang, Hash Brown Taha, Shreya Shiju, Robert J. Thomas, Wolfgang Ganglberger, Matthew P. Pase, Timothy Hughes, Shaun Purcell, Susan Redline, Katie L. Stone, Kristine Yaffe, M. Brandon Westover, Yue Leng. Chỉ số tuổi não điện não đồ và nguy cơ mắc chứng mất trí nhớ dựa trên máy học. Mạng JAMA mở rộng, 2026; 9 (3): e261521 DOI: 10.1001/jamanetworkopen.2026.1521
 Trích dẫn trang này:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>AI can tell if your brain is aging faster than you are
+- Date:
+- July 31, 2026
+- Source:
+- University of California - San Francisco
+- Summary:
+- A person’s sleeping brain may reveal warning signs of dementia long before memory problems begin. Researchers used machine learning to analyze EEG recordings from about 7,000 adults and found that an older-than-expected “brain age” was tied to a sharply higher dementia risk. Every additional 10 years of brain aging raised that risk by nearly 40%.
+- Share:
+A new machine-learning approach that examines brain activity during sleep may help identify people with an elevated risk of developing dementia. The research was led by scientists at UC San Francisco and Beth Israel Deaconess Medical Center in Boston.
+The system estimates a person&#x27;s &quot;brain age&quot; by analyzing electrical signals collected through electroencephalography, or EEG, while they sleep. Researchers found that dementia risk increased when the brain appeared older than the person&#x27;s actual chronological age.
+For every 10-year increase between estimated brain age and actual age, the likelihood of developing dementia rose by nearly 40%. People whose estimated brain age was younger than their actual age had a lower risk.
+The findings were published in JAMA Network Open.
+AI Estimates Brain Age From Sleep Signals
+The researchers developed a machine-learning model that combines 13 microscopic features found within EEG brain wave recordings. They applied the model to information from approximately 7,000 people who had participated in five separate studies.
+Participants ranged in age from 40 to 94, and none had dementia when their respective studies began. Researchers monitored them for periods ranging from 3.5 to 17 years. During that time, about 1,000 participants developed dementia.
+The analysis showed that small and highly detailed patterns in sleeping brain waves may provide information that standard sleep measurements fail to detect.
+Previous pooled analyses involving several groups of participants found no meaningful association between dementia risk and common sleep measurements. These traditional measures include how much time someone spends in different stages of sleep and how efficiently they remain asleep during the night.
+&quot;Broad sleep metrics don&#x27;t fully capture the complex multidimensional nature of sleep physiology,&quot; said senior author Yue Leng, MBBS, PhD, associate professor of psychiatry at the UCSF School of Medicine.
+Brain Wave Patterns Connected to Memory
+Several of the EEG patterns used to calculate brain age are already known to support memory and cognitive health.
+One example is delta waves, the slow and rolling electrical patterns commonly associated with deep sleep. Another is sleep spindles, brief bursts of rapid brain activity that are believed to help the brain strengthen and store memories.
+One of the study&#x27;s most notable findings involved large, sudden spikes in EEG signals. This feature, called kurtosis, was associated with a lower risk of developing dementia.
+The connection between an older estimated brain age and greater dementia risk remained significant even after researchers accounted for education, smoking, body mass index, physical activity, other medical conditions, and genetic risk factors.
+A Possible Tool for Earlier Dementia Detection
+Because EEG readings can be collected without invasive medical procedures, the researchers believe sleep-based brain age measurements could eventually help assess dementia risk outside traditional clinics. Future wearable technologies, for example, might be able to record the necessary brain signals during sleep.
+&quot;Brain age is calculated from sleep brain waves,&quot; said Leng. &quot;We know that brain activity during sleep provides a measurable window into how well the brain is aging.&quot;
+The results also suggest that improving sleep health might affect the way the brain ages. Leng noted that previous research has shown that treating sleep disorders can alter brain wave activity recorded during sleep.
+&quot;Better body management, such as lowering body mass index and increasing exercise to reduce the likelihood of apnea, may have an impact,&quot; said first author Haoqi Sun, PhD, assistant professor of neurology at Beth Israel Deaconess Medical Center, who developed the model with two co-authors. &quot;But there&#x27;s no magic pill to improve brain health.&quot;
+Study Authors and Funding
+Co-authors: Robert J. Thomas, MD, and M. Brandon Westover, MD, PhD, of Beth Israel Deaconess Medical Center, developed the machine-learning model with Sun. For other authors, please see the paper.
+Funding: National Institutes of Health (R01NS102190, R01NS102574, R01NS107291, RF1AG064312, RF1NS120947, R01AG073410, RF1AG064312, R01NS102190, R01AG062531); National Institute on Aging (R21AG085495 and R01AG083836); National Science Foundation (2014431); National Health and Medical Research Council (GTN2009264); American Academy of Sleep Medicine.
+Story Source:
+Materials provided by University of California - San Francisco. Note: Content may be edited for style and length.
+Journal Reference:
+- Haoqi Sun, Sasha Milton, Yi Fang, Hash Brown Taha, Shreya Shiju, Robert J. Thomas, Wolfgang Ganglberger, Matthew P. Pase, Timothy Hughes, Shaun Purcell, Susan Redline, Katie L. Stone, Kristine Yaffe, M. Brandon Westover, Yue Leng. Machine Learning–Based Sleep Electroencephalographic Brain Age Index and Dementia Risk. JAMA Network Open, 2026; 9 (3): e261521 DOI: 10.1001/jamanetworkopen.2026.1521
+Cite This Page:</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

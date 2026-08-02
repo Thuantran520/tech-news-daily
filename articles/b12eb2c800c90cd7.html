@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kế hoạch trở thành một trung tâm y tế thử nghiệm của Montana vừa được đẩy mạnh</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">MIT Tech Review</span>
-        <h1>Kế hoạch trở thành một trung tâm y tế thử nghiệm của Montana vừa được đẩy mạnh</h1>
+        <header>
+            <span class="source-tag">MIT Tech Review</span>
+            <h1>Kế hoạch trở thành một trung tâm y tế thử nghiệm của Montana vừa được đẩy mạnh</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Tính đến tuần này ở Montana, bất kỳ công ty công nghệ sinh học nào có thuốc thử nghiệm đều có lộ trình rõ ràng để bán nó cho người tiêu dùng.</li><li>Các công ty có thuốc đã trải qua thử nghiệm sơ bộ—đôi khi chỉ với 10 người khỏe mạnh—có thể trả 12.500 USD để nộp đơn xin phê duyệt bởi một hội đồng đánh giá mới thành lập.</li><li>Sau khi phương pháp điều trị của nó được dán nhãn cao su, công ty có thể định giá thuốc và bán nó thông qua các phòng khám điều trị thử nghiệm, phòng khám đầu tiên có thể sẽ đi vào hoạt động vào khoảng cuối năm nay.</li><li>Đạo luật về quyền xét xử mới nhất của Montana là duy nhất.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Tính đến tuần này ở Montana, bất kỳ công ty công nghệ sinh học nào có thuốc thử nghiệm đều có lộ trình rõ ràng để bán nó cho người tiêu dùng. Các công ty có thuốc đã trải qua thử nghiệm sơ bộ—đôi khi chỉ với 10 người khỏe mạnh—có thể trả 12.500 USD để nộp đơn xin phê duyệt bởi một hội đồng đánh giá mới thành lập. Sau khi phương pháp điều trị của nó được dán nhãn cao su, công ty có thể định giá thuốc và bán nó thông qua các phòng khám điều trị thử nghiệm, phòng khám đầu tiên có thể sẽ đi vào hoạt động vào khoảng cuối năm nay. Đạo luật về quyền xét xử mới nhất của Montana là duy nhất. Trong khi các khu vực pháp lý khác có luật tương tự hạn chế quyền tiếp cận thuốc đối với những người mắc bệnh nan y, thì ở Montana về mặt lý thuyết, quyền truy cập có sẵn cho bất kỳ ai đưa ra sự đồng ý có hiểu biết và có thể trả tiền. Điều đó bao gồm cả những người tuyệt vọng trong việc điều trị những căn bệnh hiếm gặp. Nó cũng bao gồm những người quan tâm đến tuổi thọ và muốn thử các loại thuốc được coi là liệu pháp phòng ngừa. Bộ Y tế và Dịch vụ Nhân sinh của tiểu bang gần đây đã hoàn thiện các quy tắc để thực thi luật này. Các quy tắc quy định rằng người tiêu dùng là bệnh nhân phải đưa ra sự đồng ý đầy đủ thông tin và mỗi đơn đăng ký sẽ được xem xét bởi một hội đồng bao gồm bác sĩ được Montana chứng nhận, các nhà khoa học chuyên môn và một nhà đạo đức học. Những người ủng hộ luật này nhấn mạnh rằng họ muốn quy trình này phải có trách nhiệm. Matt Kaeberlein, một nhà khoa học trong hội đồng đầu tiên, được thành lập độc lập với bộ y tế tiểu bang, cho biết: “Nó sẽ được thực hiện một cách rất nghiêm ngặt, với các chuyên gia y tế có trình độ và sự giám sát phù hợp”. Nhưng các chuyên gia khác lo lắng về khả năng gây hại khi bán các phương pháp điều trị chưa được chứng minh cho người dân mà không có sự giám sát của Cục Quản lý Thực phẩm và Dược phẩm Hoa Kỳ. Aaron Kesselheim, giáo sư y khoa tại Trường Y Harvard, chuyên về chính sách y tế và quản lý thuốc, cho biết: “Tôi sẽ lo ngại. Đã có một phong trào ngày càng tăng nhằm làm cho các loại thuốc không được phê duyệt trở nên dễ tiếp cận hơn ở Hoa Kỳ. Nhưng câu chuyện về luật Montana rất độc đáo. Nó được thúc đẩy và soạn thảo bởi những người đam mê tuổi thọ thay vì các nhóm theo chủ nghĩa tự do và kiên nhẫn thông thường. Một câu chuyện có nguồn gốc bất thường
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Tính đến tuần này ở Montana, bất kỳ công ty công nghệ sinh học nào có thuốc thử nghiệm đều có lộ trình rõ ràng để bán nó cho người tiêu dùng.</li><li>Các công ty có thuốc đã trải qua thử nghiệm sơ bộ—đôi khi chỉ với 10 người khỏe mạnh—có thể trả 12.500 USD để nộp đơn xin phê duyệt bởi một hội đồng đánh giá mới thành lập.</li><li>Sau khi phương pháp điều trị của nó được dán nhãn cao su, công ty có thể định giá thuốc và bán nó thông qua các phòng khám điều trị thử nghiệm, phòng khám đầu tiên có thể sẽ đi vào hoạt động vào khoảng cuối năm nay.</li><li>Đạo luật về quyền xét xử mới nhất của Montana là duy nhất.</li></ul></div><div class="lang-block en"><ul><li>One of the applications was submitted by Stanley Kim, CEO of WinSanTor.</li><li>Around 17% of drugs are found to be inadequately safe during phase III trials.</li><li>That’s the pathway the FDA already uses for people who are seriously or terminally ill, have run out of options, and want to try experimental drugs that have not yet been through clinical trials.</li><li>Over the last couple of years, Anzinger has switched his focus to the US.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tính đến tuần này ở Montana, bất kỳ công ty công nghệ sinh học nào có thuốc thử nghiệm đều có lộ trình rõ ràng để bán nó cho người tiêu dùng. Các công ty có thuốc đã trải qua thử nghiệm sơ bộ—đôi khi chỉ với 10 người khỏe mạnh—có thể trả 12.500 USD để nộp đơn xin phê duyệt bởi một hội đồng đánh giá mới thành lập. Sau khi phương pháp điều trị của nó được dán nhãn cao su, công ty có thể định giá thuốc và bán nó thông qua các phòng khám điều trị thử nghiệm, phòng khám đầu tiên có thể sẽ đi vào hoạt động vào khoảng cuối năm nay. Đạo luật về quyền xét xử mới nhất của Montana là duy nhất. Trong khi các khu vực pháp lý khác có luật tương tự hạn chế quyền tiếp cận thuốc đối với những người mắc bệnh nan y, thì ở Montana về mặt lý thuyết, quyền truy cập có sẵn cho bất kỳ ai đưa ra sự đồng ý có hiểu biết và có thể trả tiền. Điều đó bao gồm cả những người tuyệt vọng trong việc điều trị những căn bệnh hiếm gặp. Nó cũng bao gồm những người quan tâm đến tuổi thọ và muốn thử các loại thuốc được coi là liệu pháp phòng ngừa. Bộ Y tế và Dịch vụ Nhân sinh của tiểu bang gần đây đã hoàn thiện các quy tắc để thực thi luật này. Các quy tắc quy định rằng người tiêu dùng là bệnh nhân phải đưa ra sự đồng ý đầy đủ thông tin và mỗi đơn đăng ký sẽ được xem xét bởi một hội đồng bao gồm bác sĩ được Montana chứng nhận, các nhà khoa học chuyên môn và một nhà đạo đức học. Những người ủng hộ luật này nhấn mạnh rằng họ muốn quy trình này phải có trách nhiệm. Matt Kaeberlein, một nhà khoa học trong hội đồng đầu tiên, được thành lập độc lập với bộ y tế tiểu bang, cho biết: “Nó sẽ được thực hiện một cách rất nghiêm ngặt, với các chuyên gia y tế có trình độ và sự giám sát phù hợp”. Nhưng các chuyên gia khác lo lắng về khả năng gây hại khi bán các phương pháp điều trị chưa được chứng minh cho người dân mà không có sự giám sát của Cục Quản lý Thực phẩm và Dược phẩm Hoa Kỳ. Aaron Kesselheim, giáo sư y khoa tại Trường Y Harvard, chuyên về chính sách y tế và quản lý thuốc, cho biết: “Tôi sẽ lo ngại. Đã có một phong trào ngày càng tăng nhằm làm cho các loại thuốc không được phê duyệt trở nên dễ tiếp cận hơn ở Hoa Kỳ. Nhưng câu chuyện về luật Montana rất độc đáo. Nó được thúc đẩy và soạn thảo bởi những người đam mê tuổi thọ thay vì các nhóm theo chủ nghĩa tự do và kiên nhẫn thông thường. Một câu chuyện có nguồn gốc bất thường
 Montana lần đầu tiên thông qua luật quyền được xét xử vào năm 2015. Năm 2023, với sự ủng hộ của thượng nghị sĩ bang Ken Bogner, bang đã mở rộng luật để bao gồm tất cả bệnh nhân chứ không chỉ những người mắc bệnh giai đoạn cuối. Năm ngoái, Bogner nói với MIT Technology Review rằng tầm nhìn của ông là tập trung “nhiều hơn vào y học phòng ngừa” thay vì “chỉ điều trị bệnh khi chúng xuất hiện”.
 Bogner cho biết ông đã “bắt đầu nghiên cứu một dự luật” sẽ trở thành luật năm 2023 khi Liên minh Sáng kiến ​​Tuổi thọ (A4LI), một tổ chức phi lợi nhuận “dành riêng cho việc thúc đẩy luật pháp và chính sách nhằm tăng tuổi thọ con người khỏe mạnh” liên lạc. A4LI đã kết nối Bogner với những người khác đã giúp soạn thảo dự luật và làm chứng ủng hộ dự luật. Sau khi luật đó được ban hành, doanh nhân công nghệ và người đam mê tuổi thọ Niklas Anzinger đã tham gia. Anzinger đang nỗ lực thiết lập cơ quan tài phán để đẩy nhanh việc tìm kiếm các loại thuốc có thể giúp kéo dài tuổi thọ một cách triệt để. Ông có trụ sở tại Próspera – một thành phố tư nhân và “đặc khu kinh tế” ở Roatán, Honduras, nơi đã có một phòng khám riêng biệt bán các liệu pháp gen và tế bào gốc thử nghiệm. Anzinger thành lập một cộng đồng ở đó có tên là Thành phố Infinita; ông cũng đã thành lập một công ty đầu tư và một công ty “cung cấp dịch vụ”, cả hai đều có tên Infinita. Trong vài năm qua, Anzinger đã chuyển trọng tâm sang Mỹ. “Bây giờ chúng tôi nghĩ rằng Montana là một mô hình tốt hơn, bởi vì nó được xây dựng dựa trên… các tiền lệ pháp lý hiện có,” ông nói. Ông cho biết thêm, sau khi luật Montana năm 2023 được thông qua, ông đã làm việc với một số công ty công nghệ sinh học giấu tên để soạn thảo dự luật thứ hai — dự luật đưa ra các điều khoản cụ thể mà theo đó các phòng khám có thể cung cấp các loại thuốc chưa được phê duyệt. Luật đó đã được thông qua vào tháng 4 năm 2025 và được thông qua vào tháng sau. Kể từ đó, Anzinger, Bogner và những người khác đã chờ đợi Bộ Y tế và Dịch vụ Nhân sinh của bang hoàn thiện các quy định cụ thể đối với các trung tâm điều trị - một bộ hướng dẫn và yêu cầu hoạt động mà bất kỳ phòng khám nào cung cấp các phương pháp điều trị không được FDA chấp thuận đều phải đáp ứng theo luật của Montana. Anzinger nói: “Các quy tắc đã mất một thời gian rất dài. “Sau đó vào thứ Sáu, chúng tôi nghe nói chúng có hiệu lực… từ thứ Bảy [25 tháng 7].” Các quy tắc đã được công bố trực tuyến. Tuân theo các quy tắc
 Với những quy định mới trong tay, Anzinger và đồng nghiệp Stephen Martin, lãnh đạo Infinita tại Mỹ, bắt tay vào làm. Bước đầu tiên là thành lập một hội đồng đánh giá phương pháp điều trị thử nghiệm độc lập—một hội đồng gồm năm chuyên gia để đánh giá các đơn xin tiếp cận. Anzinger và Martin bắt đầu tuyển dụng ứng viên từ nhiều tháng trước. Hội đồng quản trị đầu tiên của bang, được đặt tên là Montana ETRB, đã được Infinita chính thức công bố vào đầu tuần này. Hiện tại, đây là hội đồng xét duyệt duy nhất của bang, mặc dù Anzinger nói rằng các nhóm khác có thể tự do thành lập hội đồng của riêng họ. Sau khi Bogner nêu lên lo ngại rằng trang web của hội đồng đã ngụ ý sai rằng đây là một cơ quan chính thức của nhà nước, trang này đã được cập nhật để lưu ý rằng “Đây là một dịch vụ tư nhân do Montana Governance Services Inc điều hành.” Anzinger cho biết công ty đó là “một pháp nhân địa phương đã đăng ký ở Montana, nhưng lại nằm dưới sự bảo trợ của Infinita”. Infinita sẽ trả cho các thành viên hội đồng quản trị một khoản phí cố định, được tài trợ bởi 12.500 USD mà các công ty sẽ phải trả để xem xét đơn đăng ký của họ. Anzinger nhấn mạnh rằng các thành viên hội đồng quản trị và các quyết định của họ sẽ độc lập với Infinita. Theo quy định, hội đồng bao gồm một bác sĩ được Montana cấp phép: James Burke, bác sĩ chuyên khoa ung thư. Nó cũng bao gồm một nhà đạo đức sinh học: Jessica Flanigan, một người theo chủ nghĩa tự do, người được biết đến với quan điểm mạnh mẽ ủng hộ việc tự dùng thuốc và cuốn sách Tự do Dược phẩm của cô ấy. Ba thành viên còn lại đều là những gương mặt quen thuộc trong cộng đồng trường thọ—tất cả đều được kính trọng trong lĩnh vực này. Martin nói: “Khi chúng tôi xem xét mạng lưới của mình, đây là một số người giỏi nhất. Họ bao gồm Felipe Sierra, người trước đây giữ vai trò cấp cao tại Viện Y tế Quốc gia tập trung vào vấn đề lão hóa. Gần đây hơn, Sierra giữ chức vụ giám đốc khoa học tại Hevolution Foundation, một tổ chức phi lợi nhuận tài trợ cho nghiên cứu kéo dài tuổi thọ khỏe mạnh với sự hỗ trợ của chính phủ Ả Rập Saudi. Matt Kaeberlein, người trước đây đứng đầu Dự án Lão hóa cho chó và đã nghiên cứu tiềm năng của rapamycin như một liệu pháp điều trị tuổi thọ, cũng cho biết. Jamie Justice, một bác sĩ lão khoa, đồng thời là giám đốc điều hành của cuộc thi X Prize Healthspan, cũng có giải thưởng trị giá 101 triệu USD dành cho các nhà nghiên cứu tìm ra cách điều trị các dấu hiệu lão hóa. Justice cho biết: “Tôi nhìn thấy cơ hội giúp xây dựng một quy trình an toàn, minh bạch và nghiêm ngặt về mặt khoa học để thực hiện luật về quyền được thử mới được mở rộng của Montana, đặc biệt khi luật này áp dụng cho các loại thuốc trường thọ và các biện pháp can thiệp liên quan đến lão hóa”. “Khoa học đang phát triển nhanh chóng và tôi muốn giúp đảm bảo rằng khi nó phát triển, nó sẽ phát triển với sự nghiêm túc thực sự và trách nhiệm giải trình.”
@@ -50,7 +181,68 @@ Các nhà nghiên cứu đang giải mã cách các tín hiệu di chuyển gi�
 Nhận thông tin cập nhật mới nhất từ
 Đánh giá công nghệ MIT
 Khám phá các ưu đãi đặc biệt, những câu chuyện hàng đầu, sự kiện sắp tới và hơn thế nữa.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>As of this week in Montana, any biotech company with an experimental drug has a clear path to selling it to consumers. Companies whose drugs have been through preliminary testing—sometimes in as few as 10 healthy people—can pay $12,500 to apply to a newly established review board for approval. Once its treatment is rubber-stamped, the company can set the price of the drug and sell it via experimental treatment clinics, the first of which is likely to be up and running around the end of this year.
+Montana’s latest right-to-try legislation is unique. While other jurisdictions with similar laws limit access to drugs to people with terminal illness, in Montana access is theoretically available to anyone who gives informed consent and can pay. That includes people desperate for treatments for rare diseases. It also includes those who are interested in longevity and want to try out drugs pitched as preventive therapies.
+The state’s Department of Health and Human Services recently finalized rules to implement the law. The rules stipulate that patient consumers provide fully informed consent and that each application be reviewed by a board that includes a Montana-certified doctor, expert scientists, and an ethicist. Supporters of the law stress that they want the process to be responsible. “It will be done in a very rigorous way, with qualified medical professionals and appropriate oversight,” says Matt Kaeberlein, a scientist on the first board, which was formed independently of the state health department.
+But other experts are worried about the potential for harm in selling unproven treatments to people without oversight from the US Food and Drug Administration. “I would be concerned,” says Aaron Kesselheim, a professor of medicine at Harvard Medical School with expertise in health policy and drug regulation.
+There has been a growing movement to make unapproved drugs more accessible in the US. But the story of Montana’s law is unique. It’s been driven and drafted by longevity enthusiasts instead of the usual libertarian and patient groups.
+An unusual origin story
+Montana first passed a right-to-try law in 2015. In 2023, with the support of state senator Ken Bogner, the state expanded the law to include all patients, not those just with terminal disease. Last year, Bogner told MIT Technology Review that his vision was to focus “more on preventative medicine” rather than “just treating diseases once they show up.”
+Bogner says he had “started working on a bill” that would become the 2023 law when the Alliance for Longevity Initiatives (A4LI), a nonprofit “dedicated to advancing legislation and policies aimed at increasing healthy human lifespan,” got in touch. A4LI connected Bogner with others who helped draft the bill and testified in support of it.
+Once that law was in place, the tech entrepreneur and longevity enthusiast Niklas Anzinger got involved. Anzinger has been working to establish a jurisdiction to fast-track the search for drugs that might deliver radical life extension. He is based in Próspera—a private city and “special economic zone” in Roatán, Honduras, which is already home to a separate clinic that sells experimental stem-cell and gene therapies. Anzinger founded a community there called Infinita City; he has also founded an investment company and a “service providing” company, both of which include the name Infinita.
+Over the last couple of years, Anzinger has switched his focus to the US. “Now we think that Montana is a better model, because it’s building on … existing regulatory precedents,” he says. Once Montana’s 2023 law was passed, he adds, he worked with a handful of unnamed biotech companies to draft a second bill—one that laid out the specific terms under which clinics can offer unapproved drugs. That law was passed in April 2025 and adopted the following month.
+Since then, Anzinger, Bogner, and others have been waiting for the state’s Department of Health and Human Services to finalize specific rules for treatment centers—a set of operational guidelines and requirements that any clinic offering treatments unapproved by the FDA must meet under Montana’s law. “The rules have been taking a very long time,” says Anzinger. “Then on Friday, we heard they were effective … from Saturday [July 25].” The rules have since been published online.
+Following the rules
+With the new rules in hand, Anzinger and his colleague Stephen Martin, Infinita’s US lead, got to work. The first step was to establish an independent experimental treatment review board—a panel of five experts to evaluate applications for access. Anzinger and Martin started recruiting candidates months ago.
+The state’s first board, named the Montana ETRB, was officially announced by Infinita earlier this week. For the time being, it is the state’s only review board, although Anzinger says that other groups are free to establish their own. After Bogner raised concerns that the board’s website wrongly implied that it was an official state body, the site was updated to note that “It is a private service run by Montana Governance Services Inc.” That company is “a local Montana registered entity, but it is under the Infinita umbrella,” says Anzinger.
+Infinita will pay board members a flat fee, funded by the $12,500 companies will have to pay to have their applications reviewed. Anzinger stresses that the board members, and their decisions, will be independent of Infinita.
+In accordance with the rules, the board includes a Montana-licensed doctor: James Burke, an oncologist. It also includes a bioethicist: Jessica Flanigan, a libertarian who is known for her strong views in support of self-medication and her book Pharmaceutical Freedom.
+The other three members are familiar faces in the longevity community—all of whom are well respected in the field. “When we looked at our own network, these were some of the best guys,” says Martin. They include Felipe Sierra, who formerly held a senior role at the National Institutes of Health’s arm focused on aging. More recently, Sierra served as chief scientific officer at Hevolution Foundation, a nonprofit that funds research into extending healthy lifespan with the support of the government of Saudi Arabia.
+Matt Kaeberlein, who formerly led the Dog Aging Project and has studied the potential for rapamycin as a longevity therapeutic, also features. So does Jamie Justice, a gerontologist who is also executive director of the X Prize Healthspan competition, which has $101 million in prize money up for grabs for researchers who find ways to treat the signs of aging.
+“I saw an opportunity to help build a safe, transparent, and scientifically rigorous process for implementing Montana&#x27;s newly expanded right-to-try legislation, particularly as it applies to longevity medicines and aging-related interventions,” says Justice. “Science is moving quickly, and I wanted to help ensure that as it develops, it does so with real rigor and accountability.”
+Kaeberlein, who has a prominent media presence, has long raised his own concerns about access to other unproven treatments, including peptides and stem-cell therapies. He sees Montana’s setup as offering a more regulated environment—one that offers scientific oversight, ensures informed consent, and allows for data collection.
+Applications incoming
+While many of the bill’s original supporters were interested in longevity, the initial interest in making drugs more accessible in Montana is coming from companies and individuals looking to treat specific diseases.
+“We were actually surprised that much of the interest … is actually more from oncology [and] neurodegenerative disease,” says Anzinger. This focus, he says, is “very compatible” with Infinita’s mission. “We’re not trying to convince everyone … to support radical life extension,” he says. Anything that extends health and human life, including treating cancer and neurodegenerative disease, is part of what longevity means to him, he says.
+Martin says that two applications have already been submitted to the newly formed review board. They’ve come from biotech companies that are developing drugs for neuropathy and hearing loss, he says. “I expect we’re going to get started on them this week,” he says.
+One of the applications was submitted by Stanley Kim, CEO of WinSanTor. His company is developing a treatment for peripheral neuropathy, a painful nerve condition that can be a consequence of cancer treatment or diabetes. The drug is currently in phase II trials, but Kim says he regularly receives messages from people who are desperate to access it, to the point of being suicidal. He hopes that not only will he be able to make the drug accessible to those people, but he’ll also be able to collect data from them—data that might help accelerate the drug’s approval process.
+“We have a newsletter [that is sent to] around 15,000 patients,” says Kim. “Not all of them will be able to go to Montana, but many of them, I think, will.” His company still plans to continue with regular clinical trials as well.
+But not all biotech companies with early-stage drugs feel comfortable submitting an application—at least not yet. Thomas Joudinaud, CEO of a French biotechnology company called Ceres Brain Therapeutics, has fielded a request from a person keen to access the company’s experimental drug in Montana. He says that while Montana’s system is “very interesting and very pragmatic” and “suitable for our drug,” he won’t be submitting an application for the time being. He is concerned that if anything goes wrong in Montana, it may jeopardize the company’s standing with the FDA, which wields the power to approve or reject the sale of its treatments to broader populations.
+Martin and others have asked the FDA for some kind of assurance that biotech companies participating in Montana’s program won’t be penalized later on. But the agency hasn’t provided them with more than a restatement of the federal Right to Try Act.
+“As a matter of policy, the FDA does not comment on state legislation,” an FDA spokesperson wrote in response to a request for clarification from MIT Technology Review.
+Even if the FDA were to provide some kind of assurance, it wouldn’t necessarily protect biotech companies in the long term, cautions Chris Robertson, a specialist in health law at Boston University. The FDA’s position could change with a new presidential administration, he says: “I wouldn’t bet on anything that the FDA is saying today being applicable when the rubber hits the road later.”
+Companies that want to stay on good terms with the FDA would be safest taking the expanded-access route, says Robertson. That’s the pathway the FDA already uses for people who are seriously or terminally ill, have run out of options, and want to try experimental drugs that have not yet been through clinical trials. The FDA approves over 99% of these applications, says Harvard’s Kesselheim.
+“The FDA isn’t a bottleneck but in fact exists to help ensure that expanded-access programs are aboveboard and that patients who receive [the drugs] are able to contribute knowledge about [them],” says Kesselheim. He says he doesn’t think that any “legitimate manufacturer” should fear having to go through the FDA’s expanded-access process, which the agency says takes “less than 45 minutes” to fill out.
+The cost of experimenting
+There are some key differences between expanded access, which allows seriously ill people to apply for access to experimental drugs that might not have been through any human trials, and Montana’s approach. In theory, a person doesn’t need to be seriously ill to access experimental drugs in Montana.
+“In Montana, patients may be eligible for preventive or earlier-stage interventions if they provide informed consent and meet the program’s requirements, so the breadth of potential therapies and situations is much broader,” says Kaeberlein, the Montana ETRB member, who is an affiliate professor at the University of Washington in Seattle.
+Kaeberlein also highlights another key difference, which is cost. Companies that make their treatments available through expanded access are only able to charge for the costs of making, transporting, and monitoring the drug, and they must justify the eventual price to the FDA. In Montana, they can charge whatever price they want. Stanley of WinSanTor says he plans to sell his drugs “at cost.” But Ceres’s Joudinaud says that he’d be more interested in selling his at a market price. When asked what that might be, he hinted that the prices of new drugs for rare diseases can be high. In recent years, the median price of such drugs was $218,872.
+“Instead of simply creating a legal pathway for patients, it also creates a business model that companies may actually be willing to use,” says Kaeberlein.
+Beyond the financial cost, there will be risks associated with any experimental drug. Phase I trials don’t conclusively reveal whether a drug is safe. Around 17% of drugs are found to be inadequately safe during phase III trials. “The idea that a drug has been proven safe because it’s been subject to a phase I study is very, very wrong,” says Kesselheim. Bioethicists have raised concerns about the ethics of promoting and selling unproven treatments and the risk of harm should something go wrong.
+But the moment when people start spending money on these treatments is already fast approaching. While Montana’s first ETRB prepares to review its first applications, clinics that hope to be part of the program are busy addressing the requirements laid out in the state’s new rules. Treatment rooms are being outfitted. Medical directors are being hired. And experimental treatments should be reaching patients in the coming months.
+Deep Dive
+Biotechnology and health
+The “steroid olympics” were a circus—and a window into our culture
+Dozens of athletes on performance-enhancing drugs competed in the Enhanced Games. Organizers hope it&#x27;ll sell a lot of peptides and other supplements.
+Sperm donors need limits, says a European fertility group
+Some donor-conceived people are finding hundreds of siblings. An international cap on donations could help prevent that.
+Inside interoception: The hidden sense of how you feel inside
+Researchers are decoding how signals move between body and brain, with implications for how we understand and treat conditions from obesity to anxiety.
+Stay connected
+Get the latest updates from
+MIT Technology Review
+Discover special offers, top stories, upcoming events, and more.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

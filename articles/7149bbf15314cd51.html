@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chrome’s 1,400+ Vulnerability Wake-Up Call</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">CVE Feed</span>
-        <h1>Chrome’s 1,400+ Vulnerability Wake-Up Call</h1>
+        <header>
+            <span class="source-tag">CVE Feed</span>
+            <h1>Chrome’s 1,400+ Vulnerability Wake-Up Call</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://upload.cvefeed.io/news/130018/thumbnail.jpg' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>AI đang biến đổi tính bảo mật của trình duyệt như thế nào—và tại sao CISO phải suy nghĩ lại lỗ hổng bảo mật Quản trị Trong nhiều năm, việc cập nhật trình duyệt được coi là hoạt động bảo trì định kỳ.</li><li>Một thông báo xuất hiện, người dùng nhấp vào “Cập nhật Chrome” và hoạt động kinh doanh tiếp tục không bị gián đoạn.</li><li>Giả định đó bây giờ đã lỗi thời.</li><li>Google đã thay đổi căn bản cách thiết kế bảo mật trình duyệt.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>AI đang biến đổi tính bảo mật của trình duyệt như thế nào—và tại sao CISO phải suy nghĩ lại lỗ hổng bảo mật Quản trị
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>AI đang biến đổi tính bảo mật của trình duyệt như thế nào—và tại sao CISO phải suy nghĩ lại lỗ hổng bảo mật Quản trị Trong nhiều năm, việc cập nhật trình duyệt được coi là hoạt động bảo trì định kỳ.</li><li>Một thông báo xuất hiện, người dùng nhấp vào “Cập nhật Chrome” và hoạt động kinh doanh tiếp tục không bị gián đoạn.</li><li>Giả định đó bây giờ đã lỗi thời.</li><li>Google đã thay đổi căn bản cách thiết kế bảo mật trình duyệt.</li></ul></div><div class="lang-block en"><ul><li>Final Thoughts The headline is not: “Chrome fixed more than 1,400 vulnerabilities.” The real headline is: “AI has fundamentally changed how vulnerabilities are discovered, and enterprise security governance must evolve just as quickly.” For CISOs, this is more than a browser update.</li><li>Defenders now use AI to: - Discover memory corruption - Detect insecure coding patterns - Perform intelligent fuzz testing - Analyze millions of code paths - Identify exploitable conditions before release The result is a fundamental shift in software assurance.</li><li>The Governance Story Behind the Numbers Security teams often report: “We closed 95% of critical vulnerabilities.” Executives should instead ask: “How quickly can we respond when vendors discover hundreds of new vulnerabilities in a single release?” The challenge is no longer finding vulnerabilities.</li><li>Across the last three Chrome releases, Google has addressed more than 1,400 security vulnerabilities—a number that would have been unimaginable just a few years ago.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>AI đang biến đổi tính bảo mật của trình duyệt như thế nào—và tại sao CISO phải suy nghĩ lại lỗ hổng bảo mật Quản trị
 Trong nhiều năm, việc cập nhật trình duyệt được coi là hoạt động bảo trì định kỳ. Một thông báo xuất hiện, người dùng nhấp vào “Cập nhật Chrome” và hoạt động kinh doanh tiếp tục không bị gián đoạn. Giả định đó bây giờ đã lỗi thời. Google đã thay đổi căn bản cách thiết kế bảo mật trình duyệt. Trong ba bản phát hành Chrome gần đây nhất, Google đã giải quyết hơn 1.400 lỗ hổng bảo mật—một con số không thể tưởng tượng được chỉ cách đây vài năm. Riêng Chrome 151 đã sửa được 370 lỗ hổng, sau các bản phát hành phá kỷ lục vượt qua tổng số lỗ hổng được xử lý trong 23 bản phát hành Chrome trước đó cộng lại. Thoạt nhìn, những con số này có vẻ đáng báo động. Họ không như vậy. Trên thực tế, chúng đại diện cho một trong những tiến bộ quan trọng nhất trong kỹ thuật an ninh mạng phòng thủ trong những năm gần đây. Câu chuyện thực sự không phải là Chrome đột nhiên trở nên kém an toàn hơn. Câu chuyện thực sự là AI đang cho phép những người bảo vệ phát hiện ra các lỗi phần mềm nhanh hơn những kẻ tấn công có thể mã khai thác chúng. Trình duyệt đã trở thành vành đai doanh nghiệp mới
 Vành đai doanh nghiệp truyền thống đã biến mất. Nhân viên hiện nay thực hiện gần như mọi chức năng kinh doanh thông qua trình duyệt:
 - Microsoft 365
@@ -129,7 +260,180 @@ Tiêu đề không phải là:
 Tiêu đề thực sự là:
 “AI về cơ bản đã thay đổi cách phát hiện các lỗ hổng và việc quản trị bảo mật doanh nghiệp cũng phải phát triển nhanh chóng”.
 Đối với CISO, đây không chỉ là một bản cập nhật trình duyệt. Đây là bản xem trước về tương lai của an ninh mạng—nơi AI tăng tốc khả năng phát hiện lỗ hổng bảo mật, phần mềm phát triển liên tục và khả năng phục hồi mạng không phụ thuộc vào việc loại bỏ mọi lỗ hổng mà phụ thuộc vào việc phản ứng với rủi ro nhanh hơn những gì đối thủ có thể mã khai thác nó. Trong kỷ nguyên mới này, tốc độ quản trị đang trở nên quan trọng như sự trưởng thành trong quản trị.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>How AI Is Transforming Browser Security—and Why CISOs Must Rethink Vulnerability Governance
+For years, browser updates have been treated as routine maintenance. A notification appears, users click “Update Chrome,” and business continues uninterrupted.
+That assumption is now outdated.
+Google has fundamentally changed how browser security is engineered.
+Across the last three Chrome releases, Google has addressed more than 1,400 security vulnerabilities—a number that would have been unimaginable just a few years ago. Chrome 151 alone fixed 370 vulnerabilities, following record-breaking releases that collectively surpassed the number of vulnerabilities addressed in the previous 23 Chrome releases combined.
+At first glance, these numbers appear alarming.
+They are not.
+In reality, they represent one of the most significant advancements in defensive cybersecurity engineering in recent years.
+The real story is not that Chrome suddenly became less secure.
+The real story is that AI is enabling defenders to discover software flaws faster than attackers can exploit them.
+The Browser Has Become the New Enterprise Perimeter
+The traditional enterprise perimeter has disappeared.
+Employees now perform nearly every business function through a browser:
+- Microsoft 365
+- Google Workspace
+- Salesforce
+- SAP
+- AWS
+- Azure
+- Banking portals
+- Identity providers
+- Source code repositories
+- Corporate email
+The browser has quietly become the operating system for modern business.
+Compromising a browser today can expose:
+- Corporate credentials
+- Session cookies
+- Cloud workloads
+- Intellectual property
+- Financial systems
+- Administrative consoles
+This makes browsers one of the most attractive targets for cybercriminals.
+Why Are Vulnerability Numbers Increasing?
+A common misconception is that more published vulnerabilities indicate poorer software quality.
+The opposite is increasingly true.
+Google’s Secure Software Development Lifecycle (SSDLC) now integrates advanced security technologies including:
+- AI-assisted code review
+- Intelligent fuzz testing
+- Memory sanitizers
+- Static and dynamic code analysis
+- Automated vulnerability discovery
+- Continuous security testing
+Instead of waiting for attackers or researchers to identify flaws, Google is discovering vulnerabilities internally at unprecedented scale.
+The result is not weaker software.
+It is greater visibility into previously hidden risk.
+Chrome’s Latest Security Milestone
+Recent Chrome releases have delivered historic numbers of security fixes. Chrome Release Security Fixes Chrome 149 429 Chrome 150 643 (across milestone security updates) Chrome 151 370
+Total: More than 1,400 security vulnerabilities addressed.
+Many of these vulnerabilities affect complex browser components including:
+- V8 JavaScript Engine
+- GPU Rendering
+- WebGPU
+- Skia Graphics
+- ANGLE
+- Dawn
+- Network Stack
+- Browser Extensions
+- Payments
+- Media Codecs
+These components process untrusted internet content every second.
+The Most Significant CVEs
+Although hundreds of vulnerabilities were fixed, several demonstrate the types of attacks security teams should prioritize.
+CVE-2026-15900 – Critical Use-After-Free in GPU
+The GPU process is responsible for rendering graphics received from websites.
+A Use-After-Free vulnerability allows memory that has already been released to be accessed again.
+Attackers can manipulate this condition to corrupt memory and potentially achieve remote code execution (RCE).
+Why it matters
+Modern browsers increasingly rely on GPU acceleration.
+Compromising the GPU process can provide an attacker with an initial foothold inside the browser.
+CVE-2026-15901 – Critical Memory Corruption in Network Stack
+Chrome’s networking layer processes every inbound web request.
+This vulnerability could allow specially crafted network interactions to trigger memory corruption.
+Memory corruption vulnerabilities remain among the highest-risk flaws because they frequently become remote code execution exploits.
+CVE-2026-15903 – Out-of-Bounds Access in V8 JavaScript Engine
+The V8 engine executes JavaScript across billions of websites every day.
+An attacker capable of triggering an out-of-bounds read or write may manipulate browser memory through malicious JavaScript.
+Because virtually every enterprise application depends on JavaScript, vulnerabilities affecting V8 receive immediate attention.
+CVE-2026-15118 – Use-After-Free in Input Processing
+Input handling appears simple.
+In reality, browsers process:
+- Mouse events
+- Keyboard events
+- Touch interactions
+- Clipboard operations
+- Drag-and-drop functionality
+Improper memory management within these components could allow malicious webpages to corrupt browser memory following user interaction.
+CVE-2026-15114 – Out-of-Bounds Memory Access in Media Codecs
+Media codecs decode:
+- Video
+- Audio
+- Streaming content
+- Embedded media
+A malicious webpage containing specially crafted multimedia could exploit memory corruption during content processing.
+This demonstrates why modern attacks are no longer limited to JavaScript alone.
+CVE-2026-15117 – Use-After-Free in Payments
+Chrome’s payment framework processes digital transactions across millions of websites.
+A memory management flaw within this component could potentially be abused through specially crafted payment workflows.
+Although exploitation conditions may be limited, payment-related components remain attractive targets because of their connection to financial services.
+CVE-2026-15110 – Memory Corruption in Extensions
+Browser extensions continue to represent one of the least-governed enterprise attack surfaces.
+A malicious or compromised extension can significantly expand an attacker’s capabilities.
+This vulnerability reinforces the need for enterprise extension governance rather than unrestricted installation.
+One Pattern Appears Everywhere
+Across hundreds of Chrome vulnerabilities, one trend dominates:
+- Use-After-Free
+- Heap Corruption
+- Out-of-Bounds Read
+- Out-of-Bounds Write
+- Type Confusion
+These are memory safety vulnerabilities.
+For decades, memory corruption has remained one of the most effective paths toward remote code execution.
+The Chrome security team continues investing heavily in memory safety improvements because eliminating these vulnerabilities has a disproportionate impact on overall browser security.
+The Governance Story Behind the Numbers
+Security teams often report:
+“We closed 95% of critical vulnerabilities.”
+Executives should instead ask:
+“How quickly can we respond when vendors discover hundreds of new vulnerabilities in a single release?”
+The challenge is no longer finding vulnerabilities.
+The challenge is governing remediation at enterprise scale.
+Browser governance should include:
+- Enterprise browser inventory
+- Continuous version visibility
+- Automated patch deployment
+- Browser extension governance
+- Threat intelligence integration
+- Risk-based prioritization
+- Compliance dashboards
+- Executive reporting
+Without these capabilities, organizations accumulate security debt every time a browser update is delayed.
+AI Is Changing Defensive Cybersecurity
+Much of today’s AI discussion focuses on attackers.
+That is only half the story.
+Defenders now use AI to:
+- Discover memory corruption
+- Detect insecure coding patterns
+- Perform intelligent fuzz testing
+- Analyze millions of code paths
+- Identify exploitable conditions before release
+The result is a fundamental shift in software assurance.
+Organizations should expect vulnerability disclosures to continue increasing—not because software is becoming less secure, but because defensive engineering is becoming significantly more effective.
+Lessons for CISOs
+The Chrome releases offer five strategic lessons.
+1. Browser security is enterprise security.
+Every cloud workload, SaaS application, and identity platform depends on the browser.
+2. Patch velocity matters more than patch volume.
+Hundreds of vulnerabilities can appear overnight.
+Organizations unable to deploy browser updates quickly increase their exposure window.
+3. Memory safety remains a strategic risk.
+Memory corruption continues to dominate critical browser vulnerabilities.
+Future software engineering investments should increasingly focus on memory-safe technologies.
+4. AI benefits defenders as much as attackers.
+The organizations that successfully adopt AI-assisted security engineering will reduce exposure long before vulnerabilities reach production.
+5. Governance determines resilience.
+The organizations that recover fastest will not be those with the fewest vulnerabilities.
+They will be the organizations capable of continuously identifying, prioritizing, and remediating cyber risk.
+Final Thoughts
+The headline is not:
+“Chrome fixed more than 1,400 vulnerabilities.”
+The real headline is:
+“AI has fundamentally changed how vulnerabilities are discovered, and enterprise security governance must evolve just as quickly.”
+For CISOs, this is more than a browser update.
+It is a preview of the future of cybersecurity—where AI accelerates vulnerability discovery, software evolves continuously, and cyber resilience depends not on eliminating every flaw, but on responding to risk faster than adversaries can exploit it.
+In this new era, governance speed is becoming as important as governance maturity.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

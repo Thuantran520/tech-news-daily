@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tinh thể thời gian quang tử đầu tiên trên thế giới mở ra kỷ nguyên mới về kiểm soát ánh sáng</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">ScienceDaily</span>
-        <h1>Tinh thể thời gian quang tử đầu tiên trên thế giới mở ra kỷ nguyên mới về kiểm soát ánh sáng</h1>
+        <header>
+            <span class="source-tag">ScienceDaily</span>
+            <h1>Tinh thể thời gian quang tử đầu tiên trên thế giới mở ra kỷ nguyên mới về kiểm soát ánh sáng</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Tinh thể thời gian quang tử cuối cùng có thể thay đổi cách sử dụng ánh sáng trong công nghệ, đặc biệt là trong phạm vi terahertz.</li><li>Thay vì chỉ dựa vào các mẫu được sắp xếp trong không gian, tinh thể thời gian quang tử tạo ra một mẫu lặp lại trong thời gian.</li><li>Nếu chúng có thể tạo ra sự khuếch đại đủ mạnh thì thiết bị này có thể trở thành nền tảng cho các tia laser mới có khả năng thích ứng cao.</li><li>Các tính toán cũng cho thấy rằng việc thay đổi vật liệu theo thời gian sẽ làm giảm sự tiêu tán photon xuống một nửa.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Tinh thể thời gian quang tử đầu tiên trên thế giới mở ra kỷ nguyên mới về kiểm soát ánh sáng
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Tinh thể thời gian quang tử cuối cùng có thể thay đổi cách sử dụng ánh sáng trong công nghệ, đặc biệt là trong phạm vi terahertz.</li><li>Thay vì chỉ dựa vào các mẫu được sắp xếp trong không gian, tinh thể thời gian quang tử tạo ra một mẫu lặp lại trong thời gian.</li><li>Nếu chúng có thể tạo ra sự khuếch đại đủ mạnh thì thiết bị này có thể trở thành nền tảng cho các tia laser mới có khả năng thích ứng cao.</li><li>Các tính toán cũng cho thấy rằng việc thay đổi vật liệu theo thời gian sẽ làm giảm sự tiêu tán photon xuống một nửa.</li></ul></div><div class="lang-block en"><ul><li>Exploring the Terahertz Technology Frontier At École Polytechnique, Yannis Laplace, an assistant professor, and his team at the Laboratory of Irradiated Solids (LSI) are working on photonic devices that can control light in the terahertz (THz) frequency range.</li><li>Creating photonic crystals could lead the way to the closing of this gap.&quot; Controlling Light Through Time Conventional photonic crystals are nanostructured materials containing a repeating optical pattern (like a lattice) that determines how photons move through them.</li><li>Because the source generates intense terahertz radiation that can be tuned to different frequencies, the researchers were able to change the material&#x27;s optical properties, especially its reflectivity, both strongly and rapidly.</li><li>In this context, dissipation refers to the portion of photons that are not reflected and instead pass through the metamaterial&#x27;s surface.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tinh thể thời gian quang tử đầu tiên trên thế giới mở ra kỷ nguyên mới về kiểm soát ánh sáng
 Tinh thể thời gian quang tử toàn quang đầu tiên có thể mở khóa các máy tính cực nhanh, thông tin liên lạc có khả năng thích ứng và các loại laser hoàn toàn mới. - Ngày:
 - Ngày 31 tháng 7 năm 2026
 - Nguồn:
@@ -54,7 +185,59 @@ Hiện nay, các nhà nghiên cứu muốn giảm sự tiêu tán photon hơn n�
 Tài liệu được cung cấp bởi École Polytechnique. Lưu ý: Nội dung có thể được chỉnh sửa về phong cách và độ dài. Tạp chí tham khảo:
 - Tingwen Guo, Jules Sueiro, Gian Marcello Andolina, Artem Levchuk, Stefano Ponzoni, Romain Grasset, Donald Tháng, Ian Aupiais, Dmitri Daineka, Javier Briatico, Thales VAG de Oliveira, Alexey Ponomaryov, Atiqa Arshad, Arjun Karimbana-Kandy, Gulloo Lal Prajapati, Igor Ilykov, Jan-Christoph Deinert, Sebastian F. Maehrlein, Luca Perfetti, Marco Schirò, Yannis Laplace. Tinh thể thời gian siêu vật liệu plasmonic. Thiên nhiên, 2026; DOI: 10.1038/s41586-026-10825-9
 Trích dẫn trang này:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>World-first photonic time crystal opens a new era of light control
+The first all-optical photonic time crystal could unlock ultrafast computers, adaptable communications, and entirely new kinds of lasers.
+- Date:
+- July 31, 2026
+- Source:
+- École Polytechnique
+- Summary:
+- Scientists have built the first all-optical photonic time crystal, allowing them to reshape the behavior of terahertz light at extraordinary speeds. The breakthrough could open the door to ultrafast computing, smarter communication systems, advanced imaging, and a new generation of highly tunable lasers.
+- Share:
+An international research team has experimentally produced the first all-optical photonic time crystal (PTC), a material designed to change its optical behavior rapidly and repeatedly over time. The researchers came from École Polytechnique, Collège de France, and Helmholtz-Zentrum Dresden-Rossendorf (HZDR).
+Reported in Nature, the achievement was made possible by HZDR&#x27;s powerful TELBE superradiant terahertz source. The system allowed the scientists to explore a previously inaccessible form of light-matter interaction in the terahertz range. In the future, the approach could contribute to ultrafast optical computers, advanced telecommunications, and entirely new terahertz lasers.
+Controlling how light behaves inside materials has already led to technologies that shape modern life. Optical fibers carry information across communication networks, lasers provide highly precise light sources, and optical sensors are widely used in chemistry and biology.
+Exploring the Terahertz Technology Frontier
+At École Polytechnique, Yannis Laplace, an assistant professor, and his team at the Laboratory of Irradiated Solids (LSI) are working on photonic devices that can control light in the terahertz (THz) frequency range.
+This largely underused part of the electromagnetic spectrum sits between conventional electronics and photonics. Research in the field is advancing quickly because terahertz frequencies, 1,000 times faster than used for electronic components, could offer powerful new ways to examine and manipulate matter.
+&quot;The THz range represents the frontier between electronic and photonic technologies,&quot; explains Laplace. &quot;It is a range full of opportunities both for science and for the society, yet is still under-developed technologically compared to its electrical and photonic counterparts. Creating photonic crystals could lead the way to the closing of this gap.&quot;
+Controlling Light Through Time
+Conventional photonic crystals are nanostructured materials containing a repeating optical pattern (like a lattice) that determines how photons move through them. By carefully arranging materials with different shapes and refractive indexes, scientists can block, guide, or strengthen selected wavelengths of light. In that sense, photonic crystals control photons in a way that resembles how semiconductors control electrons.
+Earlier experiments by the team showed that temperature and magnetic fields could change the ability of photonic crystals to capture light. However, once those conditions were established, the optical behavior remained fixed over time.
+The new device goes much further. Its optical properties (e.g., reflectivity, resonance frequency) can be altered dynamically on picosecond timescales, close to the timescale of light&#x27;s own oscillations. Rather than relying only on patterns arranged across space, the photonic time crystal introduces a repeating pattern in time.
+&quot;By extending photonic crystals from space to time, we open a new dimension for light control -- and a novel path toward amplification and lasing. That could be a game-changer for optical technologies at terahertz frequencies and beyond,&quot; explains Tingwen Guo, PhD student at École Polytechnique and lead author on the publication.
+Building a Metamaterial That Traps Light
+Creating such rapid control required a highly specialized and complex device. With support from Thales&#x27; Laboratoire Albert Fert and Polytechnique&#x27;s Physics of Interfaces (PICM) laboratory, the researchers constructed a form of photonic crystal known as a &quot;plasmonic metamaterial.&quot;
+The material contains micrometer-scale gold crenelated structures positioned above an insulating layer and a semiconductor made from a mixture of indium and antimony. The gold structures form tiny cavities that confine light between the gold and semiconductor layers.
+When the semiconductor surface is excited, it produces &quot;surface plasmons,&quot; collective waves of electrons that can capture light and maintain its oscillations. This interaction gave the researchers a way to manipulate the trapped photons with exceptional speed.
+Optical Properties Changed in Picoseconds
+The team exposed the device to terahertz laser pulses produced by TELBE at HZDR&#x27;s ELBE accelerator. Because the source generates intense terahertz radiation that can be tuned to different frequencies, the researchers were able to change the material&#x27;s optical properties, especially its reflectivity, both strongly and rapidly.
+Achieving these two effects at once had been a major technical obstacle. The strength of the change was comparable to forcing an object to emit a completely different color, while the transformation occurred on the picosecond scale -- one billionth of a billionth of a second.
+&quot;TELBE&#x27;s unique ability to generate high-field, phase-stable terahertz pulses was critical,&quot; confirmed Jan-Christoph Deinert, the coordinator of the TELBE facility. &quot;Without this infrastructure, achieving the coherent, ultrafast modulation needed for the PTC regime would have been impossible.&quot;
+A Model Explains the Photons&#x27; Behavior
+A theoretical model developed by Marco Schiró, Research Scientist at Collège de France, and his team supported the experimental findings and helped explain how photons behaved inside the device.
+The calculations also showed that changing the material over time cut photon dissipation in half. In this context, dissipation refers to the portion of photons that are not reflected and instead pass through the metamaterial&#x27;s surface.
+&quot;The theory not only reproduces the experiment but also provides the basis for guiding future discoveries in this system,&quot; rejoiced Schiró.
+Toward Ultrafast Lasers and Optical Computers
+The researchers now want to reduce photon dissipation even further and increase the number of photons held within the crystal. If they can produce sufficiently strong amplification, the device could become the basis for highly adaptable new lasers.
+Photonic time crystals could ultimately change how light is used in technology, especially within the terahertz range. Their ability to alter light on extremely short timescales could support ultrafast lasers for medical imaging and communications.
+The technology may also make it possible to tune properties such as light&#x27;s &quot;color&quot; or intensity almost instantly and on demand. That level of control could lead to faster, smarter, and more adaptable optical systems.
+Story Source:
+Materials provided by École Polytechnique. Note: Content may be edited for style and length.
+Journal Reference:
+- Tingwen Guo, Jules Sueiro, Gian Marcello Andolina, Artem Levchuk, Stefano Ponzoni, Romain Grasset, Donald Monthe, Ian Aupiais, Dmitri Daineka, Javier Briatico, Thales VAG de Oliveira, Alexey Ponomaryov, Atiqa Arshad, Arjun Karimbana-Kandy, Gulloo Lal Prajapati, Igor Ilyakov, Jan-Christoph Deinert, Sebastian F. Maehrlein, Luca Perfetti, Marco Schirò, Yannis Laplace. Plasmonic metamaterial time crystal. Nature, 2026; DOI: 10.1038/s41586-026-10825-9
+Cite This Page:</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

@@ -4,42 +4,188 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Không chỉ người Neanderthal: Dòng dõi ma ở Châu Phi để lại dấu ấn trong DNA của chúng ta</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Ars Technica</span>
-        <h1>Không chỉ người Neanderthal: Dòng dõi ma ở Châu Phi để lại dấu ấn trong DNA của chúng ta</h1>
+        <header>
+            <span class="source-tag">Ars Technica</span>
+            <h1>Không chỉ người Neanderthal: Dòng dõi ma ở Châu Phi để lại dấu ấn trong DNA của chúng ta</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://cdn.arstechnica.net/wp-content/uploads/2026/07/GettyImages-2163385148-1024x648.jpg' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Thật khó để xác định chính xác, ít nhất một phần vì con số trung bình 2% DNA của người Neanderthal được tìm thấy ở nhiều quần thể không đảm bảo rằng hai cá thể bất kỳ sẽ có cùng 2%.</li><li>Sử dụng các kỹ thuật phân tích được phát triển gần đây, họ tìm thấy bằng chứng về dòng dõi thứ ba mà dường như chúng ta đã giao phối với trước khi bất kỳ người hiện đại nào rời khỏi Châu Phi.</li><li>Và sẽ rất hấp dẫn khi viết nó thành một câu chuyện rất gọn gàng: Một khi chúng tôi có được bộ gen từ các nhóm khác này, chúng tôi có thể xác định được trình tự trong bộ gen mà chúng tôi đã chia sẻ với họ.</li><li>Nhưng trên thực tế, khi các nhà khoa học bắt đầu thu thập những bộ sưu tập dữ liệu đủ lớn, thường xuyên có những dấu hiệu về một tổ tiên kỳ lạ nào đó trong bộ gen của chúng ta.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Khi lịch sử tổ tiên của chúng ta được viết ra, việc chúng ta lai giống với một số họ hàng gần nhất của chúng ta, người Neanderthal và người Denisovan, sẽ đóng vai trò trung tâm. Và sẽ rất hấp dẫn khi viết nó thành một câu chuyện rất gọn gàng: Một khi chúng tôi có được bộ gen từ các nhóm khác này, chúng tôi có thể xác định được trình tự trong bộ gen mà chúng tôi đã chia sẻ với họ.
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Thật khó để xác định chính xác, ít nhất một phần vì con số trung bình 2% DNA của người Neanderthal được tìm thấy ở nhiều quần thể không đảm bảo rằng hai cá thể bất kỳ sẽ có cùng 2%.</li><li>Sử dụng các kỹ thuật phân tích được phát triển gần đây, họ tìm thấy bằng chứng về dòng dõi thứ ba mà dường như chúng ta đã giao phối với trước khi bất kỳ người hiện đại nào rời khỏi Châu Phi.</li><li>Và sẽ rất hấp dẫn khi viết nó thành một câu chuyện rất gọn gàng: Một khi chúng tôi có được bộ gen từ các nhóm khác này, chúng tôi có thể xác định được trình tự trong bộ gen mà chúng tôi đã chia sẻ với họ.</li><li>Nhưng trên thực tế, khi các nhà khoa học bắt đầu thu thập những bộ sưu tập dữ liệu đủ lớn, thường xuyên có những dấu hiệu về một tổ tiên kỳ lạ nào đó trong bộ gen của chúng ta.</li></ul></div><div class="lang-block en"><ul><li>But in reality, as scientists started poking large enough collections of data, there were regular hints of some strange ancestry in our genomes.</li><li>And it will be tempting to write it as a very tidy story: Once we got genomes from these other groups, it was possible to identify the sequences in our genomes that we shared with them.</li><li>When the history of our ancestry is written, the fact that we’ve interbred with some of our closest relatives, the Neanderthals and Denisovans, will have a central role.</li><li>So having the genomes of those two groups made sense of some things researchers had already been seeing.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Khi lịch sử tổ tiên của chúng ta được viết ra, việc chúng ta lai giống với một số họ hàng gần nhất của chúng ta, người Neanderthal và người Denisovan, sẽ đóng vai trò trung tâm. Và sẽ rất hấp dẫn khi viết nó thành một câu chuyện rất gọn gàng: Một khi chúng tôi có được bộ gen từ các nhóm khác này, chúng tôi có thể xác định được trình tự trong bộ gen mà chúng tôi đã chia sẻ với họ.
 Nhưng trên thực tế, khi các nhà khoa học bắt đầu thu thập những bộ sưu tập dữ liệu đủ lớn, thường xuyên có những dấu hiệu về một tổ tiên kỳ lạ nào đó trong bộ gen của chúng ta. Tuy nhiên, thật khó để xác định chính xác, ít nhất một phần vì con số trung bình 2% DNA của người Neanderthal được tìm thấy ở nhiều quần thể không đảm bảo rằng hai cá thể bất kỳ sẽ có cùng 2%. Vì vậy, việc có bộ gen của hai nhóm đó có ý nghĩa về một số điều mà các nhà nghiên cứu đã thấy.
 Nhưng việc biết những gì chúng ta làm về DNA của người Neanderthal và Denisovan hiện đang cho phép các nhà nghiên cứu trả lời một câu hỏi hơi khác: Còn điều gì khác nữa không? Sử dụng các kỹ thuật phân tích được phát triển gần đây, họ tìm thấy bằng chứng về dòng dõi thứ ba mà dường như chúng ta đã giao phối với trước khi bất kỳ người hiện đại nào rời khỏi Châu Phi. Một lần nữa, đã có gợi ý về điều này sớm hơn, nhưng cho đến nay, vẫn chưa có bộ gen nào từ họ hàng của con người hiện đại để giúp chúng ta hiểu chi tiết — nguồn gốc của DNA này vẫn là “dòng dõi ma”.
 Già mà vẫn trẻ
 Công trình mới được thực hiện bởi một nhóm chủ yếu có trụ sở tại Berkeley, dựa trên sự phát triển từ những nơi khác trong lĩnh vực phân tích gen. Bất kỳ vị trí nào trong bộ gen của một người nhất định đều là sản phẩm của sự kết hợp giữa các đột biến ngẫu nhiên và đột biến chung, và mối quan hệ của nó với các vùng lân cận có thể bị xáo trộn bằng cách tái tổ hợp, khi các cặp nhiễm sắc thể hoán đổi các đoạn DNA.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>When the history of our ancestry is written, the fact that we’ve interbred with some of our closest relatives, the Neanderthals and Denisovans, will have a central role. And it will be tempting to write it as a very tidy story: Once we got genomes from these other groups, it was possible to identify the sequences in our genomes that we shared with them.
+But in reality, as scientists started poking large enough collections of data, there were regular hints of some strange ancestry in our genomes. It was hard to pin down, though, at least in part because the 2 percent on average of Neanderthal DNA found in many populations does not guarantee that any two individuals will have the same 2 percent. So having the genomes of those two groups made sense of some things researchers had already been seeing.
+But knowing what we do about Neanderthal and Denisovan DNA is now allowing researchers to answer a somewhat different question: Is there anything else? Using recently developed analytical techniques, they find evidence of a third lineage that we apparently interbred with before any modern humans left Africa. Again, there were hints of this earlier, but so far, there’s been no genome from a modern human relative to help us understand the details—the source of this DNA remains a “ghost lineage.”
+Old, and yet young
+The new work, done by a group largely based at Berkeley, relies on developments from elsewhere in the field of genomic analysis. Any site in a given person’s genome is the product of a mixture of common descent and random mutations, and its relationship to its neighbors can be mixed up by recombination, when pairs of chromosomes swap segments of DNA.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

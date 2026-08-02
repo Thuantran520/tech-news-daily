@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tôi không khuyên dùng Tailwind CSS</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Hacker News Front Page</span>
-        <h1>Tôi không khuyên dùng Tailwind CSS</h1>
+        <header>
+            <span class="source-tag">Hacker News Front Page</span>
+            <h1>Tôi không khuyên dùng Tailwind CSS</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Tôi sẽ cho bạn biết quan điểm, lý do của tôi và lý do tại sao bạn nên suy nghĩ kỹ trước khi sử dụng Tailwind CSS cho các dự án vừa hoặc lớn.</li><li>Nó không phải là một cách tốt để học CSS Tailwind rất dễ sử dụng nếu bạn đã thành thạo cách tạo kiểu.</li><li>Hệ thống thiết kế không được thực thi nhiều như người ta tưởng Một trong những lập luận ủng hộ Tailwind là khoảng cách và thang màu của nó buộc bạn phải nhất quán.</li><li>Và điều đó đúng, nhưng có một điểm đáng chú ý là các giá trị tùy ý. Bạn có thể viết w-[347px], text-[#1a2b3c] hoặc p-[5.5rem] mà không có bất cứ điều gì cảnh báo bạn.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Tailwind CSS là một framework CSS rất phổ biến đối với các nhà phát triển web. Không cần có kiến ​​thức thiết kế đồ họa trước đó, nó sẽ giải quyết việc tiêu chuẩn hóa khoảng cách, màu sắc và kích thước cho bạn. Và trên hết, nếu bạn thậm chí hơi vô tổ chức, nó sẽ buộc bạn phải áp dụng một phương pháp làm việc dựa trên việc xây dựng các cấu trúc lớn từ các tiện ích đơn giản (Các nguyên tắc cơ bản về tiện ích đầu tiên). Thêm vào đó là một tài liệu dễ hiểu với khả năng tìm kiếm hoàn hảo. Trước đây tôi đã sử dụng nó trong một số dự án, nó giúp tôi xây dựng giao diện người dùng một cách nhanh chóng. Và bất chấp tất cả những điều đó, nó là một công cụ tôi không khuyên dùng trong mọi bối cảnh. Tôi sẽ cho bạn biết quan điểm, lý do của tôi và lý do tại sao bạn nên suy nghĩ kỹ trước khi sử dụng Tailwind CSS cho các dự án vừa hoặc lớn. Điều duy nhất tôi yêu cầu ở bạn là một tinh thần cởi mở, tự phê bình và sẵn sàng học hỏi. Bạn phải học hàng chục lớp
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Tôi sẽ cho bạn biết quan điểm, lý do của tôi và lý do tại sao bạn nên suy nghĩ kỹ trước khi sử dụng Tailwind CSS cho các dự án vừa hoặc lớn.</li><li>Nó không phải là một cách tốt để học CSS Tailwind rất dễ sử dụng nếu bạn đã thành thạo cách tạo kiểu.</li><li>Hệ thống thiết kế không được thực thi nhiều như người ta tưởng Một trong những lập luận ủng hộ Tailwind là khoảng cách và thang màu của nó buộc bạn phải nhất quán.</li><li>Và điều đó đúng, nhưng có một điểm đáng chú ý là các giá trị tùy ý. Bạn có thể viết w-[347px], text-[#1a2b3c] hoặc p-[5.5rem] mà không có bất cứ điều gì cảnh báo bạn.</li></ul></div><div class="lang-block en"><ul><li>With &quot;semantic&quot; CSS, your CSS depends on the HTML; you can restyle the HTML, but your CSS is not reusable.</li><li>The HTML lies to you about priority You may have heard that Tailwind &quot;ignores the cascade&quot;.</li><li>Adam Wathan, the creator of Tailwind, wrote the foundational text of the defense, and his argument is a good one.</li><li>Even though the documentation is very good and the editor autocomplete helps a lot, there is a ceiling of basic classes you have to internalize.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tailwind CSS là một framework CSS rất phổ biến đối với các nhà phát triển web. Không cần có kiến ​​thức thiết kế đồ họa trước đó, nó sẽ giải quyết việc tiêu chuẩn hóa khoảng cách, màu sắc và kích thước cho bạn. Và trên hết, nếu bạn thậm chí hơi vô tổ chức, nó sẽ buộc bạn phải áp dụng một phương pháp làm việc dựa trên việc xây dựng các cấu trúc lớn từ các tiện ích đơn giản (Các nguyên tắc cơ bản về tiện ích đầu tiên). Thêm vào đó là một tài liệu dễ hiểu với khả năng tìm kiếm hoàn hảo. Trước đây tôi đã sử dụng nó trong một số dự án, nó giúp tôi xây dựng giao diện người dùng một cách nhanh chóng. Và bất chấp tất cả những điều đó, nó là một công cụ tôi không khuyên dùng trong mọi bối cảnh. Tôi sẽ cho bạn biết quan điểm, lý do của tôi và lý do tại sao bạn nên suy nghĩ kỹ trước khi sử dụng Tailwind CSS cho các dự án vừa hoặc lớn. Điều duy nhất tôi yêu cầu ở bạn là một tinh thần cởi mở, tự phê bình và sẵn sàng học hỏi. Bạn phải học hàng chục lớp
 Tailwind có hàng ngàn lớp tiện ích. Mặc dù tài liệu rất tốt và tính năng tự động hoàn thành của trình soạn thảo giúp ích rất nhiều nhưng vẫn có một lượng trần các lớp cơ bản mà bạn phải tiếp thu. Rất có thể, lúc đầu bạn sẽ phát triển với tab trình duyệt mở và hộp tìm kiếm hoạt động không ngừng nghỉ. Bạn dành thời gian tìm hiểu cách áp dụng phù hợp nhất cho từng lớp. Một quá trình chậm khi bắt đầu. Và nếu bạn đã tạo các lớp của riêng mình kết hợp với các lớp của Tailwind thì độ khó sẽ tăng lên. Nó phá vỡ sự tách biệt giữa cấu trúc và thiết kế
 Tailwind CSS là một thư viện tiện ích khổng lồ, các lớp nguyên tử với các công việc cụ thể. Trừ khi bạn nhóm các lớp bằng @apply, bạn sẽ đưa hàng tá lớp đó vào HTML của mình. Điều này phá vỡ quy tắc cổ điển về việc tách cấu trúc khỏi thiết kế hoặc HTML khỏi CSS. Nó làm cho HTML trở nên cồng kềnh, khả năng đọc bị ảnh hưởng và bạn mất khả năng sử dụng lại. Tuy nhiên, điều này đáng để tạm dừng vì những lời chỉ trích bị bác bỏ nhiều nhất. Adam Wathan, người tạo ra Tailwind, đã viết văn bản bào chữa nền tảng và lập luận của ông là một lập luận hay. Sự tách biệt của mối quan tâm không biến mất, nó thay đổi hướng đi. Với CSS "ngữ nghĩa", CSS của bạn phụ thuộc vào HTML; bạn có thể định dạng lại HTML, nhưng CSS của bạn không thể sử dụng lại được. Với các tiện ích, HTML của bạn phụ thuộc vào CSS; CSS có thể tái sử dụng được, nhưng HTML của bạn không tự thiết kế lại. Sự ghép nối tồn tại trong cả hai trường hợp, chỉ có hướng mũi tên thay đổi. Đối số tồn tại trong một thế giới của các thành phần, trong đó React hoặc Vue đã đặt logic, đánh dấu và kiểu trong cùng một tệp. Ở đó, sự phân tách theo loại tệp đã được bạn phá vỡ từ trước. Nhưng trong một dự án do máy chủ kết xuất, với các mẫu và CSS cổ điển, sự tách biệt vẫn hoàn toàn có ý nghĩa. Đó không phải là một quy luật phổ quát, nó là một quyết định phụ thuộc vào kiến ​​trúc của bạn. Tên của nó không nhất quán
 Việc đặt tên của nó không phải lúc nào cũng mạch lạc, đôi khi nó không rõ ràng và có xu hướng gây nhầm lẫn. Nhìn vào các lớp căn chỉnh. Sự khác biệt giữa trung tâm mục, trung tâm biện minh, trung tâm văn bản và trung tâm nội dung địa điểm là gì? Tên không trực quan và không theo một khuôn mẫu rõ ràng. Trong trường hợp bạn tò mò, items-center căn chỉnh các mục theo flex container, just-center căn chỉnh chúng trên trục chính, text-center căn giữa văn bản và place-content-center nội dung căn giữa trong một lưới. Hãy để tôi đổi tên chúng để tìm sự mạch lạc: flex-align-items-center, flex-justify-content-center, text-align-center và Grid-place-items-center. Bạn có nhận thấy sự khác biệt không? Có nhiều ví dụ hơn: just-center nhưng items-center (không phải căn giữa); đường viền cho 1px nhưng border-2 cho 2px. Những xích mích nhỏ cộng lại. Hệ thống thiết kế không được thực thi nhiều như người ta tưởng
@@ -80,7 +211,103 @@ Nếu bạn chỉ sử dụng CSS hiện đại thì sao? Đối với tôi, đ�
 - Kết luận
 - Nguồn
 Tác phẩm này tuân theo giấy phép Quốc tế Ghi công-Phi thương mại-Không phái sinh 4.0. Bạn sẽ mua cho tôi một ly cà phê chứ? Đây là cách tôi tiếp tục viết mà không có quảng cáo hoặc tường phí.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Tailwind CSS is a very popular CSS framework among web developers. With no prior graphic design knowledge, it solves the standardization of spacing, colors, and sizes for you. And on top of that, if you are even slightly disorganized, it forces you into a working methodology based on building large structures out of simple utilities (Utility-First Fundamentals). Add to all that a documentation that is easy to understand with a flawless search.
+In the past I used it on several projects, it helped me build user interfaces quickly. And despite all of that, it is a tool I would not recommend in every context. I am going to give you my point of view, my reasons, why you should think twice before using Tailwind CSS on medium or large projects. The only thing I ask of you is an open mind, self-criticism, and a willingness to learn.
+You have to learn dozens of classes
+Tailwind has thousands of utility classes. Even though the documentation is very good and the editor autocomplete helps a lot, there is a ceiling of basic classes you have to internalize. Most likely, at first you will develop with a browser tab open and the search box working nonstop. You spend time understanding the most appropriate way to apply each class. A slow process at the start. And if you have created your own classes that mix with Tailwind&#x27;s, the difficulty grows.
+It breaks the separation between structure and design
+Tailwind CSS is a gigantic utility library, atomic classes with specific jobs. Unless you group classes with @apply, you end up including dozens of them in your HTML. This breaks the classic rule of separating structure from design, or HTML from CSS. It bloats the HTML, readability suffers, and you lose reusability.
+That said, this one is worth pausing on, because it is the criticism that gets rebutted the most. Adam Wathan, the creator of Tailwind, wrote the foundational text of the defense, and his argument is a good one. The separation of concerns does not disappear, it changes direction. With &quot;semantic&quot; CSS, your CSS depends on the HTML; you can restyle the HTML, but your CSS is not reusable. With utilities, your HTML depends on the CSS; the CSS is reusable, but your HTML does not restyle itself. The coupling exists in both cases, only the direction of the arrow changes.
+The argument holds in a world of components, where React or Vue already put logic, markup, and style in the same file. There, the separation by file type was already broken by you beforehand. But in a server-rendered project, with templates and classic CSS, the separation still makes complete sense. It is not a universal law, it is a decision that depends on your architecture.
+Its names are not consistent
+Its naming is not always coherent, at times it is opaque and tends to confuse. Look at the alignment classes. What is the difference between items-center, justify-center, text-center, and place-content-center? The name is not intuitive and does not follow a clear pattern. In case you are curious, items-center aligns items in a flex container, justify-center aligns them on the main axis, text-center centers text, and place-content-center centers content in a grid. Let me rename them looking for coherence: flex-align-items-center, flex-justify-content-center, text-align-center, and grid-place-items-center. Do you notice the difference?
+There are more examples: justify-center but items-center (not align-center); border gives 1px but border-2 gives 2px. Small frictions that add up.
+The design system is not enforced as much as it seems
+One of the big arguments in favor of Tailwind is that its spacing and color scale forces you to be consistent. And that is true, but with a catch, the arbitrary values. You can write w-[347px], text-[#1a2b3c], or p-[5.5rem] without anything warning you. They are an escape hatch that breaks the system. Nothing stops you from using sky-400 and blue-400 in the same project. Consistency still depends on your discipline, not on the framework. The system helps you, but it does not save you from yourself.
+It is not a good gateway to learning CSS
+Tailwind is easy to use if you already master styling. But for those with little CSS experience, it creates a false sense of learning. It conveys that it is a minimalist way of writing CSS, taking away the effort of keeping your code tidy. Using so many pre-built classes hinders a developer&#x27;s ability to truly master CSS. The time you save naming classes you lose learning to use the framework in the most efficient way.
+On the other hand, if you go deep into Tailwind, you drift away from learning the fundamentals of the platform. pt-4 forces you to mentally translate to padding-top: 1rem. You gain fluency in the abstraction, not in CSS. To my students and coworkers I recommend learning CSS before Tailwind. And if you are already an experienced developer, you might not even need the framework.
+It is hard to read
+Let me show you a button with an indigo background, white text, semibold font, rounded corners, hover, and focus.
+First in vanilla CSS. I will take the liberty of using variables for colors and spacing, and nesting for hover and focus, something compatible today with every browser.
+:root {
+  --color-white: #fff;
+  --color-black: #000;
+  --color-indigo: #4f46e5;
+  --color-indigo-hover: #4338ca;
+  --gap-s: 0.5rem;
+  --gap-m: 1rem;
+}
+.button {
+    padding: var(--gap-s) var(--gap-m);
+    background-color: var(--color-indigo);
+    color: var(--color-white);
+    font-weight: 700;
+    border-radius: var(--gap-s);
+    &amp;:hover, &amp;:focus {
+        background-color: var(--color-indigo-hover);
+    }
+}Now in Tailwind CSS using @apply.
+.button {
+    @apply py-2 px-4 bg-indigo-500 text-white font-semibold rounded-lg hover:bg-indigo-700 focus:bg-indigo-700;
+}Vanilla CSS is self-explanatory, whereas with Tailwind you have to check the documentation. What color is bg-indigo-500? How round is rounded-lg? Is bg-indigo-700 darker than bg-indigo-500? The first snippet is easier to maintain, the learning curve for a new developer is low, and the CSS tends to be modular. You do put in more effort with vanilla CSS, yes, but only at the start. Afterward you have full control of variables, cascade, and naming.
+A curious detail. The example above uses @apply, and Adam Wathan himself has admitted that @apply &quot;basically only exists to trick people&quot; and that if he started Tailwind from scratch he would not include it. In other words, the route you use to recover the readability of a normal class contradicts Tailwind&#x27;s philosophy. And if you do not use @apply, then you swallow the class soup in your HTML.
+The HTML lies to you about priority
+You may have heard that Tailwind &quot;ignores the cascade&quot;. That is an imprecise way to put it, because the real problem is more subtle and interesting.
+Being able to control which selector wins based on its position in the stylesheet is fundamental to any architecture. A typical mistake among inexperienced web designers is to believe that the order of the classes in the HTML determines which one wins. It does not. Look at this code.
+&lt;p class=&quot;color-red color-green&quot;&gt;I am some text&lt;/p&gt;What color is it? You do not know. You need to see the CSS cascade.
+.color-green {
+    color: green;
+}
+.color-red {
+    color: red;
+}Now yes, it is red, because .color-red is defined later. So far, normal CSS.
+The problem with Tailwind is that you cannot resolve this ambiguity even by reordering your classes. Watch.
+&lt;p class=&quot;text-red-500 text-green-500&quot;&gt;I am some text&lt;/p&gt;You might think green wins, since it comes last in the attribute. Well, no, you get red. What wins is decided by the order in which Tailwind generates those classes in the final stylesheet, not the order in which you write them in the HTML. The markup lies to you. Reading the HTML you cannot know the result. And you do not fix it by changing the order of the classes, because that order is controlled by the compiler. You are left with !important or with avoiding conflicting utilities. This is what is called a leaky abstraction. It promises you simplicity and forces you to know how it works underneath. Another classic case, class=&quot;mt-4 mt-0&quot; does not do what its order suggests.
+Working with Dev Tools is not comfortable
+When you build components with tons of classes, checking in the inspector which styles apply becomes slow. You have to scroll looking for what wins and what gets overridden. With vanilla CSS you quickly see which styles are there and in what order, and an error is easier to locate. It is true that editor extensions ease this at writing time, but in the browser, debugging in production, the class soup is still there.
+Conclusion
+What if you just use modern CSS?
+Here is, for me, the truly fresh debate. It is no longer &quot;utilities versus CSS by hand&quot;. It is &quot;native modern CSS versus a utility layer on top&quot;.
+Look at what the platform gives you today, without installing anything:
+- Cascade layers (@layer) to order priority without fighting specificity.
+- Native nesting, now without a preprocessor.
+- Custom properties (CSS variables) for your tokens.
+- :has(), the parent selector we had been asking for over twenty years.
+- Container queries for per-component responsiveness.
+- color-mix()to derive colors.
+And you know what the ironic part is? That Tailwind is built right on top of those same features. It uses native cascade layers, @property, container queries, and OKLCH colors. Which gives ammunition to the most uncomfortable argument. If the platform already brings all that, how much of Tailwind is still essential?
+The counterpart is clear. Native CSS gives you the features, but it does not give you the system of constraints, nor the style kept next to the markup (colocation), nor autocomplete. On small or server-rendered projects, modern CSS on its own is a great option. On a large product built with components and with many people touching it, Tailwind still has arguments. There is no universal winner, there is a context.
+But let us put things in perspective. It is not a bad tool. It is a tool with a cost you pay in the future, and one that nowadays also competes with a native CSS far more capable than a few years ago. Before choosing it, learn CSS. Then decide with knowledge. The initial effort you save today, you may pay back with interest tomorrow. Or maybe not. Now, at least, you have both sides to decide for yourself.
+Sources
+- CSS Utility Classes and &quot;Separation of Concerns&quot;, Adam Wathan (the foundational text of the defense: the direction of the dependency).
+- Open-sourcing our progress on Tailwind CSS v4.0, official Tailwind blog (new engine, CSS-first config with @theme, and the performance figures).
+- Why I Don&#x27;t Like Tailwind CSS, Aleksandr Hovhannisyan.
+- Disadvantages of Tailwind CSS, Script Raccoon.
+- You have to learn dozens of classes
+- It breaks the separation between structure and design
+- Its names are not consistent
+- The design system is not enforced as much as it seems
+- It is not a good gateway to learning CSS
+- It is hard to read
+- The HTML lies to you about priority
+- Working with Dev Tools is not comfortable
+- Conclusion
+- Sources
+This work is under a Attribution-NonCommercial-NoDerivatives 4.0 International license.
+Will you buy me a coffee?
+This is how I keep writing without ads or paywalls.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

@@ -4,38 +4,382 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Show HN: Bor – Quản lý chính sách nguồn mở cho máy tính để bàn Linux</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Hacker News Front Page</span>
-        <h1>Show HN: Bor – Quản lý chính sách nguồn mở cho máy tính để bàn Linux</h1>
+        <header>
+            <span class="source-tag">Hacker News Front Page</span>
+            <h1>Show HN: Bor – Quản lý chính sách nguồn mở cho máy tính để bàn Linux</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Trình chỉnh sửa chính sách toàn trang — trình chỉnh sửa chính sách hiện là một trang được định tuyến ( /policies/:id/edit ) thay vì các phương thức lồng nhau.</li><li>Bản phát hành này bổ sung ba loại chính sách mới — Thunderbird, Microsoft Edge for Business và các vùng có tường lửa — cùng với bản cải tiến giao diện người dùng web đầy đủ, RBAC chi tiết hơn và thẻ tăng cường bảo mật chuyên dụng.</li><li>Nhật ký thay đổi hoàn chỉnh có trên trang phát hành GitHub.</li><li>Loại chính sách Thunderbird Mozilla Thunderbird hiện có thể được quản lý trên các máy tính để bàn đã đăng ký với cơ chế tương tự được sử dụng cho Firefox ESR.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Bor v0.8.0 đã ra mắt. Bản phát hành này bổ sung ba loại chính sách mới — Thunderbird, Microsoft Edge for Business và các vùng có tường lửa — cùng với bản cải tiến giao diện người dùng web đầy đủ, RBAC chi tiết hơn và thẻ tăng cường bảo mật chuyên dụng. Nhật ký thay đổi hoàn chỉnh có trên trang phát hành GitHub. Loại chính sách Thunderbird</p><p class='block-text'>Mozilla Thunderbird hiện có thể được quản lý trên các máy tính để bàn đã đăng ký với cơ chế tương tự được sử dụng cho Firefox ESR. AI agent ghi các chính sách được quản lý.json mà Thunderbird mong đợi, được hợp nhất từ ​​tất cả các chính sách bị ràng buộc và xóa chính sách cuối cùng sẽ khôi phục tệp gốc. Các bản cài đặt Flatpak được phát hiện và thực thi cùng với các bản cài đặt RPM/DEB, đồng thời tệp được quản lý được bảo vệ bởi trình theo dõi giả mạo — các chỉnh sửa bên ngoài được phát hiện và khôi phục ngay lập tức. Giao diện người dùng web cung cấp trình chỉnh sửa chính sách đầy đủ với danh mục chính sách Thunderbird hoàn chỉnh. Loại chính sách của Microsoft Edge dành cho doanh nghiệp</p><p class='block-text'>Đối với các nhóm chạy Edge trên Linux, AI agent ghi bor_managed.json vào từng thư mục chính sách được quản lý của Edge và xóa nó khỏi mọi thư mục khi chính sách ràng buộc cuối cùng bị xóa. Giao diện người dùng web cung cấp trình chỉnh sửa dựa trên cây với danh mục chính sách Edge, xác thực JSON và bản xem trước cài đặt trước khi bật. Loại chính sách vùng tường lửa</p><p class='block-text'>Loại chính sách Tường lửa mới quản lý các vùng tường lửa trên các nút đã đăng ký: dịch vụ, cổng, cổng chuyển tiếp, quy tắc phong phú, giả trang, giao diện, nguồn và mục tiêu vùng. AI agent ghi XML vùng vào /etc/firewalld/zones/ , xác thực nó bằng tường lửa-cmd --check-config và tải lại tường lửa. Giống như tất cả các tệp được quản lý khác, các tệp vùng được bảo vệ chống giả mạo. Polkit: điều kiện thay đổi</p><p class='block-text'>Quy tắc Polkit hiện hỗ trợ các điều kiện biến đổi thông qua action.lookup() , do đó, quy tắc có thể khớp với các biến hành động — ví dụ: chỉ cho phép gắn kết đối với ổ đĩa di động. Cũng đã sửa: nhiều ID hành động trong một quy tắc hiện được nối chính xác với || . RBAC mỗi hành động</p><p class='block-text'>Quản trị vai trò và người dùng hiện được bảo vệ bằng các quyền theo từng hành động thay vì một quyền chung duy nhất, cho phép phân công nhiệm vụ quản trị viên chi tiết hơn. Đại tu giao diện người dùng web</p><p class='block-text'>Quá trình hiện đại hóa hoàn toàn qua giao diện PatternFly 6, trải qua một số lần chạy nước rút UX. Trang tổng quan hiển thị giao diện mới — điều hướng thanh bên được nhóm, tiêu đề trang duy nhất được căn trái và các ô thống kê đi sâu vào danh sách được lọc trước: nhấp vào Ngoại tuyến và bạn sẽ đến trang Nút đã được lọc thành các nút ngoại tuyến. Những điểm nổi bật:</p><p class='block-text'>Định tuyến URL — mỗi trang đều có một URL thực với các liên kết tiến/lùi và sâu của trình duyệt đang hoạt động; phiên hết hạn chuyển hướng sang đăng nhập; ranh giới lỗi toàn cầu ngăn ngừa sự cố màn hình trắng. — mọi trang đều có một URL thực với các liên kết tiến/lùi và sâu của trình duyệt đang hoạt động; phiên hết hạn chuyển hướng sang đăng nhập; ranh giới lỗi toàn cầu ngăn ngừa sự cố màn hình trắng. Trình chỉnh sửa chính sách toàn trang — trình chỉnh sửa chính sách hiện là một trang được định tuyến ( /policies/:id/edit ) thay vì các phương thức lồng nhau. — trình soạn thảo chính sách hiện là một trang được định tuyến ( ) thay vì các phương thức lồng nhau. Đường ray an toàn chính sách — bảo vệ các thay đổi chưa được lưu, xác nhận các thay đổi kiểu phá hoại, xác thực JSON cho các giá trị Chrome/Edge, chế độ xem Cấu hình chỉ đọc cho các chính sách đã phát hành và cài đặt xem trước trong trình chỉnh sửa cây. — bảo vệ các thay đổi chưa được lưu, xác nhận các thay đổi kiểu phá hoại, xác thực JSON cho các giá trị Chrome/Edge, chế độ xem Cấu hình chỉ đọc cho các chính sách đã phát hành và cài đặt bản xem trước trong trình chỉnh sửa cây. Danh sách có thể mở rộng - phân trang, lọc và sắp xếp phía máy chủ cho Nút và Tuân thủ; tìm kiếm, sắp xếp và trạng thái trống trên tất cả các trang danh sách. — phân trang, lọc và sắp xếp phía máy chủ cho Nút và Tuân thủ; tìm kiếm, sắp xếp và trạng thái trống trên tất cả các trang danh sách. Bảo vệ hành động phá hoại — hộp thoại loại để xác nhận cho tất cả các lần xóa tài nguyên, cùng với các biện pháp bảo vệ phía máy chủ ngăn chặn việc xóa, vô hiệu hóa hoặc hạ cấp Quản trị viên cấp cao cuối cùng. — hộp thoại loại để xác nhận cho tất cả các thao tác xóa tài nguyên, cùng với các biện pháp bảo vệ phía máy chủ ngăn chặn việc xóa, vô hiệu hóa hoặc giáng chức Quản trị viên cấp cao cuối cùng. Khả năng truy cập (WCAG 2.2 AA) — vai trò cây có thể truy cập trong trình chỉnh sửa chính sách, thông báo trạng thái trực tiếp aria, độ chính xác của vòng lấy nét và chế độ tối/độ tương phản cao thông qua mã thông báo thiết kế PatternFly 6 và cổng lint khả năng truy cập trong CI. Trình chỉnh sửa chính sách hiện là một trang có chiều rộng đầy đủ, được định tuyến thay vì các chế độ xếp chồng, có chỗ cho các trình chỉnh sửa dựa trên cây phía sau mỗi loại chính sách:</p><p class='block-text'>Danh sách nút và tuân thủ được phân trang, lọc và sắp xếp phía máy chủ, do đó, các nhóm có hàng nghìn nút luôn hoạt động nhanh:</p><p class='block-text'>Cùng với nhiều thay đổi về chất lượng cuộc sống: các chính sách có thể được phát hành/hủy phát hành trực tiếp từ chế độ xem danh sách, mã dự phòng cho MFA có thể được sao chép hoặc tải xuống, biểu mẫu đăng nhập nhận được nút chuyển đổi tiết lộ mật khẩu và gợi ý Caps Lock, đồng thời thanh bên hiện được nhóm vào Hạm đội / Chính sách / Hệ thống. Danh mục chính sách dựa trên nguyên mẫu</p><p class='block-text'>Các danh mục chính sách của Firefox, Thunderbird, Chrome và Edge hiển thị trong giao diện người dùng web hiện được tạo từ các chú thích protobuf — một nguồn thông tin được chia sẻ bởi máy chủ, AI agent và giao diện người dùng. Tăng cường an ninh</p><h2 class='block-title'>Bản phát hành này bao gồm một thẻ cứng chuyên dụng:</h2><p class='block-text'>Danh tính AI agent hiện được liên kết chặt chẽ với chứng chỉ ứng dụng khách mTLS và các đường dẫn thực thi MFA/RBAC đã được tăng cường trên máy chủ. Các bí mật TOTP kế thừa được mã hóa SHA-256 được di chuyển một cách minh bạch sang mã hóa có nguồn gốc từ HKDF trong lần đọc đầu tiên. Trình trợ giúp nhập kho lưu trữ Ubuntu PPA và Fedora COPR hiện chặn SSRF dựa trên chuyển hướng; chỉ các mục tiêu chuyển hướng có trong danh sách cho phép mới được theo dõi. Quá trình xuất CSV nhật ký kiểm tra được bảo vệ khỏi việc chèn công thức vào bảng tính. Mật khẩu quản trị viên ban đầu được tạo tự động không còn được in vào nhật ký máy chủ (nơi mật khẩu sẽ được ghi vào nhật ký hoặc nhật ký tập trung); thay vào đó nó được ghi vào một tập tin chỉ có quyền root. Chứng chỉ TLS của máy chủ được tự động tạo lại khi SAN của nó không còn khớp với tên máy chủ đã định cấu hình. Tất cả các cảnh báo Dependabot đang mở đều đã được giải quyết, bao gồm cả lời khuyên RSC CSRF của bộ định tuyến phản ứng (GHSA-qwww-vcr4-c8h2). Giao diện người dùng đã chuyển sang React 19.2 và Reac-router 8.3, với tính năng kiểm tra kiểu TypeScript hiện được thực thi trong CI. Các phần phụ thuộc của máy chủ và AI agent đã bị lỗi, bao gồm gRPC 1.82.1 và golang.org/x/crypto 0.52.0. nâng cấp ghi chú</p><p class='block-text'>Các tác nhân phải được nâng cấp lên v0.8.0 để thực thi các loại chính sách Thunderbird, Edge và Tường lửa mới; các đại lý cũ bỏ qua các loại chính sách mà họ không hiểu. Lược đồ chính sách protobuf đã nhận được Thunderbird.proto và tường lửad.proto, đồng thời mở rộng các thông báo polkit và edge — tái tạo mọi công cụ bên ngoài được xây dựng dựa trên proto/policy/ . và mở rộng các thông báo polkit và edge - tạo lại mọi công cụ bên ngoài được xây dựng dựa trên . Việc phát triển giao diện người dùng hiện yêu cầu Node.js 22.22+. Tải xuống</p><p class='block-text'>Các gói dành cho Debian/Ubuntu, RHEL/Fedora/SUSE, Alpine Linux và Arch Linux trên x86_64, aarch64 và ppc64le có sẵn trên trang Tải xuống.</p>
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Trình chỉnh sửa chính sách toàn trang — trình chỉnh sửa chính sách hiện là một trang được định tuyến ( /policies/:id/edit ) thay vì các phương thức lồng nhau.</li><li>Bản phát hành này bổ sung ba loại chính sách mới — Thunderbird, Microsoft Edge for Business và các vùng có tường lửa — cùng với bản cải tiến giao diện người dùng web đầy đủ, RBAC chi tiết hơn và thẻ tăng cường bảo mật chuyên dụng.</li><li>Nhật ký thay đổi hoàn chỉnh có trên trang phát hành GitHub.</li><li>Loại chính sách Thunderbird Mozilla Thunderbird hiện có thể được quản lý trên các máy tính để bàn đã đăng ký với cơ chế tương tự được sử dụng cho Firefox ESR.</li></ul></div><div class="lang-block en"><ul><li>Microsoft Edge for Business policy type For fleets running Edge on Linux, the agent writes bor_managed.json into each Edge managed-policy directory and cleans it up from every directory when the last bound policy is removed.</li><li>Security hardening This release includes a dedicated hardening pass: Agent identity is now strictly bound to the mTLS client certificate, and MFA/RBAC enforcement paths were hardened on the server.</li><li>Flatpak installations are detected and enforced alongside RPM/DEB installations, and the managed file is protected by the tamper watcher — external edits are detected and immediately restored.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Bor v0.8.0 đã ra mắt. Bản phát hành này bổ sung ba loại chính sách mới — Thunderbird, Microsoft Edge for Business và các vùng có tường lửa — cùng với bản cải tiến giao diện người dùng web đầy đủ, RBAC chi tiết hơn và thẻ tăng cường bảo mật chuyên dụng. Nhật ký thay đổi hoàn chỉnh có trên trang phát hành GitHub. Loại chính sách Thunderbird</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Bor v0.8.0 is out. This release adds three new policy types — Thunderbird, Microsoft Edge for Business, and Firewalld zones — alongside a full web UI overhaul, finer-grained RBAC, and a dedicated security hardening pass. The complete changelog is on the GitHub release page.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Mozilla Thunderbird hiện có thể được quản lý trên các máy tính để bàn đã đăng ký với cơ chế tương tự được sử dụng cho Firefox ESR. AI agent ghi các chính sách được quản lý.json mà Thunderbird mong đợi, được hợp nhất từ ​​tất cả các chính sách bị ràng buộc và xóa chính sách cuối cùng sẽ khôi phục tệp gốc. Các bản cài đặt Flatpak được phát hiện và thực thi cùng với các bản cài đặt RPM/DEB, đồng thời tệp được quản lý được bảo vệ bởi trình theo dõi giả mạo — các chỉnh sửa bên ngoài được phát hiện và khôi phục ngay lập tức. Giao diện người dùng web cung cấp trình chỉnh sửa chính sách đầy đủ với danh mục chính sách Thunderbird hoàn chỉnh. Loại chính sách của Microsoft Edge dành cho doanh nghiệp</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Thunderbird policy type</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Đối với các nhóm chạy Edge trên Linux, AI agent ghi bor_managed.json vào từng thư mục chính sách được quản lý của Edge và xóa nó khỏi mọi thư mục khi chính sách ràng buộc cuối cùng bị xóa. Giao diện người dùng web cung cấp trình chỉnh sửa dựa trên cây với danh mục chính sách Edge, xác thực JSON và bản xem trước cài đặt trước khi bật. Loại chính sách vùng tường lửa</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Mozilla Thunderbird can now be managed on enrolled desktops with the same mechanism used for Firefox ESR. The agent writes the managed policies.json that Thunderbird expects, merged from all bound policies, and removing the last policy restores the original file. Flatpak installations are detected and enforced alongside RPM/DEB installations, and the managed file is protected by the tamper watcher — external edits are detected and immediately restored. The web UI ships a full policy editor with the complete Thunderbird policy catalogue.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Loại chính sách Tường lửa mới quản lý các vùng tường lửa trên các nút đã đăng ký: dịch vụ, cổng, cổng chuyển tiếp, quy tắc phong phú, giả trang, giao diện, nguồn và mục tiêu vùng. AI agent ghi XML vùng vào /etc/firewalld/zones/ , xác thực nó bằng tường lửa-cmd --check-config và tải lại tường lửa. Giống như tất cả các tệp được quản lý khác, các tệp vùng được bảo vệ chống giả mạo. Polkit: điều kiện thay đổi</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Microsoft Edge for Business policy type</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Quy tắc Polkit hiện hỗ trợ các điều kiện biến đổi thông qua action.lookup() , do đó, quy tắc có thể khớp với các biến hành động — ví dụ: chỉ cho phép gắn kết đối với ổ đĩa di động. Cũng đã sửa: nhiều ID hành động trong một quy tắc hiện được nối chính xác với || . RBAC mỗi hành động</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>For fleets running Edge on Linux, the agent writes bor_managed.json into each Edge managed-policy directory and cleans it up from every directory when the last bound policy is removed. The web UI provides a tree-based editor with the Edge policy catalogue, JSON validation, and a setting preview before enabling.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Quản trị vai trò và người dùng hiện được bảo vệ bằng các quyền theo từng hành động thay vì một quyền chung duy nhất, cho phép phân công nhiệm vụ quản trị viên chi tiết hơn. Đại tu giao diện người dùng web</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Firewalld zone policy type</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Quá trình hiện đại hóa hoàn toàn qua giao diện PatternFly 6, trải qua một số lần chạy nước rút UX. Trang tổng quan hiển thị giao diện mới — điều hướng thanh bên được nhóm, tiêu đề trang duy nhất được căn trái và các ô thống kê đi sâu vào danh sách được lọc trước: nhấp vào Ngoại tuyến và bạn sẽ đến trang Nút đã được lọc thành các nút ngoại tuyến. Những điểm nổi bật:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The new Firewalld policy type manages firewalld zones on enrolled nodes: services, ports, forward ports, rich rules, masquerade, interfaces, sources, and the zone target. The agent writes zone XML to /etc/firewalld/zones/ , validates it with firewall-cmd --check-config , and reloads firewalld. Like all other managed files, the zone files are tamper-protected.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Định tuyến URL — mỗi trang đều có một URL thực với các liên kết tiến/lùi và sâu của trình duyệt đang hoạt động; phiên hết hạn chuyển hướng sang đăng nhập; ranh giới lỗi toàn cầu ngăn ngừa sự cố màn hình trắng. — mọi trang đều có một URL thực với các liên kết tiến/lùi và sâu của trình duyệt đang hoạt động; phiên hết hạn chuyển hướng sang đăng nhập; ranh giới lỗi toàn cầu ngăn ngừa sự cố màn hình trắng. Trình chỉnh sửa chính sách toàn trang — trình chỉnh sửa chính sách hiện là một trang được định tuyến ( /policies/:id/edit ) thay vì các phương thức lồng nhau. — trình soạn thảo chính sách hiện là một trang được định tuyến ( ) thay vì các phương thức lồng nhau. Đường ray an toàn chính sách — bảo vệ các thay đổi chưa được lưu, xác nhận các thay đổi kiểu phá hoại, xác thực JSON cho các giá trị Chrome/Edge, chế độ xem Cấu hình chỉ đọc cho các chính sách đã phát hành và cài đặt xem trước trong trình chỉnh sửa cây. — bảo vệ các thay đổi chưa được lưu, xác nhận các thay đổi kiểu phá hoại, xác thực JSON cho các giá trị Chrome/Edge, chế độ xem Cấu hình chỉ đọc cho các chính sách đã phát hành và cài đặt bản xem trước trong trình chỉnh sửa cây. Danh sách có thể mở rộng - phân trang, lọc và sắp xếp phía máy chủ cho Nút và Tuân thủ; tìm kiếm, sắp xếp và trạng thái trống trên tất cả các trang danh sách. — phân trang, lọc và sắp xếp phía máy chủ cho Nút và Tuân thủ; tìm kiếm, sắp xếp và trạng thái trống trên tất cả các trang danh sách. Bảo vệ hành động phá hoại — hộp thoại loại để xác nhận cho tất cả các lần xóa tài nguyên, cùng với các biện pháp bảo vệ phía máy chủ ngăn chặn việc xóa, vô hiệu hóa hoặc hạ cấp Quản trị viên cấp cao cuối cùng. — hộp thoại loại để xác nhận cho tất cả các thao tác xóa tài nguyên, cùng với các biện pháp bảo vệ phía máy chủ ngăn chặn việc xóa, vô hiệu hóa hoặc giáng chức Quản trị viên cấp cao cuối cùng. Khả năng truy cập (WCAG 2.2 AA) — vai trò cây có thể truy cập trong trình chỉnh sửa chính sách, thông báo trạng thái trực tiếp aria, độ chính xác của vòng lấy nét và chế độ tối/độ tương phản cao thông qua mã thông báo thiết kế PatternFly 6 và cổng lint khả năng truy cập trong CI. Trình chỉnh sửa chính sách hiện là một trang có chiều rộng đầy đủ, được định tuyến thay vì các chế độ xếp chồng, có chỗ cho các trình chỉnh sửa dựa trên cây phía sau mỗi loại chính sách:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Polkit: variable conditions</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Danh sách nút và tuân thủ được phân trang, lọc và sắp xếp phía máy chủ, do đó, các nhóm có hàng nghìn nút luôn hoạt động nhanh:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Polkit rules now support variable conditions via action.lookup() , so a rule can match on action variables — for example allowing mounts only for removable drives. Also fixed: multiple action IDs in one rule are now correctly joined with || .</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Cùng với nhiều thay đổi về chất lượng cuộc sống: các chính sách có thể được phát hành/hủy phát hành trực tiếp từ chế độ xem danh sách, mã dự phòng cho MFA có thể được sao chép hoặc tải xuống, biểu mẫu đăng nhập nhận được nút chuyển đổi tiết lộ mật khẩu và gợi ý Caps Lock, đồng thời thanh bên hiện được nhóm vào Hạm đội / Chính sách / Hệ thống. Danh mục chính sách dựa trên nguyên mẫu</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Per-action RBAC</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các danh mục chính sách của Firefox, Thunderbird, Chrome và Edge hiển thị trong giao diện người dùng web hiện được tạo từ các chú thích protobuf — một nguồn thông tin được chia sẻ bởi máy chủ, AI agent và giao diện người dùng. Tăng cường an ninh</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>User and role administration is now guarded by per-action permissions instead of a single blanket permission, allowing finer-grained delegation of admin duties.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Bản phát hành này bao gồm một thẻ cứng chuyên dụng:</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Web UI overhaul</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Danh tính AI agent hiện được liên kết chặt chẽ với chứng chỉ ứng dụng khách mTLS và các đường dẫn thực thi MFA/RBAC đã được tăng cường trên máy chủ. Các bí mật TOTP kế thừa được mã hóa SHA-256 được di chuyển một cách minh bạch sang mã hóa có nguồn gốc từ HKDF trong lần đọc đầu tiên. Trình trợ giúp nhập kho lưu trữ Ubuntu PPA và Fedora COPR hiện chặn SSRF dựa trên chuyển hướng; chỉ các mục tiêu chuyển hướng có trong danh sách cho phép mới được theo dõi. Quá trình xuất CSV nhật ký kiểm tra được bảo vệ khỏi việc chèn công thức vào bảng tính. Mật khẩu quản trị viên ban đầu được tạo tự động không còn được in vào nhật ký máy chủ (nơi mật khẩu sẽ được ghi vào nhật ký hoặc nhật ký tập trung); thay vào đó nó được ghi vào một tập tin chỉ có quyền root. Chứng chỉ TLS của máy chủ được tự động tạo lại khi SAN của nó không còn khớp với tên máy chủ đã định cấu hình. Tất cả các cảnh báo Dependabot đang mở đều đã được giải quyết, bao gồm cả lời khuyên RSC CSRF của bộ định tuyến phản ứng (GHSA-qwww-vcr4-c8h2). Giao diện người dùng đã chuyển sang React 19.2 và Reac-router 8.3, với tính năng kiểm tra kiểu TypeScript hiện được thực thi trong CI. Các phần phụ thuộc của máy chủ và AI agent đã bị lỗi, bao gồm gRPC 1.82.1 và golang.org/x/crypto 0.52.0. nâng cấp ghi chú</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>A full modernization pass over the PatternFly 6 interface, spanning several UX sprints. The dashboard shows the new look — grouped sidebar navigation, a single left-aligned page title, and stat tiles that drill down to pre-filtered lists: click Offline and you land on the Nodes page already filtered to offline nodes.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các tác nhân phải được nâng cấp lên v0.8.0 để thực thi các loại chính sách Thunderbird, Edge và Tường lửa mới; các đại lý cũ bỏ qua các loại chính sách mà họ không hiểu. Lược đồ chính sách protobuf đã nhận được Thunderbird.proto và tường lửad.proto, đồng thời mở rộng các thông báo polkit và edge — tái tạo mọi công cụ bên ngoài được xây dựng dựa trên proto/policy/ . và mở rộng các thông báo polkit và edge - tạo lại mọi công cụ bên ngoài được xây dựng dựa trên . Việc phát triển giao diện người dùng hiện yêu cầu Node.js 22.22+. Tải xuống</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>The highlights:</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các gói dành cho Debian/Ubuntu, RHEL/Fedora/SUSE, Alpine Linux và Arch Linux trên x86_64, aarch64 và ppc64le có sẵn trên trang Tải xuống.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>URL routing — every page has a real URL with working browser back/forward and deep links; expired sessions redirect to login; a global error boundary prevents white-screen crashes.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>— every page has a real URL with working browser back/forward and deep links; expired sessions redirect to login; a global error boundary prevents white-screen crashes. Full-page policy editor — the policy editor is now a routed page ( /policies/:id/edit ) instead of nested modals.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>— the policy editor is now a routed page ( ) instead of nested modals. Policy safety rails — unsaved-changes guard, confirmation for destructive type changes, JSON validation for Chrome/Edge values, a read-only Configuration view for released policies, and setting previews in the tree editors.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>— unsaved-changes guard, confirmation for destructive type changes, JSON validation for Chrome/Edge values, a read-only Configuration view for released policies, and setting previews in the tree editors. Scalable lists — server-side pagination, filtering, and sorting for Nodes and Compliance; search, sorting, and empty states across all list pages.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>— server-side pagination, filtering, and sorting for Nodes and Compliance; search, sorting, and empty states across all list pages. Destructive-action protection — type-to-confirm dialogs for all resource deletes, plus server-side guards that prevent deleting, disabling, or demoting the last Super Admin.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>— type-to-confirm dialogs for all resource deletes, plus server-side guards that prevent deleting, disabling, or demoting the last Super Admin. Accessibility (WCAG 2.2 AA) — accessible tree roles in the policy editors, aria-live status messages, focus-ring and dark-mode/high-contrast correctness via PatternFly 6 design tokens, and an accessibility lint gate in CI.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The policy editor is now a routed, full-width page instead of stacked modals, with room for the tree-based editors behind each policy type:</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Node and compliance lists are paginated, filtered, and sorted server-side, so fleets with thousands of nodes stay fast:</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Plus many quality-of-life changes: policies can be released/unreleased directly from the list view, backup codes for MFA can be copied or downloaded, the login form gained a password reveal toggle and Caps Lock hint, and the sidebar is now grouped into Fleet / Policy / System.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Proto-driven policy catalogues</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The Firefox, Thunderbird, Chrome, and Edge policy catalogues shown in the web UI are now generated from protobuf annotations — one source of truth shared by the server, agent, and frontend.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Security hardening</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>This release includes a dedicated hardening pass:</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Agent identity is now strictly bound to the mTLS client certificate, and MFA/RBAC enforcement paths were hardened on the server.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Legacy SHA-256-encrypted TOTP secrets are transparently migrated to HKDF-derived encryption on first read.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The Ubuntu PPA and Fedora COPR repository import helpers now block redirect-based SSRF; only allowlisted redirect targets are followed.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Audit log CSV export is guarded against spreadsheet formula injection.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The auto-generated initial admin password is no longer printed to the server log (where it would land in journald or centralized logging); it is written to a root-only file instead.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The server TLS certificate is automatically regenerated when its SANs no longer match the configured hostnames.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>All open Dependabot alerts were resolved, including the react-router RSC CSRF advisory (GHSA-qwww-vcr4-c8h2).</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The frontend moved to React 19.2 and react-router 8.3, with TypeScript typecheck now enforced in CI. Server and agent dependencies were bumped, including gRPC 1.82.1 and golang.org/x/crypto 0.52.0.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Upgrade notes</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Agents must be upgraded to v0.8.0 to enforce the new Thunderbird, Edge, and Firewalld policy types; older agents ignore policy types they do not understand.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>The protobuf policy schema gained thunderbird.proto and firewalld.proto and extends the polkit and edge messages — regenerate any external tooling built against proto/policy/ .</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>and and extends the polkit and edge messages — regenerate any external tooling built against . Frontend development now requires Node.js 22.22+.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Download</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Packages for Debian/Ubuntu, RHEL/Fedora/SUSE, Alpine Linux, and Arch Linux across x86_64, aarch64, and ppc64le are available on the Download page.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

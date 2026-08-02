@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lỗ đen có thể phun ra lượng vật chất gần bằng lượng chúng nuốt</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">ScienceDaily</span>
-        <h1>Lỗ đen có thể phun ra lượng vật chất gần bằng lượng chúng nuốt</h1>
+        <header>
+            <span class="source-tag">ScienceDaily</span>
+            <h1>Lỗ đen có thể phun ra lượng vật chất gần bằng lượng chúng nuốt</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Những quan sát của họ cho thấy rằng ngay cả khi một lỗ đen có vẻ mờ nhạt, nó vẫn có thể tích cực thải ra một lượng lớn vật chất thay vì chỉ nuốt chửng mọi thứ ở gần đó.</li><li>Nó cũng thải ra một lượng lớn vật chất thông qua các tia và gió mạnh, ngay cả sau khi vụ nổ gần như mờ dần.</li><li>Những quan sát mới về một đợt bùng phát mạnh mẽ do Tiến sĩ Noel Castro Segura, Nghiên cứu sinh sau tiến sĩ của Warwick dẫn đầu, đã tiết lộ một quá trình cho ăn phức tạp hơn nhiều.</li><li>Phát hiện này cho thấy lỗ đen có thể tiếp tục tạo ra những dòng chảy mạnh rất lâu sau khi giai đoạn sáng nhất của chúng kết thúc.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Lỗ đen có thể phun ra lượng vật chất gần bằng lượng chúng nuốt
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Những quan sát của họ cho thấy rằng ngay cả khi một lỗ đen có vẻ mờ nhạt, nó vẫn có thể tích cực thải ra một lượng lớn vật chất thay vì chỉ nuốt chửng mọi thứ ở gần đó.</li><li>Nó cũng thải ra một lượng lớn vật chất thông qua các tia và gió mạnh, ngay cả sau khi vụ nổ gần như mờ dần.</li><li>Những quan sát mới về một đợt bùng phát mạnh mẽ do Tiến sĩ Noel Castro Segura, Nghiên cứu sinh sau tiến sĩ của Warwick dẫn đầu, đã tiết lộ một quá trình cho ăn phức tạp hơn nhiều.</li><li>Phát hiện này cho thấy lỗ đen có thể tiếp tục tạo ra những dòng chảy mạnh rất lâu sau khi giai đoạn sáng nhất của chúng kết thúc.</li></ul></div><div class="lang-block en"><ul><li>- Share: Astronomers led by the University of Warwick have uncovered what they describe as a kind of cosmic digestive system around a black hole.</li><li>A significant fraction of the meal may never reach the black hole at all, changing our understanding of how binary stars in galaxies evolve.&quot; Black Holes May Be Inefficient Eaters The observations add to growing evidence that black holes do more than consume matter.</li><li>Powerful Winds Continued After the Outburst Faded The biggest surprise appeared after the black hole&#x27;s feeding frenzy had mostly died down.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Lỗ đen có thể phun ra lượng vật chất gần bằng lượng chúng nuốt
 Các lỗ đen có thể không giống những cái hố không đáy mà giống hệ thống tiêu hóa vũ trụ hơn, nuốt chửng, xử lý và phun vật chất trở lại không gian. - Ngày:
 - Ngày 31 tháng 7 năm 2026
 - Nguồn:
@@ -52,7 +183,52 @@ Bằng cách theo dõi Swift J1727.8−1613 trong toàn bộ đợt bùng phát,
 Tài liệu được cung cấp bởi Đại học Warwick. Lưu ý: Nội dung có thể được chỉnh sửa về phong cách và độ dài. Tạp chí tham khảo:
 - N Castro Segura, K Solomons, J M Corral-Santana, C Knigge, PA Charles, M Brigitte, S Fijma, M Díaz Trigo, A Gúrpide, D A H Buckley, F Carotenuto, A J Castro-Tirado, DL Coppejans, M Georganti, A Hughes, K S Long, J Matthews, I Monageng, I Pelisoli, T D Russell, D Steeghs, J Svoboda, A J Tetarenko, F M Vincentelli, A G W Wallis. Sự phát triển bùng nổ quang học của nhị phân tia X lỗ đen thoáng qua Swift J1727.8−1613: phản ứng của đĩa đối với các vụ phóng tia và sự xuất hiện muộn của gió đĩa mạnh. Thông báo hàng tháng của Hiệp hội Thiên văn Hoàng gia, 2026; 550 (4) DOI: 10.1093/mnras/stag1175
 Trích dẫn trang này:</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Black holes may spit out nearly as much matter as they swallow
+Black holes may be less like bottomless pits and more like cosmic digestive systems that swallow, process, and spit matter back into space.
+- Date:
+- July 31, 2026
+- Source:
+- University of Warwick
+- Summary:
+- A black hole observed during a dramatic 2023 eruption did not simply devour gas from its nearby companion star. It also expelled large amounts of material through powerful jets and winds, even after the outburst had nearly faded. The results suggest black holes may continue reshaping their surroundings long after their brightest fireworks end.
+- Share:
+Astronomers led by the University of Warwick have uncovered what they describe as a kind of cosmic digestive system around a black hole. Their observations show that even when a black hole appears faint, it may still be actively expelling large amounts of matter rather than simply swallowing everything nearby.
+Black holes are often pictured as unstoppable cosmic gluttons. However, new observations of a dramatic outburst led by Warwick Postdoctoral Fellow Dr. Noel Castro Segura reveal a far more complicated feeding process.
+Using the European Southern Observatory&#x27;s Very Large Telescope (VLT), the team tracked the recently discovered black hole system Swift J1727.8−1613 throughout a spectacular eruption in 2023.
+A Black Hole That Eats and Expels Matter
+As the black hole pulled gas from a nearby star, it also sent some of that material back into space through powerful jets and winds. The researchers found that these large outflows can continue even when the black hole becomes extremely faint and its activity falls to levels much lower than scientists previously expected.
+The results suggest that black holes may not behave like bottomless pits. Instead, they may act more like powerful cosmic digestive systems that take in matter, process it, and eject a surprising portion back into space.
+&quot;People often imagine black holes simply swallowing everything around them,&quot; said lead author Dr. Noel Castro Segura, a Postdoctoral Fellow at the University of Warwick. &quot;What we&#x27;re seeing is a much more complex process. Matter falls in, the system processes it, and a surprising amount is expelled again.&quot;
+The research produced one of the most detailed optical records ever assembled of a black hole outburst. Rather than capturing only a few isolated moments, astronomers were able to follow the system as it moved through several different stages of activity.
+A Rare View of a Black Hole Feeding in Real Time
+Swift J1727.8−1613 was discovered after it suddenly erupted in 2023 and quickly became one of the brightest X-ray sources in the sky. The system contains a black hole drawing gas away from a nearby star, forming a rapidly spinning disc of superheated material around it.
+Because the outburst was observed in such detail, astronomers were able to watch the feeding process evolve in real time. Events like this have rarely been monitored with such high quality across so many stages.
+One of the most striking discoveries came when the black hole launched a powerful jet. At the same time, the disc supplying material to the black hole underwent major changes.
+This gave researchers an unusually clear look at the relationship between matter moving inward toward a black hole and matter being thrown outward into space.
+Powerful Winds Continued After the Outburst Faded
+The biggest surprise appeared after the black hole&#x27;s feeding frenzy had mostly died down. Even when Swift J1727 had dimmed to roughly one hundredth of its peak activity, astronomers still detected dense gas being blown away from the system.
+This finding indicates that black holes may continue producing strong outflows long after their brightest phase has ended. The amount of material expelled could even be comparable to the amount that the black hole eventually consumes.
+Reflecting on the digestive process of black holes, Dr. Noel Castro Segura continued, &quot;if black holes can continue shedding material even after their largest outbursts, it means they may be much less efficient eaters than we previously assumed. A significant fraction of the meal may never reach the black hole at all, changing our understanding of how binary stars in galaxies evolve.&quot;
+Black Holes May Be Inefficient Eaters
+The observations add to growing evidence that black holes do more than consume matter. They are active systems that can redistribute material throughout their surroundings by drawing gas inward and then returning a substantial portion through jets and winds.
+Commenting on the research, Kyle Solomons, Doctoral Researcher at the University of Cape Town, said: &quot;We usually gravitate towards the dramatic fireworks when a black hole outburst begins, but our observations show that the finale can be just as intense. Even as the system&#x27;s X-ray emission dropped to a fraction of its peak, it still had enough power to generate a massive expulsion of gas.&quot;
+By following Swift J1727.8−1613 through an entire outburst, astronomers were able to observe nearly the full cycle of feeding, transformation, and expulsion. The result provides one of the clearest views yet of how black holes consume matter, respond to changing conditions, and shape the space around them.
+Story Source:
+Materials provided by University of Warwick. Note: Content may be edited for style and length.
+Journal Reference:
+- N Castro Segura, K Solomons, J M Corral-Santana, C Knigge, P A Charles, M Brigitte, S Fijma, M Díaz Trigo, A Gúrpide, D A H Buckley, F Carotenuto, A J Castro-Tirado, D L Coppejans, M Georganti, A Hughes, K S Long, J Matthews, I Monageng, I Pelisoli, T D Russell, D Steeghs, J Svoboda, A J Tetarenko, F M Vincentelli, A G W Wallis. Optical outburst evolution of the transient black hole X-ray binary Swift J1727.8−1613: disc response to jet ejections and late-outburst emergence of powerful disc winds. Monthly Notices of the Royal Astronomical Society, 2026; 550 (4) DOI: 10.1093/mnras/stag1175
+Cite This Page:</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

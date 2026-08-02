@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Phần tải xuống: đánh lừa LLM và hồi sinh các nhà máy địa nhiệt</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">MIT Tech Review</span>
-        <h1>Phần tải xuống: đánh lừa LLM và hồi sinh các nhà máy địa nhiệt</h1>
+        <header>
+            <span class="source-tag">MIT Tech Review</span>
+            <h1>Phần tải xuống: đánh lừa LLM và hồi sinh các nhà máy địa nhiệt</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
         
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Lỗ hổng liên quan đến cách LLM xác định ai hoặc cái gì đang đưa ra hướng dẫn cho họ.</li><li>(Đánh giá công nghệ MIT) + Các công ty AI đang thuê hàng nghìn thợ điện và thợ mộc để thiết lập và vận hành các trung tâm dữ liệu.</li><li>(Phần còn lại của thế giới) + Làm thế nào DeepSeek trở thành thầy bói cho giới trẻ Trung Quốc.</li><li>+ Hãy tưởng tượng bạn sẽ cảm thấy thư giãn như thế nào khi ở trong cabin ven biển ở Tasmania này.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>Đây là ấn bản hôm nay của The Download, bản tin các ngày trong tuần của chúng tôi cung cấp thông tin hàng ngày về những gì đang diễn ra trong thế giới công nghệ. Một lỗ hổng cơ bản khiến LLM rất dễ bị tấn công
+        
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Lỗ hổng liên quan đến cách LLM xác định ai hoặc cái gì đang đưa ra hướng dẫn cho họ.</li><li>(Đánh giá công nghệ MIT) + Các công ty AI đang thuê hàng nghìn thợ điện và thợ mộc để thiết lập và vận hành các trung tâm dữ liệu.</li><li>(Phần còn lại của thế giới) + Làm thế nào DeepSeek trở thành thầy bói cho giới trẻ Trung Quốc.</li><li>+ Hãy tưởng tượng bạn sẽ cảm thấy thư giãn như thế nào khi ở trong cabin ven biển ở Tasmania này.</li></ul></div><div class="lang-block en"><ul><li>MIT Technology Review Narrated: South Korea’s hottest new bachelors are chip workers Baek, a 35-year-old manager at the South Korean semiconductor titan SK Hynix, was enrolled in a matchmaking company a year ago.</li><li>(MIT Technology Review) 8 Anxious Chinese students are using AI for university admissions It’s common to pay private coaches to help navigate this high-stakes decision, but AI companies now offer the service for free.</li><li>“The Russians are knocking on the door,” says Sven Weizenegger, the head of the German military’s Cyber Innovation Hub.</li><li>One More Thing Europe’s drone-filled vision for the future of war Europe has started testing an invisible automated intelligence network, known as a “digital targeting web,” conceived under the name Project ASGARD.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Đây là ấn bản hôm nay của The Download, bản tin các ngày trong tuần của chúng tôi cung cấp thông tin hàng ngày về những gì đang diễn ra trong thế giới công nghệ. Một lỗ hổng cơ bản khiến LLM rất dễ bị tấn công
 Một nhóm các nhà nghiên cứu lập luận trong một bài báo trình bày tại hội nghị AI hàng đầu hồi đầu tháng này rằng không thể tạo ra các mô hình ngôn ngữ lớn hoàn toàn an toàn trước các vụ hack vì một lỗ hổng cơ bản trong cách chúng hoạt động. Lỗ hổng liên quan đến cách LLM xác định ai hoặc cái gì đang đưa ra hướng dẫn cho họ. Bằng cách tận dụng lợi thế của nó, các nhà nghiên cứu có thể khiến các LLM phổ biến đưa ra thông tin mà chúng đã được đào tạo để không cung cấp, chẳng hạn như cách tổng hợp cocaine và cách phá hoại hệ thống định vị của máy bay thương mại. —Will Douglas Heaven
 Làm thế nào một nhà máy địa nhiệt bị bỏ qua có được cơ hội thứ hai
 Vào tháng 6 năm 2024, một công ty nhỏ tên là Zanskar đã mua một nhà máy điện địa nhiệt ở New Mexico nhưng nhà máy này đang nhanh chóng hỏng hóc. Nước từ hồ chứa ngầm ngày càng lạnh hơn khiến nhà máy vận hành không kinh tế. Bây giờ, hai năm sau, nhà máy đó lại hoạt động hết công suất nhờ có một cái giếng mới. Với sự trợ giúp của mô hình tiên tiến và công nghệ khoan hiện đại, công ty đã có thể xác định vị trí giếng tốt hơn, khoan sâu hàng nghìn feet và khôi phục toàn bộ hoạt động. Khi thế giới tìm kiếm thêm nguồn điện không phát thải, hoạt động 24/7, Lightning Dock cho thấy vẫn còn tiềm năng tiềm ẩn sâu dưới chân chúng ta. Đọc toàn bộ câu chuyện. —Casey Crownhart
@@ -86,7 +217,88 @@ Thêm vào đó: New York đã trở thành tiểu bang đầu tiên ban hành l
 Nhận thông tin cập nhật mới nhất từ
 Đánh giá công nghệ MIT
 Khám phá các ưu đãi đặc biệt, những câu chuyện hàng đầu, sự kiện sắp tới và hơn thế nữa.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>This is today&#x27;s edition of The Download, our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.
+A fundamental flaw leaves LLMs strikingly vulnerable to attack
+It is impossible to make large language models fully secure against hacks because of a fundamental flaw in how they work, a team of researchers argue in a paper presented at a top AI conference earlier this month.
+The flaw concerns how LLMs identify who or what is giving them instructions. By taking advantage of it, the researchers were able to make popular LLMs spit out information they had been trained not to provide, such as how to synthesize cocaine and how to sabotage a commercial aircraft’s navigation system.
+—Will Douglas Heaven
+How an overlooked geothermal plant got a second chance
+In June 2024, a small company called Zanskar purchased a geothermal power plant in New Mexico that was failing fast. The water coming from the underground reservoir was getting colder by the day, making the plant uneconomical to run.
+Now, two years later, that plant is running at full capacity again, thanks to a new well. With the help of advanced modeling and modern drilling technology, the company was able to identify a better well site, drill down thousands of feet, and revive the entire operation.
+As the world looks for more sources of emissions-free electricity that are available 24-7, Lightning Dock shows there’s still hidden potential deep beneath our feet. Read the full story.
+—Casey Crownhart
+This story is from The Spark, our weekly climate tech newsletter. Sign up to receive it in your inbox every Wednesday.
+MIT Technology Review Narrated: South Korea’s hottest new bachelors are chip workers
+Baek, a 35-year-old manager at the South Korean semiconductor titan SK Hynix, was enrolled in a matchmaking company a year ago. In a move typical of anxious South Korean parents, his mother signed him up, hoping to find a good wife for her son.
+Lately, says Baek, he and his coworkers are having better luck finding dates—perhaps because of the dazzling bonuses they just got. Flush with eye-popping profits from the AI chip boom, SK Hynix agreed to pay 10% of operating profits to employees, which translates to an extra $476,000 per employee this year.
+—Michelle Kim
+This is our latest story to be turned into an MIT Technology Review Narrated podcast, which we publish each week on Spotify and Apple Podcasts. Just navigate to MIT Technology Review Narrated on either platform, and follow us to get all our new content as it’s released.
+The must-reads
+I’ve combed the internet to find you today’s most fun/important/scary/fascinating stories about technology.
+1 The US government has just banned Roombas
+It’s not just Chinese humanoids—robot vacuum cleaners are included in a new FCC ban too. (The Verge $)
++ Who wins and who loses from the ban on foreign robots? (Ars Technica)
++ China says it will retaliate. (CNBC)
+2 The ongoing fires in Europe are breaking modern records
+And there’s likely even more destruction coming. (NYT $)
++ Thousands of people have just been evacuated on the Greek island of Crete. (BBC)
+3 Google DeepMind has dismantled its Nobel-winning AlphaFold team
+It reflects a broader industry move away from specialist tools towards more general, AI-powered agents for science. (FT$)
++ Google I/O showed how the path for AI-driven science is shifting. (MIT Technology Review)
+4 Data centers are easy to build. To run? Not so much
+For that, you need time and money to invest in grid infrastructure, like new transmission lines. (404 Media $)
++ The power line that could reshape New York’s grid is hitting snags. (MIT Technology Review)
++ AI companies are hiring thousands of electricians and carpenters to get data centers up and running. (NYT $)
+5 DoorDash plans to launch a drone delivery program
+It’ll be a while before we get to make use of it, though. (TechCrunch)
++ The US may be heading toward a drone-filled future. (MIT Technology Review)
+6 AI is accelerating global digital inequality
+Money, infrastructure and talent are pooling in a relatively small number of places. (IEEE Spectrum)
+7 Quantum computers promise mathematical superpowers 
+And it feels like we’re inching closer to a commercial machine. (The Economist $)
++ PsiQuantum has a plan to make a massive quantum computer out of light. (MIT Technology Review)
+8 Anxious Chinese students are using AI for university admissions
+It’s common to pay private coaches to help navigate this high-stakes decision, but AI companies now offer the service for free. (Rest of World)
++ How DeepSeek became a fortune teller for China’s youth. (MIT Technology Review)
+9 Boomers keep giving their grandkids AI-generated slop books
+And it’s driving millennial parents mad. (Wired $)
+10 Minecraft is helping children to redesign their cities
+It just goes to show how creativity can still flourish, even amid war. (NYT $)
+Quote of the day
+“I want to see the blood, sweat, and tears that went into it.”
+—Ray Slater Berry, founder of marketing agency dslx, tells Wired why he’s drawn to text written by humans.
+One More Thing
+Europe’s drone-filled vision for the future of war
+Europe has started testing an invisible automated intelligence network, known as a “digital targeting web,” conceived under the name Project ASGARD. Its purpose is to connect everything that looks for targets—“sensors,” in military lingo—and everything that fires on them (“shooters”) to a single, shared wireless electronic brain.
+Eighty years after total war last transformed the continent, the system signals a brutal new calculus of European defense. “The Russians are knocking on the door,” says Sven Weizenegger, the head of the German military’s Cyber Innovation Hub.
+—Arthur Holland Michel
+We can still have nice things
+A place for comfort, fun, and distraction to brighten up your day. (Got any ideas? Drop me a line.)
++ Love this story about the studio accident that birthed the 1980s ‘gated reverb’ drum sound.
++ Wewere.online turns solitary web browsing into a multiplayer experience by rendering live cursor trails of other visitors.
++ Imagine how relaxed you’d get staying in this coastal cabin in Tasmania. 
++ Why do cats always land on their feet? It’s thanks to their amazingly flexible spines.
+Deep Dive
+The Download
+The Download: Claude’s inner workings and OpenAI’s “super app”
+Plus: OpenAI has unveiled its long-awaited &quot;super app.&quot;
+The Download: Claude’s inner workings, and the future of world models
+Plus: New York has become the first state to enact a data center moratorium.
+Stay connected
+Get the latest updates from
+MIT Technology Review
+Discover special offers, top stories, upcoming events, and more.</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

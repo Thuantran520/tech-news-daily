@@ -4,37 +4,168 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đấu kiếm Hoa Kỳ lao vào thử thách danh tính ẩn giấu trong thể thao nghiệp dư</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">Dark Reading</span>
-        <h1>Đấu kiếm Hoa Kỳ lao vào thử thách danh tính ẩn giấu trong thể thao nghiệp dư</h1>
+        <header>
+            <span class="source-tag">Dark Reading</span>
+            <h1>Đấu kiếm Hoa Kỳ lao vào thử thách danh tính ẩn giấu trong thể thao nghiệp dư</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://eu-images.contentstack.com/v3/assets/blt6d90778a997de1cd/blt66a2e6a794ec3f06/6a6b70a2c08842d09cba7462/USA_Fencing-Jumio_Bala_Kumar.png?width=720&quality=80&disable=upscale' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Được công bố vào đầu năm nay, vai trò của Jumio trong tương lai sẽ là tự động hóa việc xác minh độ tuổi và quốc tịch cho các thành viên.</li><li>Ông thừa nhận rằng có "những lo ngại từ cộng đồng của chúng tôi về dữ liệu, tính toàn vẹn, [và] cách dữ liệu được lưu trữ" khi chuyển sang nền tảng tự động.</li><li>Hiệu quả đó cho phép nó mở rộng các yêu cầu xác minh cho tất cả các thành viên cạnh tranh, không chỉ những người tham gia các sự kiện khu vực và quốc gia.</li></ul></div>
-        <div class="content">
-            <p class='block-text'>- Bảo mật quản lý danh tính và quyền truy cập
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Được công bố vào đầu năm nay, vai trò của Jumio trong tương lai sẽ là tự động hóa việc xác minh độ tuổi và quốc tịch cho các thành viên.</li><li>Ông thừa nhận rằng có "những lo ngại từ cộng đồng của chúng tôi về dữ liệu, tính toàn vẹn, [và] cách dữ liệu được lưu trữ" khi chuyển sang nền tảng tự động.</li><li>Hiệu quả đó cho phép nó mở rộng các yêu cầu xác minh cho tất cả các thành viên cạnh tranh, không chỉ những người tham gia các sự kiện khu vực và quốc gia.</li></ul></div><div class="lang-block en"><ul><li>Brad Suchorski, director of membership, service, and growth at USA Fencing, tells Dark Reading that identity is critical to get right because the integrity of the competition is at stake.</li><li>&quot;When somebody is competing at a USA Fencing-sanctioned competition, they know that they&#x27;re competing in the right age categories,&quot; he explains.</li><li>About 96% of submissions successfully pass through the automated workflow, while 4% are routed to manual review.</li><li>So USA Fencing provides members with documentation on how data is stored and how users can delete their data.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>- Bảo mật quản lý danh tính và quyền truy cập
 - Hoạt động an ninh mạng
 - An ninh vật lý
 - Bảo mật đám mây
@@ -48,7 +179,46 @@ Tuy nhiên, ông thừa nhận rằng có "những lo ngại từ cộng đồng
 Ông nói: “Mọi người đang tin tưởng giao dữ liệu của họ cho chúng tôi và đây là dữ liệu cực kỳ nhạy cảm. Vì vậy, chúng tôi có trách nhiệm với xã hội để đảm bảo rằng chúng tôi đang làm đúng”. "Cách hệ thống của chúng tôi được xây dựng là dữ liệu chỉ được sử dụng cho mục đích mà nó được xây dựng."
 Suchorski bày tỏ sự hài lòng với cách thức hợp tác diễn ra trong những ngày đầu. Khoảng 96% bài gửi được chuyển thành công qua quy trình làm việc tự động, trong khi 4% được chuyển sang xem xét thủ công. Nhân viên cũng kiểm tra đột xuất một số ứng dụng được tự động hóa thành công mỗi tuần dưới dạng không an toàn và "trong số những ứng dụng mà chúng tôi đã kiểm tra, tất cả chúng đều được xác minh chính xác."
 Giám đốc thành viên cho biết, việc tự động hóa quy trình đã giúp nhân viên tiết kiệm hàng tuần thời gian xem xét thủ công và tổ chức vẫn chưa nhận được bất kỳ khiếu nại nào từ các câu lạc bộ hoặc nhà tổ chức sự kiện về việc xác minh không chính xác. Đối với Suchorski, cuối cùng, mục tiêu rộng hơn vẫn không thay đổi: “Điều rất quan trọng là đảm bảo tính toàn vẹn của cuộc thi được đặt lên hàng đầu và trung tâm”.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>- Identity &amp; Access Management Security
+- Cybersecurity Operations
+- Physical Security
+- Сloud Security
+- Case Studies
+News, news analysis, and commentary on the latest trends in cybersecurity technology.
+USA Fencing Lunges Into the Hidden Identity Challenge in Amateur Sports
+The organization behind Team USA&#x27;s Olympic/Paralympic fencing teams has automated identity verification to handle growing membership, cutting manual review time while ensuring athletes compete in the correct categories.
+When you think about identity verification, you might think first of banks, airports, and government buildings — some of the most critical processes in society. But USA Fencing must contend with its own identity verification challenges: ensuring tens of thousands of athletes compete in the right age categories and qualify for the right events under a process that parents can trust.
+USA Fencing, a nonprofit organization, is the official governing body for fencing in the United States, responsible for training and selecting athletes who represent Team USA in both the Olympic and Paralympic Games. It has more than 50,000 members, with fencers ranging in age from under 8 years old to over 80.
+Brad Suchorski, director of membership, service, and growth at USA Fencing, tells Dark Reading that identity is critical to get right because the integrity of the competition is at stake.
+&quot;When somebody is competing at a USA Fencing-sanctioned competition, they know that they&#x27;re competing in the right age categories,&quot; he explains. &quot;Everyone who they&#x27;re competing against is who they&#x27;re saying they are.&quot;
+This is, of course, important from a player safety standpoint, but while safety is paramount, Suchorski also emphasized fairness. Whether it happens through cheating or clerical error, a player competing under the incorrect nationality, in the wrong age range, or with an incorrect number of qualifying points has a cascading impact on the integrity of amateur fencing as a whole.
+Behind USA Fencing&#x27;s Verification Thrust
+USA Fencing recently overhauled its verification process and partnered with Jumio, an AI-powered identity verification technology vendor. Announced earlier this year, Jumio&#x27;s role going forward will be to automate age and nationality verification for members.
+First, a member uploads documents through USA Fencing&#x27;s existing user portal. But on the back end, Jumio&#x27;s AI-powered checking system detects document boundaries and provides real-time feedback if an image is blurry, poorly lit, or contains glare, prompting users to retake it before processing. Jumio president and chief product and technology officer Bala Kumar tells Dark Reading that once the ID is captured, the platform examines security features and looks for signs of manipulation, such as altered names, dates of birth, or other fields.
+And rather than a simple pass/fail process, the system evaluates documents for varying risk levels. Routine cases are automated, while suspicious or uncertain cases are flagged for further human review.
+The need for an overhaul didn&#x27;t stem from any sort of crisis — the organization has had verification measures in place for years — but rather from a desire to improve operational efficiency. The old process was much more manual. Members and families submitted physical documents, such as birth certificates and passports, and customer service personnel, spread thin during busy competitive periods, would need to go through each set of documents to perform the verifications. Weekends and holidays also delayed processing.
+&quot;If somebody previously submitted a document at 5:01 on a Friday, it wouldn&#x27;t have been actioned until Monday at 8 in the morning,&quot; Suchorski says. With the membership base growing, &quot;we were candidly experiencing a lot of operational inefficiencies, which caused delayed customer service,&quot; he adds.
+USA Fencing streamlined its age verification capabilities during the 2024-2025 season with the addition of a digital portal, which allowed it to verify competitive members once and retain the records for all future competitions. That efficiency allowed it to also extend verification requirements to all competitive members, not just those participating in regional and national events. However, even though participants now had a digital process, the verification process was still manual behind the scenes.
+Now, with the automation on the back end, &quot;applications are submitted at 5:01 on a Friday and actioned at 5:02,&quot; Suchorski says.
+Parrying the Challenges Behind Automatic Verification
+Automation is nice, but it also raises operational challenges that extend far beyond convenience. There&#x27;s a need to protect data belonging to families and children, for instance, and to ensure that the data never reaches bad actors.
+From a family comfort standpoint, USA Fencing had already normalized age verification years before the Jumio rollout, so families were accustomed to supplying documentation, Suchorski says. As a result, &quot;90% plus of our community has adopted it pretty easily.&quot;
+He did, however, acknowledge that there were &quot;concerns from our community about the data, integrity, [and] how the data is being stored&quot; with the move to an automated platform. So USA Fencing provides members with documentation on how data is stored and how users can delete their data.
+Jumio&#x27;s Kumar explains that when data is submitted for automatic verification, it is encrypted during transmission and at rest; if a user doesn&#x27;t want USA Fencing to retain that data, they can submit a deletion request, and Jumio will &quot;immediately honor that.&quot;
+&quot;Folks are trusting us with their data, and this is ultra-sensitive data, and so we have a responsibility to society to make sure we&#x27;re doing this right,&quot; he says. &quot;The way our systems are built is that the data is used only for the purpose that it is built for.&quot;
+Suchorski expresses satisfaction with how the partnership was going in these early days. About 96% of submissions successfully pass through the automated workflow, while 4% are routed to manual review. Staff spot-check a handful of the successfully automated applications each week as a fail-safe, too, and &quot;out of the ones that we&#x27;ve checked, all of them are verified correctly.&quot;
+Automating the process has saved staff weeks of manual review time, the membership director says, and the organization has not yet received any complaints from clubs or event organizers about incorrect verifications. For Suchorski, ultimately, the broader objective remains unchanged: &quot;It&#x27;s very important to make sure the integrity of the competition is front and center.&quot;</p>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>

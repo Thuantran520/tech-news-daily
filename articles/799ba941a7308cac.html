@@ -4,38 +4,299 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lý do Điện Biên thử nghiệm 6.000 chuyến bay không người lái</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
-        .nav { margin-bottom: 2rem; }
-        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-        .nav a:hover { text-decoration: underline; }
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; position: relative; }
+        .nav-back { margin-bottom: 2rem; }
+        .nav-back a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav-back a:hover { text-decoration: underline; }
+        
+        header { text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }
         .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
-        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
         .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
-        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
-        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
-        .ai-glass-box li { margin-bottom: 0.5rem; }
-        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
-        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
-        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
-        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }
+        .lang-btn.active[data-mode="en"] { background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+        .lang-btn.active[data-mode="bi"] { background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        .ai-glass-box h3 { color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }
+        .ai-glass-box ul { list-style-type: none; padding-left: 10px; margin: 0; }
+        .ai-glass-box li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }
+        .ai-glass-box li::before { content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }
+
+        /* Article Content */
+        .content-body { display: flex; flex-direction: column; gap: 2rem; }
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+        .section-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }
+        
+        .bilingual-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }
+        .show-bi .bilingual-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+        .lang-block { display: none; animation: fadeIn 0.5s ease-out; }
+        .lang-block.vn { border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }
+        .lang-block.en { border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }
+        .block-text { color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid { grid-template-columns: 1fr; }
+            .section-card { padding: 1.5rem; }
+        }
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">VNExpress</span>
-        <h1>Lý do Điện Biên thử nghiệm 6.000 chuyến bay không người lái</h1>
+        <header>
+            <span class="source-tag">VNExpress</span>
+            <h1>Lý do Điện Biên thử nghiệm 6.000 chuyến bay không người lái</h1>
+            <div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>
+        </header>
+        
         <img src='https://i1-vnexpress.vnecdn.net/2026/08/01/uav-do-fpt-va-tru-o-ng-thi-nh-4073-8640-1785559692.webp?w=1200&h=0&q=100&dpr=1&fit=crop&s=jytaU5beVW5QJMHLrW-gvw' class='hero-img' />
-        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Tỉnh cũng có đường biên giới giáp Lào và Trung Quốc, diện tích rừng lớn, thường xuyên phát sinh nhu cầu giám sát tài nguyên, phòng cháy chữa cháy rừng, cứu hộ cứu nạn và ứng phó thiên tai.</li><li>&quot;Đó đều là những bài toán mà công nghệ không gian tầm thấp có thể tạo sự khác biệt rõ rệt so với phương thức quản lý truyền thống&quot;, ông Thuật chia sẻ.</li><li>Ông Thuật cho biết, đây là tỉnh đầu tiên xây dựng cơ chế sandbox về công nghệ số.</li></ul></div>
-        <div class="content">
-            <h2 class='block-title'>Lý do Điện Biên thử nghiệm 6.000 chuyến bay không người lái</h2><p class='block-text'>Điện Biên sở hữu nhiều điều kiện tự nhiên đặc thù, được chọn thử nghiệm mô hình kinh tế thiết bị bay không người lái (UAV).</p><p class='block-text'>Cuối tháng 6, UBND tỉnh Điện Biên phê duyệt Đề án thử nghiệm có kiểm soát (sandbox) phát triển kinh tế không gian tầm thấp. Đây là kết quả gần 6 tháng phối hợp giữa Điện Biên, Bộ Khoa học và Công nghệ, Bộ Quốc phòng cùng hai doanh nghiệp Vietnam Post và FPT.</p><p class='block-text'>Khoảng 6.000 chuyến bay thử nghiệm sẽ được triển khai. Đề án hướng tới kiểm chứng từ ba đến năm mô hình ứng dụng UAV điển hình, nhằm giảm 20-30% thời gian hoặc chi phí so với cách làm truyền thống.</p><p class='block-text'>Tại họp báo thường kỳ của Bộ Khoa học và Công nghệ, ngày 31/7, ông Nguyễn Văn Thuật, Phó vụ trưởng Kinh tế số và xã hội số, cho biết đây không phải lựa chọn ngẫu nhiên. Điện Biên là tỉnh miền núi có địa hình chia cắt, chi phí logistics cao, nhiều khu vực vùng sâu, vùng xa khó tiếp cận dịch vụ y tế, vận chuyển hàng hóa và vật tư sản xuất.</p><p class='block-text'>Tỉnh cũng có đường biên giới giáp Lào và Trung Quốc, diện tích rừng lớn, thường xuyên phát sinh nhu cầu giám sát tài nguyên, phòng cháy chữa cháy rừng, cứu hộ cứu nạn và ứng phó thiên tai.</p><p class='block-text'>&quot;Đó đều là những bài toán mà công nghệ không gian tầm thấp có thể tạo sự khác biệt rõ rệt so với phương thức quản lý truyền thống&quot;, ông Thuật chia sẻ.</p><h2 class='block-title'>Phó vụ trưởng Kinh tế số và xã hội số Nguyễn Văn Thuật. Ảnh: Trọng Đạt</h2><p class='block-text'>Các bên đã khảo sát thực địa, đánh giá địa hình, nhu cầu phát triển kinh tế - xã hội, đồng thời phân tích các yêu cầu về quốc phòng, an ninh, an toàn bay và những rủi ro có thể phát sinh. Từ đó, khu vực thử nghiệm, hành lang bay, lĩnh vực ứng dụng và cơ chế phối hợp liên ngành được xác định, theo nguyên tắc &quot;vừa tạo không gian cho đổi mới, vừa kiểm soát chặt chẽ rủi ro&quot;.</p><p class='block-text'>Đề án thử nghiệm có kiểm soát (sandbox) phát triển kinh tế không gian tầm thấp tại Điện Biên hướng tới ba nhóm ứng dụng chính. Trong nông nghiệp, UAV được sử dụng để gieo hạt, phun thuốc bảo vệ thực vật, giám sát mùa vụ, vận chuyển vật tư và nông sản sau thu hoạch.</p><p class='block-text'>Với logistics, phương tiện bay phục vụ vận chuyển thuốc, vật tư y tế, bệnh phẩm và hàng hóa thiết yếu đến vùng sâu, vùng xa. Nhóm còn lại hướng đến lập bản đồ số, giám sát địa hình, quản lý rừng, tài nguyên, cảnh báo thiên tai và hỗ trợ dịch vụ công.</p><p class='block-text'>UAV do FPT và Trường Thịnh Drone thử nghiệm phun thuốc tại hồ Ảng Cang, bản Mánh Đanh, xã Mường Ảng, tỉnh Điện Biên. Ảnh: TTXVN</p><p class='block-text'>Sandbox tại Điện Biên cho phép áp dụng cơ chế miễn trừ có kiểm soát, tạo điều kiện cho doanh nghiệp công nghệ, đặc biệt các doanh nghiệp sản xuất UAV trong nước, nghiên cứu và hoàn thiện công nghệ trong điều kiện thực tế. Cụ thể, doanh nghiệp có thể được miễn trừ hoặc áp dụng linh hoạt đối với hai điều kiện bay tối thiểu, giảm 60 trong tổng số 69 yêu cầu thử nghiệm, đánh giá về tần số, tương thích điện từ, chống can nhiễu điện tử và một số yêu cầu đánh giá chất lượng khác.</p><p class='block-text'>Ông Thuật cho biết, đây là tỉnh đầu tiên xây dựng cơ chế sandbox về công nghệ số. Kết quả sẽ là cơ sở tham chiếu để hoàn thiện chính sách quốc gia về phát triển kinh tế không gian tầm thấp.</p><p class='block-text'>Theo ông, kinh tế không gian tầm thấp đang nổi lên như một động lực tăng trưởng mới. Nhìn ra thế giới, Trung Quốc xác định đây là ngành kinh tế chiến lược. Mỹ, Nhật Bản, Hàn Quốc và nhiều quốc gia châu Âu cũng thử nghiệm các mô hình dịch vụ mới dựa trên phương tiện bay tầm thấp.</p><p class='block-text'>Các quốc gia này không chỉ phát triển phương tiện bay, mà còn xây dựng hệ sinh thái công nghiệp, dịch vụ. &quot;UAV chỉ là phương tiện, còn giá trị kinh tế nằm ở hệ sinh thái công nghệ, dữ liệu và các dịch vụ đi kèm&quot;, ông Thuật nói, thêm rằng, đây cũng là cách tiếp cận của Bộ Khoa học và Công nghệ khi nghiên cứu phát triển kinh tế không gian tầm thấp tại Việt Nam.</p><p class='block-text'>Tại họp báo, Thứ trưởng Khoa học và Công nghệ Bùi Hoàng Phương đánh giá, sandbox tại Điện Biên là minh chứng cho thấy quy định pháp luật về thử nghiệm các mô hình mới đã có, ngay cả với lĩnh vực phức tạp như UAV. &quot;Cơ chế đã đầy đủ, vấn đề còn lại là việc triển khai&quot;, ông nói.</p><h2 class='block-title'>Trọng Đạt</h2>
+        
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Tỉnh cũng có đường biên giới giáp Lào và Trung Quốc, diện tích rừng lớn, thường xuyên phát sinh nhu cầu giám sát tài nguyên, phòng cháy chữa cháy rừng, cứu hộ cứu nạn và ứng phó thiên tai.</li><li>&quot;Đó đều là những bài toán mà công nghệ không gian tầm thấp có thể tạo sự khác biệt rõ rệt so với phương thức quản lý truyền thống&quot;, ông Thuật chia sẻ.</li><li>Ông Thuật cho biết, đây là tỉnh đầu tiên xây dựng cơ chế sandbox về công nghệ số.</li></ul></div></div></div>
+        
+        <div class="content-body">
+            <div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Lý do Điện Biên thử nghiệm 6.000 chuyến bay không người lái</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Lý do Điện Biên thử nghiệm 6.000 chuyến bay không người lái</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Điện Biên sở hữu nhiều điều kiện tự nhiên đặc thù, được chọn thử nghiệm mô hình kinh tế thiết bị bay không người lái (UAV).</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Điện Biên sở hữu nhiều điều kiện tự nhiên đặc thù, được chọn thử nghiệm mô hình kinh tế thiết bị bay không người lái (UAV).</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Cuối tháng 6, UBND tỉnh Điện Biên phê duyệt Đề án thử nghiệm có kiểm soát (sandbox) phát triển kinh tế không gian tầm thấp. Đây là kết quả gần 6 tháng phối hợp giữa Điện Biên, Bộ Khoa học và Công nghệ, Bộ Quốc phòng cùng hai doanh nghiệp Vietnam Post và FPT.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Cuối tháng 6, UBND tỉnh Điện Biên phê duyệt Đề án thử nghiệm có kiểm soát (sandbox) phát triển kinh tế không gian tầm thấp. Đây là kết quả gần 6 tháng phối hợp giữa Điện Biên, Bộ Khoa học và Công nghệ, Bộ Quốc phòng cùng hai doanh nghiệp Vietnam Post và FPT.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Khoảng 6.000 chuyến bay thử nghiệm sẽ được triển khai. Đề án hướng tới kiểm chứng từ ba đến năm mô hình ứng dụng UAV điển hình, nhằm giảm 20-30% thời gian hoặc chi phí so với cách làm truyền thống.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Khoảng 6.000 chuyến bay thử nghiệm sẽ được triển khai. Đề án hướng tới kiểm chứng từ ba đến năm mô hình ứng dụng UAV điển hình, nhằm giảm 20-30% thời gian hoặc chi phí so với cách làm truyền thống.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tại họp báo thường kỳ của Bộ Khoa học và Công nghệ, ngày 31/7, ông Nguyễn Văn Thuật, Phó vụ trưởng Kinh tế số và xã hội số, cho biết đây không phải lựa chọn ngẫu nhiên. Điện Biên là tỉnh miền núi có địa hình chia cắt, chi phí logistics cao, nhiều khu vực vùng sâu, vùng xa khó tiếp cận dịch vụ y tế, vận chuyển hàng hóa và vật tư sản xuất.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Tại họp báo thường kỳ của Bộ Khoa học và Công nghệ, ngày 31/7, ông Nguyễn Văn Thuật, Phó vụ trưởng Kinh tế số và xã hội số, cho biết đây không phải lựa chọn ngẫu nhiên. Điện Biên là tỉnh miền núi có địa hình chia cắt, chi phí logistics cao, nhiều khu vực vùng sâu, vùng xa khó tiếp cận dịch vụ y tế, vận chuyển hàng hóa và vật tư sản xuất.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tỉnh cũng có đường biên giới giáp Lào và Trung Quốc, diện tích rừng lớn, thường xuyên phát sinh nhu cầu giám sát tài nguyên, phòng cháy chữa cháy rừng, cứu hộ cứu nạn và ứng phó thiên tai.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Tỉnh cũng có đường biên giới giáp Lào và Trung Quốc, diện tích rừng lớn, thường xuyên phát sinh nhu cầu giám sát tài nguyên, phòng cháy chữa cháy rừng, cứu hộ cứu nạn và ứng phó thiên tai.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>&quot;Đó đều là những bài toán mà công nghệ không gian tầm thấp có thể tạo sự khác biệt rõ rệt so với phương thức quản lý truyền thống&quot;, ông Thuật chia sẻ.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>&quot;Đó đều là những bài toán mà công nghệ không gian tầm thấp có thể tạo sự khác biệt rõ rệt so với phương thức quản lý truyền thống&quot;, ông Thuật chia sẻ.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Phó vụ trưởng Kinh tế số và xã hội số Nguyễn Văn Thuật. Ảnh: Trọng Đạt</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Phó vụ trưởng Kinh tế số và xã hội số Nguyễn Văn Thuật. Ảnh: Trọng Đạt</h2>
+                </div></div></div><div class="section-card" style="animation-delay: 0.8s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các bên đã khảo sát thực địa, đánh giá địa hình, nhu cầu phát triển kinh tế - xã hội, đồng thời phân tích các yêu cầu về quốc phòng, an ninh, an toàn bay và những rủi ro có thể phát sinh. Từ đó, khu vực thử nghiệm, hành lang bay, lĩnh vực ứng dụng và cơ chế phối hợp liên ngành được xác định, theo nguyên tắc &quot;vừa tạo không gian cho đổi mới, vừa kiểm soát chặt chẽ rủi ro&quot;.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Các bên đã khảo sát thực địa, đánh giá địa hình, nhu cầu phát triển kinh tế - xã hội, đồng thời phân tích các yêu cầu về quốc phòng, an ninh, an toàn bay và những rủi ro có thể phát sinh. Từ đó, khu vực thử nghiệm, hành lang bay, lĩnh vực ứng dụng và cơ chế phối hợp liên ngành được xác định, theo nguyên tắc &quot;vừa tạo không gian cho đổi mới, vừa kiểm soát chặt chẽ rủi ro&quot;.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.90000004s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Đề án thử nghiệm có kiểm soát (sandbox) phát triển kinh tế không gian tầm thấp tại Điện Biên hướng tới ba nhóm ứng dụng chính. Trong nông nghiệp, UAV được sử dụng để gieo hạt, phun thuốc bảo vệ thực vật, giám sát mùa vụ, vận chuyển vật tư và nông sản sau thu hoạch.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Đề án thử nghiệm có kiểm soát (sandbox) phát triển kinh tế không gian tầm thấp tại Điện Biên hướng tới ba nhóm ứng dụng chính. Trong nông nghiệp, UAV được sử dụng để gieo hạt, phun thuốc bảo vệ thực vật, giám sát mùa vụ, vận chuyển vật tư và nông sản sau thu hoạch.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Với logistics, phương tiện bay phục vụ vận chuyển thuốc, vật tư y tế, bệnh phẩm và hàng hóa thiết yếu đến vùng sâu, vùng xa. Nhóm còn lại hướng đến lập bản đồ số, giám sát địa hình, quản lý rừng, tài nguyên, cảnh báo thiên tai và hỗ trợ dịch vụ công.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Với logistics, phương tiện bay phục vụ vận chuyển thuốc, vật tư y tế, bệnh phẩm và hàng hóa thiết yếu đến vùng sâu, vùng xa. Nhóm còn lại hướng đến lập bản đồ số, giám sát địa hình, quản lý rừng, tài nguyên, cảnh báo thiên tai và hỗ trợ dịch vụ công.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>UAV do FPT và Trường Thịnh Drone thử nghiệm phun thuốc tại hồ Ảng Cang, bản Mánh Đanh, xã Mường Ảng, tỉnh Điện Biên. Ảnh: TTXVN</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>UAV do FPT và Trường Thịnh Drone thử nghiệm phun thuốc tại hồ Ảng Cang, bản Mánh Đanh, xã Mường Ảng, tỉnh Điện Biên. Ảnh: TTXVN</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Sandbox tại Điện Biên cho phép áp dụng cơ chế miễn trừ có kiểm soát, tạo điều kiện cho doanh nghiệp công nghệ, đặc biệt các doanh nghiệp sản xuất UAV trong nước, nghiên cứu và hoàn thiện công nghệ trong điều kiện thực tế. Cụ thể, doanh nghiệp có thể được miễn trừ hoặc áp dụng linh hoạt đối với hai điều kiện bay tối thiểu, giảm 60 trong tổng số 69 yêu cầu thử nghiệm, đánh giá về tần số, tương thích điện từ, chống can nhiễu điện tử và một số yêu cầu đánh giá chất lượng khác.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Sandbox tại Điện Biên cho phép áp dụng cơ chế miễn trừ có kiểm soát, tạo điều kiện cho doanh nghiệp công nghệ, đặc biệt các doanh nghiệp sản xuất UAV trong nước, nghiên cứu và hoàn thiện công nghệ trong điều kiện thực tế. Cụ thể, doanh nghiệp có thể được miễn trừ hoặc áp dụng linh hoạt đối với hai điều kiện bay tối thiểu, giảm 60 trong tổng số 69 yêu cầu thử nghiệm, đánh giá về tần số, tương thích điện từ, chống can nhiễu điện tử và một số yêu cầu đánh giá chất lượng khác.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.3s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Ông Thuật cho biết, đây là tỉnh đầu tiên xây dựng cơ chế sandbox về công nghệ số. Kết quả sẽ là cơ sở tham chiếu để hoàn thiện chính sách quốc gia về phát triển kinh tế không gian tầm thấp.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Ông Thuật cho biết, đây là tỉnh đầu tiên xây dựng cơ chế sandbox về công nghệ số. Kết quả sẽ là cơ sở tham chiếu để hoàn thiện chính sách quốc gia về phát triển kinh tế không gian tầm thấp.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.4s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Theo ông, kinh tế không gian tầm thấp đang nổi lên như một động lực tăng trưởng mới. Nhìn ra thế giới, Trung Quốc xác định đây là ngành kinh tế chiến lược. Mỹ, Nhật Bản, Hàn Quốc và nhiều quốc gia châu Âu cũng thử nghiệm các mô hình dịch vụ mới dựa trên phương tiện bay tầm thấp.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Theo ông, kinh tế không gian tầm thấp đang nổi lên như một động lực tăng trưởng mới. Nhìn ra thế giới, Trung Quốc xác định đây là ngành kinh tế chiến lược. Mỹ, Nhật Bản, Hàn Quốc và nhiều quốc gia châu Âu cũng thử nghiệm các mô hình dịch vụ mới dựa trên phương tiện bay tầm thấp.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.5s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Các quốc gia này không chỉ phát triển phương tiện bay, mà còn xây dựng hệ sinh thái công nghiệp, dịch vụ. &quot;UAV chỉ là phương tiện, còn giá trị kinh tế nằm ở hệ sinh thái công nghệ, dữ liệu và các dịch vụ đi kèm&quot;, ông Thuật nói, thêm rằng, đây cũng là cách tiếp cận của Bộ Khoa học và Công nghệ khi nghiên cứu phát triển kinh tế không gian tầm thấp tại Việt Nam.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Các quốc gia này không chỉ phát triển phương tiện bay, mà còn xây dựng hệ sinh thái công nghiệp, dịch vụ. &quot;UAV chỉ là phương tiện, còn giá trị kinh tế nằm ở hệ sinh thái công nghệ, dữ liệu và các dịch vụ đi kèm&quot;, ông Thuật nói, thêm rằng, đây cũng là cách tiếp cận của Bộ Khoa học và Công nghệ khi nghiên cứu phát triển kinh tế không gian tầm thấp tại Việt Nam.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.6s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <p class='block-text'>Tại họp báo, Thứ trưởng Khoa học và Công nghệ Bùi Hoàng Phương đánh giá, sandbox tại Điện Biên là minh chứng cho thấy quy định pháp luật về thử nghiệm các mô hình mới đã có, ngay cả với lĩnh vực phức tạp như UAV. &quot;Cơ chế đã đầy đủ, vấn đề còn lại là việc triển khai&quot;, ông nói.</p>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <p class='block-text'>Tại họp báo, Thứ trưởng Khoa học và Công nghệ Bùi Hoàng Phương đánh giá, sandbox tại Điện Biên là minh chứng cho thấy quy định pháp luật về thử nghiệm các mô hình mới đã có, ngay cả với lĩnh vực phức tạp như UAV. &quot;Cơ chế đã đầy đủ, vấn đề còn lại là việc triển khai&quot;, ông nói.</p>
+                </div></div></div><div class="section-card" style="animation-delay: 0.7s">
+                <div class="bilingual-grid"><div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    <h2 class='block-title'>Trọng Đạt</h2>
+                </div><div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    <h2 class='block-title'>Trọng Đạt</h2>
+                </div></div></div>
         </div>
     </div>
+    <script>
+        function setLang(mode) {
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            document.body.className = `show-${mode}`;
+        }
+    </script>
 </body>
 </html>
