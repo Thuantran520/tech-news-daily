@@ -155,25 +155,32 @@
         
         
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: SumBasic</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Ứng dụng CLI có thể chạy tập lệnh trên máy tính để bàn và máy chủ.</p><p class='block-text'>sử dụng math var worlds = ['World', '世界', 'दुनिया'] worlds.append(math.random()) cho các thế giới -&gt; w: print "Xin chào, $(w)!" -- Tùy chọn gõ tĩnh.</p><p class='block-text'>func fib(n int) int: coyield if n &lt; 2: return n return fib(n - 1) + fib(n - 2) -- Đếm các cuộc gọi fib.</p><p class='block-text'>var count = 0 var Fiber = coinit(fib, 30) var res Any = 0 while Fiber.status() != .done: res = coresume Fiber count += 1 print "$(res) $(count)" Các trường hợp sử dụng.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>Use math var worlds = [&#x27;World&#x27;, &#x27;世界&#x27;, &#x27;दुनिया&#x27;] worlds.append(math.random()) for worlds -&gt; w: print &quot;Hello, $(w)!&quot; -- Optional static typing.</p><p class='block-text'>The language was designed with performance in mind from the start.</p><p class='block-text'>Cyber is a new language for fast, efficient, and concurrent scripting.</p><p class='block-text'>use math var worlds = [&#x27;World&#x27;, &#x27;世界&#x27;, &#x27;दुनिया&#x27;] worlds.append(math.random()) for worlds -&gt; w: print &quot;Hello, $(w)!&quot; -- Optional static typing.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', '11e2f05a78e1a6a6', 'SumBasic', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', '11e2f05a78e1a6a6', 'SumBasic', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Ứng dụng CLI có thể chạy tập lệnh trên máy tính để bàn và máy chủ.</li><li>sử dụng math var worlds = ['World', '世界', 'दुनिया'] worlds.append(math.random()) cho các thế giới -&gt; w: print "Xin chào, $(w)!" -- Tùy chọn gõ tĩnh.</li><li>func fib(n int) int: coyield if n &lt; 2: return n return fib(n - 1) + fib(n - 2) -- Đếm các cuộc gọi fib.</li><li>var count = 0 var Fiber = coinit(fib, 30) var res Any = 0 while Fiber.status() != .done: res = coresume Fiber count += 1 print "$(res) $(count)" Các trường hợp sử dụng.</li></ul></div><div class="lang-block en"><ul><li>Use math var worlds = [&#x27;World&#x27;, &#x27;世界&#x27;, &#x27;दुनिया&#x27;] worlds.append(math.random()) for worlds -&gt; w: print &quot;Hello, $(w)!&quot; -- Optional static typing.</li><li>The language was designed with performance in mind from the start.</li><li>Cyber is a new language for fast, efficient, and concurrent scripting.</li><li>use math var worlds = [&#x27;World&#x27;, &#x27;世界&#x27;, &#x27;दुनिया&#x27;] worlds.append(math.random()) for worlds -&gt; w: print &quot;Hello, $(w)!&quot; -- Optional static typing.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '11e2f05a78e1a6a6', 'SumBasic', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '11e2f05a78e1a6a6', 'SumBasic', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Cyber ​​là một ngôn ngữ mới để viết kịch bản nhanh, hiệu quả và đồng thời.</p><p class='block-text'>Trong nháy mắt. Dễ học.</p><p class='block-text'>Các loại động và tĩnh.</p><p class='block-text'>Đồng thời với sợi.</p><p class='block-text'>Bộ nhớ an toàn.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>Cyber is a new language for fast, efficient, and concurrent scripting.</p><p class='block-text'>At a glance. Easy to learn.</p><p class='block-text'>Dynamic and static types.</p><p class='block-text'>Concurrency with fibers.</p><p class='block-text'>Memory safe.</p></div></div></div>
         </div>
     </div>
     <script>

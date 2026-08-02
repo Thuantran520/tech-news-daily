@@ -155,25 +155,32 @@
         
         
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: KLSum</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Cơ quan này cho biết các tài sản sử dụng Internet có nguy cơ bị tấn công phá hoại, thay đổi cấu hình, gián đoạn hoạt động và thậm chí là thiệt hại vật chất.</p><p class='block-text'>Báo cáo nghiên cứu chuyên sâu của Picus cho thấy cách mô phỏng vi phạm và tấn công kiểm tra các quy tắc SIEM và EDR của bạn để các mối đe dọa không còn bị phát hiện.</p><p class='block-text'>Nhiều thành phố đã báo cáo sự gián đoạn do cuộc tấn công mạng gây ra, với trục trặc về thiết bị buộc một số tiện ích phải tạm thời chuyển sang hoạt động thủ công.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>The agency also pointed owners of Rockwell Automation MicroLogix 1400 PLCs to vendor guidance for recovering access if passwords have been changed.</p><p class='block-text'>Internet-facing assets are exposed to defacement attacks, configuration changes, operational disruptions, and even physical damage, the agency said.</p><p class='block-text'>Cybersecurity and Infrastructure Security Agency (CISA) is warning of a significant increase in attacks targeting internet-exposed programmable logic controllers (PLCs) in the water and wastewater systems sector.</p><p class='block-text'>The agency&#x27;s urgent alert comes after hackers disrupted more than 30 community water systems in Minnesota in attacks that started last Sunday and continued through Monday.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', '0bef394e8ba869a8', 'KLSum', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', '0bef394e8ba869a8', 'KLSum', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Cơ quan này cho biết các tài sản sử dụng Internet có nguy cơ bị tấn công phá hoại, thay đổi cấu hình, gián đoạn hoạt động và thậm chí là thiệt hại vật chất.</li><li>Báo cáo nghiên cứu chuyên sâu của Picus cho thấy cách mô phỏng vi phạm và tấn công kiểm tra các quy tắc SIEM và EDR của bạn để các mối đe dọa không còn bị phát hiện.</li><li>Nhiều thành phố đã báo cáo sự gián đoạn do cuộc tấn công mạng gây ra, với trục trặc về thiết bị buộc một số tiện ích phải tạm thời chuyển sang hoạt động thủ công.</li></ul></div><div class="lang-block en"><ul><li>The agency also pointed owners of Rockwell Automation MicroLogix 1400 PLCs to vendor guidance for recovering access if passwords have been changed.</li><li>Internet-facing assets are exposed to defacement attacks, configuration changes, operational disruptions, and even physical damage, the agency said.</li><li>Cybersecurity and Infrastructure Security Agency (CISA) is warning of a significant increase in attacks targeting internet-exposed programmable logic controllers (PLCs) in the water and wastewater systems sector.</li><li>The agency&#x27;s urgent alert comes after hackers disrupted more than 30 community water systems in Minnesota in attacks that started last Sunday and continued through Monday.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '0bef394e8ba869a8', 'KLSum', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '0bef394e8ba869a8', 'KLSum', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Cơ quan An ninh mạng và Cơ sở hạ tầng Hoa Kỳ (CISA) đang cảnh báo về sự gia tăng đáng kể các cuộc tấn công nhắm vào các bộ điều khiển logic lập trình (PLC) tiếp xúc với internet trong lĩnh vực hệ thống nước và nước thải.</p><p class='block-text'>Cảnh báo khẩn cấp của cơ quan này được đưa ra sau khi tin tặc làm gián đoạn hơn 30 hệ thống nước cộng đồng ở Minnesota trong các cuộc tấn công bắt đầu vào Chủ nhật tuần trước và tiếp tục đến thứ Hai.</p><p class='block-text'>Cảnh báo của CISA đề cập đến hoạt động đe dọa liên quan đến tin tặc nhắm mục tiêu vào các bộ điều khiển logic lập trình (PLC) bị lộ và thay đổi mật khẩu để khóa người vận hành, sửa đổi địa chỉ IP để ngắt kết nối thiết bị khỏi Internet và các hành động khác làm gián đoạn hoạt động.</p><p class='block-text'>"CISA kêu gọi các chủ sở hữu, nhà điều hành và nhà tích hợp cơ sở hạ tầng quan trọng loại bỏ các PLC và công nghệ vận hành (OT) khác được công bố công khai khỏi Internet càng sớm càng tốt."</p><p class='block-text'>Các tổ chức thuộc mọi quy mô vận hành hệ thống nước và nước thải đang là mục tiêu, bao gồm cả một số tổ chức có chương trình an ninh mạng hoàn thiện.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>The U.S. Cybersecurity and Infrastructure Security Agency (CISA) is warning of a significant increase in attacks targeting internet-exposed programmable logic controllers (PLCs) in the water and wastewater systems sector.</p><p class='block-text'>The agency&#x27;s urgent alert comes after hackers disrupted more than 30 community water systems in Minnesota in attacks that started last Sunday and continued through Monday.</p><p class='block-text'>CISA&#x27;s alert refers to threat activity involved hackers targeting exposed programmable logic controllers (PLC) and changing passwords to lock operators out, modifying IP addresses to disconnect devices from the internet, and other actions that disrupted operations.</p><p class='block-text'>&quot;CISA urges critical infrastructure owners, operators, and integrators to remove publicly exposed PLCs and other operational technology (OT) from the internet as soon as possible.&quot;</p><p class='block-text'>Organizations of all sizes running water and wastewater systems are being targeted, including some with mature cybersecurity programs.</p></div></div></div>
         </div>
     </div>
     <script>

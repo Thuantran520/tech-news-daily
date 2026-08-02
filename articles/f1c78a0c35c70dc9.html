@@ -155,25 +155,32 @@
         
         
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: LSA</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Những thay đổi này có thể ảnh hưởng đến cả tốc độ magma dâng lên và sự dễ dàng thoát ra của khí núi lửa.</p><p class='block-text'>Kết quả cung cấp cái nhìn sâu sắc mới về một câu hỏi khoa học lâu dài về lịch sử nhiệt độ của magma ảnh hưởng đến sự kết tinh trước và trong một vụ phun trào.</p><p class='block-text'>Dung nham đó có thể đã quá nóng trước khi phun trào và trong khi nó đang dâng lên qua lớp vỏ.</p><p class='block-text'>Cho đến nay, chúng tôi vẫn chưa hiểu đầy đủ về động lực phát triển tinh thể đối với magma được tiêm quá nhiệt ngay trước khi bay lên.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>Lead author, Dr. Barbara Bonechi, Research Associate at The University of Manchester, said: &quot;The history of crystal and bubble growth can dramatically control how a magma erupts; in particular, as more crystals grow, they eventually have a dramatic effect on magma viscosity.</p><p class='block-text'>- Share: Scientists have identified a heat-driven process inside magma that could help explain why volcanoes with similar characteristics sometimes erupt in very different ways.</p><p class='block-text'>When magma becomes superheated, it can dissolve the tiny crystal seeds that normally trigger crystallization, allowing the molten rock to remain fluid far longer as it rises.</p><p class='block-text'>An international research team led by The University of Manchester analyzed magma from the 2021 Tajogaite eruption on La Palma, Spain.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', 'f1c78a0c35c70dc9', 'LSA', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', 'f1c78a0c35c70dc9', 'LSA', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Những thay đổi này có thể ảnh hưởng đến cả tốc độ magma dâng lên và sự dễ dàng thoát ra của khí núi lửa.</li><li>Kết quả cung cấp cái nhìn sâu sắc mới về một câu hỏi khoa học lâu dài về lịch sử nhiệt độ của magma ảnh hưởng đến sự kết tinh trước và trong một vụ phun trào.</li><li>Dung nham đó có thể đã quá nóng trước khi phun trào và trong khi nó đang dâng lên qua lớp vỏ.</li><li>Cho đến nay, chúng tôi vẫn chưa hiểu đầy đủ về động lực phát triển tinh thể đối với magma được tiêm quá nhiệt ngay trước khi bay lên.</li></ul></div><div class="lang-block en"><ul><li>Lead author, Dr. Barbara Bonechi, Research Associate at The University of Manchester, said: &quot;The history of crystal and bubble growth can dramatically control how a magma erupts; in particular, as more crystals grow, they eventually have a dramatic effect on magma viscosity.</li><li>- Share: Scientists have identified a heat-driven process inside magma that could help explain why volcanoes with similar characteristics sometimes erupt in very different ways.</li><li>When magma becomes superheated, it can dissolve the tiny crystal seeds that normally trigger crystallization, allowing the molten rock to remain fluid far longer as it rises.</li><li>An international research team led by The University of Manchester analyzed magma from the 2021 Tajogaite eruption on La Palma, Spain.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'f1c78a0c35c70dc9', 'LSA', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'f1c78a0c35c70dc9', 'LSA', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><h2 class='block-title'>Magma quá nóng có thể cung cấp năng lượng cho các đài phun dung nham cao chót vót</h2><h2 class='block-title'>- Ngày:</h2><h2 class='block-title'>- Ngày 1 tháng 8 năm 2026</h2><h2 class='block-title'>- Nguồn:</h2><h2 class='block-title'>- Đại học Manchester</h2></div><div class="lang-block en"><span class="tag-en">English</span><h2 class='block-title'>Superheated magma may power towering lava fountains</h2><h2 class='block-title'>- Date:</h2><h2 class='block-title'>- August 1, 2026</h2><h2 class='block-title'>- Source:</h2><h2 class='block-title'>- University of Manchester</h2></div></div></div>
         </div>
     </div>
     <script>

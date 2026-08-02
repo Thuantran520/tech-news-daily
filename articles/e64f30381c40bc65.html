@@ -155,25 +155,32 @@
         
         
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: TextRank</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Các nhà bảo trì Rails đã đưa ra lời khuyên về lỗ hổng CVE-2026-66066, lỗ hổng này đã nhận được đánh giá mức độ nghiêm trọng nghiêm trọng.</p><p class='block-text'>Đối với các hệ thống chạy libvips 8.13 trở lên, quản trị viên có thể tạm thời vô hiệu hóa chức năng dễ bị tấn công bằng cách đặt biến môi trường VIPS_BLOCK_UNTRUSTED hoặc gọi Vips.block_untrusted(true) khi sử dụng Ruby-vips 2.2.1 trở lên.</p><p class='block-text'>Libvips là bộ xử lý mặc định trong hình ảnh Rails Docker chính thức cũng như các thiết lập Debian và Ubuntu.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>The Rails team said it has intentionally withheld technical details for the vulnerability to reduce the risk of exploitation before users have time to apply the updates.</p><p class='block-text'>According to the security bulletin, CVE-2026-66066 is exploitable when libvips is used, allowing an attacker to upload a specially crafted image to a vulnerable application and read arbitrary files on the server.</p><p class='block-text'>A critical vulnerability in the Active Storage framework can allow an unauthenticated attacker to read arbitrary files from a Rails application, and potentially escalate to remote code execution (RCE).</p><p class='block-text'>Rails is a popular open-source web application framework written in Ruby for building websites and web apps.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', 'e64f30381c40bc65', 'TextRank', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', 'e64f30381c40bc65', 'TextRank', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Các nhà bảo trì Rails đã đưa ra lời khuyên về lỗ hổng CVE-2026-66066, lỗ hổng này đã nhận được đánh giá mức độ nghiêm trọng nghiêm trọng.</li><li>Đối với các hệ thống chạy libvips 8.13 trở lên, quản trị viên có thể tạm thời vô hiệu hóa chức năng dễ bị tấn công bằng cách đặt biến môi trường VIPS_BLOCK_UNTRUSTED hoặc gọi Vips.block_untrusted(true) khi sử dụng Ruby-vips 2.2.1 trở lên.</li><li>Libvips là bộ xử lý mặc định trong hình ảnh Rails Docker chính thức cũng như các thiết lập Debian và Ubuntu.</li></ul></div><div class="lang-block en"><ul><li>The Rails team said it has intentionally withheld technical details for the vulnerability to reduce the risk of exploitation before users have time to apply the updates.</li><li>According to the security bulletin, CVE-2026-66066 is exploitable when libvips is used, allowing an attacker to upload a specially crafted image to a vulnerable application and read arbitrary files on the server.</li><li>A critical vulnerability in the Active Storage framework can allow an unauthenticated attacker to read arbitrary files from a Rails application, and potentially escalate to remote code execution (RCE).</li><li>Rails is a popular open-source web application framework written in Ruby for building websites and web apps.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'e64f30381c40bc65', 'TextRank', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'e64f30381c40bc65', 'TextRank', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>lỗ hổng bảo mật quan trọng trong khung Active Storage có thể cho phép kẻ tấn công không được xác thực đọc các tệp tùy ý từ ứng dụng Rails và có khả năng chuyển sang thực thi mã từ xa (RCE).</p><p class='block-text'>Rails là một khung ứng dụng web nguồn mở phổ biến được viết bằng Ruby để xây dựng các trang web và ứng dụng web. Nó sử dụng Active Storage thành phần Rails tích hợp để xử lý các tệp tải lên và tệp đính kèm.</p><p class='block-text'>Các nhà bảo trì Rails đã đưa ra lời khuyên về lỗ hổng CVE-2026-66066, lỗ hổng này đã nhận được đánh giá mức độ nghiêm trọng nghiêm trọng.</p><p class='block-text'>Active Storage cũng có thể tạo hình thu nhỏ hình ảnh từ phương tiện được tải lên bằng cách sử dụng các thư viện xử lý hình ảnh như libvips hoặc ImageMagick.</p><p class='block-text'>Theo bản tin bảo mật, CVE-2026-66066 có thể bị khai thác khi sử dụng libvips, cho phép kẻ tấn công tải hình ảnh được chế tạo đặc biệt lên một ứng dụng dễ bị tấn công và đọc các tệp tùy ý trên máy chủ.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>A critical vulnerability in the Active Storage framework can allow an unauthenticated attacker to read arbitrary files from a Rails application, and potentially escalate to remote code execution (RCE).</p><p class='block-text'>Rails is a popular open-source web application framework written in Ruby for building websites and web apps. It uses the built-in Rails component Active Storage for handling file uploads and attachments.</p><p class='block-text'>Rails maintainers published an advisory about the CVE-2026-66066 flaw, which received a critical severity rating.</p><p class='block-text'>Active Storage may also generate image thumbnails from uploaded media using image processing libraries such as libvips or ImageMagick.</p><p class='block-text'>According to the security bulletin, CVE-2026-66066 is exploitable when libvips is used, allowing an attacker to upload a specially crafted image to a vulnerable application and read arbitrary files on the server.</p></div></div></div>
         </div>
     </div>
     <script>

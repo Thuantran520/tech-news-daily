@@ -155,25 +155,32 @@
         
         
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: LSA</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Hình ảnh: Trò chơi SFB Giống như các trò chơi giải quyết tội phạm khác, chẳng hạn như loạt trò chơi Ace Attorney, Mặt nạ nàng tiên cá về cơ bản là một cuốn tiểu thuyết trực quan.</p><p class='block-text'>Anh gia nhập The Verge vào năm 2019 sau gần hai năm làm việc tại Techmeme.</p><p class='block-text'>Trong vai Thám tử Grimoire và cộng sự Sally, những nhân vật chính trở về từ Tangle Tower, bạn chủ yếu nói chuyện với những kẻ tình nghi, điều tra các căn phòng, nghiên cứu đồ vật và giải các câu đố.</p><p class='block-text'>Toàn bộ sự việc được hỗ trợ bởi lồng tiếng xuất sắc; Tôi thường cố gắng nhấp vào từng chi tiết mà tôi có thể tìm thấy chỉ để nghe các nhân vật sẽ nói gì.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>The Mermaid Mask is out now on Nintendo Switch, PC, and PS5.</p><p class='block-text'>I had a few issues with The Mermaid Mask, but they’ll be familiar to anyone who likes playing these sorts of games.</p><p class='block-text'>is a senior reporter covering technology, gaming, and more.</p><p class='block-text'>He joined The Verge in 2019 after nearly two years at Techmeme.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', '3ff5ed965f32e0f6', 'LSA', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', '3ff5ed965f32e0f6', 'LSA', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Hình ảnh: Trò chơi SFB Giống như các trò chơi giải quyết tội phạm khác, chẳng hạn như loạt trò chơi Ace Attorney, Mặt nạ nàng tiên cá về cơ bản là một cuốn tiểu thuyết trực quan.</li><li>Anh gia nhập The Verge vào năm 2019 sau gần hai năm làm việc tại Techmeme.</li><li>Trong vai Thám tử Grimoire và cộng sự Sally, những nhân vật chính trở về từ Tangle Tower, bạn chủ yếu nói chuyện với những kẻ tình nghi, điều tra các căn phòng, nghiên cứu đồ vật và giải các câu đố.</li><li>Toàn bộ sự việc được hỗ trợ bởi lồng tiếng xuất sắc; Tôi thường cố gắng nhấp vào từng chi tiết mà tôi có thể tìm thấy chỉ để nghe các nhân vật sẽ nói gì.</li></ul></div><div class="lang-block en"><ul><li>The Mermaid Mask is out now on Nintendo Switch, PC, and PS5.</li><li>I had a few issues with The Mermaid Mask, but they’ll be familiar to anyone who likes playing these sorts of games.</li><li>is a senior reporter covering technology, gaming, and more.</li><li>He joined The Verge in 2019 after nearly two years at Techmeme.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '3ff5ed965f32e0f6', 'LSA', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '3ff5ed965f32e0f6', 'LSA', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>là phóng viên cấp cao về công nghệ, trò chơi và hơn thế nữa. Anh gia nhập The Verge vào năm 2019 sau gần hai năm làm việc tại Techmeme.</p><p class='block-text'>Mặt nạ nàng tiên cá, trò chơi điểm nhấn tiếp theo của nhà phát triển SFB Games của Tangle Tower, có mọi thứ bạn có thể yêu cầu trong một vụ giết người bí ẩn vĩ đại.</p><p class='block-text'>Nó bắt đầu với một bối cảnh hấp dẫn: Thuyền trưởng của một chiếc tàu ngầm được tìm thấy đã chết trong một căn phòng khóa kín, thi thể của anh ta nằm cạnh một cái vạc bí ẩn với máu chảy khắp sàn. Dàn nghi phạm đầy màu sắc đóng quân trên tàu rất thú vị khi trò chuyện, bao gồm một tác giả gắt gỏng đang cố gắng soạn thảo phần tiếp theo cho cuốn tiểu thuyết ăn khách của mình, một diễn viên đóng vai chính trong một bộ phim dựa trên cuốn tiểu thuyết đó, một phụ nữ trẻ thực hiện các màn trình diễn ảo ảnh phức tạp và thậm chí cả một người đàn ông nghiên cứu về giấc mơ. Chiếc tàu ngầm hoạt động như một bối cảnh tuyệt vời giúp nâng cao sự bí ẩn - trong một phương tiện đã có dấu chân nhỏ như vậy, làm thế nào mà một tội ác khóa cửa lại xảy ra ngay từ đầu?</p><h2 class='block-title'>Hình ảnh: Trò chơi SFB</h2><p class='block-text'>Giống như các trò chơi giải quyết tội phạm khác, chẳng hạn như loạt trò chơi Ace Attorney, Mặt nạ nàng tiên cá về cơ bản là một cuốn tiểu thuyết trực quan. Trong vai Thám tử Grimoire và cộng sự Sally, những nhân vật chính trở về từ Tangle Tower, bạn chủ yếu nói chuyện với những kẻ tình nghi, điều tra các căn phòng, nghiên cứu đồ vật và giải các câu đố. Nhưng mỗi phòng đều có rất nhiều ngóc ngách và đồ lặt vặt để bạn nhấp vào, điều tra và tìm hiểu, vì vậy hầu như luôn có thứ gì đó để tìm hiểu.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>is a senior reporter covering technology, gaming, and more. He joined The Verge in 2019 after nearly two years at Techmeme.</p><p class='block-text'>The Mermaid Mask, the next point-and-click game from Tangle Tower developer SFB Games, has everything you could ask for in a great murder mystery.</p><p class='block-text'>It starts with a compelling setup: The captain of a submarine is found dead in a locked room, his body next to a mysterious cauldron with blood trickling across the floor. The colorful cast of suspects stationed aboard are delightful to talk to, including a grumpy author trying to draft a sequel to his hit novel, an actor playing the lead in a movie based on that novel, a young woman who puts on elaborate illusion performances, and even a man who studies dreams. The submarine works as an excellent setting that elevates the mystery — in a vehicle that already has such a small footprint, how does a locked-door crime happen in the first place?</p><h2 class='block-title'>Image: SFB Games</h2><p class='block-text'>Like other crime-solving games, such as the Ace Attorney series, The Mermaid Mask is essentially a visual novel. As Detective Grimoire and his partner Sally, the returning protagonists from Tangle Tower, you’re primarily talking with suspects, investigating rooms, poring over objects, and solving puzzles. But each room is packed with nooks and crannies and knickknacks to click around on, investigate, and learn about, so there’s almost always something to dig into.</p></div></div></div>
         </div>
     </div>
     <script>

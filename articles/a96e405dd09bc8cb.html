@@ -151,25 +151,32 @@
         
         <img src='https://cdn.viettimes.vn/images/5976ea2a96ea4d53de769f204f7a026a14ecb6c81fa4cd9d9512a104a0bdfaa6d87cd219187e4cd5cb530004d7582d4b/google.jpg.avif' class='hero-img' />
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: PyTextRank</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>2. Xe đạp điện gần 120 triệu đồng bắt đầu giao khách Sau nhiều tháng trễ hẹn vì gián đoạn chuỗi cung ứng, công ty Also chuẩn bị giao những chiếc xe đạp điện TM-B đầu tiên cho khách hàng.</p><p class='block-text'>Google Earth từng cho phép người dùng đặt hình ảnh do AI tạo trực tiếp lên dữ liệu bản đồ.</p><p class='block-text'>Google Earth tạm rút công cụ tạo ảnh bằng AI chỉ sau một ngày ra mắt; xe đạp điện gần 120 triệu đồng bắt đầu giao khách; người dùng Ấn Độ chi mạnh cho ứng dụng trả phí là những tin công nghệ đáng chú ý ngày 1/8.</p><p class='block-text'>Google Earth rút tính năng AI chỉ sau một ngày Chỉ một ngày sau khi đưa công cụ tạo ảnh Nano Banana 2 lên Google Earth, Google đã tạm rút tính năng này vì lo ngại người dùng có thể tạo ảnh giả rồi đặt trực tiếp lên bản đồ.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', 'a96e405dd09bc8cb', 'PyTextRank', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', 'a96e405dd09bc8cb', 'PyTextRank', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>2. Xe đạp điện gần 120 triệu đồng bắt đầu giao khách Sau nhiều tháng trễ hẹn vì gián đoạn chuỗi cung ứng, công ty Also chuẩn bị giao những chiếc xe đạp điện TM-B đầu tiên cho khách hàng.</li><li>Google Earth từng cho phép người dùng đặt hình ảnh do AI tạo trực tiếp lên dữ liệu bản đồ.</li><li>Google Earth tạm rút công cụ tạo ảnh bằng AI chỉ sau một ngày ra mắt; xe đạp điện gần 120 triệu đồng bắt đầu giao khách; người dùng Ấn Độ chi mạnh cho ứng dụng trả phí là những tin công nghệ đáng chú ý ngày 1/8.</li><li>Google Earth rút tính năng AI chỉ sau một ngày Chỉ một ngày sau khi đưa công cụ tạo ảnh Nano Banana 2 lên Google Earth, Google đã tạm rút tính năng này vì lo ngại người dùng có thể tạo ảnh giả rồi đặt trực tiếp lên bản đồ.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'a96e405dd09bc8cb', 'PyTextRank', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'a96e405dd09bc8cb', 'PyTextRank', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Google Earth tạm rút công cụ tạo ảnh bằng AI chỉ sau một ngày ra mắt; xe đạp điện gần 120 triệu đồng bắt đầu giao khách; người dùng Ấn Độ chi mạnh cho ứng dụng trả phí là những tin công nghệ đáng chú ý ngày 1/8.</p><h2 class='block-title'>1. Google Earth rút tính năng AI chỉ sau một ngày</h2><p class='block-text'>Chỉ một ngày sau khi đưa công cụ tạo ảnh Nano Banana 2 lên Google Earth, Google đã tạm rút tính năng này vì lo ngại người dùng có thể tạo ảnh giả rồi đặt trực tiếp lên bản đồ. Công cụ ban đầu được giới thiệu để phục vụ giáo dục, quy hoạch và giúp người dùng hình dung một địa điểm trong quá khứ hoặc tương lai.</p><p class='block-text'>Google Earth từng cho phép người dùng đặt hình ảnh do AI tạo trực tiếp lên dữ liệu bản đồ. Ảnh: Google.</p><p class='block-text'>Rắc rối nằm ở việc những hình ảnh được tạo ra có thể trông giống dữ liệu vệ tinh thật. Khi ảnh chụp màn hình bị chia sẻ mà không kèm chú thích, người xem khó phân biệt đó là hình ảnh thực tế hay sản phẩm của AI, đặc biệt khi Google Earth lâu nay được báo chí và giới nghiên cứu sử dụng như một nguồn tư liệu trực quan.</p></div></div></div>
         </div>
     </div>
     <script>

@@ -73,45 +73,33 @@ fn generate_article_html(article: &Article) -> String {
     let source = article.source.as_deref().unwrap_or("Unknown");
     let algo_name = article.heuristic_algo.as_deref().unwrap_or("TextRank");
     
-    let paras_vn: Vec<String>;
-    let paras_en: Vec<String>;
-    let mut is_using_ai = false;
+    let mut paras_vn: Vec<String> = Vec::new();
+    let mut paras_en: Vec<String> = Vec::new();
     
-    let hl_vn = article.highlights.clone().unwrap_or_default();
-    let hl_en = article.highlights_en.clone().unwrap_or_default();
-    
-    if !hl_vn.is_empty() {
-        paras_vn = hl_vn;
-        paras_en = hl_en;
-        is_using_ai = true;
-    } else if content.trim().is_empty() {
+    if content.trim().is_empty() {
         let summary = article.summary.as_deref().unwrap_or("");
         let original_summary = article.original_summary.as_deref().unwrap_or("");
         paras_vn = summary.lines().filter(|p| !p.trim().is_empty()).map(|s| s.to_string()).collect();
         paras_en = original_summary.lines().filter(|p| !p.trim().is_empty()).map(|s| s.to_string()).collect();
     } else {
         let raw_text_vn = content.replace("<doc>", "").replace("</doc>", "");
-        paras_vn = raw_text_vn.lines().filter(|p| !p.trim().is_empty()).map(|s| s.to_string()).collect();
+        paras_vn = raw_text_vn.lines().filter(|p| !p.trim().is_empty()).take(5).map(|s| s.to_string()).collect();
         let raw_text_en = original_content.replace("<doc>", "").replace("</doc>", "");
-        paras_en = raw_text_en.lines().filter(|p| !p.trim().is_empty()).map(|s| s.to_string()).collect();
+        paras_en = raw_text_en.lines().filter(|p| !p.trim().is_empty()).take(5).map(|s| s.to_string()).collect();
     }
 
-    let has_bilingual = if is_using_ai { !paras_en.is_empty() } else if content.trim().is_empty() { !article.original_summary.as_deref().unwrap_or("").trim().is_empty() && article.original_summary.as_deref().unwrap_or("").trim() != article.summary.as_deref().unwrap_or("").trim() } else { !original_content.trim().is_empty() && original_content.trim() != content.trim() };
+    let has_bilingual = if content.trim().is_empty() { !article.original_summary.as_deref().unwrap_or("").trim().is_empty() && article.original_summary.as_deref().unwrap_or("").trim() != article.summary.as_deref().unwrap_or("").trim() } else { !original_content.trim().is_empty() && original_content.trim() != content.trim() };
 
     let mut body_html = String::new();
     body_html.push_str(r#"<div class="section-card">"#);
     
-    if is_using_ai {
-        body_html.push_str(&format!(r#"
-            <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
-                <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
-                <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: {}</span>
-            </h3>"#, algo_name));
-    }
+    body_html.push_str(r#"
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3>"#);
     
     body_html.push_str(r#"<div class="bilingual-grid">"#);
 
-    // Tiếng Việt block
     body_html.push_str(r#"<div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span>"#);
     for p_vn in paras_vn {
         let is_title_vn = p_vn.len() < 120 && !p_vn.ends_with('.');
@@ -123,7 +111,6 @@ fn generate_article_html(article: &Article) -> String {
     }
     body_html.push_str("</div>");
 
-    // Tiếng Anh block
     if has_bilingual {
         body_html.push_str(r#"<div class="lang-block en"><span class="tag-en">English</span>"#);
         for p_en in paras_en {
@@ -136,25 +123,53 @@ fn generate_article_html(article: &Article) -> String {
         }
         body_html.push_str("</div>");
     }
-
-    if is_using_ai {
-        body_html.push_str(&format!(r#"
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', '{}', '{}', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', '{}', '{}', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
-            </div>
-        </div>
-        "#, article.id, algo_name, article.id, algo_name));
-    }
     
     body_html.push_str("</div></div>");
-    let highlights_html = String::new(); // Removed separate highlights box
+
+    let mut highlights_html = String::new();
+    if let Some(hl) = &article.highlights {
+        if !hl.is_empty() {
+            highlights_html.push_str(&format!(r#"
+        <div class="ai-glass-box" id="article-highlights">
+            <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
+                <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
+                <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: {}</span>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul>"#, algo_name));
+            for h in hl {
+                highlights_html.push_str(&format!("<li>{}</li>", h));
+            }
+            highlights_html.push_str("</ul></div>");
+
+            if has_bilingual {
+                if let Some(hl_en) = &article.highlights_en {
+                    if !hl_en.is_empty() {
+                        highlights_html.push_str(r#"<div class="lang-block en"><ul>"#);
+                        for h in hl_en {
+                            highlights_html.push_str(&format!("<li>{}</li>", h));
+                        }
+                        highlights_html.push_str("</ul></div>");
+                    }
+                }
+            }
+            
+            highlights_html.push_str(&format!(r#"
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '{}', '{}', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '{}', '{}', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>"#, article.id, algo_name, article.id, algo_name));
+        }
+    }
 
     let img_html = match &article.thumbnail {
         Some(url) => format!("<img src='{}' class='hero-img' />", url),

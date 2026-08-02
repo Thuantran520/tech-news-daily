@@ -151,25 +151,32 @@
         
         <img src='https://genk.mediacdn.vn/zoom/700_438/139269124445442048/2026/7/31/screenshot-2026-07-30-210131-1785460577041474773612-0-14-595-966-crop-1785460584910906792505.png' class='hero-img' />
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: Reduction</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Người dùng Claude có thể kiểm tra toàn bộ các cuộc trò chuyện đã chia sẻ bằng cách vào Settings, Privacy, Shared Chats để xóa hoặc thu hồi quyền truy cập đối với các liên kết không còn muốn công khai.</p><p class='block-text'>Dù tất cả đều được người dùng chủ động tạo liên kết chia sẻ, việc chúng bất ngờ xuất hiện trên Google khiến không ít người mới nhận ra rằng Internet gần như không có khái niệm &quot;chia sẻ bán công khai&quot;.</p><p class='block-text'>Từ tháng 9 năm ngoái, Forbes từng chỉ ra rằng việc chỉ dựa vào robots.txt không đủ để ngăn các công cụ tìm kiếm lập chỉ mục các cuộc trò chuyện được chia sẻ.</p><p class='block-text'>Một nút &quot;Chia sẻ&quot;, nhưng không phải ai cũng hiểu hết ý nghĩa Claude cho phép người dùng tạo một liên kết để chia sẻ toàn bộ cuộc trò chuyện với người khác.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', '3fe7555e083a4cf4', 'Reduction', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', '3fe7555e083a4cf4', 'Reduction', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Người dùng Claude có thể kiểm tra toàn bộ các cuộc trò chuyện đã chia sẻ bằng cách vào Settings, Privacy, Shared Chats để xóa hoặc thu hồi quyền truy cập đối với các liên kết không còn muốn công khai.</li><li>Dù tất cả đều được người dùng chủ động tạo liên kết chia sẻ, việc chúng bất ngờ xuất hiện trên Google khiến không ít người mới nhận ra rằng Internet gần như không có khái niệm &quot;chia sẻ bán công khai&quot;.</li><li>Từ tháng 9 năm ngoái, Forbes từng chỉ ra rằng việc chỉ dựa vào robots.txt không đủ để ngăn các công cụ tìm kiếm lập chỉ mục các cuộc trò chuyện được chia sẻ.</li><li>Một nút &quot;Chia sẻ&quot;, nhưng không phải ai cũng hiểu hết ý nghĩa Claude cho phép người dùng tạo một liên kết để chia sẻ toàn bộ cuộc trò chuyện với người khác.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '3fe7555e083a4cf4', 'Reduction', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '3fe7555e083a4cf4', 'Reduction', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Hàng nghìn cuộc trò chuyện với Claude AI bất ngờ xuất hiện trên Google. Người dùng chỉ bấm &quot;Chia sẻ&quot;, không ngờ cả Internet có thể nhìn thấy.</p><p class='block-text'>Trong nhiều năm, người dùng đã quen với việc chia sẻ các cuộc trò chuyện với chatbot AI thông qua một đường link để gửi cho đồng nghiệp hoặc bạn bè. Thế nhưng, một sự việc vừa xảy ra với Claude AI của Anthropic đã khiến không ít người giật mình khi nhận ra rằng một đường link chia sẻ đôi khi không chỉ dành cho người nhận, mà còn có thể xuất hiện ngay trên Google Search.</p><p class='block-text'>Theo điều tra của WIRED cùng nhiều hãng truyền thông như Axios, Fortune và TechCrunch, hàng nghìn cuộc trò chuyện được chia sẻ công khai từ Claude AI đã từng được Google lập chỉ mục (index), đồng nghĩa với việc bất kỳ ai cũng có thể tìm thấy chúng chỉ bằng một vài truy vấn tìm kiếm đơn giản.</p><p class='block-text'>Vụ việc nhanh chóng trở thành chủ đề nóng trong giới công nghệ bởi nó không xuất phát từ một cuộc tấn công mạng hay một vụ rò rỉ dữ liệu quy mô lớn, mà đến từ chính cách hoạt động của tính năng &quot;Share&quot; trên Claude.</p><h2 class='block-title'>Một nút &quot;Chia sẻ&quot;, nhưng không phải ai cũng hiểu hết ý nghĩa</h2></div></div></div>
         </div>
     </div>
     <script>

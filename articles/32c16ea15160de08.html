@@ -155,25 +155,32 @@
         
         
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: TextRank</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Khóa tự động có cách tiếp cận khác đối với vấn đề này chỉ đơn giản bằng cách trở thành một thiết bị vật lý.</p><p class='block-text'>Các ứng dụng sử dụng màn hình không hiệu quả đối với nhiều người vì xét cho cùng, chúng phụ thuộc vào ý chí của bạn.</p><p class='block-text'>Chúng nhắc bạn dừng cuộn hoặc cho phép bạn đặt bộ hẹn giờ, nhưng bạn có thể dễ dàng bỏ qua những thông báo như vậy.</p><p class='block-text'>Vì vậy, thay vì nhấn vào nút để vượt qua khối, bạn phải quét phím bằng điện thoại để lấy lại quyền truy cập vào các ứng dụng bị khóa.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>Brick does offer a few more advanced features, including Sleep Mode and the ability to block in-app purchases, but Autonomous Key covers the core functionality at a fraction of the price.</p><p class='block-text'>The key itself is compact, measuring about 3 inches long, and works with smartphones running Android 8.0 or later, and iPhones running iOS 15 or later.</p><p class='block-text'>Screen-time apps aren’t effective for many people because, in the end, they depend on your willpower.</p><p class='block-text'>They remind you to stop scrolling or let you set timers, but such notifications can be easy to ignore.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', '32c16ea15160de08', 'TextRank', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', '32c16ea15160de08', 'TextRank', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Khóa tự động có cách tiếp cận khác đối với vấn đề này chỉ đơn giản bằng cách trở thành một thiết bị vật lý.</li><li>Các ứng dụng sử dụng màn hình không hiệu quả đối với nhiều người vì xét cho cùng, chúng phụ thuộc vào ý chí của bạn.</li><li>Chúng nhắc bạn dừng cuộn hoặc cho phép bạn đặt bộ hẹn giờ, nhưng bạn có thể dễ dàng bỏ qua những thông báo như vậy.</li><li>Vì vậy, thay vì nhấn vào nút để vượt qua khối, bạn phải quét phím bằng điện thoại để lấy lại quyền truy cập vào các ứng dụng bị khóa.</li></ul></div><div class="lang-block en"><ul><li>Brick does offer a few more advanced features, including Sleep Mode and the ability to block in-app purchases, but Autonomous Key covers the core functionality at a fraction of the price.</li><li>The key itself is compact, measuring about 3 inches long, and works with smartphones running Android 8.0 or later, and iPhones running iOS 15 or later.</li><li>Screen-time apps aren’t effective for many people because, in the end, they depend on your willpower.</li><li>They remind you to stop scrolling or let you set timers, but such notifications can be easy to ignore.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '32c16ea15160de08', 'TextRank', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '32c16ea15160de08', 'TextRank', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Các ứng dụng sử dụng màn hình không hiệu quả đối với nhiều người vì xét cho cùng, chúng phụ thuộc vào ý chí của bạn. Chúng nhắc bạn dừng cuộn hoặc cho phép bạn đặt bộ hẹn giờ, nhưng bạn có thể dễ dàng bỏ qua những thông báo như vậy.</p><p class='block-text'>Khóa tự động có cách tiếp cận khác đối với vấn đề này chỉ đơn giản bằng cách trở thành một thiết bị vật lý. Đó là khóa NFC kết hợp với ứng dụng đồng hành để cho phép bạn khóa các ứng dụng gây mất tập trung. Vì vậy, thay vì nhấn vào nút để vượt qua khối, bạn phải quét phím bằng điện thoại để lấy lại quyền truy cập vào các ứng dụng bị khóa. Mỗi phiên mở khóa có thể kéo dài tới 60 phút trước khi ứng dụng tự động khóa lại.</p><p class='block-text'>Yêu cầu vật chất đó chính là điều khiến ý tưởng trở nên hấp dẫn. Thay vì phụ thuộc vào khả năng tự chủ của mình, bạn có thể để chìa khóa NFC ở phòng khác, thậm chí ở văn phòng hay phòng tập thể dục, biến việc thôi thúc mở Instagram hoặc TikTok một cách thiếu suy nghĩ thành một quyết định có chủ ý, đòi hỏi nhiều nỗ lực hơn.</p><p class='block-text'>Chỉ với 9 đô la, Khóa tự động rẻ hơn đáng kể so với các đối thủ cạnh tranh như Blok (29 đô la), Unpluq (26,50 đô la) và Brick (59 đô la).</p><p class='block-text'>Brick cung cấp một số tính năng nâng cao hơn, bao gồm Chế độ ngủ và khả năng chặn mua hàng trong ứng dụng, nhưng Khóa tự động cung cấp chức năng cốt lõi với mức giá chỉ bằng một phần nhỏ.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>Screen-time apps aren’t effective for many people because, in the end, they depend on your willpower. They remind you to stop scrolling or let you set timers, but such notifications can be easy to ignore.</p><p class='block-text'>Autonomous Key takes a different approach to this issue simply by being a physical device. It’s an NFC key that pairs with a companion app to let you lock away distracting apps. So instead of tapping a button to bypass the block, you have to physically scan the key with your phone to regain access to your locked apps. Each unlock session can last for up to 60 minutes before the apps are automatically locked again.</p><p class='block-text'>That physical requirement is what makes the idea compelling. Instead of depending on your self-control, you can leave the NFC key in another room, or even at the office or gym, turning a mindless impulse to open Instagram or TikTok into a deliberate decision that requires extra effort.</p><p class='block-text'>At just $9, Autonomous Key is considerably cheaper than its competitors like Blok ($29), Unpluq ($26.50), and Brick ($59).</p><p class='block-text'>Brick does offer a few more advanced features, including Sleep Mode and the ability to block in-app purchases, but Autonomous Key covers the core functionality at a fraction of the price.</p></div></div></div>
         </div>
     </div>
     <script>

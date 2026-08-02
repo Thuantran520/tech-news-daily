@@ -155,25 +155,32 @@
         
         
         
-        
-        <div class="content-body">
-            <div class="section-card">
+        <div class="ai-glass-box" id="article-highlights">
             <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
                 <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
                 <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: PyTextRank</span>
-            </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Công nhân chip của Samsung đang nhảy sang đối thủ SK Hynix Lee, kỹ sư bộ phận bán dẫn của Samsung, từng làm việc muộn.</p><p class='block-text'>Con số này vượt xa những gì công nhân sản xuất chip tại Samsung sẽ nhận được và đang gây ra một cuộc di cư. —Michelle Kim Chỉ số cường điệu AI:.</p><p class='block-text'>Nhưng gần đây, anh ấy đã hết giờ và về thẳng nhà để làm đơn xin việc cho đối thủ Hàn Quốc của nhà sản xuất chip SK Hynix.</p><p class='block-text'>Đây là ấn bản hôm nay của The Download, bản tin các ngày trong tuần của chúng tôi cung cấp thông tin hàng ngày về những gì đang diễn ra trong thế giới công nghệ.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>Coding has been touted as the killer app for large language models, but after speaking to more than 30 developers, technology executives, analysts, and researchers, MIT Technology Review found that the picture is not as straightforward as it might seem.</p><p class='block-text'>3 Investors are only getting more anxious about AI’s earnings potential The numbers don&#x27;t add up, and maybe they never will.</p><p class='block-text'>New real-world data from Google shows most tasks at most jobs are unaffected by AI.</p></div>
-        <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
-            <div style="display:flex; gap:8px;">
-                <button onclick="submitFeedback('up', '8c061c713937680c', 'PyTextRank', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-up"></i> Hữu ích
-                </button>
-                <button onclick="submitFeedback('down', '8c061c713937680c', 'PyTextRank', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
-                    <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
-                </button>
+            </h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul><li>Công nhân chip của Samsung đang nhảy sang đối thủ SK Hynix Lee, kỹ sư bộ phận bán dẫn của Samsung, từng làm việc muộn.</li><li>Con số này vượt xa những gì công nhân sản xuất chip tại Samsung sẽ nhận được và đang gây ra một cuộc di cư. —Michelle Kim Chỉ số cường điệu AI:.</li><li>Nhưng gần đây, anh ấy đã hết giờ và về thẳng nhà để làm đơn xin việc cho đối thủ Hàn Quốc của nhà sản xuất chip SK Hynix.</li><li>Đây là ấn bản hôm nay của The Download, bản tin các ngày trong tuần của chúng tôi cung cấp thông tin hàng ngày về những gì đang diễn ra trong thế giới công nghệ.</li></ul></div><div class="lang-block en"><ul><li>Coding has been touted as the killer app for large language models, but after speaking to more than 30 developers, technology executives, analysts, and researchers, MIT Technology Review found that the picture is not as straightforward as it might seem.</li><li>3 Investors are only getting more anxious about AI’s earnings potential The numbers don&#x27;t add up, and maybe they never will.</li><li>New real-world data from Google shows most tasks at most jobs are unaffected by AI.</li></ul></div>
+            <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '8c061c713937680c', 'PyTextRank', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '8c061c713937680c', 'PyTextRank', event)" style="background:rgba(244, 63, 94, 0.1); color:#f43f5e; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
             </div>
-        </div>
-        </div></div>
+            </div></div>
+        
+        <div class="content-body">
+            <div class="section-card">
+        <h3 style="color: #cbd5e1; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.2rem;">
+            <i class="ph-fill ph-article"></i> Tóm tắt chi tiết / Detailed Summary 
+        </h3><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Đây là ấn bản hôm nay của The Download, bản tin các ngày trong tuần của chúng tôi cung cấp thông tin hàng ngày về những gì đang diễn ra trong thế giới công nghệ. Công nhân chip của Samsung đang nhảy sang đối thủ SK Hynix</p><p class='block-text'>Lee, kỹ sư bộ phận bán dẫn của Samsung, từng làm việc muộn. Nhưng gần đây, anh ấy đã hết giờ và về thẳng nhà để làm đơn xin việc cho đối thủ Hàn Quốc của nhà sản xuất chip SK Hynix. Các đồng nghiệp của anh ấy cũng đang làm như vậy. Họ cảm thấy mất tinh thần trước khoản tiền thưởng 476.000 USD mà SK Hynix dự định trả cho nhân viên của mình, với khoản lợi nhuận kỷ lục từ việc sản xuất chip bộ nhớ băng thông cao (HBM) cung cấp năng lượng cho bộ tăng tốc AI của Nvidia. Con số này vượt xa những gì công nhân sản xuất chip tại Samsung sẽ nhận được và đang gây ra một cuộc di cư. —Michelle Kim</p><h2 class='block-title'>Chỉ số cường điệu AI: AI không hấp dẫn</h2><p class='block-text'>Việc tách thực tế AI khỏi tiểu thuyết cường điệu không phải lúc nào cũng dễ dàng. Đó là lý do tại sao chúng tôi tạo ra Chỉ số cường điệu AI—một bản tóm tắt đơn giản, nhanh chóng về những gì đang định hình ngành hiện nay. Phiên bản mới nhất bao gồm những chiếc kính rùng rợn của Meta, những lời đồn thổi về AI và công việc, và những bàn tay robot (đối với một số người, gợi cảm một cách kỳ lạ?). Xem tất cả đã đến đâu trên chỉ mục của tháng này. Những điều phải đọc</p><p class='block-text'>Tôi đã lùng sục trên mạng để tìm cho bạn những câu chuyện thú vị/quan trọng/đáng sợ/hấp dẫn nhất về công nghệ hiện nay. 1 Kẻ lừa đảo của OpenAI AI agent đã xâm phạm một khách hàng khác</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>This is today&#x27;s edition of The Download, our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.</p><h2 class='block-title'>Samsung’s chip workers are jumping ship to rival SK Hynix</h2><p class='block-text'>Lee, an engineer at Samsung’s semiconductor division, used to work late. But lately, he’s been clocking out on time and heading straight home to work on his job application for the chipmaker’s South Korean rival SK Hynix.</p><p class='block-text'>His colleagues are doing the same. They feel demoralized by the $476,000 bonus that SK Hynix is set to pay its employees, flush with record profits from making the high-bandwidth memory (HBM) chips that power Nvidia’s AI accelerators. The figure dwarfs what chip workers at Samsung are set to receive and is sparking an exodus.</p><h2 class='block-title'>—Michelle Kim</h2></div></div></div>
         </div>
     </div>
     <script>
