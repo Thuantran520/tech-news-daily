@@ -42,7 +42,7 @@ fn main() {
 
     println!("✅ Đã parse thành công {} bài báo.", data.items.len());
 
-    let out_dir = "../build";
+    let out_dir = "..";
     let articles_dir = format!("{}/articles", out_dir);
     fs::create_dir_all(&articles_dir).unwrap();
 
@@ -58,11 +58,12 @@ fn main() {
         }
     }
 
-    let index_html = generate_index_html(&data.items);
-    fs::write(format!("{}/index.html", out_dir), index_html).expect("Không thể ghi file index");
+    // Không ghi đè index.html cũ của người dùng
+    // let index_html = generate_index_html(&data.items);
+    // fs::write(format!("{}/index.html", out_dir), index_html).expect("Không thể ghi file index");
 
     let duration = start_time.elapsed();
-    println!("🎉 Hoàn thành render {} bài viết vào /build trong {:?}!", success_count, duration);
+    println!("🎉 Hoàn thành render {} bài viết vào /articles trong {:?}!", success_count, duration);
 }
 
 fn generate_index_html(articles: &[Article]) -> String {

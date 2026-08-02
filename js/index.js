@@ -295,7 +295,7 @@ function renderHotBanner() {
   
   hotBannerContainer.style.display = 'block';
   hotBannerContainer.innerHTML = `
-    <a href="article.html?id=${encodeURIComponent(topTrending.id)}" class="news-card sway-hover morph-up" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.2);">
+    <a href="articles/${encodeURIComponent(topTrending.id)}.html" class="news-card sway-hover morph-up" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.2);">
       <div class="card-content" style="padding: 24px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
           <span class="tag tag-hot" style="font-size: 14px; padding: 4px 10px;"><span class="pulse-dot"></span> ĐANG NÓNG</span>
@@ -406,7 +406,7 @@ function renderFeed(searchQuery = '', append = false) {
       const delay = (originalIdx % 10) * 0.05;
       
       const isDirectLink = item.title_only || sourceTypeLabel === 'MXH';
-      const cardHref = isDirectLink ? item.link : `article.html?id=${encodeURIComponent(item.id)}`;
+      const cardHref = isDirectLink ? item.link : `articles/${encodeURIComponent(item.id)}.html`;
       const cardTarget = isDirectLink ? 'target="_blank" rel="noopener"' : '';
       
       let cardStyle = `animation-delay: ${delay}s;`;
@@ -678,7 +678,7 @@ function renderTrending() {
             <span class="tag tag-hot" style="font-size: 12px; padding: 4px 10px;"><span class="pulse-dot"></span> ĐANG NÓNG #1</span>
             <span style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">${heroTopic.sources.length} nguồn đồng loạt đưa tin</span>
           </div>
-          <a href="article.html?id=${encodeURIComponent(heroTopic.id)}" style="text-decoration:none; display:block;">
+          <a href="articles/${encodeURIComponent(heroTopic.id)}.html" style="text-decoration:none; display:block;">
             <h3 style="font-size: 18px; line-height: 1.4; margin-bottom: 10px; color: var(--text-primary); font-weight: 800; font-family: var(--font-tech);">${heroTopic.title}</h3>
           </a>
           <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; font-family: var(--font-sans);">${heroTopic.summary || ''}</p>
@@ -714,7 +714,7 @@ function renderTrending() {
             <span class="tag tag-hot" style="font-size:10px; padding: 2px 6px;"><span class="pulse-dot"></span> HOT #${idx + 2}</span>
             <span>${topic.sources.length} nguồn đưa tin</span>
           </div>
-          <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:16px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:10px; text-decoration:none; font-family: var(--font-tech);">
+          <a href="articles/${encodeURIComponent(topic.id)}.html" style="font-size:16px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:10px; text-decoration:none; font-family: var(--font-tech);">
             ${topic.title}
           </a>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -734,7 +734,7 @@ function renderTrending() {
             <span class="tag tag-hot"><span class="pulse-dot"></span> HOT</span>
             <span>${topic.sources.length} nguồn đưa tin</span>
           </div>
-          <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:15px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:6px">
+          <a href="articles/${encodeURIComponent(topic.id)}.html" style="font-size:15px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:6px">
             ${topic.title}
           </a>
           <div style="display:flex; gap:6px">
