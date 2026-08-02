@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phần tải xuống: đánh lừa LLM và hồi sinh các nhà máy địa nhiệt</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav a:hover { text-decoration: underline; }
+        .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
+        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
+        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
+        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
+        .ai-glass-box li { margin-bottom: 0.5rem; }
+        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
+        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
+        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="../index.html">← Quay lại trang chủ</a>
+        </div>
+        <span class="source-tag">MIT Tech Review</span>
+        <h1>Phần tải xuống: đánh lừa LLM và hồi sinh các nhà máy địa nhiệt</h1>
+        
+        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Lỗ hổng liên quan đến cách LLM xác định ai hoặc cái gì đang đưa ra hướng dẫn cho họ.</li><li>(Đánh giá công nghệ MIT) + Các công ty AI đang thuê hàng nghìn thợ điện và thợ mộc để thiết lập và vận hành các trung tâm dữ liệu.</li><li>(Phần còn lại của thế giới) + Làm thế nào DeepSeek trở thành thầy bói cho giới trẻ Trung Quốc.</li><li>+ Hãy tưởng tượng bạn sẽ cảm thấy thư giãn như thế nào khi ở trong cabin ven biển ở Tasmania này.</li></ul></div>
+        <div class="content">
+            <p class='block-text'>Đây là ấn bản hôm nay của The Download, bản tin các ngày trong tuần của chúng tôi cung cấp thông tin hàng ngày về những gì đang diễn ra trong thế giới công nghệ. Một lỗ hổng cơ bản khiến LLM rất dễ bị tấn công
+Một nhóm các nhà nghiên cứu lập luận trong một bài báo trình bày tại hội nghị AI hàng đầu hồi đầu tháng này rằng không thể tạo ra các mô hình ngôn ngữ lớn hoàn toàn an toàn trước các vụ hack vì một lỗ hổng cơ bản trong cách chúng hoạt động. Lỗ hổng liên quan đến cách LLM xác định ai hoặc cái gì đang đưa ra hướng dẫn cho họ. Bằng cách tận dụng lợi thế của nó, các nhà nghiên cứu có thể khiến các LLM phổ biến đưa ra thông tin mà chúng đã được đào tạo để không cung cấp, chẳng hạn như cách tổng hợp cocaine và cách phá hoại hệ thống định vị của máy bay thương mại. —Will Douglas Heaven
+Làm thế nào một nhà máy địa nhiệt bị bỏ qua có được cơ hội thứ hai
+Vào tháng 6 năm 2024, một công ty nhỏ tên là Zanskar đã mua một nhà máy điện địa nhiệt ở New Mexico nhưng nhà máy này đang nhanh chóng hỏng hóc. Nước từ hồ chứa ngầm ngày càng lạnh hơn khiến nhà máy vận hành không kinh tế. Bây giờ, hai năm sau, nhà máy đó lại hoạt động hết công suất nhờ có một cái giếng mới. Với sự trợ giúp của mô hình tiên tiến và công nghệ khoan hiện đại, công ty đã có thể xác định vị trí giếng tốt hơn, khoan sâu hàng nghìn feet và khôi phục toàn bộ hoạt động. Khi thế giới tìm kiếm thêm nguồn điện không phát thải, hoạt động 24/7, Lightning Dock cho thấy vẫn còn tiềm năng tiềm ẩn sâu dưới chân chúng ta. Đọc toàn bộ câu chuyện. —Casey Crownhart
+Câu chuyện này từ The Spark, bản tin công nghệ khí hậu hàng tuần của chúng tôi. Đăng ký để nhận nó trong hộp thư đến của bạn vào thứ Tư hàng tuần. Tạp chí Công nghệ MIT tường thuật: Những cử nhân mới hấp dẫn nhất Hàn Quốc là công nhân chip
+Baek, quản lý 35 tuổi của tập đoàn bán dẫn khổng lồ SK Hynix của Hàn Quốc, đã được ghi danh vào một công ty mai mối một năm trước. Trong một động thái điển hình của các bậc cha mẹ Hàn Quốc đầy lo lắng, mẹ anh đã đăng ký cho anh với hy vọng tìm được một người vợ tốt cho con trai mình. Gần đây, Baek nói, anh và đồng nghiệp gặp may mắn hơn trong việc tìm bạn hẹn hò – có lẽ vì những khoản tiền thưởng hấp dẫn mà họ vừa nhận được. Thu được lợi nhuận đáng kinh ngạc từ sự bùng nổ chip AI, SK Hynix đã đồng ý trả 10% lợi nhuận hoạt động cho nhân viên, tương đương với mức tăng thêm 476.000 USD cho mỗi nhân viên trong năm nay. —Michelle Kim
+Đây là câu chuyện mới nhất của chúng tôi được chuyển thành podcast tường thuật của Đánh giá công nghệ MIT, chúng tôi xuất bản mỗi tuần trên Spotify và Apple Podcasts. Chỉ cần điều hướng đến Đánh giá công nghệ MIT được tường thuật trên một trong hai nền tảng và theo dõi chúng tôi để nhận tất cả nội dung mới khi nó được phát hành. Những điều phải đọc
+Tôi đã lùng sục trên mạng để tìm cho bạn những câu chuyện thú vị/quan trọng/đáng sợ/hấp dẫn nhất về công nghệ hiện nay. 1 Chính phủ Mỹ vừa cấm Roombas
+Không chỉ có robot hình người của Trung Quốc - robot hút bụi cũng nằm trong lệnh cấm mới của FCC. (The Verge $)
++ Ai thắng ai thua trước lệnh cấm sử dụng robot nước ngoài? (Ars Technica)
++ Trung Quốc tuyên bố sẽ trả đũa. (CNBC)
+2 Các vụ cháy rừng đang diễn ra ở châu Âu đang phá kỷ lục hiện đại
+Và có khả năng sẽ có nhiều sự hủy diệt hơn nữa sắp xảy ra. (NYT $)
++ Hàng nghìn người vừa được sơ tán trên đảo Crete của Hy Lạp. (BBC)
+3 Google DeepMind đã giải tán nhóm AlphaFold từng đoạt giải Nobel
+Nó phản ánh một ngành công nghiệp rộng lớn hơn đang chuyển từ các công cụ chuyên dụng sang các tác nhân tổng quát hơn, được hỗ trợ bởi AI cho khoa học. (FT$)
++ Google I/O cho thấy con đường dành cho khoa học do AI điều khiển đang thay đổi như thế nào. (Đánh giá công nghệ MIT)
+4 Trung tâm dữ liệu rất dễ xây dựng. Để chạy? Không nhiều lắm
+Để làm được điều đó, bạn cần thời gian và tiền bạc để đầu tư vào cơ sở hạ tầng lưới điện, như đường dây truyền tải mới. (Phương tiện 404 $)
++ Đường dây điện có thể định hình lại lưới điện của New York đang gặp trở ngại. (Đánh giá công nghệ MIT)
++ Các công ty AI đang thuê hàng nghìn thợ điện và thợ mộc để thiết lập và vận hành các trung tâm dữ liệu. (NYT $)
+5 DoorDash có kế hoạch triển khai chương trình giao hàng bằng máy bay không người lái
+Tuy nhiên, sẽ mất một thời gian trước khi chúng ta có thể sử dụng nó. (TechCrunch)
++ Hoa Kỳ có thể đang hướng tới một tương lai tràn ngập máy bay không người lái. (Đánh giá công nghệ MIT)
+6 AI đang gia tăng bất bình đẳng kỹ thuật số toàn cầu
+Tiền bạc, cơ sở hạ tầng và tài năng đang tập trung ở một số nơi tương đối nhỏ. (Phổ IEEE)
+7 máy tính lượng tử hứa hẹn siêu năng lực toán học 
+Và có cảm giác như chúng ta đang tiến gần hơn đến một cỗ máy thương mại. (Nhà kinh tế học $)
++ PsiQuantum có kế hoạch tạo ra một máy tính lượng tử khổng lồ từ ánh sáng. (Đánh giá công nghệ MIT)
+8 sinh viên Trung Quốc lo lắng đang sử dụng AI để tuyển sinh đại học
+Việc trả tiền cho các huấn luyện viên tư nhân để giúp đưa ra quyết định có tính rủi ro cao này là điều thường thấy, nhưng các công ty AI hiện cung cấp dịch vụ này miễn phí. (Phần còn lại của thế giới)
++ Làm thế nào DeepSeek trở thành thầy bói cho giới trẻ Trung Quốc. (Đánh giá công nghệ MIT)
+9 thế hệ bùng nổ tiếp tục tặng cho cháu của họ những cuốn sách lộn xộn do AI tạo ra
+Và nó đang khiến các bậc cha mẹ thế hệ trẻ phát điên. (Có dây $)
+10 Minecraft đang giúp trẻ em thiết kế lại thành phố của mình
+Nó chỉ cho thấy sự sáng tạo vẫn có thể phát triển như thế nào, ngay cả trong bối cảnh chiến tranh. (NYT $)
+Trích dẫn trong ngày
+“Tôi muốn nhìn thấy máu, mồ hôi và nước mắt đã đổ vào đó.”
+—Ray Slater Berry, người sáng lập công ty tiếp thị dslx, nói với Wired lý do tại sao anh ấy bị thu hút bởi văn bản do con người viết. Một điều nữa
+Tầm nhìn đầy rẫy máy bay không người lái của châu Âu về tương lai của chiến tranh
+Châu Âu đã bắt đầu thử nghiệm một mạng lưới tình báo tự động vô hình, được gọi là “web nhắm mục tiêu kỹ thuật số”, được hình thành dưới tên Dự án ASGARD. Mục đích của nó là kết nối mọi thứ tìm kiếm mục tiêu— “cảm biến” trong biệt ngữ quân sự—và mọi thứ bắn vào chúng (“xạ thủ”) với một bộ não điện tử không dây chung, duy nhất. Tám mươi năm sau lần cuối cùng cuộc chiến tranh tổng lực làm biến đổi lục địa, hệ thống này báo hiệu một tính toán tàn bạo mới về phòng thủ châu Âu. Sven Weizenegger, người đứng đầu Trung tâm Đổi mới Mạng của quân đội Đức, cho biết: “Người Nga đang gõ cửa”. —Arthur Hà Lan Michel
+Chúng ta vẫn có thể có những điều tốt đẹp
+Một nơi mang lại sự thoải mái, vui vẻ và mất tập trung để làm bừng sáng một ngày của bạn. (Bạn có ý tưởng gì không? Hãy nhắn tin cho tôi.)
++ Yêu câu chuyện này về vụ tai nạn trong phòng thu đã tạo ra âm thanh trống 'hồi âm cổng' những năm 1980. + Wewere.online biến việc duyệt web một mình thành trải nghiệm nhiều người chơi bằng cách hiển thị các vệt con trỏ trực tiếp của những khách truy cập khác. + Hãy tưởng tượng bạn sẽ cảm thấy thư giãn như thế nào khi ở trong cabin ven biển ở Tasmania này. + Tại sao mèo luôn tiếp đất bằng chân? Đó là nhờ những chiếc gai linh hoạt đáng kinh ngạc của chúng. Lặn sâu
+Tải xuống
+Bản tải xuống: Hoạt động bên trong của Claude và “siêu ứng dụng” của OpenAI
+Thêm vào đó: OpenAI đã tiết lộ "siêu ứng dụng" được chờ đợi từ lâu.
+Tải xuống: Hoạt động bên trong của Claude và tương lai của các người mẫu thế giới
+Thêm vào đó: New York đã trở thành tiểu bang đầu tiên ban hành lệnh cấm trung tâm dữ liệu. Luôn kết nối
+Nhận thông tin cập nhật mới nhất từ
+Đánh giá công nghệ MIT
+Khám phá các ưu đãi đặc biệt, những câu chuyện hàng đầu, sự kiện sắp tới và hơn thế nữa.</p>
+        </div>
+    </div>
+</body>
+</html>

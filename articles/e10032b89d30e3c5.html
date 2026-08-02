@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiển thị HN: CostPerPrompt – Công cụ định giá AI trực tiếp API và máy tính chi phí khối lượng công việc thực tế</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav a:hover { text-decoration: underline; }
+        .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
+        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
+        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
+        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
+        .ai-glass-box li { margin-bottom: 0.5rem; }
+        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
+        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
+        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="../index.html">← Quay lại trang chủ</a>
+        </div>
+        <span class="source-tag">Hacker News Front Page</span>
+        <h1>Hiển thị HN: CostPerPrompt – Công cụ định giá AI trực tiếp API và máy tính chi phí khối lượng công việc thực tế</h1>
+        
+        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Một mô hình được niêm yết ở mức 5 USD / 25 USD trên một triệu mã thông báo có giá 5 USD cho mỗi triệu mã thông báo bạn gửi và 25 USD cho mỗi triệu mã thông báo mà nó tạo ra.</li><li>Tất cả giá mẫu 232 mẫu Flagship được liệt kê đầu tiên, sau đó là tất cả các nhà cung cấp từ A–Z.</li><li>Mỗi mô hình liên kết đến một trang chi tiết với các ví dụ về chi phí.</li><li>Xem toàn bộ bảng → Máy tính Tính toán dựa trên khối lượng công việc, không phải bảng giá: họ lập mô hình bối cảnh gửi lại, lưu trữ TTL và số lần thử lại.</li></ul></div>
+        <div class="content">
+            <p class='block-text'>Giá AI trực tiếp API
+232 mẫu · được làm mới tự động · cập nhật lần cuối 2026-08-02
+Giá Per-token được lấy từ danh sách công khai và máy tính biến chúng thành hóa đơn hàng tháng.
+Tất cả giá mẫu
+232 mẫu Flagship được liệt kê đầu tiên, sau đó là tất cả các nhà cung cấp từ A–Z. Mỗi mô hình liên kết đến một trang chi tiết với các ví dụ về chi phí. Xem toàn bộ bảng →
+Máy tính
+Tính toán dựa trên khối lượng công việc, không phải bảng giá: họ lập mô hình bối cảnh gửi lại, lưu trữ TTL và số lần thử lại.
+Cách thức hoạt động của giá AI API — phiên bản 60 giây
+Mọi nhà cung cấp AI lớn đều lập hóa đơn theo cùng một cách: bạn trả tiền cho mỗi token (khoảng ¾ từ), với mức giá riêng cho đầu vào (nội dung bạn gửi) và đầu ra (nội dung mô hình ghi lại). Đầu ra thường đắt hơn 3–5 lần so với đầu vào. Một mô hình được niêm yết ở mức 5 USD / 25 USD trên một triệu mã thông báo có giá 5 USD cho mỗi triệu mã thông báo bạn gửi và 25 USD cho mỗi triệu mã thông báo mà nó tạo ra.
+Hai khoản giảm giá làm thay đổi đáng kể phép toán: bộ nhớ đệm nhanh chóng cắt giảm tới 90% chi phí đầu vào lặp lại (quan trọng đối với các chatbot gửi lại lịch sử cuộc trò chuyện) và quá trình xử lý hàng loạt giảm ~50% khi bạn có thể chờ kết quả. Công cụ tính toán của chúng tôi tính đến cả hai - hầu hết các bài viết "cái này sẽ có giá bao nhiêu" thì không tính đến, đó là lý do tại sao ước tính của họ quá cao hoặc quá thấp từ 2–3×.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arch Linux vô hiệu hóa việc áp dụng gói AUR để ngăn chặn lũ phần mềm độc hại</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav a:hover { text-decoration: underline; }
+        .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
+        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
+        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
+        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
+        .ai-glass-box li { margin-bottom: 0.5rem; }
+        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
+        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
+        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="../index.html">← Quay lại trang chủ</a>
+        </div>
+        <span class="source-tag">BleepingComputer</span>
+        <h1>Arch Linux vô hiệu hóa việc áp dụng gói AUR để ngăn chặn lũ phần mềm độc hại</h1>
+        
+        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Hơn 400 gói, phân phối rootkit Linux và kẻ đánh cắp thông tin phần mềm độc hại cho những người dùng không nghi ngờ.</li><li>Một người dùng Reddit theo dõi chiến dịch cáo buộc rằng nó đã mở rộng tới hơn 200 gói AUR, thông qua các tài khoản người bảo trì bị xâm phạm hoặc bằng cách áp dụng các gói mồ côi.</li><li>Dự án Arch Linux đã tạm thời vô hiệu hóa việc áp dụng các gói Kho lưu trữ người dùng Arch (AUR) sau khi có sự gia tăng các hành vi chiếm đoạt độc hại các gói hiện có.</li><li>Quyết định này đã được cộng tác viên Robin Candau công bố trên danh sách gửi thư của nhà phân phối, người nói rằng tình hình chỉ là tạm thời cho đến khi tìm ra giải pháp.</li></ul></div>
+        <div class="content">
+            <p class='block-text'>Dự án Arch Linux đã tạm thời vô hiệu hóa việc áp dụng các gói Kho lưu trữ người dùng Arch (AUR) sau khi có sự gia tăng các hành vi chiếm đoạt độc hại các gói hiện có.
+Quyết định này đã được cộng tác viên Robin Candau công bố trên danh sách gửi thư của nhà phân phối, người nói rằng tình hình chỉ là tạm thời cho đến khi tìm ra giải pháp.
+Candau thông báo: “Do làn sóng áp dụng gói độc hại hiện nay và các cam kết tiếp theo được thực hiện thông qua AUR, việc áp dụng gói hiện bị vô hiệu hóa trong khi chúng tôi đang xử lý tình huống này”.
+"Chúng tôi sẽ gửi thông tin theo dõi khi có thể. Trong thời gian chờ đợi, vui lòng báo cáo các sự kiện hoặc cam kết nhận con nuôi đáng ngờ chưa được xử lý và luôn cảnh giác!"
+Mạng Tình báo Liên bang Độc lập (IFIN) đã tiến hành phân tích kỹ thuật của phần mềm độc hại và báo cáo rằng chiến dịch đã bắt đầu vào ngày 29 tháng 7 với gói ‘openconnect-sso.’
+IFIN báo cáo rằng chiến dịch này có nhiều điểm tương đồng với chiến dịch trước, bao gồm cả việc sử dụng mạng Tor để dàn dựng.
+Vào tháng 6, một chiến dịch riêng biệt đã tấn công AUR thông qua hơn 400 gói, phân phối rootkit Linux và kẻ đánh cắp thông tin phần mềm độc hại cho những người dùng không nghi ngờ.
+Trong cuộc tấn công mới nhất, các nhà nghiên cứu đã xác định được sự lây nhiễm hai giai đoạn, với giai đoạn đầu tiên đóng vai trò là trình tải và giai đoạn thứ hai là tải trọng Linux x86_64 được mô tả là kẻ đánh cắp phần mềm độc hại với các tính năng quản trị từ xa (RAT) và sâu SSH.
+Phân tích sâu hơn cho thấy trình tải giai đoạn đầu tránh bị phát hiện bằng cách kiểm tra trình gỡ lỗi, hộp cát, máy ảo và môi trường CI/CD trước khi cài đặt các dịch vụ systemd và công việc định kỳ để đảm bảo tính bền bỉ.
+Sau đó, nó tải xuống và khởi chạy ứng dụng khách Tor được ngụy trang dưới dạng dbus-daemon để truy xuất tải trọng giai đoạn hai từ máy chủ ‘.onion’.
+Giai đoạn thứ hai là công cụ đánh cắp thông tin dựa trên Rust nhắm mục tiêu thông tin xác thực trình duyệt, ví tiền điện tử, dữ liệu quản lý mật khẩu, bí mật đám mây và nhà phát triển, khóa API dịch vụ AI, khóa SSH và mã thông báo nền tảng nhắn tin.
+Nó cũng cung cấp cho kẻ tấn công khả năng thực thi lệnh từ xa qua kênh Tor được mã hóa và có thể lây lan sang hai bên bằng cách sử dụng các khóa SSH bị đánh cắp để sao chép và thực thi chính nó trên các hệ thống khác.
+Một người dùng Reddit theo dõi chiến dịch cáo buộc rằng nó đã mở rộng tới hơn 200 gói AUR, thông qua các tài khoản người bảo trì bị xâm phạm hoặc bằng cách áp dụng các gói mồ côi.
+Theo cùng một nhà nghiên cứu, chiến dịch này đã lan rộng sang các gói AUR khá phổ biến như Boringssl-git, icloudpd, Windscribe-cli-v2-bin, stirling-pdf-desktop-bin, openconnect-sso, arduino-lingu-server-noclang-bin và pgadmin4-server.
+Trạng thái bị xâm phạm của các gói này chưa được xác nhận độc lập và danh sách tất cả 200 gói AUR được cho là độc hại vẫn chưa được cung cấp kể từ khi xuất bản.
+Các nhóm bảo mật ghi lại 54% các cuộc tấn công thành công và cảnh báo chỉ 14%. Phần còn lại di chuyển qua môi trường của bạn mà không thể nhìn thấy.
+Báo cáo nghiên cứu chuyên sâu của Picus cho thấy cách mô phỏng vi phạm và tấn công kiểm tra các quy tắc SIEM và EDR của bạn để các mối đe dọa không còn bị phát hiện.
+Nhận bản trắng</p>
+        </div>
+    </div>
+</body>
+</html>

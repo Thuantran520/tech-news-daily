@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CVE-2026-20316 Zero-Day Actively Exploited, Cisco Releases Fix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav a:hover { text-decoration: underline; }
+        .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
+        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
+        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
+        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
+        .ai-glass-box li { margin-bottom: 0.5rem; }
+        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
+        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
+        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="../index.html">← Quay lại trang chủ</a>
+        </div>
+        <span class="source-tag">CVE Feed</span>
+        <h1>CVE-2026-20316 Zero-Day Actively Exploited, Cisco Releases Fix</h1>
+        <img src='https://upload.cvefeed.io/news/129957/thumbnail.jpg' class='hero-img' />
+        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Cisco đã cập nhật thêm lời khuyên của mình cho CVE-2026-20079, một FMC an toàn quan trọng của Cisco lỗ hổng bảo mật được vá lần đầu vào tháng 3.</li><li>Các dấu hiệu của sự thỏa hiệp và các bản sửa lỗi nóng có sẵn Cisco đã cung cấp IoC để giúp xác định khả năng khai thác CVE-2026-20316.</li><li>Lỗ hổng được tiết lộ vào ngày 29 tháng 7 năm 2026, cho phép kẻ tấn công từ xa, không được xác thực đăng nhập vào các hệ thống dễ bị tấn công bằng cách sử dụng tài khoản có đặc quyền thấp tích hợp sẵn và truy cập dữ liệu nhạy cảm.</li><li>Cisco cho biết họ đã phát hiện hành vi khai thác tích cực vào tháng 7 và đã công bố các chỉ số về sự xâm phạm (IoC) để giúp các tổ chức xác định các cuộc tấn công tiềm ẩn.</li></ul></div>
+        <div class="content">
+            <p class='block-text'>Cisco đã phát hành các bản cập nhật bảo mật cho lỗ hổng zero-day lỗ hổng bảo mật, CVE-2026-20316 được khai thác tích cực, ảnh hưởng đến phần mềm Cisco Secure FMC (Trung tâm quản lý tường lửa an toàn). Lỗ hổng được tiết lộ vào ngày 29 tháng 7 năm 2026, cho phép kẻ tấn công từ xa, không được xác thực đăng nhập vào các hệ thống dễ bị tấn công bằng cách sử dụng tài khoản có đặc quyền thấp tích hợp sẵn và truy cập dữ liệu nhạy cảm.
+Cisco cho biết họ đã phát hiện hành vi khai thác tích cực vào tháng 7 và đã công bố các chỉ số về sự xâm phạm (IoC) để giúp các tổ chức xác định các cuộc tấn công tiềm ẩn. lỗ hổng bảo mật được báo cáo bởi Jimi Sebree của Horizon3.ai.
+Thông tin xác thực tĩnh hiển thị các hệ thống Cisco Secure FMC
+Cisco mô tả CVE-2026-20316 là thông tin xác thực tĩnh lỗ hổng bảo mật (CWE-259) do sự hiện diện của thông tin xác thực được mã hóa cứng cho tài khoản có đặc quyền thấp trong giao diện web của Cisco Secure FMC. Một cuộc tấn công thành công cho phép truy cập trái phép vào thông tin nhạy cảm có sẵn cho tài khoản đó. Mặc dù lỗ hổng này có điểm cơ bản CVSS 3.1 là 5,3 nhưng Cisco đã chỉ định cho nó Xếp hạng tác động bảo mật cao vì nó có thể được kết hợp với các lỗ hổng Cisco Secure FMC khác để đạt được leo thang đặc quyền.
+Theo lời khuyên của Cisco, “Nếu giao diện quản lý FMC không có quyền truy cập internet công cộng thì bề mặt tấn công liên quan đến lỗ hổng bảo mật này sẽ giảm đi”. Tuy nhiên, công ty nhấn mạnh rằng không có cách giải quyết nào và kêu gọi khách hàng cài đặt các bản sửa lỗi nóng đã phát hành.
+lỗ hổng bảo mật ảnh hưởng đến phần mềm Cisco Secure FMC bất kể cấu hình thiết bị. Cisco xác nhận rằng FMC được phân phối trên nền tảng đám mây (cdFMC), Trình quản lý thiết bị tường lửa (FDM), Phần mềm tường lửa an toàn ASA, Phần mềm phòng chống mối đe dọa tường lửa (FTD) an toàn và Kiểm soát đám mây bảo mật (trước đây là Defense Orchestrator) không bị ảnh hưởng.
+Các dấu hiệu của sự thỏa hiệp và các bản sửa lỗi nóng có sẵn
+Cisco đã cung cấp IoC để giúp xác định khả năng khai thác CVE-2026-20316. Quản trị viên nên chạy cat /var/log/messages | giấy phép grep ở chế độ chuyên gia. Các mục nhật ký tham chiếu /var/tmp/license.tmp có thể cho thấy sự thỏa hiệp.
+Nếu nghi ngờ có hành vi khai thác, Cisco khuyên bạn nên liên hệ với Trung tâm Hỗ trợ Kỹ thuật (TAC) của mình và luân chuyển tất cả thông tin xác thực người dùng, khóa mật mã và chứng chỉ trên thiết bị Cisco Secure FMC bị ảnh hưởng vì hoạt động khai thác vẫn đang diễn ra.
+Công ty đã phát hành các bản sửa lỗi nóng cho các phiên bản phần mềm 7.0, 7.2, 7.4, 7.6, 7.7 và 10.0. Cisco nhấn mạnh rằng việc nâng cấp lên phần mềm cố định là cách khắc phục hoàn chỉnh duy nhất cho CVE-2026-20316.
+CISA thêm CVE-2026-20316 vào danh mục KEV
+Cơ quan An ninh mạng và Cơ sở hạ tầng Hoa Kỳ (CISA) đã bổ sung CVE-2026-20316 vào danh mục Các lỗ hổng bị khai thác đã biết (KEV) vào ngày 29 tháng 7, chỉ đạo các cơ quan dân sự liên bang khắc phục vấn đề trước ngày 1 tháng 8.
+Mặc dù Cisco thừa nhận hoạt động khai thác đang diễn ra và công bố IoC nhưng hãng này không tiết lộ thông tin chi tiết về các cuộc tấn công được quan sát thực tế và không có báo cáo công khai nào mô tả các chiến dịch này xuất hiện. Horizon3.ai cũng chưa công bố chi tiết kỹ thuật về lỗ hổng bảo mật.
+Cisco đã cập nhật thêm lời khuyên của mình cho CVE-2026-20079, một FMC an toàn quan trọng của Cisco lỗ hổng bảo mật được vá lần đầu vào tháng 3. Tiết lộ mới nhất theo sau một số trường hợp gần đây trong đó Cisco xác định việc khai thác tích cực nhắm mục tiêu vào các sản phẩm khác, bao gồm Trình quản lý SD-WAN của Catalyst và Trình quản lý Truyền thông Hợp nhất, nhấn mạnh việc tiếp tục tập trung vào việc bảo mật cơ sở hạ tầng mạng doanh nghiệp.</p>
+        </div>
+    </div>
+</body>
+</html>

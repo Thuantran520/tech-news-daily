@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adobe Campaign Classic CVSS 10.0 Flaw Could Run Code Without User Interaction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav a:hover { text-decoration: underline; }
+        .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
+        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
+        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
+        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
+        .ai-glass-box li { margin-bottom: 0.5rem; }
+        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
+        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
+        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="../index.html">← Quay lại trang chủ</a>
+        </div>
+        <span class="source-tag">CVE Feed</span>
+        <h1>Adobe Campaign Classic CVSS 10.0 Flaw Could Run Code Without User Interaction</h1>
+        <img src='https://upload.cvefeed.io/news/130087/thumbnail.jpg' class='hero-img' />
+        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Nó được mô tả là trường hợp ủy quyền không chính xác có thể dẫn đến việc thực thi mã tùy ý trong ngữ cảnh của người dùng hiện tại mà không yêu cầu bất kỳ tương tác nào của người dùng.</li><li>Người dùng nên áp dụng các bản cập nhật mới nhất để được bảo vệ tối ưu.</li><li>Adobe đã phát hành các bản cập nhật bảo mật để giải quyết lỗ hổng bảo mật có mức độ nghiêm trọng tối đa trong Campaign Classic (ACC), nền tảng tự động hóa tiếp thị tập trung vào doanh nghiệp, có thể dẫn đến việc thực thi mã tùy ý.</li><li>lỗ hổng bảo mật, được theo dõi là CVE-2026-48449, có điểm nghiêm trọng là 10,0 trên hệ thống tính điểm CVSS.</li></ul></div>
+        <div class="content">
+            <p class='block-text'>Adobe đã phát hành các bản cập nhật bảo mật để giải quyết lỗ hổng bảo mật có mức độ nghiêm trọng tối đa trong Campaign Classic (ACC), nền tảng tự động hóa tiếp thị tập trung vào doanh nghiệp, có thể dẫn đến việc thực thi mã tùy ý.
+lỗ hổng bảo mật, được theo dõi là CVE-2026-48449, có điểm nghiêm trọng là 10,0 trên hệ thống tính điểm CVSS.
+Nó được mô tả là trường hợp ủy quyền không chính xác có thể dẫn đến việc thực thi mã tùy ý trong ngữ cảnh của người dùng hiện tại mà không yêu cầu bất kỳ tương tác nào của người dùng.
+Bản cập nhật cũng giải quyết một lỗ hổng có mức độ nghiêm trọng cao khác (CVE-2026-48448, CVSS điểm: 8.6) xuất phát từ việc chèn SQL có thể mở đường cho việc đọc tệp tùy ý.
+Adobe cho biết trong một lời khuyên: “Bản cập nhật này giải quyết các lỗ hổng nghiêm trọng có thể dẫn đến việc thực thi mã tùy ý và đọc hệ thống tệp tùy ý”. Công ty lưu ý rằng họ không biết về bất kỳ lỗ hổng nào đang bị khai thác ngoài thực tế.
+Cả hai thiếu sót đều đã được giải quyết trong ACC v7: 7.4.3 build 9398 cho Windows và Linux.
+Ngoài ra, Adobe cũng đã phát hành các bản cập nhật để khắc phục 8 lỗ hổng được đánh giá nghiêm trọng trong Adobe Bridge có thể dẫn đến leo thang đặc quyền và thực thi mã tùy ý -
+- CVE-2026-48395 (điểm CVSS: 8.6) - Đường dẫn tìm kiếm không đáng tin cậy lỗ hổng bảo mật dẫn đến việc thực thi mã tùy ý
+- CVE-2026-48396 (điểm CVSS: 8.6) - Ủy quyền không chính xác lỗ hổng bảo mật dẫn đến việc thực thi mã tùy ý
+- CVE-2026-48390 (CVSS điểm: 8.6) - Ủy quyền không chính xác lỗ hổng bảo mật dẫn đến leo thang đặc quyền
+- CVE-2026-48391 (điểm CVSS: 8.2) - Đường dẫn tìm kiếm không đáng tin cậy lỗ hổng bảo mật dẫn đến việc thực thi mã tùy ý
+- CVE-2026-48374 (CVSS điểm: 7,8) - Truyền tải đường dẫn lỗ hổng bảo mật dẫn đến việc thực thi mã tùy ý
+- CVE-2026-48392 (điểm CVSS: 7,8) - Viết ngoài giới hạn lỗ hổng bảo mật dẫn đến việc thực thi mã tùy ý
+- CVE-2026-48393 (điểm CVSS: 7,8) - Viết ngoài giới hạn lỗ hổng bảo mật dẫn đến việc thực thi mã tùy ý
+- CVE-2026-48394 (điểm CVSS: 7,8) - Viết ngoài giới hạn lỗ hổng bảo mật dẫn đến việc thực thi mã tùy ý
+Adobe ghi công nhà nghiên cứu bảo mật Kieran ("kaiksi") vì đã phát hiện và báo cáo CVE-2026-48390, CVE-2026-48391, CVE-2026-48395, CVE-2026-48396, CVE-2026-48374 và "yjdfy" cho CVE-2026-48392, CVE-2026-48393 và CVE-2026-48394.
+Người dùng nên áp dụng các bản cập nhật mới nhất để được bảo vệ tối ưu.</p>
+        </div>
+    </div>
+</body>
+</html>

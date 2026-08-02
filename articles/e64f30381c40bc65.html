@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rails vá lỗ hổng Active Storage nghiêm trọng với tiềm năng RCE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav a:hover { text-decoration: underline; }
+        .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
+        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
+        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
+        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
+        .ai-glass-box li { margin-bottom: 0.5rem; }
+        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
+        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
+        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="../index.html">← Quay lại trang chủ</a>
+        </div>
+        <span class="source-tag">BleepingComputer</span>
+        <h1>Rails vá lỗ hổng Active Storage nghiêm trọng với tiềm năng RCE</h1>
+        
+        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Các nhà bảo trì Rails đã đưa ra lời khuyên về lỗ hổng CVE-2026-66066, lỗ hổng này đã nhận được đánh giá mức độ nghiêm trọng nghiêm trọng.</li><li>Đối với các hệ thống chạy libvips 8.13 trở lên, quản trị viên có thể tạm thời vô hiệu hóa chức năng dễ bị tấn công bằng cách đặt biến môi trường VIPS_BLOCK_UNTRUSTED hoặc gọi Vips.block_untrusted(true) khi sử dụng Ruby-vips 2.2.1 trở lên.</li><li>Libvips là bộ xử lý mặc định trong hình ảnh Rails Docker chính thức cũng như các thiết lập Debian và Ubuntu.</li></ul></div>
+        <div class="content">
+            <p class='block-text'>lỗ hổng bảo mật quan trọng trong khung Active Storage có thể cho phép kẻ tấn công không được xác thực đọc các tệp tùy ý từ ứng dụng Rails và có khả năng chuyển sang thực thi mã từ xa (RCE).
+Rails là một khung ứng dụng web nguồn mở phổ biến được viết bằng Ruby để xây dựng các trang web và ứng dụng web. Nó sử dụng Active Storage thành phần Rails tích hợp để xử lý các tệp tải lên và tệp đính kèm.
+Các nhà bảo trì Rails đã đưa ra lời khuyên về lỗ hổng CVE-2026-66066, lỗ hổng này đã nhận được đánh giá mức độ nghiêm trọng nghiêm trọng.
+Active Storage cũng có thể tạo hình thu nhỏ hình ảnh từ phương tiện được tải lên bằng cách sử dụng các thư viện xử lý hình ảnh như libvips hoặc ImageMagick.
+Theo bản tin bảo mật, CVE-2026-66066 có thể bị khai thác khi sử dụng libvips, cho phép kẻ tấn công tải hình ảnh được chế tạo đặc biệt lên một ứng dụng dễ bị tấn công và đọc các tệp tùy ý trên máy chủ.
+Một điều kiện tiên quyết khác cho cuộc tấn công là máy chủ cần cho phép tải lên hình ảnh từ những người dùng không đáng tin cậy.
+Nếu những yêu cầu này được đáp ứng, kẻ tấn công có thể truy cập các tệp ứng dụng, bao gồm cả môi trường quy trình, thường chứa ‘secret_key_base’ và thông tin xác thực cho cơ sở dữ liệu, bộ nhớ đám mây và các dịch vụ khác.
+CVE-2026-66066 tác động đến Active Storage trước 7.2.3.2, 8.0.x trước 8.0.5.1 và 8.1.x trước 8.1.3.1.
+Rails 6.x chỉ bị ảnh hưởng nếu Active Storage được định cấu hình bên ngoài giá trị mặc định của nó.
+Nhóm Rails khuyên bạn nên nâng cấp lên libvips 8.13 trở lên và luân chuyển 'secret_key_base' (khóa chính Rails), thông tin xác thực cơ sở dữ liệu, thông tin xác thực dịch vụ Active Storage và bất kỳ bí mật nào khác có thể truy cập được trong quy trình ứng dụng.
+Đối với các hệ thống chạy libvips 8.13 trở lên, quản trị viên có thể tạm thời vô hiệu hóa chức năng dễ bị tấn công bằng cách đặt biến môi trường VIPS_BLOCK_UNTRUSTED hoặc gọi Vips.block_untrusted(true) khi sử dụng Ruby-vips 2.2.1 trở lên.
+Không có cách giải quyết nào cho các ứng dụng sử dụng libvips trước 8.13.
+Người dùng ImageMagick không bị ảnh hưởng bởi vectơ này. Tuy nhiên, libvips là bộ xử lý mặc định trong hình ảnh Rails Docker chính thức cũng như các thiết lập Debian và Ubuntu.
+Nhóm Rails cho biết họ đã cố tình giữ kín các chi tiết kỹ thuật cho lỗ hổng bảo mật để giảm nguy cơ bị khai thác trước khi người dùng có thời gian áp dụng các bản cập nhật.
+Chi tiết kỹ thuật đầy đủ ban đầu dự kiến ​​sẽ được tiết lộ vào ngày 28 tháng 8 trên diễn đàn Rails.
+Tuy nhiên, do các hoạt động khai thác bằng chứng khái niệm (PoC) công khai được triển khai rất nhanh nên những người bảo trì đã quyết định xuất bản chi tiết đầy đủ cũng như công cụ điều tra pháp y.
+lỗ hổng bảo mật đã được các nhà nghiên cứu từ Ethiack và GMO Flatt Security Inc. phát hiện và báo cáo cho nhóm Rails một cách có trách nhiệm.
+Công ty bảo mật Akamai cũng đã công bố cảnh báo về CVE-2026-66066, đặt tên chuỗi tấn công là “KindaRails2Shell” và cảnh báo về tiềm năng RCE của nó.
+Akamai giải thích: “Khi secret_key_base bị xâm phạm, kẻ tấn công sẽ nắm giữ khóa mật mã chính của ứng dụng”.
+“Họ có thể giả mạo cookie phiên, ký ID toàn cầu và thao tác dữ liệu được tuần tự hóa, chuyển trực tiếp thành RCE đầy đủ trên máy chủ cơ bản.”
+Akamai cho biết họ đã phối hợp với Ethiack trước khi tiết lộ công khai để chuẩn bị các biện pháp bảo vệ cho khách hàng và hiện đã phát hành các biện pháp bảo vệ tường lửa ứng dụng web (WAF).
+Ethiack lưu ý rằng WAF có thể mua quản trị viên trong một thời gian, nhưng những kẻ tấn công sử dụng công cụ AI sẽ có thể xây dựng lại chuỗi tấn công dựa trên các khác biệt bản vá.
+Các nhóm bảo mật ghi lại 54% các cuộc tấn công thành công và cảnh báo chỉ 14%. Phần còn lại di chuyển qua môi trường của bạn mà không thể nhìn thấy.
+Báo cáo nghiên cứu chuyên sâu của Picus cho thấy cách mô phỏng vi phạm và tấn công kiểm tra các quy tắc SIEM và EDR của bạn để các mối đe dọa không còn bị phát hiện.
+Nhận bản trắng</p>
+        </div>
+    </div>
+</body>
+</html>

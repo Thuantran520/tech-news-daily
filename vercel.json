@@ -1,7 +1,5 @@
 {
   "version": 2,
   "name": "tech-news-daily",
-  "buildCommand": "bash vercel_build.sh",
-  "outputDirectory": ".",
   "framework": null
 }

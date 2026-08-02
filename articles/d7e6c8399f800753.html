@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JetBrains cảnh báo về lỗ hổng thực thi mã từ xa nghiêm trọng của TeamCity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .nav a:hover { text-decoration: underline; }
+        .source-tag { display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }
+        h1 { font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }
+        .hero-img { width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .ai-glass-box { background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }
+        .ai-glass-box h3 { color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }
+        .ai-glass-box ul { padding-left: 1rem; margin: 0; }
+        .ai-glass-box li { margin-bottom: 0.5rem; }
+        .content { background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+        .block-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }
+        .block-text { margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }
+        @media (max-width: 768px) { .container { padding: 1rem; } .content { padding: 1.5rem; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="../index.html">← Quay lại trang chủ</a>
+        </div>
+        <span class="source-tag">BleepingComputer</span>
+        <h1>JetBrains cảnh báo về lỗ hổng thực thi mã từ xa nghiêm trọng của TeamCity</h1>
+        
+        <div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul><li>Hành động được đề xuất JetBrains cho biết vấn đề này đã được báo cáo riêng cho họ vào ngày 10 tháng 7 và đã được giải quyết trong phiên bản TeamCity 2025.11.7 và 2026.1.3.</li><li>JetBrains lưu ý rằng TeamCity 2024.03 và phiên bản mới hơn sẽ tự động tải xuống các plugin bản vá bảo mật có sẵn và thông báo cho quản trị viên để họ có thể cài đặt chúng.</li><li>Vấn đề bảo mật được theo dõi dưới dạng CVE-2026-63077 và có thể bị kẻ tấn công có quyền truy cập HTTPS vào máy chủ TeamCity lợi dụng để bỏ qua xác thực thông qua giao thức thăm dò AI agent và thực thi các lệnh hệ điều hành tùy ý với các đặc quyền của quy trình máy chủ.</li><li>“Tất cả các phiên bản của TeamCity On-Premises đều bị ảnh hưởng,” JetBrains cảnh báo trong tư vấn, đồng thời nói thêm rằng “Khách hàng của TeamCity Cloud không bắt buộc phải thực hiện bất kỳ hành động nào vì các biện pháp cần thiết đã được áp dụng.” TeamCity là máy chủ phân phối liên tục và tích hợp liên tục (CI/CD) thương mại được sử dụng để xây dựng, thử nghiệm và triển khai phần mềm.</li></ul></div>
+        <div class="content">
+            <p class='block-text'>JetBrains đang cảnh báo về một đường vòng xác thực quan trọng lỗ hổng bảo mật ảnh hưởng đến TeamCity On-Premises có thể bị khai thác để thực thi mã từ xa.
+Vấn đề bảo mật được theo dõi dưới dạng CVE-2026-63077 và có thể bị kẻ tấn công có quyền truy cập HTTPS vào máy chủ TeamCity lợi dụng để bỏ qua xác thực thông qua giao thức thăm dò AI agent và thực thi các lệnh hệ điều hành tùy ý với các đặc quyền của quy trình máy chủ.
+“Tất cả các phiên bản của TeamCity On-Premises đều bị ảnh hưởng,” JetBrains cảnh báo trong tư vấn, đồng thời nói thêm rằng “Khách hàng của TeamCity Cloud không bắt buộc phải thực hiện bất kỳ hành động nào vì các biện pháp cần thiết đã được áp dụng.”
+TeamCity là máy chủ phân phối liên tục và tích hợp liên tục (CI/CD) thương mại được sử dụng để xây dựng, thử nghiệm và triển khai phần mềm.
+Daniel Gallo, Trưởng nhóm Kỹ thuật Giải pháp tại JetBrains, cho biết rằng việc khai thác thành công CVE-2026-63077 có thể làm lộ dữ liệu, cấu hình, thông tin xác thực được lưu trữ của TeamCity hoặc xâm phạm các tạo phẩm xây dựng và quy trình CI/CD, tùy thuộc vào đặc quyền.
+Vào thời điểm khuyến cáo được công bố vào ngày 27 tháng 7, không có bằng chứng nào về việc khai thác tích cực.
+Do các lỗ hổng của TeamCity đã bị lợi dụng rộng rãi trong quá khứ, bao gồm cả các băng nhóm mã độc tống tiền và các tác nhân được nhà nước hậu thuẫn, các quản trị viên nên hành động ngay lập tức để giảm thiểu rủi ro.
+Hành động được đề xuất
+JetBrains cho biết vấn đề này đã được báo cáo riêng cho họ vào ngày 10 tháng 7 và đã được giải quyết trong phiên bản TeamCity 2025.11.7 và 2026.1.3. Nhà cung cấp khuyến nghị nâng cấp lên các phiên bản được liệt kê ở trên là tùy chọn đầu tiên.
+Bảo mật bản vá có sẵn cho TeamCity 2017.1+ dưới dạng plugin dành cho khách hàng không thể nâng cấp lên bản phát hành mới nhất.
+JetBrains lưu ý rằng TeamCity 2024.03 và phiên bản mới hơn sẽ tự động tải xuống các plugin bản vá bảo mật có sẵn và thông báo cho quản trị viên để họ có thể cài đặt chúng.
+Ngoài ra, các phiên bản TeamCity 2017.1 đến 2018.1 sẽ yêu cầu khởi động lại máy chủ để các bản cập nhật bảo mật có hiệu lực sau khi cài đặt plugin bản vá.
+Hướng dẫn chi tiết để cài đặt plugin bảo mật có sẵn tại đây.
+JetBrains cũng nhấn mạnh một tập hợp các “phương pháp hay nhất” chung chung hơn, bao gồm yêu cầu quyền truy cập VPN hoặc các lớp bảo vệ khác trên các máy chủ TeamCity kết nối internet.
+Nhà cung cấp nhắc nhở rằng ngay cả việc tiết lộ trang đăng nhập hoặc REST API cũng có thể cung cấp cho kẻ tấn công một điểm truy cập vào các lỗ hổng mã khai thác mới được tiết lộ.
+Các nhóm bảo mật ghi lại 54% các cuộc tấn công thành công và cảnh báo chỉ 14%. Phần còn lại di chuyển qua môi trường của bạn mà không thể nhìn thấy.
+Báo cáo nghiên cứu chuyên sâu của Picus cho thấy cách mô phỏng vi phạm và tấn công kiểm tra các quy tắc SIEM và EDR của bạn để các mối đe dọa không còn bị phát hiện.
+Nhận bản trắng</p>
+        </div>
+    </div>
+</body>
+</html>
