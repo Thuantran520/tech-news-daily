@@ -17,6 +17,7 @@ struct Article {
     thumbnail: Option<String>,
     highlights: Option<Vec<String>>,
     original_title: Option<String>,
+    original_summary: Option<String>,
     original_content: Option<String>,
     highlights_en: Option<Vec<String>>,
     heuristic_algo: Option<String>,
@@ -51,7 +52,7 @@ fn main() {
 
     let mut success_count = 0;
     for article in &data.items {
-        if article.title.is_none() || article.content.is_none() {
+        if article.title.is_none() {
             continue;
         }
         let article_html = generate_article_html(article);
@@ -83,6 +84,11 @@ fn generate_article_html(article: &Article) -> String {
         paras_vn = hl_vn;
         paras_en = hl_en;
         is_using_ai = true;
+    } else if content.trim().is_empty() {
+        let summary = article.summary.as_deref().unwrap_or("");
+        let original_summary = article.original_summary.as_deref().unwrap_or("");
+        paras_vn = summary.lines().filter(|p| !p.trim().is_empty()).map(|s| s.to_string()).collect();
+        paras_en = original_summary.lines().filter(|p| !p.trim().is_empty()).map(|s| s.to_string()).collect();
     } else {
         let raw_text_vn = content.replace("<doc>", "").replace("</doc>", "");
         paras_vn = raw_text_vn.lines().filter(|p| !p.trim().is_empty()).map(|s| s.to_string()).collect();
@@ -90,7 +96,7 @@ fn generate_article_html(article: &Article) -> String {
         paras_en = raw_text_en.lines().filter(|p| !p.trim().is_empty()).map(|s| s.to_string()).collect();
     }
 
-    let has_bilingual = if is_using_ai { !paras_en.is_empty() } else { !original_content.trim().is_empty() && original_content.trim() != content.trim() };
+    let has_bilingual = if is_using_ai { !paras_en.is_empty() } else if content.trim().is_empty() { !article.original_summary.as_deref().unwrap_or("").trim().is_empty() && article.original_summary.as_deref().unwrap_or("").trim() != article.summary.as_deref().unwrap_or("").trim() } else { !original_content.trim().is_empty() && original_content.trim() != content.trim() };
 
     let mut body_html = String::new();
     body_html.push_str(r#"<div class="section-card">"#);
