@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 *.db-journal
 build/
+news_renderer/target/
