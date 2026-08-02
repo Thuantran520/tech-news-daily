@@ -72,8 +72,8 @@ fn generate_article_html(article: &Article) -> String {
     let source = article.source.as_deref().unwrap_or("Unknown");
     let algo_name = article.heuristic_algo.as_deref().unwrap_or("TextRank");
     
-    let mut paras_vn: Vec<String> = Vec::new();
-    let mut paras_en: Vec<String> = Vec::new();
+    let paras_vn: Vec<String>;
+    let paras_en: Vec<String>;
     let mut is_using_ai = false;
     
     let hl_vn = article.highlights.clone().unwrap_or_default();
@@ -93,7 +93,17 @@ fn generate_article_html(article: &Article) -> String {
     let has_bilingual = if is_using_ai { !paras_en.is_empty() } else { !original_content.trim().is_empty() && original_content.trim() != content.trim() };
 
     let mut body_html = String::new();
-    body_html.push_str(r#"<div class="section-card"><div class="bilingual-grid">"#);
+    body_html.push_str(r#"<div class="section-card">"#);
+    
+    if is_using_ai {
+        body_html.push_str(&format!(r#"
+            <h3 style="color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 20px; font-size: 1.3rem;">
+                <i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary 
+                <span style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; margin-left: 8px; background: rgba(139, 92, 246, 0.2); padding: 2px 8px; border-radius: 99px;">Algo: {}</span>
+            </h3>"#, algo_name));
+    }
+    
+    body_html.push_str(r#"<div class="bilingual-grid">"#);
 
     // Tiếng Việt block
     body_html.push_str(r#"<div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span>"#);
@@ -124,7 +134,7 @@ fn generate_article_html(article: &Article) -> String {
     if is_using_ai {
         body_html.push_str(&format!(r#"
         <div id="rating-group" style="margin-top: 24px; font-size: 14px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 16px;">
-            <span><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt chi tiết <span style="font-size: 0.85em; margin-left: 8px; color: #64748b;">[Algo: {}]</span></span>
+            <span><i class="ph-bold ph-robot"></i> Đánh giá chất lượng tóm tắt:</span>
             <div style="display:flex; gap:8px;">
                 <button onclick="submitFeedback('up', '{}', '{}', event)" style="background:rgba(16, 185, 129, 0.1); color:#10b981; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); display:flex; align-items:center; gap:6px; cursor: pointer; transition: 0.2s;">
                     <i class="ph-bold ph-thumbs-up"></i> Hữu ích
@@ -134,7 +144,7 @@ fn generate_article_html(article: &Article) -> String {
                 </button>
             </div>
         </div>
-        "#, algo_name, article.id, algo_name, article.id, algo_name));
+        "#, article.id, algo_name, article.id, algo_name));
     }
     
     body_html.push_str("</div></div>");
