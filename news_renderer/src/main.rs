@@ -75,10 +75,10 @@ fn generate_article_html(article: &Article) -> String {
     let has_bilingual = !original_content.trim().is_empty() && original_content.trim() != content.trim();
 
     let raw_text_vn = content.replace("<doc>", "").replace("</doc>", "");
-    let paras_vn: Vec<&str> = raw_text_vn.split("\n\n").filter(|p| !p.trim().is_empty()).collect();
+    let paras_vn: Vec<&str> = raw_text_vn.lines().filter(|p| !p.trim().is_empty()).collect();
     
     let raw_text_en = original_content.replace("<doc>", "").replace("</doc>", "");
-    let paras_en: Vec<&str> = raw_text_en.split("\n\n").filter(|p| !p.trim().is_empty()).collect();
+    let paras_en: Vec<&str> = raw_text_en.lines().filter(|p| !p.trim().is_empty()).collect();
 
     let mut body_html = String::new();
     body_html.push_str(r#"<div class="section-card"><div class="bilingual-grid">"#);
