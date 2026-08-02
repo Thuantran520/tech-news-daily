@@ -868,7 +868,12 @@
           </div>
 
           <!-- Nodes Grid -->
-          <div style="padding: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+          <style>
+            .node-topology-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px; }
+            @media (max-width: 1024px) { .node-topology-grid { grid-template-columns: repeat(2, 1fr); } }
+            @media (max-width: 640px) { .node-topology-grid { grid-template-columns: repeat(1, 1fr); } }
+          </style>
+          <div class="node-topology-grid">
             ${PLAYERS.map((p, idx) => {
               return `
                 <div id="node-${idx}" style="
