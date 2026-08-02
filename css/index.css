@@ -137,13 +137,17 @@
     flex-direction: column;
     gap: 16px;
     align-items: stretch;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    border-right: none;
     min-width: 0;
     box-sizing: border-box;
   }
   .filter-tabs {
     flex-wrap: nowrap;
-    justify-content: center;
+    justify-content: flex-start;
+    padding: 0 12px 8px 12px;
+    margin-left: -12px;
+    margin-right: -12px;
     overflow-x: auto;
     width: 100%;
     min-width: 0;
@@ -213,7 +217,8 @@
     margin-bottom: 16px !important;
     padding: 12px !important;
     gap: 12px !important;
-    border-radius: var(--radius-lg) !important;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg) !important;
+    border-right: none !important;
   }
   
   .filter-tab {
@@ -391,8 +396,10 @@
   margin-bottom: 24px;
   background: var(--bg-card);
   padding: 16px;
-  border-radius: var(--radius-md);
+  /* Bo góc bên trái, không bo bên phải theo yêu cầu */
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
   border: 1px solid var(--border-light);
+  border-right: none;
 }
 
 .filter-tabs {

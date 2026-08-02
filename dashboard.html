@@ -31,8 +31,16 @@
       padding: 0;
     }
 
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+    }
+
     body {
       background: var(--bg-gradient);
+      background-attachment: fixed;
       color: var(--text-main);
       font-family: 'Outfit', sans-serif;
       display: flex;
@@ -706,7 +714,7 @@
         // Cập nhật VVIP Stadium nếu đã mở khoá
         if (localStorage.getItem('vvip_stadium_unlocked') === '1') renderVVIPStadium();
       } catch(e) {
-        document.getElementById('match-history-container').innerHTML = `<span style="color:#f59e0b;font-size:12px;">⚠️ Chưa có nhật ký hệ thống. Chạy ai_coach.py để tạo.</span>`;
+        document.getElementById('match-history-container').innerHTML = `<span style="color:#f59e0b;font-size:12px;">⚠️ Chưa có nhật ký hệ thống. (Bật "Tối ưu hóa Mô hình" ở trên để bot tự động phân tích và tạo nhật ký mới).</span>`;
       }
     }
 
