@@ -1,7 +1,7 @@
 {
   "version": 2,
   "name": "tech-news-daily",
-  "buildCommand": "cd news_renderer && cargo run",
+  "buildCommand": "bash vercel_build.sh",
   "outputDirectory": "build",
   "framework": null
 }
