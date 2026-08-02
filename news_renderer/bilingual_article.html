@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilingual Tech News</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        .lang-btn {
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .lang-btn:hover {
+            color: #fff;
+        }
+
+        .lang-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        
+        .lang-btn.active[data-mode="en"] {
+            background: #8b5cf6;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5);
+        }
+        
+        .lang-btn.active[data-mode="bi"] {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Highlights Section */
+        .ai-glass-box {
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .ai-glass-box h3 {
+            color: #c4b5fd;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 12px;
+        }
+
+        .ai-glass-box ul {
+            list-style-type: none;
+            padding-left: 10px;
+        }
+
+        .ai-glass-box li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+        }
+
+        .ai-glass-box li::before {
+            content: "•";
+            color: #a78bfa;
+            position: absolute;
+            left: 0;
+            font-size: 1.2rem;
+            line-height: 1.4;
+        }
+
+        /* Article Content */
+        .content-body {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .bilingual-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        /* When both are shown side by side (on desktop) */
+        .show-bi .bilingual-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .lang-block {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .lang-block.vn {
+            border-left: 3px solid var(--lang-vn-color);
+            padding-left: 1rem;
+        }
+
+        .lang-block.en {
+            border-left: 3px solid var(--lang-en-color);
+            padding-left: 1rem;
+        }
+
+        .show-vn .lang-block.vn { display: block; }
+        .show-en .lang-block.en { display: block; }
+        .show-bi .lang-block { display: block; }
+
+        .block-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            color: #fff;
+        }
+
+        .block-text {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .tag-en { color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+        .tag-vn { color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 2rem; }
+            .show-bi .bilingual-grid {
+                grid-template-columns: 1fr; /* Stack vertically on mobile */
+            }
+            .section-card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body class="show-vn">
+    <div class="container">
+        <header>
+            <h1>Tech News Highlight (Intl)</h1>
+            <div class="lang-toggle-wrap">
+                <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+                <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+                <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+            </div>
+        </header>
+
+        <!-- Highlights Box to break repetitiveness -->
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul>
+                        <li>Hiệu năng suy giảm trầm trọng trên các dòng laptop đời cũ.</li>
+                        <li>Giao diện quá cồng kềnh, kèm theo quá nhiều phần mềm rác (bloatware).</li>
+                        <li>Việc ép buộc tích hợp AI và đăng nhập tài khoản Microsoft gây phiền phức.</li>
+                    </ul>
+                </div>
+                <div class="lang-block en">
+                    <ul>
+                        <li>Severe performance degradation on older laptop models.</li>
+                        <li>Bulky UI accompanied by excessive bloatware.</li>
+                        <li>Forced AI integration and Microsoft account login cause user frustration.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            <!-- Section 1 -->
+            <div class="section-card">
+                <div class="bilingual-grid">
+                    <div class="lang-block vn">
+                        <span class="tag-vn">Tiếng Việt</span>
+                        <h2 class="block-title">Hiệu năng suy giảm trầm trọng</h2>
+                        <p class="block-text">Windows 11 hoạt động chậm trên các laptop cũ có dung lượng RAM từ 4 đến 8 GB. Nguyên nhân xuất phát từ việc các tiến trình chạy ngầm chiếm dụng bộ nhớ cao hơn nhiều so với phiên bản trước. Sự vươn lên của các hệ điều hành nhẹ như Linux hay ChromeOS Flex đã tạo ra thách thức lớn.</p>
+                    </div>
+                    <div class="lang-block en">
+                        <span class="tag-en">English</span>
+                        <h2 class="block-title">Severe Performance Degradation</h2>
+                        <p class="block-text">Windows 11 runs slowly on older laptops with 4 to 8 GB of RAM. This is primarily due to background processes consuming significantly more memory than previous versions. The rise of lightweight OS alternatives like Linux or ChromeOS Flex has posed a major challenge.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2 -->
+            <div class="section-card" style="animation-delay: 0.1s">
+                <div class="bilingual-grid">
+                    <div class="lang-block vn">
+                        <span class="tag-vn">Tiếng Việt</span>
+                        <h2 class="block-title">Ép buộc tích hợp AI</h2>
+                        <p class="block-text">Sự bùng nổ của AI trên toàn cầu là không thể phủ nhận. Thế nhưng, việc tích hợp AI trên Windows 11 lại mang đến cảm giác gượng ép cho người dùng. Hàng loạt công cụ như Copilot, phím tắt AI hay tính năng Recall xuất hiện khắp nơi, khiến Microsoft phải đối mặt với làn sóng phản đối.</p>
+                    </div>
+                    <div class="lang-block en">
+                        <span class="tag-en">English</span>
+                        <h2 class="block-title">Forced AI Integration</h2>
+                        <p class="block-text">The global AI boom is undeniable. However, integrating AI into Windows 11 feels forced to many users. The ubiquitous presence of tools like Copilot, AI shortcuts, and the controversial Recall feature has led Microsoft to face significant backlash.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Section 3 -->
+            <div class="section-card" style="animation-delay: 0.2s">
+                <div class="bilingual-grid">
+                    <div class="lang-block vn">
+                        <span class="tag-vn">Tiếng Việt</span>
+                        <h2 class="block-title">Lo ngại thu thập dữ liệu</h2>
+                        <p class="block-text">Vấn đề thu thập dữ liệu riêng tư trên Windows 11 từ lâu gặp phải sự phản đối gay gắt. Yêu cầu bắt buộc đăng nhập tài khoản Microsoft khi thiết lập máy cũng gây ra sự bất mãn lớn, làm khó khăn hơn cho việc tách biệt PC khỏi hệ sinh thái của hãng.</p>
+                    </div>
+                    <div class="lang-block en">
+                        <span class="tag-en">English</span>
+                        <h2 class="block-title">Privacy & Data Collection Concerns</h2>
+                        <p class="block-text">Data collection practices on Windows 11 have long faced fierce opposition. The mandatory Microsoft account login during setup has also caused widespread dissatisfaction, making it increasingly difficult to decouple PCs from the company's ecosystem.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function setLang(mode) {
+            // Remove active class from all buttons
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            // Add active class to clicked button
+            document.querySelector(`.lang-btn[data-mode="${mode}"]`).classList.add('active');
+            
+            // Change body class to handle visibility
+            document.body.className = `show-${mode}`;
+        }
+    </script>
+</body>
+</html>

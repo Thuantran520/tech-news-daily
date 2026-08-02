@@ -1,15 +1,7 @@
 {
   "version": 2,
   "name": "tech-news-daily",
-  "builds": [
-    {
-      "src": "**/*",
-      "use": "@vercel/static"
-    }
-  ],
-  "routes": [
-    {
-      "handle": "filesystem"
-    }
-  ]
+  "buildCommand": "cd news_renderer && cargo run",
+  "outputDirectory": "build",
+  "framework": null
 }
