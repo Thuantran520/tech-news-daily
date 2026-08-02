@@ -11,6 +11,7 @@ struct NewsData {
 struct Article {
     id: String,
     title: Option<String>,
+    link: Option<String>,
     summary: Option<String>,
     content: Option<String>,
     source: Option<String>,
@@ -344,6 +345,12 @@ fn generate_article_html(article: &Article) -> String {
         <div class="content-body">
             {body}
         </div>
+        
+        <div style="text-align: center; margin-top: 3rem; margin-bottom: 2rem; animation: slideUp 0.8s ease-out backwards; animation-delay: 0.2s;">
+            <a href="{link}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #38bdf8, #3b82f6); color: white; padding: 14px 28px; border-radius: 99px; text-decoration: none; font-weight: 700; font-size: 1.1rem; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.4); font-family: 'Outfit', sans-serif;">
+                <span>Đọc bài viết gốc</span> <i class="ph-bold ph-arrow-square-out" style="font-size: 1.2rem;"></i>
+            </a>
+        </div>
     </div>
     <script>
         function setLang(mode) {{
@@ -360,6 +367,7 @@ fn generate_article_html(article: &Article) -> String {
         img = img_html,
         lang_toggle = lang_toggle,
         highlights = highlights_html,
-        body = body_html
+        body = body_html,
+        link = article.link.as_deref().unwrap_or("#")
     )
 }
