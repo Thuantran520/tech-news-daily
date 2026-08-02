@@ -1,6 +1,5 @@
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::fs;
-use std::path::Path;
 use std::time::Instant;
 
 #[derive(Deserialize, Debug)]
@@ -17,6 +16,9 @@ struct Article {
     source: Option<String>,
     thumbnail: Option<String>,
     highlights: Option<Vec<String>>,
+    original_title: Option<String>,
+    original_content: Option<String>,
+    highlights_en: Option<Vec<String>>,
 }
 
 fn main() {
@@ -58,116 +60,109 @@ fn main() {
         }
     }
 
-    // Không ghi đè index.html cũ của người dùng
-    // let index_html = generate_index_html(&data.items);
-    // fs::write(format!("{}/index.html", out_dir), index_html).expect("Không thể ghi file index");
-
     let duration = start_time.elapsed();
     println!("🎉 Hoàn thành render {} bài viết vào /articles trong {:?}!", success_count, duration);
-}
-
-fn generate_index_html(articles: &[Article]) -> String {
-    let mut cards = String::new();
-    let mut count = 0;
-    for article in articles {
-        if count >= 30 { break; }
-        let title = article.title.as_deref().unwrap_or("Không có tiêu đề");
-        if title == "Không có tiêu đề" { continue; }
-        
-        let mut summary = article.summary.as_deref().unwrap_or("").to_string();
-        if summary.chars().count() > 150 {
-            summary = format!("{}...", summary.chars().take(150).collect::<String>());
-        }
-        
-        let source = article.source.as_deref().unwrap_or("Unknown");
-        let img = article.thumbnail.as_deref().unwrap_or("https://via.placeholder.com/400x200");
-        
-        cards.push_str(&format!(
-            r#"
-            <a href="articles/{id}.html" class="news-card">
-                <img src="{img}" alt="Thumbnail" />
-                <div class="content">
-                    <span class="source">{source}</span>
-                    <h3>{title}</h3>
-                    <p>{summary}</p>
-                </div>
-            </a>
-            "#,
-            id = article.id,
-            title = title,
-            summary = summary,
-            source = source,
-            img = img
-        ));
-        count += 1;
-    }
-
-    format!(
-        r#"<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tech News Daily - Rust Powered</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
-    <style>
-        body {{ background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }}
-        header {{ text-align: center; padding: 4rem 2rem; background: linear-gradient(180deg, #1e293b, #0b0f19); }}
-        h1 {{ font-family: 'Outfit', sans-serif; font-size: 3rem; margin: 0; background: linear-gradient(135deg, #38bdf8, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }}
-        .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; padding: 2rem; max-width: 1200px; margin: 0 auto; }}
-        .news-card {{ background: rgba(30,41,59,0.5); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; transition: all 0.3s ease; display: flex; flex-direction: column; }}
-        .news-card:hover {{ transform: translateY(-8px); border-color: rgba(56,189,248,0.5); box-shadow: 0 12px 30px rgba(0,0,0,0.5); }}
-        .news-card img {{ width: 100%; height: 200px; object-fit: cover; }}
-        .news-card .content {{ padding: 1.5rem; display: flex; flex-direction: column; gap: 0.8rem; flex-grow: 1; }}
-        .news-card .source {{ font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: #8b5cf6; }}
-        .news-card h3 {{ font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin: 0; color: #fff; line-height: 1.4; }}
-        .news-card p {{ font-size: 0.95rem; color: #94a3b8; margin: 0; line-height: 1.6; }}
-    </style>
-</head>
-<body>
-    <header>
-        <h1>Tech News Daily</h1>
-        <p style="color: #94a3b8; margin-top: 1rem; font-size: 1.2rem;">⚡ Siêu tốc độ - Tối ưu 100% bằng Rust Engine</p>
-    </header>
-    <div class="grid">
-        {cards}
-    </div>
-</body>
-</html>"#
-    )
 }
 
 fn generate_article_html(article: &Article) -> String {
     let title = article.title.as_deref().unwrap_or("Không có tiêu đề");
     let content = article.content.as_deref().unwrap_or("");
+    let original_content = article.original_content.as_deref().unwrap_or("");
     let source = article.source.as_deref().unwrap_or("Unknown");
     
-    let raw_text = content.replace("<doc>", "").replace("</doc>", "");
-    let paragraphs: Vec<&str> = raw_text.split("\n\n").filter(|p| !p.trim().is_empty()).collect();
+    let has_bilingual = !original_content.trim().is_empty();
+
+    let raw_text_vn = content.replace("<doc>", "").replace("</doc>", "");
+    let paras_vn: Vec<&str> = raw_text_vn.split("\n\n").filter(|p| !p.trim().is_empty()).collect();
     
+    let raw_text_en = original_content.replace("<doc>", "").replace("</doc>", "");
+    let paras_en: Vec<&str> = raw_text_en.split("\n\n").filter(|p| !p.trim().is_empty()).collect();
+
     let mut body_html = String::new();
-    for p in paragraphs {
-        if p.len() < 120 && !p.ends_with('.') {
-            body_html.push_str(&format!("<h2 class='block-title'>{}</h2>", p));
-        } else {
-            body_html.push_str(&format!("<p class='block-text'>{}</p>", p));
+    let max_len = std::cmp::max(paras_vn.len(), paras_en.len());
+
+    for i in 0..max_len {
+        let p_vn = paras_vn.get(i).unwrap_or(&"");
+        let p_en = paras_en.get(i).unwrap_or(&"");
+
+        let is_title_vn = p_vn.len() < 120 && !p_vn.ends_with('.');
+        let is_title_en = p_en.len() < 120 && !p_en.ends_with('.');
+
+        body_html.push_str(&format!(
+            r#"<div class="section-card" style="animation-delay: {}s">
+                <div class="bilingual-grid">"#,
+            (i % 10) as f32 * 0.1
+        ));
+
+        // Tiếng Việt block
+        if !p_vn.is_empty() {
+            let tag_vn = if is_title_vn { format!("<h2 class='block-title'>{}</h2>", p_vn) } else { format!("<p class='block-text'>{}</p>", p_vn) };
+            body_html.push_str(&format!(
+                r#"<div class="lang-block vn">
+                    <span class="tag-vn">Tiếng Việt</span>
+                    {}
+                </div>"#,
+                tag_vn
+            ));
         }
+
+        // Tiếng Anh block
+        if !p_en.is_empty() {
+            let tag_en = if is_title_en { format!("<h2 class='block-title'>{}</h2>", p_en) } else { format!("<p class='block-text'>{}</p>", p_en) };
+            body_html.push_str(&format!(
+                r#"<div class="lang-block en">
+                    <span class="tag-en">English</span>
+                    {}
+                </div>"#,
+                tag_en
+            ));
+        }
+
+        body_html.push_str("</div></div>");
     }
 
     let mut highlights_html = String::new();
     if let Some(hl) = &article.highlights {
         if !hl.is_empty() {
-            highlights_html.push_str("<div class='ai-glass-box'><h3>✨ Tóm tắt ý chính</h3><ul>");
+            highlights_html.push_str(r#"
+        <div class="ai-glass-box" id="article-highlights">
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <div class="bilingual-grid">
+                <div class="lang-block vn">
+                    <ul>"#);
             for h in hl {
                 highlights_html.push_str(&format!("<li>{}</li>", h));
             }
             highlights_html.push_str("</ul></div>");
+
+            if has_bilingual {
+                if let Some(hl_en) = &article.highlights_en {
+                    if !hl_en.is_empty() {
+                        highlights_html.push_str(r#"<div class="lang-block en"><ul>"#);
+                        for h in hl_en {
+                            highlights_html.push_str(&format!("<li>{}</li>", h));
+                        }
+                        highlights_html.push_str("</ul></div>");
+                    }
+                }
+            }
+            highlights_html.push_str("</div></div>");
         }
     }
 
     let img_html = match &article.thumbnail {
         Some(url) => format!("<img src='{}' class='hero-img' />", url),
         None => "".to_string(),
+    };
+
+    let lang_toggle = if has_bilingual {
+        r#"<div class="lang-toggle-wrap">
+            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
+            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
+            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
+        </div>"#
+    } else {
+        ""
     };
 
     format!(
@@ -177,44 +172,171 @@ fn generate_article_html(article: &Article) -> String {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        body {{ background: #0b0f19; color: #e2e8f0; font-family: 'Inter', sans-serif; line-height: 1.8; margin: 0; padding: 0; }}
-        .container {{ max-width: 800px; margin: 0 auto; padding: 2rem; }}
-        .nav {{ margin-bottom: 2rem; }}
-        .nav a {{ color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }}
-        .nav a:hover {{ text-decoration: underline; }}
+        :root {{
+            --bg-color: #0b0f19;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --lang-vn-color: #38bdf8;
+            --lang-en-color: #a78bfa;
+        }}
+
+        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+        body {{
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.12), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            padding: 2rem;
+            min-height: 100vh;
+        }}
+
+        .container {{ max-width: 900px; margin: 0 auto; position: relative; }}
+        .nav-back {{ margin-bottom: 2rem; }}
+        .nav-back a {{ color: #38bdf8; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }}
+        .nav-back a:hover {{ text-decoration: underline; }}
+        
+        header {{ text-align: center; margin-bottom: 2rem; animation: fadeInDown 0.8s ease-out; }}
         .source-tag {{ display: inline-block; padding: 4px 12px; background: rgba(139,92,246,0.2); color: #c4b5fd; border-radius: 99px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem; }}
-        h1 {{ font-family: 'Outfit', sans-serif; font-size: 2.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.3; }}
+        h1 {{
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.5px;
+        }}
+
         .hero-img {{ width: 100%; border-radius: 16px; margin-bottom: 2rem; object-fit: cover; max-height: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }}
-        .ai-glass-box {{ background: linear-gradient(145deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4)); border: 1px solid rgba(139,92,246,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; backdrop-filter: blur(12px); }}
-        .ai-glass-box h3 {{ color: #c4b5fd; margin-top: 0; font-family: 'Outfit', sans-serif; font-size: 1.2rem; margin-bottom: 1rem; }}
-        .ai-glass-box ul {{ padding-left: 1rem; margin: 0; }}
-        .ai-glass-box li {{ margin-bottom: 0.5rem; }}
-        .content {{ background: rgba(30,41,59,0.3); padding: 2.5rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }}
-        .block-title {{ font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #38bdf8; margin: 2.5rem 0 1rem; }}
-        .block-text {{ margin-bottom: 1.2rem; color: #cbd5e1; font-size: 1.1rem; }}
-        @media (max-width: 768px) {{ .container {{ padding: 1rem; }} .content {{ padding: 1.5rem; }} h1 {{ font-size: 1.8rem; }} }}
+
+        /* Language Toggle UI */
+        .lang-toggle-wrap {{
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--card-border);
+            padding: 6px;
+            border-radius: 99px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }}
+        .lang-btn {{
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 99px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }}
+        .lang-btn:hover {{ color: #fff; }}
+        .lang-btn.active {{ background: var(--accent); color: #fff; box-shadow: 0 4px 15px var(--accent-glow); }}
+        .lang-btn.active[data-mode="en"] {{ background: #8b5cf6; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }}
+        .lang-btn.active[data-mode="bi"] {{ background: linear-gradient(90deg, #3b82f6, #8b5cf6); box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5); }}
+
+        /* Highlights Section */
+        .ai-glass-box {{
+            background: linear-gradient(145deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.4) 100%);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }}
+        .ai-glass-box h3 {{ color: #c4b5fd; display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; margin-bottom: 12px; }}
+        .ai-glass-box ul {{ list-style-type: none; padding-left: 10px; margin: 0; }}
+        .ai-glass-box li {{ position: relative; padding-left: 20px; margin-bottom: 8px; color: #e2e8f0; }}
+        .ai-glass-box li::before {{ content: "•"; color: #a78bfa; position: absolute; left: 0; font-size: 1.2rem; line-height: 1.4; }}
+
+        /* Article Content */
+        .content-body {{ display: flex; flex-direction: column; gap: 2rem; }}
+        .section-card {{
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out backwards;
+        }}
+        .section-card:hover {{ transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); border-color: rgba(255, 255, 255, 0.2); }}
+        
+        .bilingual-grid {{ display: grid; grid-template-columns: 1fr; gap: 1.5rem; transition: all 0.3s ease; }}
+        .show-bi .bilingual-grid {{ grid-template-columns: 1fr 1fr; gap: 2rem; }}
+
+        .lang-block {{ display: none; animation: fadeIn 0.5s ease-out; }}
+        .lang-block.vn {{ border-left: 3px solid var(--lang-vn-color); padding-left: 1rem; }}
+        .lang-block.en {{ border-left: 3px solid var(--lang-en-color); padding-left: 1rem; }}
+
+        .show-vn .lang-block.vn {{ display: block; }}
+        .show-en .lang-block.en {{ display: block; }}
+        .show-bi .lang-block {{ display: block; }}
+
+        .block-title {{ font-family: 'Outfit', sans-serif; font-size: 1.3rem; margin-bottom: 0.8rem; color: #fff; }}
+        .block-text {{ color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; }}
+        .tag-en {{ color: var(--lang-en-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }}
+        .tag-vn {{ color: var(--lang-vn-color); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; display: block; margin-bottom: 4px; }}
+
+        @keyframes fadeInDown {{ from {{ opacity: 0; transform: translateY(-20px); }} to {{ opacity: 1; transform: translateY(0); }} }}
+        @keyframes fadeIn {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+        @keyframes slideUp {{ from {{ opacity: 0; transform: translateY(30px); }} to {{ opacity: 1; transform: translateY(0); }} }}
+
+        @media (max-width: 768px) {{
+            body {{ padding: 1rem; }}
+            h1 {{ font-size: 2rem; }}
+            .show-bi .bilingual-grid {{ grid-template-columns: 1fr; }}
+            .section-card {{ padding: 1.5rem; }}
+        }}
     </style>
 </head>
-<body>
+<body class="show-vn">
     <div class="container">
-        <div class="nav">
-            <a href="../index.html">← Quay lại trang chủ</a>
+        <div class="nav-back">
+            <a href="../index.html"><i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ</a>
         </div>
-        <span class="source-tag">{source}</span>
-        <h1>{title}</h1>
+        <header>
+            <span class="source-tag">{source}</span>
+            <h1>{title}</h1>
+            {lang_toggle}
+        </header>
+        
         {img}
         {highlights}
-        <div class="content">
+        
+        <div class="content-body">
             {body}
         </div>
     </div>
+    <script>
+        function setLang(mode) {{
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-btn[data-mode="${{mode}}"]`).classList.add('active');
+            document.body.className = `show-${{mode}}`;
+        }}
+    </script>
 </body>
 </html>"#,
         title = title,
         source = source,
         img = img_html,
+        lang_toggle = lang_toggle,
         highlights = highlights_html,
         body = body_html
     )
