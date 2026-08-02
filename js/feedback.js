@@ -1,4 +1,4 @@
-window.submitFeedback = async function(rating, articleId, event) {
+window.submitFeedback = async function(rating, articleId, algo, event) {
   if (event) {
     event.stopPropagation();
     event.preventDefault();
@@ -35,7 +35,7 @@ window.submitFeedback = async function(rating, articleId, event) {
         }
       }
       
-      const algo = 'TextRank'; // default fallback for static site
+      if (!algo) algo = 'TextRank';
       
       const ALL_ALGOS = ['TextRank', 'LSA', 'LexRank', 'Luhn', 'SumBasic', 'PyTextRank', 'Newspaper3k', 'KLSum', 'Reduction'];
       ALL_ALGOS.forEach(a => {

@@ -156,17 +156,17 @@
         
         
         <div class="ai-glass-box" id="article-highlights">
-            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary <span style="font-size: 0.7em; color: var(--text-muted); font-weight: normal; margin-left: 8px;">[Algo: KLSum]</span></h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
                     <ul><li>Với DeepSeek V4-Pro và GLM5.2 đạt đến mức độ thông minh gần như Opus, mã nguồn mở đã nổi lên như một giải pháp thay thế thực sự, tiết kiệm chi phí cho các mô hình nguồn đóng mà chúng tôi đã sử dụng.</li><li>Vấn đề là ở hình dạng không khớp chứ không phải là thiếu kernel - K3 tại TP8 cung cấp 12 đầu chú ý cho mỗi cấp bậc và đường dẫn MLA của AITER được xây dựng cho 4, 8 hoặc bội số của 16.</li><li>Trên mô hình ngữ cảnh 1 triệu, rất nhiều khối lượng công việc có số lần điền trước khổng lồ (đôi khi nguội) và việc GPU quay khi điền trước trong vài phút có thể khiến toàn bộ nhóm nút trở nên vô dụng.</li><li>Nhưng một mô hình thông minh hơn có nghĩa là một mô hình lớn hơn - và những mô hình này đang mở rộng về quy mô cũng nhanh như khả năng của chúng.</li></ul></div><div class="lang-block en"><ul><li>Takeaways Achieving the best performance-per-dollar ratio on the MI355X was relatively out of the box.</li><li>On ROCm our first real request breaks the scheduler with this error: NameError: name &#x27;top_k_renorm_prob&#x27; is not defined.</li><li>But in many cases decode tok/s is fool’s gold — decode is over-glorified, while time-to-first-token, the number users feel the most, gets overlooked.</li></ul></div>
             <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
                 <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
                 <div style="display:flex; gap:8px;">
-                    <button onclick="submitFeedback('up', 'ee7efd5ff753d9e0', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                    <button onclick="submitFeedback('up', 'ee7efd5ff753d9e0', 'KLSum', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
                         <i class="ph-bold ph-thumbs-up"></i> Hữu ích
                     </button>
-                    <button onclick="submitFeedback('down', 'ee7efd5ff753d9e0', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                    <button onclick="submitFeedback('down', 'ee7efd5ff753d9e0', 'KLSum', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
                         <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
                     </button>
                 </div>

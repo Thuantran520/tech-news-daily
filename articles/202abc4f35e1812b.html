@@ -156,17 +156,17 @@
         
         
         <div class="ai-glass-box" id="article-highlights">
-            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary <span style="font-size: 0.7em; color: var(--text-muted); font-weight: normal; margin-left: 8px;">[Algo: TextRank]</span></h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
                     <ul><li>Trình chỉnh sửa chính sách toàn trang — trình chỉnh sửa chính sách hiện là một trang được định tuyến ( /policies/:id/edit ) thay vì các phương thức lồng nhau.</li><li>Bản phát hành này bổ sung ba loại chính sách mới — Thunderbird, Microsoft Edge for Business và các vùng có tường lửa — cùng với bản cải tiến giao diện người dùng web đầy đủ, RBAC chi tiết hơn và thẻ tăng cường bảo mật chuyên dụng.</li><li>Nhật ký thay đổi hoàn chỉnh có trên trang phát hành GitHub.</li><li>Loại chính sách Thunderbird Mozilla Thunderbird hiện có thể được quản lý trên các máy tính để bàn đã đăng ký với cơ chế tương tự được sử dụng cho Firefox ESR.</li></ul></div><div class="lang-block en"><ul><li>Microsoft Edge for Business policy type For fleets running Edge on Linux, the agent writes bor_managed.json into each Edge managed-policy directory and cleans it up from every directory when the last bound policy is removed.</li><li>Security hardening This release includes a dedicated hardening pass: Agent identity is now strictly bound to the mTLS client certificate, and MFA/RBAC enforcement paths were hardened on the server.</li><li>Flatpak installations are detected and enforced alongside RPM/DEB installations, and the managed file is protected by the tamper watcher — external edits are detected and immediately restored.</li></ul></div>
             <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
                 <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
                 <div style="display:flex; gap:8px;">
-                    <button onclick="submitFeedback('up', '202abc4f35e1812b', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                    <button onclick="submitFeedback('up', '202abc4f35e1812b', 'TextRank', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
                         <i class="ph-bold ph-thumbs-up"></i> Hữu ích
                     </button>
-                    <button onclick="submitFeedback('down', '202abc4f35e1812b', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                    <button onclick="submitFeedback('down', '202abc4f35e1812b', 'TextRank', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
                         <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
                     </button>
                 </div>

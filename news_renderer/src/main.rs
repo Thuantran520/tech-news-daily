@@ -19,6 +19,7 @@ struct Article {
     original_title: Option<String>,
     original_content: Option<String>,
     highlights_en: Option<Vec<String>>,
+    heuristic_algo: Option<String>,
 }
 
 fn main() {
@@ -69,6 +70,8 @@ fn generate_article_html(article: &Article) -> String {
     let content = article.content.as_deref().unwrap_or("");
     let original_content = article.original_content.as_deref().unwrap_or("");
     let source = article.source.as_deref().unwrap_or("Unknown");
+    let algo_name = article.heuristic_algo.as_deref().unwrap_or("TextRank");
+    
     let has_bilingual = !original_content.trim().is_empty() && original_content.trim() != content.trim();
 
     let raw_text_vn = content.replace("<doc>", "").replace("</doc>", "");
@@ -111,12 +114,12 @@ fn generate_article_html(article: &Article) -> String {
     let mut highlights_html = String::new();
     if let Some(hl) = &article.highlights {
         if !hl.is_empty() {
-            highlights_html.push_str(r#"
+            highlights_html.push_str(&format!(r#"
         <div class="ai-glass-box" id="article-highlights">
-            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
+            <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary <span style="font-size: 0.7em; color: var(--text-muted); font-weight: normal; margin-left: 8px;">[Algo: {}]</span></h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul>"#);
+                    <ul>"#, algo_name));
             for h in hl {
                 highlights_html.push_str(&format!("<li>{}</li>", h));
             }
@@ -137,15 +140,15 @@ fn generate_article_html(article: &Article) -> String {
             <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
                 <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
                 <div style="display:flex; gap:8px;">
-                    <button onclick="submitFeedback('up', '{}', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                    <button onclick="submitFeedback('up', '{}', '{}', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
                         <i class="ph-bold ph-thumbs-up"></i> Hữu ích
                     </button>
-                    <button onclick="submitFeedback('down', '{}', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                    <button onclick="submitFeedback('down', '{}', '{}', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
                         <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
                     </button>
                 </div>
             </div>
-            </div></div>"#, article.id, article.id));
+            </div></div>"#, article.id, algo_name, article.id, algo_name));
         }
     }
 
