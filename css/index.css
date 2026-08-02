@@ -56,11 +56,22 @@
     z-index: 2000;
     transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 10px 40px rgba(0,0,0,0.5);
     padding: 24px;
     overflow-y: auto;
+    overflow-x: hidden;
     display: block !important;
   }
+  
+  .sidebar-column::-webkit-scrollbar, .featured-column::-webkit-scrollbar {
+    display: none;
+  }
+  .sidebar-column, .featured-column {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   .sidebar-column.active, .featured-column.active {
     bottom: 12px;
   }
