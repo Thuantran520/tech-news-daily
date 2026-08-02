@@ -79,47 +79,35 @@ fn generate_article_html(article: &Article) -> String {
     let paras_en: Vec<&str> = raw_text_en.split("\n\n").filter(|p| !p.trim().is_empty()).collect();
 
     let mut body_html = String::new();
-    let max_len = std::cmp::max(paras_vn.len(), paras_en.len());
+    body_html.push_str(r#"<div class="section-card"><div class="bilingual-grid">"#);
 
-    for i in 0..max_len {
-        let p_vn = paras_vn.get(i).unwrap_or(&"");
-        let p_en = paras_en.get(i).unwrap_or(&"");
-
+    // Tiếng Việt block
+    body_html.push_str(r#"<div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span>"#);
+    for p_vn in paras_vn {
         let is_title_vn = p_vn.len() < 120 && !p_vn.ends_with('.');
-        let is_title_en = p_en.len() < 120 && !p_en.ends_with('.');
-
-        body_html.push_str(&format!(
-            r#"<div class="section-card" style="animation-delay: {}s">
-                <div class="bilingual-grid">"#,
-            (i % 10) as f32 * 0.1
-        ));
-
-        // Tiếng Việt block
-        if !p_vn.is_empty() {
-            let tag_vn = if is_title_vn { format!("<h2 class='block-title'>{}</h2>", p_vn) } else { format!("<p class='block-text'>{}</p>", p_vn) };
-            body_html.push_str(&format!(
-                r#"<div class="lang-block vn">
-                    <span class="tag-vn">Tiếng Việt</span>
-                    {}
-                </div>"#,
-                tag_vn
-            ));
+        if is_title_vn {
+            body_html.push_str(&format!("<h2 class='block-title'>{}</h2>", p_vn));
+        } else {
+            body_html.push_str(&format!("<p class='block-text'>{}</p>", p_vn));
         }
-
-        // Tiếng Anh block
-        if !p_en.is_empty() {
-            let tag_en = if is_title_en { format!("<h2 class='block-title'>{}</h2>", p_en) } else { format!("<p class='block-text'>{}</p>", p_en) };
-            body_html.push_str(&format!(
-                r#"<div class="lang-block en">
-                    <span class="tag-en">English</span>
-                    {}
-                </div>"#,
-                tag_en
-            ));
-        }
-
-        body_html.push_str("</div></div>");
     }
+    body_html.push_str("</div>");
+
+    // Tiếng Anh block
+    if has_bilingual {
+        body_html.push_str(r#"<div class="lang-block en"><span class="tag-en">English</span>"#);
+        for p_en in paras_en {
+            let is_title_en = p_en.len() < 120 && !p_en.ends_with('.');
+            if is_title_en {
+                body_html.push_str(&format!("<h2 class='block-title'>{}</h2>", p_en));
+            } else {
+                body_html.push_str(&format!("<p class='block-text'>{}</p>", p_en));
+            }
+        }
+        body_html.push_str("</div>");
+    }
+
+    body_html.push_str("</div></div>");
 
     let mut highlights_html = String::new();
     if let Some(hl) = &article.highlights {

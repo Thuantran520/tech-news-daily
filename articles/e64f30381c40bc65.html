@@ -162,10 +162,7 @@
                     <ul><li>Các nhà bảo trì Rails đã đưa ra lời khuyên về lỗ hổng CVE-2026-66066, lỗ hổng này đã nhận được đánh giá mức độ nghiêm trọng nghiêm trọng.</li><li>Đối với các hệ thống chạy libvips 8.13 trở lên, quản trị viên có thể tạm thời vô hiệu hóa chức năng dễ bị tấn công bằng cách đặt biến môi trường VIPS_BLOCK_UNTRUSTED hoặc gọi Vips.block_untrusted(true) khi sử dụng Ruby-vips 2.2.1 trở lên.</li><li>Libvips là bộ xử lý mặc định trong hình ảnh Rails Docker chính thức cũng như các thiết lập Debian và Ubuntu.</li></ul></div><div class="lang-block en"><ul><li>The Rails team said it has intentionally withheld technical details for the vulnerability to reduce the risk of exploitation before users have time to apply the updates.</li><li>According to the security bulletin, CVE-2026-66066 is exploitable when libvips is used, allowing an attacker to upload a specially crafted image to a vulnerable application and read arbitrary files on the server.</li><li>A critical vulnerability in the Active Storage framework can allow an unauthenticated attacker to read arbitrary files from a Rails application, and potentially escalate to remote code execution (RCE).</li><li>Rails is a popular open-source web application framework written in Ruby for building websites and web apps.</li></ul></div></div></div>
         
         <div class="content-body">
-            <div class="section-card" style="animation-delay: 0s">
-                <div class="bilingual-grid"><div class="lang-block vn">
-                    <span class="tag-vn">Tiếng Việt</span>
-                    <p class='block-text'>lỗ hổng bảo mật quan trọng trong khung Active Storage có thể cho phép kẻ tấn công không được xác thực đọc các tệp tùy ý từ ứng dụng Rails và có khả năng chuyển sang thực thi mã từ xa (RCE).
+            <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>lỗ hổng bảo mật quan trọng trong khung Active Storage có thể cho phép kẻ tấn công không được xác thực đọc các tệp tùy ý từ ứng dụng Rails và có khả năng chuyển sang thực thi mã từ xa (RCE).
 Rails là một khung ứng dụng web nguồn mở phổ biến được viết bằng Ruby để xây dựng các trang web và ứng dụng web. Nó sử dụng Active Storage thành phần Rails tích hợp để xử lý các tệp tải lên và tệp đính kèm.
 Các nhà bảo trì Rails đã đưa ra lời khuyên về lỗ hổng CVE-2026-66066, lỗ hổng này đã nhận được đánh giá mức độ nghiêm trọng nghiêm trọng.
 Active Storage cũng có thể tạo hình thu nhỏ hình ảnh từ phương tiện được tải lên bằng cách sử dụng các thư viện xử lý hình ảnh như libvips hoặc ImageMagick.
@@ -189,10 +186,7 @@ Akamai cho biết họ đã phối hợp với Ethiack trước khi tiết lộ 
 Ethiack lưu ý rằng WAF có thể mua quản trị viên trong một thời gian, nhưng những kẻ tấn công sử dụng công cụ AI sẽ có thể xây dựng lại chuỗi tấn công dựa trên các khác biệt bản vá.
 Các nhóm bảo mật ghi lại 54% các cuộc tấn công thành công và cảnh báo chỉ 14%. Phần còn lại di chuyển qua môi trường của bạn mà không thể nhìn thấy.
 Báo cáo nghiên cứu chuyên sâu của Picus cho thấy cách mô phỏng vi phạm và tấn công kiểm tra các quy tắc SIEM và EDR của bạn để các mối đe dọa không còn bị phát hiện.
-Nhận bản trắng</p>
-                </div><div class="lang-block en">
-                    <span class="tag-en">English</span>
-                    <p class='block-text'>A critical vulnerability in the Active Storage framework can allow an unauthenticated attacker to read arbitrary files from a Rails application, and potentially escalate to remote code execution (RCE).
+Nhận bản trắng</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>A critical vulnerability in the Active Storage framework can allow an unauthenticated attacker to read arbitrary files from a Rails application, and potentially escalate to remote code execution (RCE).
 Rails is a popular open-source web application framework written in Ruby for building websites and web apps. It uses the built-in Rails component Active Storage for handling file uploads and attachments.
 Rails maintainers published an advisory about the CVE-2026-66066 flaw, which received a critical severity rating.
 Active Storage may also generate image thumbnails from uploaded media using image processing libraries such as libvips or ImageMagick.
@@ -216,8 +210,7 @@ Akamai says it coordinated with Ethiack before public disclosure to prepare prot
 Ethiack noted that a WAF might buy admins some time, but attackers using AI tooling should be able to reconstruct the attack chain based on the patch diffs.
 Security teams log 54% of successful attacks and alert on just 14%. The rest move through your environment unseen.
 The Picus whitepaper shows how breach and attack simulation tests your SIEM and EDR rules so threats stop slipping by detection.
-Get the whitepaper</p>
-                </div></div></div>
+Get the whitepaper</p></div></div></div>
         </div>
     </div>
     <script>
