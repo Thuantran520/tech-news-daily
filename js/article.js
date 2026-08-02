@@ -756,176 +756,66 @@ function renderSummaryRatingWidget(articleId) {
   // Handle Normal & Security Articles
   if (contentText) {
     let html = '';
-    
-    if (lang === 'en') {
-      html += `<style>.lang-vi, .translated-text { display: none !important; }</style>`;
-    } else if (lang === 'vn') {
-      html += `<style>.lang-en, .original-text { display: none !important; }</style>`;
-    }
-    // For 'bi' (bilingual), we don't hide either, so both show up together in a synchronized way.
-    
     const secDetails = detectSecurityDetails(articleData, contentText);
-    const targetCount = parseInt(localStorage.getItem('pref_num_sentences') || '5');
-    let detailedSummaryHtml = '';
     
-    // Fix broken original_content for CVEs
-    let cveEnContent = secDetails.isSecurity ? (articleData.original_summary || '') : (articleData.original_content || '');
+    let cveEnContent = secDetails.isSecurity ? (articleData.original_summary || articleData.original_content || '') : (articleData.original_content || '');
     let cveVnContent = secDetails.isSecurity ? (articleData.summary || articleData.content || '') : (articleData.content || '');
 
+    let detailedSummaryHtml = '';
+
     if (lang === 'bi' && hasAnyOriginal && !isVideo) {
-      if (secDetails.isSecurity) {
-        let cleanVN = cveVnContent.replace(/<[^>]*>?/gm, '').replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT.*?\))/i, '').trim();
-        let cleanEN = cveEnContent.replace(/<[^>]*>?/gm, '').trim();
-        
-        detailedSummaryHtml = `
-          <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); padding: 18px; border-radius: 8px; margin-bottom: 16px;">
-            <div class="lang-vi" style="font-size: 15px; color: var(--text-primary); line-height: 1.6; margin-bottom: 12px;">${cleanVN.replace(/\n/g, '<br>')}</div>
-            <div class="lang-en" style="font-size: 14.5px; color: var(--text-muted); line-height: 1.6; padding-left: 12px; border-left: 2px solid rgba(255,255,255,0.1);">${cleanEN.replace(/\n/g, '<br>')}</div>
-          </div>`;
-      } else {
-        let pVN = (cveVnContent || '').split('\n').filter(p => p.trim());
-        let pEN = (cveEnContent || '').split('\n').filter(p => p.trim());
-        
-        if (pVN.length === pEN.length && pVN.length > 0) {
-          let selectedVN = generateExtractiveSummary(cveVnContent, 'vn', targetCount, displayTitle, true);
-          if (selectedVN && selectedVN.length > 0) {
-            let formattedItems = selectedVN.map(sel => {
-              let cleanVN = sel.sentence.replace(/^[*-]\s*/, '').trim();
-              cleanVN = cleanVN.replace(/(\b\d+(?:[\.,]\d+)?%\b|\b\$\d+(?:[\.,]\d+)?(?:\s*(?:tỷ|triệu|billion|million|k))?\b|\b\d+(?:[\.,]\d+)?\s*(?:GB|TB|RAM|Hz|GHz|MP|W|mAh)\b)/gi, '<strong class="metric-highlight">$1</strong>');
-              
-              let bestMatchIndex = 0;
-              let searchStr = sel.sentence.substring(0, 35).replace(/\s+/g, '').toLowerCase();
-              for (let i = 0; i < pVN.length; i++) {
-                if (pVN[i].replace(/\s+/g, '').toLowerCase().includes(searchStr)) {
-                  bestMatchIndex = i;
-                  break;
-                }
-              }
-              
-              let matchEN = pEN[bestMatchIndex] || '';
-              let cleanEN = matchEN.replace(/^[*-]\s*/, '').replace(/<[^>]*>?/gm, '').trim();
-              cleanEN = cleanEN.replace(/(\b\d+(?:[\.,]\d+)?%\b|\b\$\d+(?:[\.,]\d+)?(?:\s*(?:tỷ|triệu|billion|million|k))?\b|\b\d+(?:[\.,]\d+)?\s*(?:GB|TB|RAM|Hz|GHz|MP|W|mAh)\b)/gi, '<strong class="metric-highlight">$1</strong>');
-              
-              return `
-                <li class="detailed-summary-item" style="margin-bottom: 18px;">
-                  <div class="lang-vi" style="margin-bottom: 8px;"><span class="summary-bullet">✦</span><span class="summary-item-text">${cleanVN}</span></div>
-                  <div class="lang-en" style="color:var(--text-muted); padding-left:24px; border-left:2px solid rgba(255,255,255,0.1);"><span class="summary-item-text" style="font-size:14.5px;">${cleanEN}</span></div>
-                </li>
-              `;
-            }).join('');
-            detailedSummaryHtml = `<ul class="detailed-summary-list">${formattedItems}</ul>`;
-          } else {
-            detailedSummaryHtml = `<p style="color: var(--text-muted); font-style: italic; margin: 0;">Chưa có nội dung tóm tắt chi tiết.</p>`;
+      let parsedVN = marked.parse(cveVnContent || '');
+      let parsedEN = marked.parse(cveEnContent || '');
+      
+      detailedSummaryHtml = `
+        <div class="bilingual-layout" style="display: flex; gap: 20px; flex-direction: column;">
+          <div class="lang-vi" style="flex: 1;">
+            <h3 style="color:var(--accent-primary); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;">Tiếng Việt</h3>
+            <div class="content-body" style="font-size: 15px; color: var(--text-primary); line-height: 1.6;">${parsedVN}</div>
+          </div>
+          <div class="lang-en" style="flex: 1;">
+            <h3 style="color:var(--text-muted); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;">English</h3>
+            <div class="content-body" style="font-size: 14.5px; color: var(--text-muted); line-height: 1.6;">${parsedEN}</div>
+          </div>
+        </div>
+        <style>
+          @media (min-width: 768px) {
+            .bilingual-layout { flex-direction: row !important; }
           }
-        } else {
-          // fallback if paragraph length mismatch
-          let vnDet = generateExtractiveSummary(cveVnContent, 'vn', targetCount, displayTitle);
-          let enDet = generateExtractiveSummary(cveEnContent, 'en', targetCount, displayTitle);
-          detailedSummaryHtml = `<div class="lang-vi">${vnDet}</div><div class="lang-en" style="margin-top:12px; color:var(--text-muted); padding-left:8px; border-left:2px solid rgba(255,255,255,0.1);">${enDet}</div>`;
-        }
-      }
-    } else if (lang === 'en' && secDetails.isSecurity) {
-      let cleanEN = cveEnContent.replace(/<[^>]*>?/gm, '').trim();
-      detailedSummaryHtml = `
-        <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); padding: 18px; border-radius: 8px; margin-bottom: 16px;">
-          <div style="font-size: 15px; color: var(--text-primary); line-height: 1.6;">${cleanEN.replace(/\n/g, '<br>')}</div>
-        </div>`;
-    } else if (secDetails.isSecurity) {
-      let cleanVN = cveVnContent.replace(/<[^>]*>?/gm, '').replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT.*?\))/i, '').trim();
-      detailedSummaryHtml = `
-        <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-light); padding: 18px; border-radius: 8px; margin-bottom: 16px;">
-          <div style="font-size: 15px; color: var(--text-primary); line-height: 1.6;">${cleanVN.replace(/\n/g, '<br>')}</div>
-        </div>`;
+        </style>
+      `;
     } else {
-      detailedSummaryHtml = generateExtractiveSummary(contentText, lang, targetCount, displayTitle);
+      let activeContent = lang === 'en' ? (cveEnContent || cveVnContent) : cveVnContent;
+      detailedSummaryHtml = `
+        <div class="content-body" style="font-size: 15px; color: var(--text-primary); line-height: 1.6;">
+          ${marked.parse(activeContent || '')}
+        </div>
+      `;
     }
+    
     const ratingWidget = renderSummaryRatingWidget(articleData.id);
     
     if (secDetails.isSecurity) {
-      // Specialized Security / CVE Card
       let badgesHtml = '';
       if (secDetails.cveMatches.length > 0) {
-        badgesHtml += secDetails.cveMatches.slice(0, 3).map(cve => `
-          <span class="cve-badge"><i class="ph-bold ph-shield-warning"></i> ${cve}</span>
-        `).join('');
+        badgesHtml += secDetails.cveMatches.slice(0, 3).map(cve => `<span class="cve-badge"><i class="ph-bold ph-shield-warning"></i> ${cve}</span>`).join('');
       }
-      if (secDetails.cvssScore || secDetails.severity) {
-        badgesHtml += `<span class="cvss-badge"><i class="ph-bold ph-warning-circle"></i> CVSS: ${secDetails.cvssScore ? secDetails.cvssScore : ''} ${secDetails.severity ? `(${secDetails.severity})` : ''}</span>`;
-      }
-      if (secDetails.vulnType) {
-        badgesHtml += `<span class="cve-badge" style="background:rgba(59,130,246,0.15); color:#60a5fa; border-color:rgba(59,130,246,0.35);"><i class="ph-bold ph-bug"></i> ${secDetails.vulnType}</span>`;
-      }
-      if (secDetails.patchVersion) {
-        badgesHtml += `<span class="cve-badge" style="background:rgba(16,185,129,0.15); color:#34d399; border-color:rgba(16,185,129,0.35);"><i class="ph-bold ph-check-circle"></i> Bản vá: ${secDetails.patchVersion}</span>`;
-      }
-
-      // Clean noisy prefix and metadata headers from security summary text
-      let cleanSecSummary = (summaryText || '').replace(/<[^>]+>/g, ' ');
-
-      // Unescape HTML entities
-      cleanSecSummary = cleanSecSummary
-        .replace(/&amp;#47;/g, '/')
-        .replace(/&#47;/g, '/')
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>');
-
-      const descMatch = cleanSecSummary.match(/Description\s*:\s*([\s\S]+?)(?:Severity:|Visit the link|$)/i);
-      if (descMatch) {
-        cleanSecSummary = descMatch[1];
-      }
-
-      cleanSecSummary = cleanSecSummary
-        .replace(/CVE ID\s*:\s*CVE-[\d-]+/ig, '')
-        .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/ig, '')
-        .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/ig, '')
-        .replace(/Visit the link for more details.*/ig, '')
-        .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
-        .trim();
-      
-      const cveMainTitle = lang === 'en' ? "Security Advisory & Vulnerability (CVE)" : (lang === 'bi' ? "Báo cáo bảo mật & Lỗ hổng (CVE) / Security Advisory" : "Báo cáo bảo mật & Lỗ hổng (CVE)");
-      const cveSubTitle = lang === 'en' ? "Security Advisory Summary" : (lang === 'bi' ? "Tóm tắt cảnh báo bảo mật / Summary" : "Tóm tắt cảnh báo bảo mật");
-      const cveDetailsTitle = lang === 'en' ? "Technical Details & Impact:" : (lang === 'bi' ? "Chi tiết kỹ thuật & Tác động / Details:" : "Chi tiết kỹ thuật & Tác động:");
-      
-      const secOverviewBox = (cleanSecSummary && cleanSecSummary.length > 0 && !cleanSecSummary.includes('Chưa có ý chính')) ? `
-        <div style="background: rgba(244, 63, 94, 0.08); border-left: 4px solid var(--accent-rose); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
-          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-rose); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
-            <i class="ph-fill ph-shield-checkered"></i> ${cveSubTitle}
-          </div>
-          ${cleanSecSummary.replace(/\n/g, '<br>')}
-        </div>
-      ` : '';
       
       html += `
         <div class="security-summary-card">
           <div class="security-summary-title">
-            <i class="ph-fill ph-shield-warning"></i> ${cveMainTitle}
+            <i class="ph-fill ph-shield-warning"></i> ${lang === 'en' ? "Security Advisory" : "Báo cáo bảo mật"}
           </div>
           ${badgesHtml ? `<div class="security-badge-group">${badgesHtml}</div>` : ''}
-          ${secOverviewBox}
-          <div style="font-size: 13px; font-weight: 700; color: var(--accent-rose); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px;">
-            <i class="ph-bold ph-list-dashes"></i> ${cveDetailsTitle}
-          </div>
-          ${detailedSummaryHtml.replace(/summary-bullet/g, 'security-bullet')}
+          ${detailedSummaryHtml}
           ${ratingWidget}
         </div>
       `;
     } else {
-      // Standard Tech News Card
-      const overviewBox = (summaryText && summaryText.trim().length > 0 && !summaryText.includes('Chưa có ý chính')) ? `
-        <div style="background: rgba(16, 185, 129, 0.08); border-left: 4px solid var(--accent-emerald); padding: 14px 18px; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 20px; font-size: 15px; font-weight: 500; color: #f8fafc; line-height: 1.6;">
-          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-emerald); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;">
-            <i class="ph-fill ph-lightbulb"></i> Tổng quan ngắn
-          </div>
-          ${summaryText.replace(/\n/g, '<br>')}
-        </div>
-      ` : '';
-      
       html += `
         <div class="detailed-summary-card">
-          ${overviewBox}
           <div class="detailed-summary-title">
-            <i class="ph-fill ph-sparkle"></i> Các điểm tin chi tiết
+            <i class="ph-fill ph-sparkle"></i> Chi tiết bài viết
           </div>
           ${detailedSummaryHtml}
           ${ratingWidget}

@@ -899,3 +899,8 @@ a:hover {
   .btn { padding: 8px 12px !important; font-size: 12px !important; }
   .nav-actions { gap: 6px !important; }
 }
+
+img, svg {
+  max-width: 100%;
+  height: auto;
+}

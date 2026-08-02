@@ -16,3 +16,6 @@ html2text==2024.2.26
 spacy
 pytextrank
 newspaper3k==0.2.8
+pytesseract
+Pillow
+dateparser

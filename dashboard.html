@@ -300,14 +300,106 @@
     }
 
     @media (max-width: 768px) {
-      .dashboard-wrapper { padding: 12px !important; }
-      .dashboard { padding: 20px !important; width: 100% !important; border-radius: 16px !important; }
-      .stat-card { padding: 16px !important; }
-      h1 { font-size: 22px !important; }
-      .stat-value { font-size: 24px !important; }
-      .dashboard-grid { display: flex; flex-direction: column; gap: 16px; }
-      table { font-size: 12px !important; }
-      th, td { padding: 6px 4px !important; }
+      body {
+        background-attachment: fixed;
+      }
+      .dashboard-wrapper { padding: 12px 8px 60px 8px !important; }
+      .dashboard { 
+        padding: 24px 16px !important; 
+        width: 100% !important; 
+        border-radius: 28px !important;
+        background: rgba(15, 23, 42, 0.75) !important;
+        backdrop-filter: blur(20px) !important;
+        -webkit-backdrop-filter: blur(20px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 16px 40px rgba(0,0,0,0.4) !important;
+      }
+      h1 { 
+        font-size: 24px !important; 
+        flex-wrap: wrap; 
+        line-height: 1.4;
+        margin-bottom: 24px !important;
+        padding-bottom: 16px !important;
+        border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+      }
+      h1 i { font-size: 28px !important; }
+      
+      .stat-card { 
+        padding: 20px !important; 
+        border-radius: 24px !important;
+        background: rgba(255,255,255,0.03) !important;
+        border: 1px solid rgba(255,255,255,0.06) !important;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.1) !important;
+      }
+      
+      .stat-label { font-size: 13px !important; margin-bottom: 6px !important; }
+      .stat-value { font-size: 30px !important; }
+      
+      .dashboard-grid { 
+        display: flex !important; 
+        flex-direction: column !important; 
+        gap: 16px !important; 
+      }
+      
+      .flex-row { 
+        flex-direction: row !important; 
+        align-items: center !important; 
+        gap: 12px !important; 
+      }
+      .flex-row .flex-col { flex: 1; }
+      
+      table { font-size: 13px !important; }
+      th, td { padding: 10px 8px !important; }
+      
+      #daily-history-container, #league-container, #match-history-container {
+        max-height: 350px !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      
+      /* Header Controls Mobile Fix */
+      .dashboard > div:first-child {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 16px !important;
+      }
+      .dashboard > div:first-child > a {
+        width: 100%;
+        justify-content: center;
+        padding: 12px !important;
+        background: rgba(255,255,255,0.08) !important;
+        border-radius: 12px !important;
+      }
+      .dashboard > div:first-child > div {
+        align-self: flex-start;
+      }
+      
+      /* Footer Mobile Fix */
+      .footer-grid-enterprise {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 40px !important;
+        text-align: center;
+      }
+      .footer-col {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+      }
+      .footer-brand-title { justify-content: center !important; }
+      .footer-bottom { 
+        flex-direction: column !important; 
+        gap: 16px !important; 
+        text-align: center !important; 
+      }
+      
+      /* VVIP Node Topology Fix for Mobile */
+      #vvip-stadium > div > div:nth-child(2) {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+        padding: 12px !important;
+      }
     }
   </style>
 </head>

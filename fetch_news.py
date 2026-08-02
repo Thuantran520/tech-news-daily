@@ -142,7 +142,7 @@ DB_PATH = "data/news.db"
 OUTPUT_PATH = "data/news.json"
 
 MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
-MAX_SCRAPE_WORKERS = 5             # Tăng số luồng scrape song song để tăng tốc
+MAX_SCRAPE_WORKERS = 20             # Tăng số luồng scrape song song để tăng tốc
 EXPORT_WINDOW_DAYS = 4             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
 # Cấu hình User-Agent giống Chrome để tăng tỷ lệ scrape thành công
@@ -226,11 +226,17 @@ def init_db():
 def parse_entry_time(entry, is_vn=False):
     """Lấy thời gian đăng bài từ RSS."""
     import calendar
-    for field in ("published", "updated"):
+    import dateparser
+    for field in ("published", "updated", "pubDate", "published_at"):
         raw = entry.get(field)
         if raw:
             try:
-                dt = parsedate_to_datetime(raw)
+                try:
+                    dt = parsedate_to_datetime(raw)
+                except Exception:
+                    dt = dateparser.parse(raw)
+                    if dt and not dt.tzinfo:
+                        dt = dt.replace(tzinfo=timezone(timedelta(hours=7)) if is_vn else timezone.utc)
                 if dt.tzinfo is None:
                     # Báo VN thường quên ghi múi giờ, mặc định là +0700
                     if is_vn:
@@ -1256,6 +1262,27 @@ def scrape_and_process_item(item):
                         item["original_title"] = clean_t
 
                 # 2. Lấy Description từ JSON-LD TechArticle hoặc Meta tag
+                cve_diagrams_html = ""
+                try:
+                    import pytesseract
+                    from PIL import Image
+                    import io
+                    import urllib.parse
+                    for img in soup.find_all("img"):
+                        src = img.get("src")
+                        if src and not src.startswith("data:"):
+                            if not src.startswith("http"):
+                                src = urllib.parse.urljoin(item["link"], src)
+                            img_resp = requests.get(src, timeout=10)
+                            if img_resp.status_code == 200:
+                                image = Image.open(io.BytesIO(img_resp.content))
+                                text = pytesseract.image_to_string(image, lang='vie+eng')
+                                if len(text.strip()) > 10:
+                                    cve_desc += "\n\n[OCR từ Sơ đồ/Hình ảnh]: " + text.strip()
+                                cve_diagrams_html += f'<br><img src="{src}" style="max-width:100%; height:auto;" alt="CVE Diagram"/>'
+                except Exception as e:
+                    print(f"  [OCR Error] {e}")
+
                 for script in soup.find_all("script", type="application/ld+json"):
                     if script.string:
                         try:
@@ -1336,6 +1363,9 @@ def scrape_and_process_item(item):
                 item["summary"] = cve_desc_vi
 
                 cve_desc_html = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc_vi.replace(chr(10), '<br>')}</div>" if cve_desc_vi else ""
+                
+                if 'cve_diagrams_html' in locals() and cve_diagrams_html:
+                    cve_desc_html += cve_diagrams_html
 
                 cve_id_header = item['title'].split(':')[0] if ':' in item['title'] else 'CVE'
                 custom_html = f"""
@@ -1474,8 +1504,34 @@ def scrape_and_process_item(item):
                         doc = Document(downloaded)
                         h = html2text.HTML2Text()
                         h.ignore_links = True
-                        h.ignore_images = True
-                        raw_text = h.handle(doc.summary())
+                        h.ignore_images = False
+                        
+                        try:
+                            import pytesseract
+                            from PIL import Image
+                            import io
+                            import urllib.parse
+                            from bs4 import BeautifulSoup
+                            s = BeautifulSoup(doc.summary(), "html.parser")
+                            for img in s.find_all("img"):
+                                src = img.get("src")
+                                if src and not src.startswith("data:"):
+                                    if not src.startswith("http"):
+                                        src = urllib.parse.urljoin(item["link"], src)
+                                    img_resp = requests.get(src, timeout=10)
+                                    if img_resp.status_code == 200:
+                                        image = Image.open(io.BytesIO(img_resp.content))
+                                        text = pytesseract.image_to_string(image, lang='vie+eng')
+                                        if len(text.strip()) > 10:
+                                            new_tag = s.new_tag("p")
+                                            new_tag.string = f"[OCR từ Hình ảnh]: {text.strip()}"
+                                            img.insert_after(new_tag)
+                            html_summary = str(s)
+                        except Exception as e:
+                            print(f"  [OCR Error General] {e}")
+                            html_summary = doc.summary()
+                        
+                        raw_text = h.handle(html_summary)
                         if len(raw_text.strip()) > 100:
                             extracted = "<doc>" + html.escape(raw_text.strip()) + "</doc>"
                             print("  [Readability] Fallback trích xuất thành công.")
