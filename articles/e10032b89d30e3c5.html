@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Một mô hình được niêm yết ở mức 5 USD / 25 USD trên một triệu mã thông báo có giá 5 USD cho mỗi triệu mã thông báo bạn gửi và 25 USD cho mỗi triệu mã thông báo mà nó tạo ra.</li><li>Tất cả giá mẫu 232 mẫu Flagship được liệt kê đầu tiên, sau đó là tất cả các nhà cung cấp từ A–Z.</li><li>Mỗi mô hình liên kết đến một trang chi tiết với các ví dụ về chi phí.</li><li>Xem toàn bộ bảng → Máy tính Tính toán dựa trên khối lượng công việc, không phải bảng giá: họ lập mô hình bối cảnh gửi lại, lưu trữ TTL và số lần thử lại.</li></ul></div><div class="lang-block en"><ul><li>Live AI API pricing 232 models · refreshed automatically · last update 2026-08-02 Per-token prices pulled from public listings, and calculators that turn them into a monthly bill.</li><li>All model prices 232 modelsFlagships listed first, then all vendors A–Z.</li><li>Every model links to a detail page with cost examples.</li><li>Full table view → Calculators Workload-based, not price-sheet math: they model resent context, cache TTLs and retries.</li></ul></div></div></div>
+                    <ul><li>Một mô hình được niêm yết ở mức 5 USD / 25 USD trên một triệu mã thông báo có giá 5 USD cho mỗi triệu mã thông báo bạn gửi và 25 USD cho mỗi triệu mã thông báo mà nó tạo ra.</li><li>Tất cả giá mẫu 232 mẫu Flagship được liệt kê đầu tiên, sau đó là tất cả các nhà cung cấp từ A–Z.</li><li>Mỗi mô hình liên kết đến một trang chi tiết với các ví dụ về chi phí.</li><li>Xem toàn bộ bảng → Máy tính Tính toán dựa trên khối lượng công việc, không phải bảng giá: họ lập mô hình bối cảnh gửi lại, lưu trữ TTL và số lần thử lại.</li></ul></div><div class="lang-block en"><ul><li>Live AI API pricing 232 models · refreshed automatically · last update 2026-08-02 Per-token prices pulled from public listings, and calculators that turn them into a monthly bill.</li><li>All model prices 232 modelsFlagships listed first, then all vendors A–Z.</li><li>Every model links to a detail page with cost examples.</li><li>Full table view → Calculators Workload-based, not price-sheet math: they model resent context, cache TTLs and retries.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'e10032b89d30e3c5', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'e10032b89d30e3c5', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Giá AI trực tiếp API
@@ -190,5 +202,6 @@ Two discounts change the math dramatically: prompt caching cuts repeated input c
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Các mô hình tế bào thần kinh “tính toán” đầu tiên được xuất bản vào năm 1943 (McCulloch và Pitts), nhưng phải đến sau khi một chuỗi các mô hình khác được thử nghiệm, một loại tế bào thần kinh chiếm.</li><li>Thực sự phải mất hàng thập kỷ, về cơ bản là cả đời người (và có mối tương quan nhân quả), để triển khai một công nghệ ở quy mô đủ lớn để định hình lại nền kinh tế thế giới.</li><li>Ưu thế mới được thiết lập vào năm 1960 (Widrow), các tế bào thần kinh ngưỡng tuyến tính có thể được công nhận là “nơ-ron” của mạng lưới thần kinh ngày nay.</li><li>Thay thế một lượng lớn lao động của con người bằng AI (LLM để thay thế lao động cổ trắng) và robot (robot hình người để thay thế lao động cổ xanh).</li></ul></div><div class="lang-block en"><ul><li>Once things really have been established as a solid laboratory technology there is often a gold rush phase where major new tweaks, on essentially the same idea, come along every six months or so and it feels like the ground is shaking under us.</li><li>It really does take decades, essentially a human lifetime (and there is a causal correlation), to deploy a technology at large enough scale that it reshapes the world’s economy.</li><li>But the scale is tiny compared to the number of cars in San Francisco, let alone the whole of the US.</li><li>The problem is that many people not steeped in technology understanding may get confused between ongoing research and the hype about how it is going to change everything.</li></ul></div></div></div>
+                    <ul><li>Các mô hình tế bào thần kinh “tính toán” đầu tiên được xuất bản vào năm 1943 (McCulloch và Pitts), nhưng phải đến sau khi một chuỗi các mô hình khác được thử nghiệm, một loại tế bào thần kinh chiếm.</li><li>Thực sự phải mất hàng thập kỷ, về cơ bản là cả đời người (và có mối tương quan nhân quả), để triển khai một công nghệ ở quy mô đủ lớn để định hình lại nền kinh tế thế giới.</li><li>Ưu thế mới được thiết lập vào năm 1960 (Widrow), các tế bào thần kinh ngưỡng tuyến tính có thể được công nhận là “nơ-ron” của mạng lưới thần kinh ngày nay.</li><li>Thay thế một lượng lớn lao động của con người bằng AI (LLM để thay thế lao động cổ trắng) và robot (robot hình người để thay thế lao động cổ xanh).</li></ul></div><div class="lang-block en"><ul><li>Once things really have been established as a solid laboratory technology there is often a gold rush phase where major new tweaks, on essentially the same idea, come along every six months or so and it feels like the ground is shaking under us.</li><li>It really does take decades, essentially a human lifetime (and there is a causal correlation), to deploy a technology at large enough scale that it reshapes the world’s economy.</li><li>But the scale is tiny compared to the number of cars in San Francisco, let alone the whole of the US.</li><li>The problem is that many people not steeped in technology understanding may get confused between ongoing research and the hype about how it is going to change everything.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'fdeda102a772663e', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'fdeda102a772663e', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Tôi đã hiểu được bốn thang thời gian rất khác nhau để phát triển công nghệ và triển khai chúng. Và tôi nghĩ mọi người thường nhảy vào giữa chúng và cuối cùng đưa ra những dự đoán cực kỳ sai lầm, và đôi khi gây tổn hại, về thời điểm trong tương lai một công nghệ sẽ có thể làm được những gì. Thang thời gian 1. Ý tưởng nghiên cứu mới
@@ -196,5 +208,6 @@ People think that when they hear about a new research result it is going to chan
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

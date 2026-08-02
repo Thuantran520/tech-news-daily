@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Moore sống gần khu đất Waymo này và trước đây đã tạo ra trang web WaymoProblems.org.</li><li>“Bạn có thể nghe thấy tiếng dế, bạn có thể nghe thấy suy nghĩ của mình, đó không phải là một đàn châu chấu bay xuống khu vực lân cận, thật không thể tin được.”</li><li>Thẩm phán Tòa án Tối cao Los Angeles Bradley S.</li><li>Phillips trong tuần này đã chấp thuận đề nghị của Thành phố Santa Monica về lệnh cấm sơ bộ trong vụ kiện gây phiền toái công cộng đang diễn ra của thành phố chống lại gã khổng lồ xe tự hành.</li></ul></div><div class="lang-block en"><ul><li>City officials and neighbors assert that the constant stream of vehicles at the charging stations create light and sound pollution and cause undue traffic congestion on the streets and nearby alleys, creating a collective bother and disruption.</li><li>Apartment buildings and other residences are also nearby, and some residents have complained consistently for over a year.</li><li>A local judge has ruled that Waymo can no longer use its side-by-side charging facilities overnight in Santa Monica, California, as these may pose a “public nuisance.” Los Angeles Superior Court Judge Bradley S.</li><li>Phillips granted this week the City of Santa Monica’s motion for a preliminary injunction in the city’s ongoing public nuisance lawsuit against the autonomous vehicle giant.</li></ul></div></div></div>
+                    <ul><li>Moore sống gần khu đất Waymo này và trước đây đã tạo ra trang web WaymoProblems.org.</li><li>“Bạn có thể nghe thấy tiếng dế, bạn có thể nghe thấy suy nghĩ của mình, đó không phải là một đàn châu chấu bay xuống khu vực lân cận, thật không thể tin được.”</li><li>Thẩm phán Tòa án Tối cao Los Angeles Bradley S.</li><li>Phillips trong tuần này đã chấp thuận đề nghị của Thành phố Santa Monica về lệnh cấm sơ bộ trong vụ kiện gây phiền toái công cộng đang diễn ra của thành phố chống lại gã khổng lồ xe tự hành.</li></ul></div><div class="lang-block en"><ul><li>City officials and neighbors assert that the constant stream of vehicles at the charging stations create light and sound pollution and cause undue traffic congestion on the streets and nearby alleys, creating a collective bother and disruption.</li><li>Apartment buildings and other residences are also nearby, and some residents have complained consistently for over a year.</li><li>A local judge has ruled that Waymo can no longer use its side-by-side charging facilities overnight in Santa Monica, California, as these may pose a “public nuisance.” Los Angeles Superior Court Judge Bradley S.</li><li>Phillips granted this week the City of Santa Monica’s motion for a preliminary injunction in the city’s ongoing public nuisance lawsuit against the autonomous vehicle giant.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '470a72a1047eccb1', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '470a72a1047eccb1', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Một thẩm phán địa phương đã ra phán quyết rằng Waymo không thể sử dụng các cơ sở sạc cạnh nhau qua đêm ở Santa Monica, California nữa vì những điều này có thể gây ra “phiền toái cho cộng đồng”.
@@ -184,5 +196,6 @@ With the order in place, neighbors already notice a difference.
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

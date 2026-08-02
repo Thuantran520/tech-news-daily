@@ -146,11 +146,7 @@
         <header>
             <span class="source-tag">Thanh niên</span>
             <h1>Vì sao sách in cũ trở thành 'mỏ vàng' dữ liệu của các công ty AI?</h1>
-            <div class="lang-toggle-wrap">
-            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
-            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
-            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
-        </div>
+            
         </header>
         
         <img src='https://images2.thanhnien.vn/zoom/600_315/528068263637045248/2026/7/31/chatgpt-image-23-31-39-31-thg-7-2026-17855155302801336715516-84-27-926-1374-crop-17855155478321313199897.png' class='hero-img' />
@@ -159,16 +155,22 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Công ty cũng nhấn mạnh các thỏa thuận bảo mật, đồng thời thừa nhận việc một doanh nghiệp AI mua và xử lý hàng triệu cuốn sách có thể tạo ra phản ứng tiêu cực từ dư luận.</li><li>Sách in cũ được xem là nguồn dữ liệu cho AI sạch hơn internet Theo 404Media, lý do khiến sách in cũ trở nên hấp dẫn nằm ở chất lượng dữ liệu.</li><li>Theo 404Media, các công ty AI đang chuyển hướng sang thu mua số lượng lớn sách in cũ để phục vụ huấn luyện mô hình, thay vì tiếp tục phụ thuộc chủ yếu vào dữ liệu trên internet.</li><li>Theo nội dung ghi nhận trước khi bị gỡ bỏ, ISBNdb giới thiệu khả năng cung cấp từ hàng nghìn đến hàng triệu đầu sách phục vụ quá trình số hóa dữ liệu.</li></ul></div></div></div>
+                    <ul><li>Công ty cũng nhấn mạnh các thỏa thuận bảo mật, đồng thời thừa nhận việc một doanh nghiệp AI mua và xử lý hàng triệu cuốn sách có thể tạo ra phản ứng tiêu cực từ dư luận.</li><li>Sách in cũ được xem là nguồn dữ liệu cho AI sạch hơn internet Theo 404Media, lý do khiến sách in cũ trở nên hấp dẫn nằm ở chất lượng dữ liệu.</li><li>Theo 404Media, các công ty AI đang chuyển hướng sang thu mua số lượng lớn sách in cũ để phục vụ huấn luyện mô hình, thay vì tiếp tục phụ thuộc chủ yếu vào dữ liệu trên internet.</li><li>Theo nội dung ghi nhận trước khi bị gỡ bỏ, ISBNdb giới thiệu khả năng cung cấp từ hàng nghìn đến hàng triệu đầu sách phục vụ quá trình số hóa dữ liệu.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '2e4127ff406e4e0d', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '2e4127ff406e4e0d', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Theo 404Media, các công ty AI đang chuyển hướng sang thu mua số lượng lớn sách in cũ để phục vụ huấn luyện mô hình, thay vì tiếp tục phụ thuộc chủ yếu vào dữ liệu trên internet. Một trong những đơn vị được nhắc đến là ISBNdb, công ty vận hành cơ sở dữ liệu sách và từng quảng bá dịch vụ tìm nguồn sách in dành riêng cho các doanh nghiệp AI.
-Theo nội dung ghi nhận trước khi bị gỡ bỏ, ISBNdb giới thiệu khả năng cung cấp từ hàng nghìn đến hàng triệu đầu sách phục vụ quá trình số hóa dữ liệu. Công ty cũng nhấn mạnh các thỏa thuận bảo mật, đồng thời thừa nhận việc một doanh nghiệp AI mua và xử lý hàng triệu cuốn sách có thể tạo ra phản ứng tiêu cực từ dư luận.
-Sau khi bài điều tra được đăng tải, ISBNdb đã xóa trang giới thiệu dịch vụ này. Công ty cho biết đây chỉ là một thử nghiệm nhằm đánh giá nhu cầu thị trường và khẳng định không còn theo đuổi mô hình kinh doanh đó. Tuy nhiên, 404Media cho biết nhiều người bán sách cũ vẫn ghi nhận lượng đơn hàng mua số lượng lớn tăng mạnh trong những tháng gần đây, với các đầu sách thuộc nhiều lĩnh vực khác nhau.
-Sách in cũ được xem là nguồn dữ liệu cho AI sạch hơn internet
-Theo 404Media, lý do khiến sách in cũ trở nên hấp dẫn nằm ở chất lượng dữ liệu. Các cuốn sách xuất bản trước năm 2022 gần như không chứa nội dung do AI tạo ra, vì vậy được xem là nguồn văn bản do con người biên soạn, biên tập và kiểm chứng. Điều này giúp giảm nguy cơ mô hình AI tiếp tục học từ chính nội dung do AI tạo ra, hiện tượng thường được gọi là &quot;AI slop&quot; hoặc dẫn đến suy giảm chất lượng mô hình khi dữ liệu bị lặp lại.
-Điều tra cũng cho thấy nhiều người bán sách hiếm và sách đã ngừng phát hành bất ngờ nhận được các đơn hàng với số lượng lớn kể từ đầu năm. Một số người cho biết doanh số tăng đáng kể, nhưng đồng thời bày tỏ lo ngại về mục đích cuối cùng của các giao dịch này, bởi nhiều cuốn sách sau khi được mua sẽ bị cắt gáy, quét thành dữ liệu số rồi loại bỏ bản in giấy.
-Xu hướng trên phản ánh một thách thức mới của ngành AI: khi internet ngày càng chứa nhiều nội dung do chính AI tạo ra, việc tìm kiếm nguồn dữ liệu gốc, chất lượng và đáng tin cậy trở nên khó khăn hơn. Các thư viện sách in, đặc biệt là những đầu sách xuất bản trước thời kỳ bùng nổ AI tạo sinh, đang trở thành nguồn tài nguyên có giá trị đối với cuộc đua phát triển các mô hình ngôn ngữ thế hệ mới.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>Theo 404Media, các công ty AI đang chuyển hướng sang thu mua số lượng lớn sách in cũ để phục vụ huấn luyện mô hình, thay vì tiếp tục phụ thuộc chủ yếu vào dữ liệu trên internet. Một trong những đơn vị được nhắc đến là ISBNdb, công ty vận hành cơ sở dữ liệu sách và từng quảng bá dịch vụ tìm nguồn sách in dành riêng cho các doanh nghiệp AI.
 Theo nội dung ghi nhận trước khi bị gỡ bỏ, ISBNdb giới thiệu khả năng cung cấp từ hàng nghìn đến hàng triệu đầu sách phục vụ quá trình số hóa dữ liệu. Công ty cũng nhấn mạnh các thỏa thuận bảo mật, đồng thời thừa nhận việc một doanh nghiệp AI mua và xử lý hàng triệu cuốn sách có thể tạo ra phản ứng tiêu cực từ dư luận.
 Sau khi bài điều tra được đăng tải, ISBNdb đã xóa trang giới thiệu dịch vụ này. Công ty cho biết đây chỉ là một thử nghiệm nhằm đánh giá nhu cầu thị trường và khẳng định không còn theo đuổi mô hình kinh doanh đó. Tuy nhiên, 404Media cho biết nhiều người bán sách cũ vẫn ghi nhận lượng đơn hàng mua số lượng lớn tăng mạnh trong những tháng gần đây, với các đầu sách thuộc nhiều lĩnh vực khác nhau.
 Sách in cũ được xem là nguồn dữ liệu cho AI sạch hơn internet
@@ -184,5 +186,6 @@ Xu hướng trên phản ánh một thách thức mới của ngành AI: khi int
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

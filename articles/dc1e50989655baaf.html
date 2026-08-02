@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Cho đến nay, Night Dragon vẫn chưa phổ biến bằng Flying Eagle.</li><li>Bên cạnh các thành phần Docker cần thiết, người dùng còn nhận được các công cụ xây dựng Bộ công cụ gói Android (APK) và bộ công cụ phát triển phần mềm (SDK).</li><li>Các mẫu Flying Eagle có thể đánh cắp nhiều loại dữ liệu trên thiết bị di động, bao gồm thông tin xác thực thanh toán và ảnh chụp màn hình.</li><li>Vài tháng sau, kênh Telegram lớn thứ hai được thành lập để thực hiện một số phiên bản tương tự.</li></ul></div><div class="lang-block en"><ul><li>The Chinese Cybercriminal Underground &amp; Night Dragon Originally, Flying Eagle was shared within closed circles.</li><li>Chinese cybercriminals have been using full-service mobile malware frameworks to steal money from popular finance apps.</li><li>Instead of files on some server somewhere, Flying Eagle is packaged as a complete Docker deployment.</li></ul></div></div></div>
+                    <ul><li>Cho đến nay, Night Dragon vẫn chưa phổ biến bằng Flying Eagle.</li><li>Bên cạnh các thành phần Docker cần thiết, người dùng còn nhận được các công cụ xây dựng Bộ công cụ gói Android (APK) và bộ công cụ phát triển phần mềm (SDK).</li><li>Các mẫu Flying Eagle có thể đánh cắp nhiều loại dữ liệu trên thiết bị di động, bao gồm thông tin xác thực thanh toán và ảnh chụp màn hình.</li><li>Vài tháng sau, kênh Telegram lớn thứ hai được thành lập để thực hiện một số phiên bản tương tự.</li></ul></div><div class="lang-block en"><ul><li>The Chinese Cybercriminal Underground &amp; Night Dragon Originally, Flying Eagle was shared within closed circles.</li><li>Chinese cybercriminals have been using full-service mobile malware frameworks to steal money from popular finance apps.</li><li>Instead of files on some server somewhere, Flying Eagle is packaged as a complete Docker deployment.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'dc1e50989655baaf', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'dc1e50989655baaf', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Tin tức mới nhất về an ninh mạng, phân tích tin tức, bình luận và các nội dung khác từ khắp nơi trên thế giới, tập trung ban đầu vào Trung Đông và Châu Phi, Châu Á Thái Bình Dương, Châu Âu và Châu Mỹ Latinh. Cánh máy tạo chuột di động đầy đủ dịch vụ 'Flying Eagle' trên khắp Trung Quốc
@@ -200,5 +212,6 @@ To date, Night Dragon is nowhere near as popular as Flying Eagle. The researcher
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Các nhà nghiên cứu phát hiện ra rằng nguy cơ sa sút trí tuệ tăng lên khi bộ não có vẻ già hơn so với tuổi thực tế của người đó.</li><li>Phân tích cho thấy các mẫu nhỏ và có độ chi tiết cao trong sóng não khi ngủ có thể cung cấp thông tin mà các phép đo giấc ngủ tiêu chuẩn không thể phát hiện được.</li><li>Những người tham gia có độ tuổi từ 40 đến 94 và không ai mắc chứng mất trí nhớ khi nghiên cứu tương ứng của họ bắt đầu.</li><li>Họ áp dụng mô hình này với thông tin từ khoảng 7.000 người đã tham gia vào 5 nghiên cứu riêng biệt.</li></ul></div><div class="lang-block en"><ul><li>&quot;Better body management, such as lowering body mass index and increasing exercise to reduce the likelihood of apnea, may have an impact,&quot; said first author Haoqi Sun, PhD, assistant professor of neurology at Beth Israel Deaconess Medical Center, who developed the model with two co-authors.</li><li>Researchers used machine learning to analyze EEG recordings from about 7,000 adults and found that an older-than-expected “brain age” was tied to a sharply higher dementia risk.</li><li>&quot;We know that brain activity during sleep provides a measurable window into how well the brain is aging.&quot; The results also suggest that improving sleep health might affect the way the brain ages.</li></ul></div></div></div>
+                    <ul><li>Các nhà nghiên cứu phát hiện ra rằng nguy cơ sa sút trí tuệ tăng lên khi bộ não có vẻ già hơn so với tuổi thực tế của người đó.</li><li>Phân tích cho thấy các mẫu nhỏ và có độ chi tiết cao trong sóng não khi ngủ có thể cung cấp thông tin mà các phép đo giấc ngủ tiêu chuẩn không thể phát hiện được.</li><li>Những người tham gia có độ tuổi từ 40 đến 94 và không ai mắc chứng mất trí nhớ khi nghiên cứu tương ứng của họ bắt đầu.</li><li>Họ áp dụng mô hình này với thông tin từ khoảng 7.000 người đã tham gia vào 5 nghiên cứu riêng biệt.</li></ul></div><div class="lang-block en"><ul><li>&quot;Better body management, such as lowering body mass index and increasing exercise to reduce the likelihood of apnea, may have an impact,&quot; said first author Haoqi Sun, PhD, assistant professor of neurology at Beth Israel Deaconess Medical Center, who developed the model with two co-authors.</li><li>Researchers used machine learning to analyze EEG recordings from about 7,000 adults and found that an older-than-expected “brain age” was tied to a sharply higher dementia risk.</li><li>&quot;We know that brain activity during sleep provides a measurable window into how well the brain is aging.&quot; The results also suggest that improving sleep health might affect the way the brain ages.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'c2812776d331de40', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'c2812776d331de40', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>AI có thể biết liệu bộ não của bạn có già đi nhanh hơn bạn không
@@ -223,5 +235,6 @@ Cite This Page:</p></div></div></div>
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Được công bố vào đầu năm nay, vai trò của Jumio trong tương lai sẽ là tự động hóa việc xác minh độ tuổi và quốc tịch cho các thành viên.</li><li>Ông thừa nhận rằng có "những lo ngại từ cộng đồng của chúng tôi về dữ liệu, tính toàn vẹn, [và] cách dữ liệu được lưu trữ" khi chuyển sang nền tảng tự động.</li><li>Hiệu quả đó cho phép nó mở rộng các yêu cầu xác minh cho tất cả các thành viên cạnh tranh, không chỉ những người tham gia các sự kiện khu vực và quốc gia.</li></ul></div><div class="lang-block en"><ul><li>Brad Suchorski, director of membership, service, and growth at USA Fencing, tells Dark Reading that identity is critical to get right because the integrity of the competition is at stake.</li><li>&quot;When somebody is competing at a USA Fencing-sanctioned competition, they know that they&#x27;re competing in the right age categories,&quot; he explains.</li><li>About 96% of submissions successfully pass through the automated workflow, while 4% are routed to manual review.</li><li>So USA Fencing provides members with documentation on how data is stored and how users can delete their data.</li></ul></div></div></div>
+                    <ul><li>Được công bố vào đầu năm nay, vai trò của Jumio trong tương lai sẽ là tự động hóa việc xác minh độ tuổi và quốc tịch cho các thành viên.</li><li>Ông thừa nhận rằng có "những lo ngại từ cộng đồng của chúng tôi về dữ liệu, tính toàn vẹn, [và] cách dữ liệu được lưu trữ" khi chuyển sang nền tảng tự động.</li><li>Hiệu quả đó cho phép nó mở rộng các yêu cầu xác minh cho tất cả các thành viên cạnh tranh, không chỉ những người tham gia các sự kiện khu vực và quốc gia.</li></ul></div><div class="lang-block en"><ul><li>Brad Suchorski, director of membership, service, and growth at USA Fencing, tells Dark Reading that identity is critical to get right because the integrity of the competition is at stake.</li><li>&quot;When somebody is competing at a USA Fencing-sanctioned competition, they know that they&#x27;re competing in the right age categories,&quot; he explains.</li><li>About 96% of submissions successfully pass through the automated workflow, while 4% are routed to manual review.</li><li>So USA Fencing provides members with documentation on how data is stored and how users can delete their data.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '0d32e49018effd3b', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '0d32e49018effd3b', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>- Bảo mật quản lý danh tính và quyền truy cập
@@ -213,5 +225,6 @@ Automating the process has saved staff weeks of manual review time, the membersh
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

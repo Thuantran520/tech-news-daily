@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Vào năm 2023, các nhà lập pháp California đã thông qua Đạo luật Xóa nhằm giúp cư dân tiểu bang giành quyền kiểm soát thông tin cá nhân và quyền riêng tư của họ.</li><li>Chuyên sâu về an ninh mạng: Các bài viết nổi bật về chiến lược bảo mật, xu hướng mới nhất và những người cần biết.</li><li>Cư dân California hiện có thể yêu cầu xóa dữ liệu của họ chỉ bằng một cú nhấp chuột.</li><li>Electronic Frontier Foundation (EFF), một tổ chức phi lợi nhuận bảo vệ quyền kỹ thuật số của người dùng, đã nêu bật một số rủi ro thúc đẩy việc thông qua các luật này.</li></ul></div><div class="lang-block en"><ul><li>More than 20 US states have passed or enacted data privacy laws that require parties to delete personal data at the consumer’s request, similar to the &quot;right to be forgotten&quot; per the European Union&#x27;s General Data Privacy Regulation.</li><li>&quot;Third and finally, it gives you an opportunity to exert more control over how your personal information is collected and used, an important element of privacy,&quot; says Hayley Tsukayama, EFF&#x27;s director of state affairs, in a blog post.</li><li>Companies will soon see whether the state views the trial period as an opportunity to work out the kinks — tolerating imperfect technical compliance as long as companies are making good-faith efforts — or whether enforcement will be more stringent from the very start.</li></ul></div></div></div>
+                    <ul><li>Vào năm 2023, các nhà lập pháp California đã thông qua Đạo luật Xóa nhằm giúp cư dân tiểu bang giành quyền kiểm soát thông tin cá nhân và quyền riêng tư của họ.</li><li>Chuyên sâu về an ninh mạng: Các bài viết nổi bật về chiến lược bảo mật, xu hướng mới nhất và những người cần biết.</li><li>Cư dân California hiện có thể yêu cầu xóa dữ liệu của họ chỉ bằng một cú nhấp chuột.</li><li>Electronic Frontier Foundation (EFF), một tổ chức phi lợi nhuận bảo vệ quyền kỹ thuật số của người dùng, đã nêu bật một số rủi ro thúc đẩy việc thông qua các luật này.</li></ul></div><div class="lang-block en"><ul><li>More than 20 US states have passed or enacted data privacy laws that require parties to delete personal data at the consumer’s request, similar to the &quot;right to be forgotten&quot; per the European Union&#x27;s General Data Privacy Regulation.</li><li>&quot;Third and finally, it gives you an opportunity to exert more control over how your personal information is collected and used, an important element of privacy,&quot; says Hayley Tsukayama, EFF&#x27;s director of state affairs, in a blog post.</li><li>Companies will soon see whether the state views the trial period as an opportunity to work out the kinks — tolerating imperfect technical compliance as long as companies are making good-faith efforts — or whether enforcement will be more stringent from the very start.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'a137b48aaadbece7', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'a137b48aaadbece7', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Chuyên sâu về an ninh mạng: Các bài viết nổi bật về chiến lược bảo mật, xu hướng mới nhất và những người cần biết. Nền tảng DROP cho phép người dân California giảm dấu chân kỹ thuật số
@@ -199,5 +211,6 @@ The one-stop data deletion shop is sensible for data protection in California, P
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

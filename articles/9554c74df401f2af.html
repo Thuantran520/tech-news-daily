@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Tôi yêu nơi đó đến nỗi tôi thậm chí còn cảm ơn nhóm của chúng tôi bằng biệt danh trong lời cảm ơn trong cuốn sách mới nhất của tôi.</li><li>Tôi quên ví và cô ấy nghĩ tôi đang lừa đảo cô ấy và chúng tôi không bao giờ đi chơi với nhau nữa, nhưng tôi vẫn yêu thích Craigslist.</li><li>Tôi cảm thấy chúng ta có thể học được rất nhiều điều từ việc quan sát thiên nhiên, bao gồm cả những chú chó mút yêu quý của chúng ta.</li><li>Tôi cũng biết được có bao nhiêu phụ nữ - chủ yếu là người da màu - đã bị xóa khỏi các tác phẩm của họ khi Internet chuyển từ “nơi thú vị để treo” sang siêu thị lớn của công ty.</li></ul></div><div class="lang-block en"><ul><li>Of course, now, it looks like Pong compared to newer games, but when I played it with my brother, I remember feeling like I was in the future, yet killing Nazis from the past.</li><li>For a person who grew up on Commodore 64s that took an hour to load video games, wearable tech that instantly tells you how lazy you are seemed like something out of The Jetsons.</li><li>Instagram, because I’ve been told by my book publisher that in 2026 I have to make “charismatic vertical videos” to sell my latest book.</li><li>For 25 years, I’ve had to answer questions about why the only woman involved isn’t mentioned in the creation of the website, why the man I hired suddenly replaced me, or why I don’t know who owns the site.</li></ul></div></div></div>
+                    <ul><li>Tôi yêu nơi đó đến nỗi tôi thậm chí còn cảm ơn nhóm của chúng tôi bằng biệt danh trong lời cảm ơn trong cuốn sách mới nhất của tôi.</li><li>Tôi quên ví và cô ấy nghĩ tôi đang lừa đảo cô ấy và chúng tôi không bao giờ đi chơi với nhau nữa, nhưng tôi vẫn yêu thích Craigslist.</li><li>Tôi cảm thấy chúng ta có thể học được rất nhiều điều từ việc quan sát thiên nhiên, bao gồm cả những chú chó mút yêu quý của chúng ta.</li><li>Tôi cũng biết được có bao nhiêu phụ nữ - chủ yếu là người da màu - đã bị xóa khỏi các tác phẩm của họ khi Internet chuyển từ “nơi thú vị để treo” sang siêu thị lớn của công ty.</li></ul></div><div class="lang-block en"><ul><li>Of course, now, it looks like Pong compared to newer games, but when I played it with my brother, I remember feeling like I was in the future, yet killing Nazis from the past.</li><li>For a person who grew up on Commodore 64s that took an hour to load video games, wearable tech that instantly tells you how lazy you are seemed like something out of The Jetsons.</li><li>Instagram, because I’ve been told by my book publisher that in 2026 I have to make “charismatic vertical videos” to sell my latest book.</li><li>For 25 years, I’ve had to answer questions about why the only woman involved isn’t mentioned in the creation of the website, why the man I hired suddenly replaced me, or why I don’t know who owns the site.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '9554c74df401f2af', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '9554c74df401f2af', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Cuốn sách mới nhất của Angela Nissel, Good Grief, Pass the Bread, Mom Is Dead, là loại hồi ký của tôi. Chắc chắn, đó là một câu chuyện đầy cảm xúc về việc chăm sóc cha mẹ mắc bệnh nan y. Nhưng nó được truyền tải bằng kiểu hài hước giá treo cổ mà tôi thường tìm đến để giúp mình vượt qua những thời điểm khó khăn. Angela Nissel đối mặt với nỗi đau bằng một nụ cười
@@ -227,5 +239,6 @@ What’s the last GIF or meme you used?</p></div></div></div>
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

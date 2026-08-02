@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Nhưng Dreadnode phát hiện ra rằng chi phí đã giảm khoảng 25% do các tác nhân màu xanh lam truy vấn và quyết định loại dữ liệu nào cần trích xuất tốt hơn.</li><li>Thứ hai là Ares, một hệ thống đội xanh-đội đỏ được thiết kế để kiểm tra và nghiên cứu hiệu quả tấn công và phòng thủ.</li><li>Mục tiêu không chỉ là đo lường hiệu suất của AI agent hiệu quả hơn mà còn tạo tiền đề cho đội xanh AI agent tự cải thiện bản thân trong một trò chơi vốn dĩ là không công bằng.</li><li>Một trong những vấn đề đầu tiên mà Dreadnode phát hiện là AI agent màu xanh lam đang gặp khó khăn trong việc quản lý lượng dữ liệu cần thiết để tiến hành một cuộc điều tra.</li></ul></div><div class="lang-block en"><ul><li>The blue team agents, meanwhile, are tasked with analyzing telemetry, triaging alerts, investigating the activity, and hopefully containing it.</li><li>And through prompt changes in how the agents were tasking themselves, the engineers began to see blue team scores increase.</li><li>The goal is to not only measure agent performance more effectively but to also set the stage for blue team agent self-improvement in what is inherently an unfair game.</li><li>&quot;The other thing we found was that it didn&#x27;t stay engaged during an attack, and that it would basically quit,&quot; he says.</li></ul></div></div></div>
+                    <ul><li>Nhưng Dreadnode phát hiện ra rằng chi phí đã giảm khoảng 25% do các tác nhân màu xanh lam truy vấn và quyết định loại dữ liệu nào cần trích xuất tốt hơn.</li><li>Thứ hai là Ares, một hệ thống đội xanh-đội đỏ được thiết kế để kiểm tra và nghiên cứu hiệu quả tấn công và phòng thủ.</li><li>Mục tiêu không chỉ là đo lường hiệu suất của AI agent hiệu quả hơn mà còn tạo tiền đề cho đội xanh AI agent tự cải thiện bản thân trong một trò chơi vốn dĩ là không công bằng.</li><li>Một trong những vấn đề đầu tiên mà Dreadnode phát hiện là AI agent màu xanh lam đang gặp khó khăn trong việc quản lý lượng dữ liệu cần thiết để tiến hành một cuộc điều tra.</li></ul></div><div class="lang-block en"><ul><li>The blue team agents, meanwhile, are tasked with analyzing telemetry, triaging alerts, investigating the activity, and hopefully containing it.</li><li>And through prompt changes in how the agents were tasking themselves, the engineers began to see blue team scores increase.</li><li>The goal is to not only measure agent performance more effectively but to also set the stage for blue team agent self-improvement in what is inherently an unfair game.</li><li>&quot;The other thing we found was that it didn&#x27;t stay engaged during an attack, and that it would basically quit,&quot; he says.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'f7255b93e8972b28', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'f7255b93e8972b28', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Đặc vụ đỏ và đặc vụ xanh: Cách giúp AI phòng thủ tốt hơn
@@ -209,5 +221,6 @@ The premier cybersecurity event of the year returns to Mandalay Bay with a re‑
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

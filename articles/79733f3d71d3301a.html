@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Họ thực sự sẽ có thể chứng minh, "Được rồi, chúng tôi có thể tìm thấy những lỗ hổng này ở tốc độ này.</li><li>Tôi nghĩ, nếu nó chưa có ở đó, tôi nghĩ nó sẽ sớm có ở đó.</li><li>Chúng tôi có thể xác định xem chúng tôi có thể vũ khí hóa thứ này nhanh đến mức nào."</li><li>Tại một thời điểm nhất định, bạn phải có khả năng triển khai và thử nghiệm nó trong thế giới thực.</li></ul></div><div class="lang-block en"><ul><li>We&#x27;re already starting to see that threat actors are taking AI outside of Mythos and creating situations where they&#x27;re outpacing what we&#x27;re currently capable of doing.</li><li>Mythos was introduced in preview in April, with Anthropic claiming the large language model is so capable of finding and exploiting vulnerabilities that it could find critical exploits in popular decades-old software on its own.</li><li>But there are attacks possible already using AI that we all have access to — open source models, and not necessarily Mythos.</li><li>Mythos was announced in April as Anthropic&#x27;s new frontier model, notable particularly because of its supposed cyber capabilities.</li></ul></div></div></div>
+                    <ul><li>Họ thực sự sẽ có thể chứng minh, "Được rồi, chúng tôi có thể tìm thấy những lỗ hổng này ở tốc độ này.</li><li>Tôi nghĩ, nếu nó chưa có ở đó, tôi nghĩ nó sẽ sớm có ở đó.</li><li>Chúng tôi có thể xác định xem chúng tôi có thể vũ khí hóa thứ này nhanh đến mức nào."</li><li>Tại một thời điểm nhất định, bạn phải có khả năng triển khai và thử nghiệm nó trong thế giới thực.</li></ul></div><div class="lang-block en"><ul><li>We&#x27;re already starting to see that threat actors are taking AI outside of Mythos and creating situations where they&#x27;re outpacing what we&#x27;re currently capable of doing.</li><li>Mythos was introduced in preview in April, with Anthropic claiming the large language model is so capable of finding and exploiting vulnerabilities that it could find critical exploits in popular decades-old software on its own.</li><li>But there are attacks possible already using AI that we all have access to — open source models, and not necessarily Mythos.</li><li>Mythos was announced in April as Anthropic&#x27;s new frontier model, notable particularly because of its supposed cyber capabilities.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '79733f3d71d3301a', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '79733f3d71d3301a', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Chuyên sâu về an ninh mạng: Các bài viết nổi bật về chiến lược bảo mật, xu hướng mới nhất và những người cần biết. Claude Mythos - Cường điệu và thực tế: Những điều đội bảo mật cần biết
@@ -287,5 +299,6 @@ For our viewers, I&#x27;m Dark Reading&#x27;s Alex Culafi. I&#x27;ve been joined
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

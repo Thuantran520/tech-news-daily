@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Phân tích của BleepingComputer về mẫu được lưu trữ trên Archive.org cũng xác nhận rằng tải trọng tự thực thi đã được đưa vào thư viện theo dõi Adform được cung cấp từ cơ sở hạ tầng của công ty.</li><li>Công ty cho biết họ đã loại bỏ mã độc và "thực hiện các biện pháp tiếp theo để bảo vệ khách truy cập trang web, khách hàng của chúng tôi và nền tảng Adform."</li><li>Có nghĩa là nếu bạn truy cập example.com và họ sử dụng Adform, example.com sẽ xâm phạm thiết bị của bạn".</li></ul></div><div class="lang-block en"><ul><li>The malicious code was appended in obfuscated form at the end of the legitimate library and included a function that replaced any string matching a crypto wallet address format.</li><li>The company states that its services are now safe to use but its investigation continues.</li><li>Online advertising firm Adform suffered a supply-chain attack that delivered cryptocurrency-stealing scripts to websites using its ad platform, replacing wallet addresses copied to visitors’ clipboards with ones controlled by an attacker.</li><li>Adform is one of Europe’s largest adtech firms, providing a full-stack platform that includes Demand-Side Platform (DSP), Supply-Side Platform (SSP), ad servers, and management tools.</li></ul></div></div></div>
+                    <ul><li>Phân tích của BleepingComputer về mẫu được lưu trữ trên Archive.org cũng xác nhận rằng tải trọng tự thực thi đã được đưa vào thư viện theo dõi Adform được cung cấp từ cơ sở hạ tầng của công ty.</li><li>Công ty cho biết họ đã loại bỏ mã độc và "thực hiện các biện pháp tiếp theo để bảo vệ khách truy cập trang web, khách hàng của chúng tôi và nền tảng Adform."</li><li>Có nghĩa là nếu bạn truy cập example.com và họ sử dụng Adform, example.com sẽ xâm phạm thiết bị của bạn".</li></ul></div><div class="lang-block en"><ul><li>The malicious code was appended in obfuscated form at the end of the legitimate library and included a function that replaced any string matching a crypto wallet address format.</li><li>The company states that its services are now safe to use but its investigation continues.</li><li>Online advertising firm Adform suffered a supply-chain attack that delivered cryptocurrency-stealing scripts to websites using its ad platform, replacing wallet addresses copied to visitors’ clipboards with ones controlled by an attacker.</li><li>Adform is one of Europe’s largest adtech firms, providing a full-stack platform that includes Demand-Side Platform (DSP), Supply-Side Platform (SSP), ad servers, and management tools.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '93672d4a35e04c86', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '93672d4a35e04c86', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Công ty quảng cáo trực tuyến Adform đã hứng chịu một cuộc tấn công vào chuỗi cung ứng nhằm phân phối các tập lệnh đánh cắp tiền điện tử đến các trang web sử dụng nền tảng quảng cáo của họ, thay thế địa chỉ ví được sao chép vào bảng nhớ tạm của khách truy cập bằng địa chỉ do kẻ tấn công kiểm soát.
@@ -218,5 +230,6 @@ Get the whitepaper</p></div></div></div>
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>AI đang biến đổi tính bảo mật của trình duyệt như thế nào—và tại sao CISO phải suy nghĩ lại lỗ hổng bảo mật Quản trị Trong nhiều năm, việc cập nhật trình duyệt được coi là hoạt động bảo trì định kỳ.</li><li>Một thông báo xuất hiện, người dùng nhấp vào “Cập nhật Chrome” và hoạt động kinh doanh tiếp tục không bị gián đoạn.</li><li>Giả định đó bây giờ đã lỗi thời.</li><li>Google đã thay đổi căn bản cách thiết kế bảo mật trình duyệt.</li></ul></div><div class="lang-block en"><ul><li>Final Thoughts The headline is not: “Chrome fixed more than 1,400 vulnerabilities.” The real headline is: “AI has fundamentally changed how vulnerabilities are discovered, and enterprise security governance must evolve just as quickly.” For CISOs, this is more than a browser update.</li><li>Defenders now use AI to: - Discover memory corruption - Detect insecure coding patterns - Perform intelligent fuzz testing - Analyze millions of code paths - Identify exploitable conditions before release The result is a fundamental shift in software assurance.</li><li>The Governance Story Behind the Numbers Security teams often report: “We closed 95% of critical vulnerabilities.” Executives should instead ask: “How quickly can we respond when vendors discover hundreds of new vulnerabilities in a single release?” The challenge is no longer finding vulnerabilities.</li><li>Across the last three Chrome releases, Google has addressed more than 1,400 security vulnerabilities—a number that would have been unimaginable just a few years ago.</li></ul></div></div></div>
+                    <ul><li>AI đang biến đổi tính bảo mật của trình duyệt như thế nào—và tại sao CISO phải suy nghĩ lại lỗ hổng bảo mật Quản trị Trong nhiều năm, việc cập nhật trình duyệt được coi là hoạt động bảo trì định kỳ.</li><li>Một thông báo xuất hiện, người dùng nhấp vào “Cập nhật Chrome” và hoạt động kinh doanh tiếp tục không bị gián đoạn.</li><li>Giả định đó bây giờ đã lỗi thời.</li><li>Google đã thay đổi căn bản cách thiết kế bảo mật trình duyệt.</li></ul></div><div class="lang-block en"><ul><li>Final Thoughts The headline is not: “Chrome fixed more than 1,400 vulnerabilities.” The real headline is: “AI has fundamentally changed how vulnerabilities are discovered, and enterprise security governance must evolve just as quickly.” For CISOs, this is more than a browser update.</li><li>Defenders now use AI to: - Discover memory corruption - Detect insecure coding patterns - Perform intelligent fuzz testing - Analyze millions of code paths - Identify exploitable conditions before release The result is a fundamental shift in software assurance.</li><li>The Governance Story Behind the Numbers Security teams often report: “We closed 95% of critical vulnerabilities.” Executives should instead ask: “How quickly can we respond when vendors discover hundreds of new vulnerabilities in a single release?” The challenge is no longer finding vulnerabilities.</li><li>Across the last three Chrome releases, Google has addressed more than 1,400 security vulnerabilities—a number that would have been unimaginable just a few years ago.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '7149bbf15314cd51', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '7149bbf15314cd51', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>AI đang biến đổi tính bảo mật của trình duyệt như thế nào—và tại sao CISO phải suy nghĩ lại lỗ hổng bảo mật Quản trị
@@ -428,5 +440,6 @@ In this new era, governance speed is becoming as important as governance maturit
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

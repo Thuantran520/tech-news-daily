@@ -146,11 +146,7 @@
         <header>
             <span class="source-tag">Thanh niên</span>
             <h1>Ứng dụng công nghệ và dữ liệu để bảo vệ bản quyền số trên internet</h1>
-            <div class="lang-toggle-wrap">
-            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
-            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
-            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
-        </div>
+            
         </header>
         
         <img src='https://images2.thanhnien.vn/zoom/600_315/528068263637045248/2026/8/1/hav8884-17855709430451922571816-235-220-1342-1991-crop-17855710180392055897137.jpg' class='hero-img' />
@@ -159,15 +155,22 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Về mặt kỹ thuật, việc áp dụng công nghệ được thực hiện thông qua các công cụ nhúng mã định danh kỹ thuật số (watermarking, fingerprinting) và khởi tạo chứng thư sở hữu số cho tác phẩm.</li><li>Các thuật toán quét tự động tích hợp AI sẽ liên tục rà soát trên môi trường mạng để phát hiện hành vi sao chép dựa trên cơ chế so khớp dữ liệu thời gian thực.</li><li>Tại tọa đàm Bàn tròn Quản trị do Hội các Nhà quản trị doanh nghiệp Việt Nam (VACD) tổ chức ngày 31.7 tại Hà Nội, các chuyên gia cảnh báo hành vi vi phạm bản quyền trên không gian mạng đang diễn ra với tốc độ chóng mặt.</li><li>Trong môi trường số xuyên biên giới, doanh nghiệp bắt buộc phải chuyển dịch từ trạng thái ứng phó thụ động sang xây dựng hàng rào phòng vệ chủ động bằng các giải pháp công nghệ và dữ liệu.</li></ul></div></div></div>
+                    <ul><li>Về mặt kỹ thuật, việc áp dụng công nghệ được thực hiện thông qua các công cụ nhúng mã định danh kỹ thuật số (watermarking, fingerprinting) và khởi tạo chứng thư sở hữu số cho tác phẩm.</li><li>Các thuật toán quét tự động tích hợp AI sẽ liên tục rà soát trên môi trường mạng để phát hiện hành vi sao chép dựa trên cơ chế so khớp dữ liệu thời gian thực.</li><li>Tại tọa đàm Bàn tròn Quản trị do Hội các Nhà quản trị doanh nghiệp Việt Nam (VACD) tổ chức ngày 31.7 tại Hà Nội, các chuyên gia cảnh báo hành vi vi phạm bản quyền trên không gian mạng đang diễn ra với tốc độ chóng mặt.</li><li>Trong môi trường số xuyên biên giới, doanh nghiệp bắt buộc phải chuyển dịch từ trạng thái ứng phó thụ động sang xây dựng hàng rào phòng vệ chủ động bằng các giải pháp công nghệ và dữ liệu.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '0acc5f62610a353d', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '0acc5f62610a353d', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Tại tọa đàm Bàn tròn Quản trị do Hội các Nhà quản trị doanh nghiệp Việt Nam (VACD) tổ chức ngày 31.7 tại Hà Nội, các chuyên gia cảnh báo hành vi vi phạm bản quyền trên không gian mạng đang diễn ra với tốc độ chóng mặt. Trong môi trường số xuyên biên giới, doanh nghiệp bắt buộc phải chuyển dịch từ trạng thái ứng phó thụ động sang xây dựng hàng rào phòng vệ chủ động bằng các giải pháp công nghệ và dữ liệu.
-Đánh giá về thực trạng xâm phạm tài sản trí tuệ hiện nay, GS-TS Nguyễn Đức Thuận, Chủ tịch VACD nhận định: &quot;Vi phạm quyền tác giả trên không gian mạng hiện diễn ra nhanh hơn, tinh vi hơn và khó kiểm soát hơn bao giờ hết. Công nghệ mở ra cơ hội sáng tạo, nhưng cũng tạo ra những phương thức xâm phạm mới. Nền tảng số giúp doanh nghiệp tiếp cận thị trường rộng lớn, nhưng cũng khiến hành vi vi phạm lan truyền chỉ trong vài giây&quot;. Theo ông, để không bị yếu thế, doanh nghiệp phải thích ứng đồng bộ từ tư duy, quy trình quản trị cho đến hạ tầng công nghệ.
-Ở góc độ chuyên môn, ông Bùi Nguyên Hùng, Chủ tịch Hiệp hội Sáng tạo và Bản quyền tác giả Việt Nam kiêm Giám đốc Trung tâm Giám định và chứng thực bản quyền tác giả số Việt Nam cho biết, việc ứng dụng các công cụ giám định số và chuẩn hóa hạ tầng dữ liệu chính là &quot;ngôn ngữ chung&quot; để làm việc hiệu quả với các nền tảng xuyên biên giới, giúp rút ngắn tối đa thời gian gỡ bỏ nội dung vi phạm.
-Về mặt kỹ thuật, việc áp dụng công nghệ được thực hiện thông qua các công cụ nhúng mã định danh kỹ thuật số (watermarking, fingerprinting) và khởi tạo chứng thư sở hữu số cho tác phẩm. Các thuật toán quét tự động tích hợp AI sẽ liên tục rà soát trên môi trường mạng để phát hiện hành vi sao chép dựa trên cơ chế so khớp dữ liệu thời gian thực.
-Ngay khi phát hiện xâm phạm, hệ thống tự động khởi tạo hồ sơ bằng chứng số đạt chuẩn pháp lý (gồm dấu nhãn thời gian timestamp và log ghi nhận) rồi gửi yêu cầu gỡ bỏ trực tiếp qua cổng kết nối API đến các nền tảng xuyên biên giới. Quy trình này giúp xử lý vi phạm gần như tức thì mà không phụ thuộc vào các bước khiếu nại thủ công tốn thời gian.
-Các chuyên gia nhận định thay vì chỉ thụ động ghi nhận thiệt hại khi vi phạm đã xảy ra, việc tích hợp công nghệ vào quy trình vận hành sẽ giúp doanh nghiệp chủ động dự báo rủi ro và ngăn chặn hành vi xâm phạm ngay từ sớm. Bên cạnh đó, việc chuyển đổi từ văn hóa phản ứng sang phòng vệ tự động bằng công nghệ chính là yếu tố then chốt giúp các nhà quản trị bảo vệ tài sản trí tuệ và duy trì lợi thế cạnh tranh bền vững trong nền kinh tế số.</p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>Tại tọa đàm Bàn tròn Quản trị do Hội các Nhà quản trị doanh nghiệp Việt Nam (VACD) tổ chức ngày 31.7 tại Hà Nội, các chuyên gia cảnh báo hành vi vi phạm bản quyền trên không gian mạng đang diễn ra với tốc độ chóng mặt. Trong môi trường số xuyên biên giới, doanh nghiệp bắt buộc phải chuyển dịch từ trạng thái ứng phó thụ động sang xây dựng hàng rào phòng vệ chủ động bằng các giải pháp công nghệ và dữ liệu.
 Đánh giá về thực trạng xâm phạm tài sản trí tuệ hiện nay, GS-TS Nguyễn Đức Thuận, Chủ tịch VACD nhận định: &quot;Vi phạm quyền tác giả trên không gian mạng hiện diễn ra nhanh hơn, tinh vi hơn và khó kiểm soát hơn bao giờ hết. Công nghệ mở ra cơ hội sáng tạo, nhưng cũng tạo ra những phương thức xâm phạm mới. Nền tảng số giúp doanh nghiệp tiếp cận thị trường rộng lớn, nhưng cũng khiến hành vi vi phạm lan truyền chỉ trong vài giây&quot;. Theo ông, để không bị yếu thế, doanh nghiệp phải thích ứng đồng bộ từ tư duy, quy trình quản trị cho đến hạ tầng công nghệ.
 Ở góc độ chuyên môn, ông Bùi Nguyên Hùng, Chủ tịch Hiệp hội Sáng tạo và Bản quyền tác giả Việt Nam kiêm Giám đốc Trung tâm Giám định và chứng thực bản quyền tác giả số Việt Nam cho biết, việc ứng dụng các công cụ giám định số và chuẩn hóa hạ tầng dữ liệu chính là &quot;ngôn ngữ chung&quot; để làm việc hiệu quả với các nền tảng xuyên biên giới, giúp rút ngắn tối đa thời gian gỡ bỏ nội dung vi phạm.
 Về mặt kỹ thuật, việc áp dụng công nghệ được thực hiện thông qua các công cụ nhúng mã định danh kỹ thuật số (watermarking, fingerprinting) và khởi tạo chứng thư sở hữu số cho tác phẩm. Các thuật toán quét tự động tích hợp AI sẽ liên tục rà soát trên môi trường mạng để phát hiện hành vi sao chép dựa trên cơ chế so khớp dữ liệu thời gian thực.
@@ -182,5 +185,6 @@ Các chuyên gia nhận định thay vì chỉ thụ động ghi nhận thiệt 
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -69,8 +69,7 @@ fn generate_article_html(article: &Article) -> String {
     let content = article.content.as_deref().unwrap_or("");
     let original_content = article.original_content.as_deref().unwrap_or("");
     let source = article.source.as_deref().unwrap_or("Unknown");
-    
-    let has_bilingual = !original_content.trim().is_empty();
+    let has_bilingual = !original_content.trim().is_empty() && original_content.trim() != content.trim();
 
     let raw_text_vn = content.replace("<doc>", "").replace("</doc>", "");
     let paras_vn: Vec<&str> = raw_text_vn.split("\n\n").filter(|p| !p.trim().is_empty()).collect();
@@ -134,7 +133,19 @@ fn generate_article_html(article: &Article) -> String {
                     }
                 }
             }
-            highlights_html.push_str("</div></div>");
+            highlights_html.push_str(&format!(r#"
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '{}', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '{}', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>"#, article.id, article.id));
         }
     }
 
@@ -319,6 +330,7 @@ fn generate_article_html(article: &Article) -> String {
             document.body.className = `show-${{mode}}`;
         }}
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>"#,
         title = title,

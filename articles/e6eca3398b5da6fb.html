@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Khi đăng một tài liệu chào hàng hoặc một yêu cầu kéo, họ tình nguyện “Tôi đã yêu cầu [công cụ LLM] viết cái này cho tôi” hoặc “[công cụ LLM] đã viết các bài kiểm tra đơn vị”.</li><li>Đừng bận tâm rằng nó chỉ hoàn thành được 80 phần trăm và không ai biết 20 phần trăm nào còn thiếu.</li><li>Gần đây, các bạn cùng lớp của tôi dường như đã có một thói quen kỳ quặc khi họ làm điều gì đó với LLM.</li><li>Giống như một nhà văn tiết lộ trình kiểm tra chính tả mà họ đã sử dụng cùng với mọi tác phẩm hoặc một phi công thông báo phiên bản phần mềm điện tử hàng không của họ qua PA khi đang di chuyển trên đường băng.</li></ul></div><div class="lang-block en"><ul><li>For 2 to 4, all I can say is I’m sorry and I hope things work out for you.</li><li>Never mind that it is only 80 percent complete and no one knows which 20 percent is missing.</li><li>Lately, an odd habit seems to have caught on among my peers when they’ve done something with an LLM.</li><li>When asked “how many support requests have we received about the new Feature X?”, they answer “according to [LLM tool], we’ve received 17 requests since it was released.” When posting a pitch document or a pull request, they volunteer “I asked [LLM tool] to write this for me” or “[LLM tool] wrote the unit tests”.</li></ul></div></div></div>
+                    <ul><li>Khi đăng một tài liệu chào hàng hoặc một yêu cầu kéo, họ tình nguyện “Tôi đã yêu cầu [công cụ LLM] viết cái này cho tôi” hoặc “[công cụ LLM] đã viết các bài kiểm tra đơn vị”.</li><li>Đừng bận tâm rằng nó chỉ hoàn thành được 80 phần trăm và không ai biết 20 phần trăm nào còn thiếu.</li><li>Gần đây, các bạn cùng lớp của tôi dường như đã có một thói quen kỳ quặc khi họ làm điều gì đó với LLM.</li><li>Giống như một nhà văn tiết lộ trình kiểm tra chính tả mà họ đã sử dụng cùng với mọi tác phẩm hoặc một phi công thông báo phiên bản phần mềm điện tử hàng không của họ qua PA khi đang di chuyển trên đường băng.</li></ul></div><div class="lang-block en"><ul><li>For 2 to 4, all I can say is I’m sorry and I hope things work out for you.</li><li>Never mind that it is only 80 percent complete and no one knows which 20 percent is missing.</li><li>Lately, an odd habit seems to have caught on among my peers when they’ve done something with an LLM.</li><li>When asked “how many support requests have we received about the new Feature X?”, they answer “according to [LLM tool], we’ve received 17 requests since it was released.” When posting a pitch document or a pull request, they volunteer “I asked [LLM tool] to write this for me” or “[LLM tool] wrote the unit tests”.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'e6eca3398b5da6fb', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'e6eca3398b5da6fb', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Gần đây, các bạn cùng lớp của tôi dường như đã có một thói quen kỳ quặc khi họ làm điều gì đó với LLM.
@@ -196,5 +208,6 @@ If you’ve created something profound or remarkable, take complete credit for i
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

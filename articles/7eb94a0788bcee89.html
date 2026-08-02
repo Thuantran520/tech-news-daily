@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Mức độ giảm này có liên quan đến việc giảm nguy cơ mắc bệnh tim ước tính khoảng 4%.</li><li>Số lượng hạt LDL có thể tiết lộ nguy cơ tiềm ẩn về tim Các hạt LDL không có cùng số đo với cholesterol LDL, thường được gọi là "cholesterol xấu".</li><li>Cả hai đều liên quan đến bệnh tim mạch, nhưng nồng độ hạt có thể tiết lộ nguy cơ mà xét nghiệm cholesterol tiêu chuẩn có thể không cho thấy.</li><li>Damani giải thích: Các hạt LDL nhỏ hơn có thể dễ dàng xâm nhập vào thành động mạch hơn và góp phần tích tụ mảng bám.</li></ul></div><div class="lang-block en"><ul><li>A person with more LDL carrying particles may face a greater risk of heart disease, even when their total amount of LDL cholesterol is the same as someone with fewer particles.</li><li>The researchers found that daily avocado consumption was linked to a lower concentration of low-density lipoprotein (LDL) particles in the blood.</li><li>Earlier results from the Habitual Diet and Avocado Trial showed that adding a daily avocado did not reduce body weight or waist circumference in people with obesity.</li></ul></div></div></div>
+                    <ul><li>Mức độ giảm này có liên quan đến việc giảm nguy cơ mắc bệnh tim ước tính khoảng 4%.</li><li>Số lượng hạt LDL có thể tiết lộ nguy cơ tiềm ẩn về tim Các hạt LDL không có cùng số đo với cholesterol LDL, thường được gọi là "cholesterol xấu".</li><li>Cả hai đều liên quan đến bệnh tim mạch, nhưng nồng độ hạt có thể tiết lộ nguy cơ mà xét nghiệm cholesterol tiêu chuẩn có thể không cho thấy.</li><li>Damani giải thích: Các hạt LDL nhỏ hơn có thể dễ dàng xâm nhập vào thành động mạch hơn và góp phần tích tụ mảng bám.</li></ul></div><div class="lang-block en"><ul><li>A person with more LDL carrying particles may face a greater risk of heart disease, even when their total amount of LDL cholesterol is the same as someone with fewer particles.</li><li>The researchers found that daily avocado consumption was linked to a lower concentration of low-density lipoprotein (LDL) particles in the blood.</li><li>Earlier results from the Habitual Diet and Avocado Trial showed that adding a daily avocado did not reduce body weight or waist circumference in people with obesity.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '7eb94a0788bcee89', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '7eb94a0788bcee89', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Ăn một quả bơ mỗi ngày có thể làm giảm nguy cơ mắc bệnh tim
@@ -227,5 +239,6 @@ Cite This Page:</p></div></div></div>
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

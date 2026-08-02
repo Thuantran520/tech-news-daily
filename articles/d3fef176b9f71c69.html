@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Hiểu lỗ hổng bảo mật Cơ chế ủy quyền có trách nhiệm đảm bảo rằng người dùng chỉ có thể thực hiện những hành động được cho phép rõ ràng theo vai trò và đặc quyền được giao của họ.</li><li>Việc khai thác không yêu cầu sự tương tác của người dùng, khiến nó trở thành một trong những lỗ hổng nghiêm trọng nhất được tiết lộ cho nền tảng này.</li><li>Kẻ tấn công khai thác thành công điểm yếu này có thể thực thi mã tùy ý bằng cách sử dụng các đặc quyền của ứng dụng bị ảnh hưởng mà không yêu cầu bất kỳ hành động nào từ người dùng cuối.</li><li>- Điểm yếu về ủy quyền bị khai thác để vượt qua các biện pháp kiểm soát bảo mật.</li></ul></div><div class="lang-block en"><ul><li>Assigned the maximum CVSS v3.1 score of 10.0, the vulnerability is classified as an Incorrect Authorization (CWE-863) weakness that could allow an attacker to execute arbitrary code in the context of the current user.</li><li>Technical Analysis The vulnerability is categorized under CWE-863: Incorrect Authorization, indicating that authorization checks are either missing or improperly enforced before sensitive operations are executed.</li><li>Adobe has identified this vulnerability as an Incorrect Authorization issue.</li></ul></div></div></div>
+                    <ul><li>Hiểu lỗ hổng bảo mật Cơ chế ủy quyền có trách nhiệm đảm bảo rằng người dùng chỉ có thể thực hiện những hành động được cho phép rõ ràng theo vai trò và đặc quyền được giao của họ.</li><li>Việc khai thác không yêu cầu sự tương tác của người dùng, khiến nó trở thành một trong những lỗ hổng nghiêm trọng nhất được tiết lộ cho nền tảng này.</li><li>Kẻ tấn công khai thác thành công điểm yếu này có thể thực thi mã tùy ý bằng cách sử dụng các đặc quyền của ứng dụng bị ảnh hưởng mà không yêu cầu bất kỳ hành động nào từ người dùng cuối.</li><li>- Điểm yếu về ủy quyền bị khai thác để vượt qua các biện pháp kiểm soát bảo mật.</li></ul></div><div class="lang-block en"><ul><li>Assigned the maximum CVSS v3.1 score of 10.0, the vulnerability is classified as an Incorrect Authorization (CWE-863) weakness that could allow an attacker to execute arbitrary code in the context of the current user.</li><li>Technical Analysis The vulnerability is categorized under CWE-863: Incorrect Authorization, indicating that authorization checks are either missing or improperly enforced before sensitive operations are executed.</li><li>Adobe has identified this vulnerability as an Incorrect Authorization issue.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', 'd3fef176b9f71c69', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', 'd3fef176b9f71c69', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Giới thiệu
@@ -285,5 +297,6 @@ Given Adobe Campaign Classic’s role in managing customer engagement and its de
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Những cuốn sách không có văn bản AI sẽ mất vị thế nhiều nhất ở các thể loại có mức độ phổ biến AI cao và hơn hết là ở những thể loại có sẵn Kindle Unlimited cao.</li><li>Những cuốn sách này thường bị coi là những cuốn sách có chất lượng thấp mà người mua sẽ bỏ qua và được cho là có ít giá trị thương mại.</li><li>Khoa học máy tính &gt; Tính toán và ngôn ngữ Tiêu đề:Generative AI tràn ngập và làm loãng thị trường sách Xem PDF HTML (thử nghiệm)Tóm tắt:Generative AI có thể tạo ra các tác phẩm viễn tưởng dài cả sách với chi phí gần như bằng không.</li><li>Chúng tôi kiểm tra giả định đó bằng tính năng phát hiện AI toàn văn bản trên 14.419 cuốn sách thể loại viễn tưởng tự xuất bản được bán trên Amazon từ năm 2023 đến năm 2026, khớp với kỷ lục bán hàng hàng ngày cho đến tháng 6 năm 2026.</li></ul></div><div class="lang-block en"><ul><li>Among top-selling books, those with substantial AI text draw on more distinctive language from existing books than do books with no AI text; for these books overlap rises with revenue, a gradient we do not detect for books with no AI text.</li><li>We find that books for which we detected substantial AI text ($&gt;$ 25\%) make up a large share of the catalog but a smaller share of sales.</li><li>Computer Science &gt; Computation and Language Title:Generative AI floods and dilutes the market for books View PDF HTML (experimental)Abstract:Generative AI can produce book-length works of fiction at near-zero cost.</li><li>These books are often dismissed as low-quality ``slop&#x27;&#x27; that buyers will ignore, and are assumed to carry little commercial weight.</li></ul></div></div></div>
+                    <ul><li>Những cuốn sách không có văn bản AI sẽ mất vị thế nhiều nhất ở các thể loại có mức độ phổ biến AI cao và hơn hết là ở những thể loại có sẵn Kindle Unlimited cao.</li><li>Những cuốn sách này thường bị coi là những cuốn sách có chất lượng thấp mà người mua sẽ bỏ qua và được cho là có ít giá trị thương mại.</li><li>Khoa học máy tính &gt; Tính toán và ngôn ngữ Tiêu đề:Generative AI tràn ngập và làm loãng thị trường sách Xem PDF HTML (thử nghiệm)Tóm tắt:Generative AI có thể tạo ra các tác phẩm viễn tưởng dài cả sách với chi phí gần như bằng không.</li><li>Chúng tôi kiểm tra giả định đó bằng tính năng phát hiện AI toàn văn bản trên 14.419 cuốn sách thể loại viễn tưởng tự xuất bản được bán trên Amazon từ năm 2023 đến năm 2026, khớp với kỷ lục bán hàng hàng ngày cho đến tháng 6 năm 2026.</li></ul></div><div class="lang-block en"><ul><li>Among top-selling books, those with substantial AI text draw on more distinctive language from existing books than do books with no AI text; for these books overlap rises with revenue, a gradient we do not detect for books with no AI text.</li><li>We find that books for which we detected substantial AI text ($&gt;$ 25\%) make up a large share of the catalog but a smaller share of sales.</li><li>Computer Science &gt; Computation and Language Title:Generative AI floods and dilutes the market for books View PDF HTML (experimental)Abstract:Generative AI can produce book-length works of fiction at near-zero cost.</li><li>These books are often dismissed as low-quality ``slop&#x27;&#x27; that buyers will ignore, and are assumed to carry little commercial weight.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '49d7dc398e1767c0', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '49d7dc398e1767c0', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Khoa học máy tính &gt; Tính toán và ngôn ngữ
@@ -194,5 +206,6 @@ Have an idea for a project that will add value for arXiv&#x27;s community? Learn
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

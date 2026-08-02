@@ -146,11 +146,7 @@
         <header>
             <span class="source-tag">CVE</span>
             <h1>CVE-2026-18352 - User Access Manager <= 2.3.15 - Unauthenticated Arbitrary File Read via 'uamgetfile' Parameter</h1>
-            <div class="lang-toggle-wrap">
-            <button class="lang-btn active" data-mode="vn" onclick="setLang('vn')">Tiếng Việt</button>
-            <button class="lang-btn" data-mode="en" onclick="setLang('en')">English</button>
-            <button class="lang-btn" data-mode="bi" onclick="setLang('bi')">Song ngữ</button>
-        </div>
+            
         </header>
         
         
@@ -159,18 +155,22 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Điều này giúp những kẻ tấn công không được xác thực có thể đọc nội dung của các tệp tùy ý trên máy chủ, có thể chứa thông tin nhạy cảm.</li><li>Điều này có thể xảy ra vì khi attachment_url_to_postid() trả về 0 cho một đường dẫn truyền tải, plugin sẽ quay trở lại bài đăng chung được thiết lập bởi tham số ?attachment_id hợp lệ do kẻ tấn công cung cấp, khiến quá trình kiểm tra quyền truy cập vượt qua một tệp đính kèm công khai hợp pháp trong khi tệp được truyền trực tuyến là đường dẫn do kẻ tấn công chọn.</li></ul></div><div class="lang-block en"><ul><li>Điều này giúp những kẻ tấn công không được xác thực có thể đọc nội dung của các tệp tùy ý trên máy chủ, có thể chứa thông tin nhạy cảm.</li><li>Điều này có thể xảy ra vì khi attachment_url_to_postid() trả về 0 cho một đường dẫn truyền tải, plugin sẽ quay trở lại bài đăng chung được thiết lập bởi tham số ?attachment_id hợp lệ do kẻ tấn công cung cấp, khiến quá trình kiểm tra quyền truy cập vượt qua một tệp đính kèm công khai hợp pháp trong khi tệp được truyền trực tuyến là đường dẫn do kẻ tấn công chọn.</li></ul></div></div></div>
+                    <ul><li>Điều này giúp những kẻ tấn công không được xác thực có thể đọc nội dung của các tệp tùy ý trên máy chủ, có thể chứa thông tin nhạy cảm.</li><li>Điều này có thể xảy ra vì khi attachment_url_to_postid() trả về 0 cho một đường dẫn truyền tải, plugin sẽ quay trở lại bài đăng chung được thiết lập bởi tham số ?attachment_id hợp lệ do kẻ tấn công cung cấp, khiến quá trình kiểm tra quyền truy cập vượt qua một tệp đính kèm công khai hợp pháp trong khi tệp được truyền trực tuyến là đường dẫn do kẻ tấn công chọn.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '35be2e9bb9c0e6f4', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '35be2e9bb9c0e6f4', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>
-                <div class="cve-custom-box" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; margin-top: 16px;">
-                  <h3 style="color: var(--text-primary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px;">
-                    <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> BÁO CÁO LỖ HỔNG BẢO MẬT (CVE-2026-18352)
-                  </h3>
-                  
-                  <div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>Plugin Trình quản lý truy cập người dùng dành cho WordPress dễ bị tấn công bởi Directory Traversal trong tất cả các phiên bản cho đến và bao gồm cả 2.3.15 thông qua tham số tham số 'uamgetfile'. Điều này giúp những kẻ tấn công không được xác thực có thể đọc nội dung của các tệp tùy ý trên máy chủ, có thể chứa thông tin nhạy cảm. Điều này có thể xảy ra vì khi attachment_url_to_postid() trả về 0 cho một đường dẫn truyền tải, plugin sẽ quay trở lại bài đăng chung được thiết lập bởi tham số ?attachment_id hợp lệ do kẻ tấn công cung cấp, khiến quá trình kiểm tra quyền truy cập vượt qua một tệp đính kèm công khai hợp pháp trong khi tệp được truyền trực tuyến là đường dẫn do kẻ tấn công chọn.</div><br><img src="https://cvefeed.io/static/images/logo-sm.png" style="max-width:100%; height:auto;" alt="CVE Diagram"/>
-                </div>
-                </p></div><div class="lang-block en"><span class="tag-en">English</span><p class='block-text'>
                 <div class="cve-custom-box" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; margin-top: 16px;">
                   <h3 style="color: var(--text-primary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px;">
                     <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> BÁO CÁO LỖ HỔNG BẢO MẬT (CVE-2026-18352)
@@ -188,5 +188,6 @@
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Hơn 400 gói, phân phối rootkit Linux và kẻ đánh cắp thông tin phần mềm độc hại cho những người dùng không nghi ngờ.</li><li>Một người dùng Reddit theo dõi chiến dịch cáo buộc rằng nó đã mở rộng tới hơn 200 gói AUR, thông qua các tài khoản người bảo trì bị xâm phạm hoặc bằng cách áp dụng các gói mồ côi.</li><li>Dự án Arch Linux đã tạm thời vô hiệu hóa việc áp dụng các gói Kho lưu trữ người dùng Arch (AUR) sau khi có sự gia tăng các hành vi chiếm đoạt độc hại các gói hiện có.</li><li>Quyết định này đã được cộng tác viên Robin Candau công bố trên danh sách gửi thư của nhà phân phối, người nói rằng tình hình chỉ là tạm thời cho đến khi tìm ra giải pháp.</li></ul></div><div class="lang-block en"><ul><li>“Due to the current influx of malicious package adoptions and follow-up commits made via the AUR, package adoption is currently disabled while we are handling the situation,” announced Candau.</li><li>According to the same researcher, the campaign has spread to fairly popular AUR packages such as boringssl-git, icloudpd, windscribe-cli-v2-bin, stirling-pdf-desktop-bin, openconnect-sso, arduino-language-server-noclang-bin, and pgadmin4-server.</li><li>The decision was announced on the distribution&#x27;s mailing list by contributor Robin Candau, who said that the situation is temporary until a solution is found.</li><li>“We will send a follow-up once we&#x27;re able to.</li></ul></div></div></div>
+                    <ul><li>Hơn 400 gói, phân phối rootkit Linux và kẻ đánh cắp thông tin phần mềm độc hại cho những người dùng không nghi ngờ.</li><li>Một người dùng Reddit theo dõi chiến dịch cáo buộc rằng nó đã mở rộng tới hơn 200 gói AUR, thông qua các tài khoản người bảo trì bị xâm phạm hoặc bằng cách áp dụng các gói mồ côi.</li><li>Dự án Arch Linux đã tạm thời vô hiệu hóa việc áp dụng các gói Kho lưu trữ người dùng Arch (AUR) sau khi có sự gia tăng các hành vi chiếm đoạt độc hại các gói hiện có.</li><li>Quyết định này đã được cộng tác viên Robin Candau công bố trên danh sách gửi thư của nhà phân phối, người nói rằng tình hình chỉ là tạm thời cho đến khi tìm ra giải pháp.</li></ul></div><div class="lang-block en"><ul><li>“Due to the current influx of malicious package adoptions and follow-up commits made via the AUR, package adoption is currently disabled while we are handling the situation,” announced Candau.</li><li>According to the same researcher, the campaign has spread to fairly popular AUR packages such as boringssl-git, icloudpd, windscribe-cli-v2-bin, stirling-pdf-desktop-bin, openconnect-sso, arduino-language-server-noclang-bin, and pgadmin4-server.</li><li>The decision was announced on the distribution&#x27;s mailing list by contributor Robin Candau, who said that the situation is temporary until a solution is found.</li><li>“We will send a follow-up once we&#x27;re able to.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '67fd5bee3590021f', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '67fd5bee3590021f', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Dự án Arch Linux đã tạm thời vô hiệu hóa việc áp dụng các gói Kho lưu trữ người dùng Arch (AUR) sau khi có sự gia tăng các hành vi chiếm đoạt độc hại các gói hiện có.
@@ -206,5 +218,6 @@ Get the whitepaper</p></div></div></div>
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>

@@ -159,7 +159,19 @@
             <h3><i class="ph-fill ph-magic-wand"></i> AI Tóm tắt ý chính / AI Summary</h3>
             <div class="bilingual-grid">
                 <div class="lang-block vn">
-                    <ul><li>Một công nhân xây dựng 45 tuổi đến khoa cấp cứu vì vai phải bị sưng tấy nặng và ngày càng đau hơn.</li><li>Khớp vai là một khớp cầu và ổ cắm, với đầu hình cầu của xương cánh tay trên (xương cánh tay) nằm trong ổ cắm của xương bả vai.</li><li>Các bác sĩ đã chụp X-quang để xác định nguyên nhân gây ra vấn đề.</li><li>Theo một báo cáo trường hợp trên Tạp chí Y học New England, phim chụp X-quang của người đàn ông cho thấy anh ta không còn quả bóng hay ổ cắm nào còn nguyên vẹn.</li></ul></div><div class="lang-block en"><ul><li>But when the images came through, it was what they didn’t see that explained the situation: His entire shoulder joint was gone, seemingly blasted apart into small, lingering pieces.</li><li>The shoulder joint is a ball-and-socket joint, with the sphere-like head of the upper arm bone (humerus) sitting in the socket of the shoulder blade.</li><li>Doctors took an X-ray to try to see what was causing the problem.</li><li>According to a case report in the New England Journal of Medicine, the man’s X-ray showed that he no longer had a ball at all or an intact socket.</li></ul></div></div></div>
+                    <ul><li>Một công nhân xây dựng 45 tuổi đến khoa cấp cứu vì vai phải bị sưng tấy nặng và ngày càng đau hơn.</li><li>Khớp vai là một khớp cầu và ổ cắm, với đầu hình cầu của xương cánh tay trên (xương cánh tay) nằm trong ổ cắm của xương bả vai.</li><li>Các bác sĩ đã chụp X-quang để xác định nguyên nhân gây ra vấn đề.</li><li>Theo một báo cáo trường hợp trên Tạp chí Y học New England, phim chụp X-quang của người đàn ông cho thấy anh ta không còn quả bóng hay ổ cắm nào còn nguyên vẹn.</li></ul></div><div class="lang-block en"><ul><li>But when the images came through, it was what they didn’t see that explained the situation: His entire shoulder joint was gone, seemingly blasted apart into small, lingering pieces.</li><li>The shoulder joint is a ball-and-socket joint, with the sphere-like head of the upper arm bone (humerus) sitting in the socket of the shoulder blade.</li><li>Doctors took an X-ray to try to see what was causing the problem.</li><li>According to a case report in the New England Journal of Medicine, the man’s X-ray showed that he no longer had a ball at all or an intact socket.</li></ul></div>
+            <div id="rating-group" style="margin-top: 16px; font-size: 13px; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
+                <span><i class="ph-bold ph-robot"></i> Đánh giá AI Tóm tắt:</span>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="submitFeedback('up', '3ed3814940d4fdb2', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-up"></i> Hữu ích
+                    </button>
+                    <button onclick="submitFeedback('down', '3ed3814940d4fdb2', event)" style="background:transparent; color:#94a3b8; padding: 4px 10px; font-size: 13px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:4px; cursor: pointer;">
+                        <i class="ph-bold ph-thumbs-down"></i> Chưa tốt
+                    </button>
+                </div>
+            </div>
+            </div></div>
         
         <div class="content-body">
             <div class="section-card"><div class="bilingual-grid"><div class="lang-block vn"><span class="tag-vn">Tiếng Việt</span><p class='block-text'>Một công nhân xây dựng 45 tuổi đến khoa cấp cứu vì vai phải bị sưng tấy nặng và ngày càng đau hơn. Các bác sĩ đã chụp X-quang để xác định nguyên nhân gây ra vấn đề. Nhưng khi những hình ảnh xuất hiện, chính những gì họ không nhìn thấy đã giải thích tình hình: Toàn bộ khớp vai của anh ấy đã biến mất, dường như bị nổ tung thành những mảnh nhỏ còn sót lại.
@@ -178,5 +190,6 @@ The doctors diagnosed the man with a rare, ruinous condition called “Milwaukee
             document.body.className = `show-${mode}`;
         }
     </script>
+    <script src="../js/feedback.js"></script>
 </body>
 </html>
