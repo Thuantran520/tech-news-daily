@@ -49,20 +49,20 @@
   .sidebar-column, .featured-column {
     position: fixed;
     bottom: -100%;
-    left: 0;
-    width: 100%;
+    left: 12px;
+    width: calc(100% - 24px);
     height: 85vh;
     background: var(--bg-card);
     z-index: 2000;
     transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: 24px 24px 0 0;
-    box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
     padding: 24px;
     overflow-y: auto;
     display: block !important;
   }
   .sidebar-column.active, .featured-column.active {
-    bottom: 0;
+    bottom: 12px;
   }
   .sidebar-column .widget, .featured-column .widget {
     height: auto !important;
@@ -137,8 +137,7 @@
     flex-direction: column;
     gap: 16px;
     align-items: stretch;
-    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
-    border-right: none;
+    border-radius: var(--radius-lg);
     min-width: 0;
     box-sizing: border-box;
   }
@@ -217,8 +216,7 @@
     margin-bottom: 16px !important;
     padding: 12px !important;
     gap: 12px !important;
-    border-radius: var(--radius-lg) 0 0 var(--radius-lg) !important;
-    border-right: none !important;
+    border-radius: var(--radius-lg) !important;
   }
   
   .filter-tab {
@@ -396,10 +394,8 @@
   margin-bottom: 24px;
   background: var(--bg-card);
   padding: 16px;
-  /* Bo góc bên trái, không bo bên phải theo yêu cầu */
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-light);
-  border-right: none;
 }
 
 .filter-tabs {
