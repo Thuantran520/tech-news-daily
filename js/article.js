@@ -756,12 +756,34 @@ function renderSummaryRatingWidget(articleId) {
   function formatArticleContent(text) {
     if (!text) return '';
     let txt = text.trim();
-    if (txt.length > 300 && !txt.includes('\n')) {
-      txt = txt.replace(/\.\s+(?=[A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴ0-9"'])/g, '.\n\n');
-    } else if (txt.includes('\n') && !txt.includes('\n\n')) {
-      txt = txt.replace(/\n/g, '\n\n');
+    
+    if (!txt.includes('<p>') && !txt.includes('<br>') && !txt.includes('<div>')) {
+      if (txt.length > 300 && !txt.includes('\n')) {
+        txt = txt.replace(/\.\s+(?=[A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴ0-9"'])/g, '.\n\n');
+      } else if (txt.includes('\n') && !txt.includes('\n\n')) {
+        txt = txt.replace(/\n/g, '\n\n');
+      }
+      return txt;
     }
-    return txt;
+
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(txt, 'text/html');
+      const elements = doc.querySelectorAll('p, div');
+      
+      elements.forEach(el => {
+        if (el.textContent.length > 400 && !el.querySelector('p, div, ul, table, img')) {
+           let html = el.innerHTML;
+           let newHtml = html.replace(/\.\s+(?=[A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴ0-9"'])/g, '.<br><br>');
+           if (newHtml !== html) {
+             el.innerHTML = newHtml;
+           }
+        }
+      });
+      return doc.body.innerHTML;
+    } catch (e) {
+      return txt;
+    }
   }
 
   // Handle Normal & Security Articles
