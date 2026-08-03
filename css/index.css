@@ -9,6 +9,7 @@
   margin: 0 auto;
   padding: 24px;
   min-height: 100vh;
+  flex-grow: 1;
 }
 
 .main-column {
