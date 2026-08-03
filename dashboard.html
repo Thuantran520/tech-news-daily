@@ -12,13 +12,13 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      --card-bg: rgba(30, 41, 59, 0.7);
-      --card-border: rgba(255, 255, 255, 0.12);
+      --bg-gradient: var(--bg-dark);
+      --card-bg: var(--bg-card);
+      --card-border: var(--border-light);
       --text-main: var(--text-primary);
-      --text-muted: var(--text-secondary);
-      --accent-primary: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.2);
+      --text-muted: var(--text-muted);
+      --accent-primary: var(--accent-primary);
+      --accent-glow: rgba(37, 99, 235, 0.1);
       --accent-emerald: #10b981;
       --accent-emerald-glow: rgba(16, 185, 129, 0.2);
       --accent-purple: #8b5cf6;
@@ -123,7 +123,8 @@
     .col-span-12 { grid-column: span 12; }
 
     .stat-card {
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--bg-elevated);
+      color: var(--text-main);
       border: 1px solid rgba(255, 255, 255, 0.05);
       padding: 24px;
       border-radius: 20px;
@@ -147,7 +148,7 @@
     }
 
     .stat-card:hover {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--bg-elevated);
       border-color: rgba(255, 255, 255, 0.1);
       box-shadow: 0 8px 32px rgba(0,0,0,0.4);
       transform: translateY(-4px);
@@ -294,7 +295,7 @@
       border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,0.1);
+      background: var(--bg-elevated);
       border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb:hover {
@@ -336,7 +337,7 @@
       .stat-card { 
         padding: 20px !important; 
         border-radius: 24px !important;
-        background: rgba(255,255,255,0.03) !important;
+        background: var(--bg-elevated) !important;
         border: 1px solid rgba(255,255,255,0.06) !important;
         box-shadow: 0 4px 16px rgba(0,0,0,0.1) !important;
       }
@@ -838,7 +839,7 @@
       
       const themeColors = isTrainingActive 
         ? { bg1: '#450a0a', border: '#ef4444', text: '#ef4444', textLight: '#fca5a5', headerBg1: 'rgba(239,68,68,0.2)', headerBg2: 'rgba(245,158,11,0.2)', title: '🔥 TRAINING IN PROGRESS', sub: 'GitHub Actions Live Workflow' }
-        : { bg1: '#020617', border: '#10b981', text: '#10b981', textLight: '#6ee7b7', headerBg1: 'rgba(16,185,129,0.2)', headerBg2: 'rgba(59,130,246,0.2)', title: '📍 LIVE NODE TOPOLOGY', sub: 'AI Subsystem — Active Monitoring' };
+        : { bg1: 'var(--bg-card)', border: '#10b981', text: '#10b981', textLight: 'var(--text-secondary)', headerBg1: 'rgba(16,185,129,0.1)', headerBg2: 'rgba(59,130,246,0.1)', title: '📍 LIVE NODE TOPOLOGY', sub: 'AI Subsystem — Active Monitoring' };
 
       el.style.display = 'block';
       el.innerHTML = `
@@ -893,7 +894,7 @@
                       <div id="node-led-${idx}" style="width:6px;height:6px;border-radius:50%;background:gray;box-shadow:0 0 5px gray;"></div>
                       <span style="color:var(--text-primary);font-size:12px;font-weight:700;">node_${p.algo.toLowerCase()}</span>
                     </div>
-                    <span style="font-size:10px;color:var(--text-muted);background:rgba(255,255,255,0.1);padding:2px 4px;border-radius:4px;">CPU: <span id="node-cpu-${idx}">0</span>%</span>
+                    <span style="font-size:10px;color:var(--text-muted);background:var(--bg-elevated);padding:2px 4px;border-radius:4px;">CPU: <span id="node-cpu-${idx}">0</span>%</span>
                   </div>
                   <div id="node-log-${idx}" style="font-size:10px;color:${p.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px;opacity:0.8;">
                     > Waiting for tasks...
@@ -904,7 +905,7 @@
           </div>
           
           <!-- Terminal Logs Window -->
-          <div style="background:#000; border-top:1px solid ${themeColors.border}44; padding:12px; height: 120px; overflow-y: hidden; display: flex; flex-direction: column; justify-content: flex-end;">
+          <div style="background:var(--bg-dark); border-top:1px solid ${themeColors.border}44; padding:12px; height: 120px; overflow-y: hidden; display: flex; flex-direction: column; justify-content: flex-end;">
             <div id="global-terminal" style="font-size:11px; color:#4ade80; display:flex; flex-direction:column; gap:4px; line-height: 1.4;">
             </div>
           </div>
