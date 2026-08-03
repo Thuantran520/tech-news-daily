@@ -1,0 +1,6 @@
+*.py
+requirements.txt
+venv/
+__pycache__/
+news_renderer/
+.github/
