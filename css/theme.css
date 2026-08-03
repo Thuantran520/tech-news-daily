@@ -711,6 +711,12 @@ a:hover {
   }
 }
 
+@media (max-width: 768px) {
+  .app-footer {
+    padding-bottom: 90px;
+  }
+}
+
 .footer-brand-title {
   display: flex;
   align-items: center;
