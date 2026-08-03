@@ -32,7 +32,7 @@ header {
   top: 0;
   z-index: 100;
   background: rgba(11, 16, 30, 0.85);
-  backdrop-filter: blur(16px);
+  backdrop-filter: none;
   border-bottom: 1px solid var(--border-color);
   padding: 14px 24px;
   display: flex;
