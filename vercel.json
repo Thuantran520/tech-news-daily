@@ -1,5 +1,4 @@
 {
-  "version": 2,
-  "name": "tech-news-daily",
-  "framework": null
+  "cleanUrls": true,
+  "trailingSlash": false
 }
