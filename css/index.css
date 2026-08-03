@@ -235,7 +235,7 @@
     white-space: nowrap;
     padding: 6px 14px;
     font-size: 13px;
-    background: rgba(255,255,255,0.05);
+    background: var(--bg-elevated);
     border-radius: 20px;
   }
   .filter-tab.active {
@@ -432,8 +432,8 @@
   color: var(--text-primary);
 }
 .filter-tab.active {
-  background: var(--bg-elevated);
-  color: white;
+  background: var(--accent-primary);
+  color: #ffffff;
 }
 
 .search-wrapper {

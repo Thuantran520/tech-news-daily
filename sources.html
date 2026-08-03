@@ -11,12 +11,8 @@
 <style>
   /* Premium Overrides */
   body {
-    background: #0B1120;
-    background-image: 
-      radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.12), transparent 40%), 
-      radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.12), transparent 40%),
-      radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 50%);
-    background-attachment: fixed;
+    background: var(--bg-main);
+    font-family: 'Inter', sans-serif;
     font-family: 'Inter', sans-serif;
   }
   h1, h2, h3, h4, .logo {
@@ -24,10 +20,10 @@
   }
   
   .top-nav {
-    background: rgba(11, 17, 32, 0.7) !important;
+    background: var(--bg-glass) !important;
     backdrop-filter: blur(20px) !important;
     -webkit-backdrop-filter: blur(20px) !important;
-    border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+    border-bottom: 1px solid var(--border-light) !important;
     padding: 16px 32px !important;
   }
   
@@ -39,17 +35,17 @@
   }
   
   .premium-card {
-    background: rgba(15, 23, 42, 0.5) !important;
+    background: var(--bg-card) !important;
     backdrop-filter: blur(24px) !important;
     -webkit-backdrop-filter: blur(24px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid var(--border-light) !important;
     border-radius: 24px !important;
-    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+    box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05) !important;
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .premium-card:hover {
-    border-color: rgba(255, 255, 255, 0.15) !important;
-    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1) !important;
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1) !important;
   }
   
   /* GitHub Sync Banner */
@@ -98,8 +94,8 @@
   }
   
   .premium-input {
-    background: rgba(0, 0, 0, 0.3) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border-light) !important;
     color: var(--text-primary) !important;
     padding: 14px 20px !important;
     border-radius: 12px !important;
@@ -111,8 +107,8 @@
   }
   .premium-input:focus {
     outline: none !important;
-    border-color: #8b5cf6 !important;
-    background: rgba(0, 0, 0, 0.5) !important;
+    border-color: var(--accent-primary) !important;
+    background: var(--bg-card) !important;
   }
   
   .btn-glowing {
@@ -162,8 +158,8 @@
     display: inline-block;
     width: 42px;
     height: 22px;
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-light);
     border-radius: 20px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     flex-shrink: 0;
@@ -246,8 +242,8 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-light);
     border-radius: 8px;
     padding: 4px;
   }
@@ -267,34 +263,34 @@
     font-weight: 600;
   }
   .count-btn:hover {
-    background: rgba(255,255,255,0.1) !important;
-    color: #fff !important;
+    background: var(--bg-card) !important;
+    color: var(--text-primary) !important;
   }
   .count-val {
     width: 24px;
     text-align: center;
     font-weight: 700;
     font-size: 15px;
-    color: #fff;
+    color: var(--text-primary);
   }
   
   /* Overrides for JS Injected elements */
   #forms-container .source-form-item {
-    background: rgba(0,0,0,0.2) !important;
-    border: 1px solid rgba(255,255,255,0.06) !important;
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border-light) !important;
     border-radius: 16px !important;
     padding: 24px !important;
     transition: transform 0.3s ease;
     animation: fadeIn 0.4s ease-out;
   }
   #forms-container .source-form-item:hover {
-    border-color: rgba(255,255,255,0.12) !important;
+    border-color: var(--accent-primary) !important;
   }
   #forms-container input[type="text"] {
-    background: rgba(0,0,0,0.3) !important;
-    border: 1px solid rgba(255,255,255,0.1) !important;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-light) !important;
     border-radius: 8px !important;
-    color: #fff !important;
+    color: var(--text-primary) !important;
     padding: 12px 16px !important;
     transition: all 0.3s;
     font-family: 'Inter', sans-serif;
@@ -308,8 +304,8 @@
     font-size: 13px !important;
   }
   #forms-container .region-toggle-group .region-btn {
-    background: rgba(0,0,0,0.3) !important;
-    border-color: rgba(255,255,255,0.1) !important;
+    background: var(--bg-card) !important;
+    border-color: var(--border-light) !important;
     border-radius: 8px !important;
     padding: 10px !important;
     font-weight: 500;
@@ -345,23 +341,23 @@
     transform: translateY(-2px);
   }
   #btn-cancel {
-    background: rgba(255,255,255,0.1) !important;
-    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border-light) !important;
     border-radius: 12px !important;
     padding: 14px 24px !important;
     font-weight: 600 !important;
-    color: #fff !important;
+    color: var(--text-primary) !important;
     cursor: pointer;
     transition: all 0.3s;
   }
   #btn-cancel:hover {
-    background: rgba(255,255,255,0.15) !important;
+    background: var(--bg-card) !important;
   }
   
   /* Sources List Items */
   #sources-list > div {
-    background: rgba(0,0,0,0.2) !important;
-    border: 1px solid rgba(255,255,255,0.05) !important;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-light) !important;
     border-radius: 16px !important;
     padding: 20px !important;
     margin-bottom: 12px !important;
@@ -369,14 +365,15 @@
     animation: slideUp 0.4s ease-out forwards;
   }
   #sources-list > div:hover {
-    background: rgba(255,255,255,0.03) !important;
-    border-color: rgba(255,255,255,0.15) !important;
+    background: var(--bg-elevated) !important;
+    border-color: var(--accent-primary) !important;
     transform: translateX(6px) !important;
   }
   #sources-list h4 {
     font-size: 16px !important;
     font-weight: 700 !important;
-    color: #fff !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 6px 0 !important;
   }
   #sources-list > div > div:first-child {
     min-width: 0;
@@ -430,7 +427,7 @@
   
   <nav class="top-nav">
     <div style="display: flex; align-items: center; gap: 8px;">
-      <a href="index.html" class="btn btn-ghost" style="padding: 8px 16px; background: rgba(255,255,255,0.05); border-radius: 12px; font-weight: 600;">
+      <a href="index.html" class="btn btn-ghost" style="padding: 8px 16px; background: var(--bg-elevated); border-radius: 12px; font-weight: 600;">
         <i class="ph-bold ph-arrow-left"></i> Trang chủ
       </a>
     </div>
