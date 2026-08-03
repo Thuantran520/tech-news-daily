@@ -204,15 +204,21 @@ def extract_article_content(url, session=None):
     # Bỏ qua cào nội dung chi tiết đối với link GitHub, GitLab để tránh cào rác
     is_code_repo = any(domain in url.lower() for domain in ("github.com", "gist.github.com", "gitlab.com"))
     if is_code_repo:
-        return None
+        return None, None
         
     try:
         resp = get_with_ua(url, session)
         if resp.status_code == 429:
             print(f"  [!] Bị rate-limit (429) từ {urlparse(url).netloc} - bỏ qua")
-            return None
+            return None, None
         if resp.status_code != 200:
-            return None
+            return None, None
+
+        soup_full = BeautifulSoup(resp.text, 'html.parser')
+        og_image = None
+        meta_og = soup_full.find('meta', property='og:image') or soup_full.find('meta', attrs={'name': 'twitter:image'})
+        if meta_og and meta_og.get('content'):
+            og_image = meta_og.get('content')
 
         doc = Document(resp.text)
         soup = BeautifulSoup(doc.summary(), 'html.parser')
@@ -223,12 +229,12 @@ def extract_article_content(url, session=None):
 
         text = soup.get_text(separator=' ', strip=True)
         if len(text.split()) < MIN_WORD_COUNT:
-            return None
+            return None, og_image
 
-        return str(soup)
+        return str(soup), og_image
     except Exception as e:
         print(f"  [!] Lỗi cào {url}: {type(e).__name__}")
-        return None
+        return None, None
 
 # ============================================================
 # DỊCH THUẬT (có retry + chunking thông minh)
@@ -486,9 +492,14 @@ def process_entry(entry, feed, existing_links, translator):
 
         print(f"  [+] {feed['source']}: {title[:60]}")
 
-        # Cào full text
-        content = extract_article_content(link, _session) or ''
-        if not thumbnail and content:
+        # Cào full text và og_image
+        extracted_content, og_image = extract_article_content(link, _session) if not link.lower().startswith("https://github.com") else (None, None)
+        content = extracted_content or ''
+        
+        # Cải thiện cào thumbnail: Ưu tiên og:image từ trang gốc, sau đó đến hình trong rss summary, rồi đến hình trong content
+        if og_image:
+            thumbnail = og_image
+        elif not thumbnail and content:
             m = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', content)
             if m: thumbnail = m.group(1)
 
