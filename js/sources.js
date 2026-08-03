@@ -271,7 +271,7 @@ formsContainer.addEventListener('click', (e) => {
                           else if (score >= 7.0) sevColor = '#ff6600';
                           else if (score >= 4.0) sevColor = 'var(--accent-amber)';
                           
-                          descHtml = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-shield-warning" style="font-size:16px;"></i> CVSS ${score} ${level ? ' - ' + level : ''}</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
+                          descHtml = `<div style="background:var(--bg-elevated); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-shield-warning" style="font-size:16px;"></i> CVSS ${score} ${level ? ' - ' + level : ''}</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
                       } else {
                           descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${cleanDesc}</span>`;
                       }
@@ -293,10 +293,10 @@ formsContainer.addEventListener('click', (e) => {
                           else if (score >= 7.0) sevColor = '#ff6600';
                           else if (score >= 4.0) sevColor = 'var(--accent-amber)';
                           
-                          descHtml = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-shield-check" style="font-size:16px;"></i> CISA CVSS ${score}</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
+                          descHtml = `<div style="background:var(--bg-elevated); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:color-mix(in srgb, ${sevColor} 15%, transparent); color:${sevColor}; padding:4px 10px; border-radius:6px; border: 1px solid color-mix(in srgb, ${sevColor} 40%, transparent); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-shield-check" style="font-size:16px;"></i> CISA CVSS ${score}</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
                       } else {
                           let sevColor = 'var(--accent-amber)';
-                          descHtml = `<div style="background:rgba(0,0,0,0.2); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:var(--accent-amber); padding:4px 10px; border-radius:6px; border: 1px solid rgba(245,158,11,0.3); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-warning-circle" style="font-size:16px;"></i> CISA ALERT</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
+                          descHtml = `<div style="background:var(--bg-elevated); border-left:4px solid ${sevColor}; border-radius:0 8px 8px 0; padding:10px; margin-top:8px; margin-bottom:8px;"><div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:var(--accent-amber); padding:4px 10px; border-radius:6px; border: 1px solid rgba(245,158,11,0.3); font-weight:800; font-size:13px; margin-bottom:8px;"><i class="ph-fill ph-warning-circle" style="font-size:16px;"></i> CISA ALERT</div><div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${cleanDesc}</div></div>`;
                       }
                   } else {
                       descHtml = `<span style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${descText}</span>`;
@@ -306,7 +306,7 @@ formsContainer.addEventListener('click', (e) => {
               
               return `
               <div class="news-card" style="${cardStyle} opacity: 0.95; transform: none; margin: 0; min-height: 0;">
-                ${thumb ? `<img src="${thumb}" class="card-image" style="height: 130px; border-bottom: 1px solid rgba(255,255,255,0.05);" onerror="this.style.display='none'">` : ''}
+                ${thumb ? `<img src="${thumb}" class="card-image" style="height: 130px; border-bottom: 1px solid var(--border-light);" onerror="this.style.display='none'">` : ''}
                 <div class="card-content" style="padding: 12px;">
                   <div class="card-meta">
                     <div class="card-source">
@@ -527,7 +527,7 @@ function renderSources() {
       <div style="min-width: 0; flex: 1; margin-right: 12px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap: wrap;">
           <span class="tag ${s.region === 'vn' ? 'tag-vn' : 'tag-intl'}">${s.region === 'vn' ? 'VN' : 'QUỐC TẾ'}</span>
-          <span class="tag" style="background:${s.color || 'rgba(255,255,255,0.1)'};color:#fff">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
+          <span class="tag" style="${s.color ? `background:${s.color}; color:#fff;` : 'background:var(--bg-elevated); color:var(--text-secondary);'}">${s.type === 'youtube' ? 'YT' : 'WEB'}</span>
           ${s.url_hot_is_hot ? '<span class="tag tag-hot">🔥 NÓNG</span>' : ''}
           ${s.title_only ? '<span class="tag" style="background:rgba(59,130,246,0.2);color:#60a5fa">🔗 DIRECT</span>' : ''}
           ${avatarHtml}
