@@ -753,13 +753,24 @@ function renderSummaryRatingWidget(articleId) {
   `;
 }
 
+  function formatArticleContent(text) {
+    if (!text) return '';
+    let txt = text.trim();
+    if (txt.length > 300 && !txt.includes('\n')) {
+      txt = txt.replace(/\.\s+(?=[A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴ0-9"'])/g, '.\n\n');
+    } else if (txt.includes('\n') && !txt.includes('\n\n')) {
+      txt = txt.replace(/\n/g, '\n\n');
+    }
+    return txt;
+  }
+
   // Handle Normal & Security Articles
   if (contentText) {
     let html = '';
     const secDetails = detectSecurityDetails(articleData, contentText);
     
-    let cveEnContent = secDetails.isSecurity ? (articleData.original_summary || articleData.original_content || '') : (articleData.original_content || '');
-    let cveVnContent = secDetails.isSecurity ? (articleData.summary || articleData.content || '') : (articleData.content || '');
+    let cveEnContent = formatArticleContent(secDetails.isSecurity ? (articleData.original_summary || articleData.original_content || '') : (articleData.original_content || ''));
+    let cveVnContent = formatArticleContent(secDetails.isSecurity ? (articleData.summary || articleData.content || '') : (articleData.content || ''));
 
     let detailedSummaryHtml = '';
 
