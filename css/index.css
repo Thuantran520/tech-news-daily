@@ -311,7 +311,7 @@
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.5px;
-  background: linear-gradient(135deg, #fff, #94a3b8);
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-emerald));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -485,10 +485,10 @@ input[type="radio"]:checked + .region-btn {
 
 /* News Card (Content-Aware Dynamic Smart Card) */
 .news-card {
-  background: #0f172a;
+  background: var(--bg-card);
   border-radius: var(--radius-md, 12px);
   overflow: hidden;
-  border: 1px solid #1e293b;
+  border: 1px solid var(--border-light);
   box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background 0.25s ease;
   display: flex;
@@ -505,7 +505,7 @@ input[type="radio"]:checked + .region-btn {
   transform: translateY(-4px);
   border-color: var(--hover-glow-color, #3b82f6);
   box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6);
-  background: #111827;
+  background: var(--bg-elevated);
 }
 
 .news-card:active {
@@ -518,7 +518,7 @@ input[type="radio"]:checked + .region-btn {
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: #0b0f19;
+  background: var(--bg-dark);
 }
 
 .card-media-wrapper.video-media {
@@ -547,7 +547,7 @@ input[type="radio"]:checked + .region-btn {
   bottom: 10px;
   right: 10px;
   background: rgba(15, 23, 42, 0.85);
-  color: #f8fafc;
+  color: var(--text-primary);
   border: 1px solid rgba(255, 255, 255, 0.2);
   padding: 4px 10px;
   border-radius: 6px;
@@ -567,8 +567,8 @@ input[type="radio"]:checked + .region-btn {
 
 /* Text-Only Card Variant (No Thumbnail) */
 .news-card.card-text-only {
-  border: 1px solid #1e293b;
-  background: linear-gradient(145deg, #0f172a, #0b0f19);
+  border: 1px solid var(--border-light);
+  background: linear-gradient(145deg, var(--bg-card), var(--bg-elevated));
 }
 
 .news-card.card-text-only:hover {
@@ -588,7 +588,7 @@ input[type="radio"]:checked + .region-btn {
   align-items: center;
   margin-bottom: 10px;
   font-size: 11.5px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .card-source {
@@ -596,7 +596,7 @@ input[type="radio"]:checked + .region-btn {
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-secondary);
 }
 
 .card-source img {
@@ -610,7 +610,7 @@ input[type="radio"]:checked + .region-btn {
   font-weight: 700;
   line-height: 1.4;
   margin-bottom: 10px;
-  color: #f8fafc;
+  color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -620,7 +620,7 @@ input[type="radio"]:checked + .region-btn {
 
 .card-summary {
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--text-muted);
   line-height: 1.55;
   margin-bottom: 14px;
   flex: 1;
@@ -636,7 +636,7 @@ input[type="radio"]:checked + .region-btn {
   align-items: center;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid #1e293b;
+  border-top: 1px solid var(--border-light);
 }
 
 .ai-badge {

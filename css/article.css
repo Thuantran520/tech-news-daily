@@ -167,7 +167,7 @@
 .content-body {
   font-size: 18px;
   line-height: 1.8;
-  color: #cbd5e1;
+  color: var(--text-secondary);
   font-family: var(--font-serif);
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -338,7 +338,7 @@
 
 .summary-item-text {
   font-size: 15.5px;
-  color: #cbd5e1;
+  color: var(--text-secondary);
   line-height: 1.75;
   flex: 1;
 }
