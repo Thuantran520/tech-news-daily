@@ -52,13 +52,13 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: requirements.ci.txt
 
       - name: 📦 Install OCR
         run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
 
       - name: 📦 Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.ci.txt
 
       - name: 🔍 Download NLTK data
         run: |

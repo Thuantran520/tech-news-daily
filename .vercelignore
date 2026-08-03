@@ -1,5 +1,5 @@
 *.py
-requirements.txt
+requirements.ci.txt
 venv/
 __pycache__/
 news_renderer/

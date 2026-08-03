@@ -29,13 +29,13 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-          cache-dependency-path: requirements.txt
+          cache-dependency-path: requirements.ci.txt
 
       - name: 📦 Install OCR
         run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
 
       - name: 📦 Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.ci.txt
 
       - name: 🔍 Download NLTK data
         run: |
@@ -66,11 +66,6 @@ jobs:
       - name: ⚽ Update AI Super League
         run: python ai_league.py
 
-      - name: 🦀 Build Static Articles with Rust
-        run: |
-          cd news_renderer
-          cargo run
-          cd ..
 
       - name: 💾 Commit & Push
         uses: stefanzweifel/git-auto-commit-action@v5
@@ -82,7 +77,6 @@ jobs:
             data/ai_league.json
             data/heuristics_feedback.json
             data/squad_rotation.json
-            articles/
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           skip_dirty_check: false
