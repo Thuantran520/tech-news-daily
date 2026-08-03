@@ -6,5 +6,6 @@
       "source": "/articles/:id",
       "destination": "/article.html?id=:id"
     }
-  ]
+  ],
+  "framework": null
 }
