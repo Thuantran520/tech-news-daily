@@ -274,8 +274,9 @@ def translate_to_vietnamese(html_content):
         tags_to_translate = soup.find_all(['p', 'h1', 'h2', 'h3', 'h4', 'li', 'blockquote'])
 
         for tag in tags_to_translate:
-            text = tag.get_text(separator=' ', strip=True)
-            if len(text) < 15:
+            # Dùng \n\n làm separator để giữ các đoạn văn bị chia bởi <br>
+            raw_text = tag.get_text(separator='\n\n', strip=True)
+            if len(raw_text) < 15:
                 continue
 
             # Gắn class gốc
@@ -283,11 +284,25 @@ def translate_to_vietnamese(html_content):
             tag['style'] = "color: #6B7280; font-size: 0.9em; margin-bottom: 12px; border-left: 2px solid #374151; padding-left: 10px;"
             original_classes = [c for c in tag.get('class', []) if c not in ['lang-en', 'original-text']]
 
-            translated_text = translate_chunk(text, translator)
-            if translated_text:
+            # Tách và dịch từng chunk
+            chunks = [c.strip() for c in raw_text.split('\n\n') if len(c.strip()) > 10]
+            translated_chunks = []
+            for c in chunks:
+                tr = translate_chunk(c, translator)
+                if tr:
+                    translated_chunks.append(tr)
+                else:
+                    translated_chunks.append(c)
+            
+            if translated_chunks:
+                translated_html = "<br><br>".join(translated_chunks)
                 translated_tag = soup.new_tag(tag.name)
-                translated_tag.string = translated_text
                 translated_tag['class'] = original_classes + ['lang-vi', 'translated-text']
+                # Parse HTML để giữ thẻ <br>
+                temp_soup = BeautifulSoup(translated_html, 'html.parser')
+                for child in temp_soup.contents:
+                    translated_tag.append(child)
+                
                 tag.insert_before(translated_tag)
 
         return str(soup)
