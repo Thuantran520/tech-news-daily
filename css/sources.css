@@ -1,17 +1,4 @@
-:root {
-  --bg-dark: #0B101E;
-  --surface-dark: #141C2F;
-  --surface-light: #1F2937;
-  --text-primary: #F3F4F6;
-  --text-secondary: #9CA3AF;
-  --text-muted: #6B7280;
-  --accent-emerald: #10B981;
-  --accent-teal: #14B8A6;
-  --border-color: rgba(255,255,255,0.08);
-  --tag-vn: #3B82F6;
-  --tag-intl: #10B981;
-  --tag-yt: #FF4444;
-}
+
 
 * {
   box-sizing: border-box;
@@ -33,7 +20,7 @@ header {
   z-index: 100;
   background: var(--bg-glass);
   backdrop-filter: none;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-light);
   padding: 14px 24px;
   display: flex;
   align-items: center;
@@ -59,7 +46,7 @@ header {
   font-weight: 500;
   padding: 6px 14px;
   border-radius: 8px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-light);
   transition: all 0.2s;
 }
 
@@ -76,8 +63,8 @@ header {
 }
 
 .box {
-  background: var(--surface-dark);
-  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
   border-radius: 16px;
   padding: 24px;
   margin-bottom: 24px;
@@ -107,8 +94,8 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: var(--surface-light);
-  border: 1px solid var(--border-color);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
   border-radius: 10px;
   margin-bottom: 10px;
   transition: border-color 0.2s;
@@ -209,7 +196,7 @@ header {
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-light);
   background: var(--bg-dark);
   color: var(--text-primary);
   font-size: 14px;
@@ -255,7 +242,7 @@ header {
   font-family: monospace;
   font-size: 12px;
   border-radius: 8px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-light);
   margin-bottom: 12px;
   resize: none;
 }
@@ -268,7 +255,7 @@ header {
 .btn-action {
   flex: 1;
   padding: 10px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-light);
   border-radius: 8px;
   cursor: pointer;
   font-size: 13px;
@@ -276,7 +263,7 @@ header {
 }
 
 .btn-copy {
-  background: var(--surface-light);
+  background: var(--bg-elevated);
   color: var(--text-primary);
 }
 
@@ -287,7 +274,7 @@ header {
 }
 
 .btn-copy:hover {
-  background: var(--surface-dark);
+  background: var(--bg-card);
   border-color: var(--accent-emerald);
 }
 

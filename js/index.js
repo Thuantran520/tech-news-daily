@@ -466,7 +466,7 @@ function renderFeed(searchQuery = '', append = false) {
           }
           
           if (badgeHtml) {
-              displaySummary = `<div style="background:rgba(0,0,0,0.25); border: 1px solid ${hexToRgba(mainSevColor, 0.3)}; border-radius:8px; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
+              displaySummary = `<div style="background:var(--bg-elevated); border: 1px solid ${hexToRgba(mainSevColor, 0.3)}; border-radius:8px; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
           } else {
               displaySummary = desc;
           }
@@ -502,7 +502,7 @@ function renderFeed(searchQuery = '', append = false) {
           }
           
           if (badgeHtml) {
-              displaySummary = `<div style="background:rgba(0,0,0,0.25); border: 1px solid ${hexToRgba(mainSevColor, 0.3)}; border-radius:8px; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
+              displaySummary = `<div style="background:var(--bg-elevated); border: 1px solid ${hexToRgba(mainSevColor, 0.3)}; border-radius:8px; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
           } else {
               displaySummary = desc;
           }
@@ -666,7 +666,7 @@ function renderTrending() {
     const heroTopic = trendingItems[0];
     if (heroTopic) {
       const favIconsHtml = heroTopic.sources.map(s => `
-        <div style="display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.06); padding:4px 8px; border-radius:6px; font-size:11px; color:var(--text-secondary)">
+        <div style="display:flex; align-items:center; gap:6px; background:var(--bg-elevated); padding:4px 8px; border-radius:6px; font-size:11px; color:var(--text-secondary)">
           <img src="${s.favicon}" style="width:12px; height:12px; border-radius:2px" onerror="this.style.display='none'">
           ${s.name}
         </div>
@@ -709,7 +709,7 @@ function renderTrending() {
       const namesList = topic.sources.map(s => s.name).slice(0, 2).join(', ') + (topic.sources.length > 2 ? '...' : '');
 
       return `
-        <div class="sway-hover morph-up" style="background: rgba(21, 31, 50, 0.45); border: 1px solid rgba(59, 130, 246, 0.15); box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4); border-radius: var(--radius-lg); padding: 16px; animation-delay: ${(idx + 1) * 0.08}s; margin-bottom: 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);">
+        <div class="sway-hover morph-up" style="background: var(--bg-card); border: 1px solid var(--border-light); box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05); border-radius: var(--radius-lg); padding: 16px; animation-delay: ${(idx + 1) * 0.08}s; margin-bottom: 16px;">
           <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px; display:flex; align-items:center; gap:8px">
             <span class="tag tag-hot" style="font-size:10px; padding: 2px 6px;"><span class="pulse-dot"></span> HOT #${idx + 2}</span>
             <span>${topic.sources.length} nguồn đưa tin</span>
