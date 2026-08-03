@@ -720,8 +720,8 @@ function detectSecurityDetails(articleData, contentText) {
 
   const isSecurity = cveMatches.length > 0 || 
     (articleData.link || '').includes('cvefeed.io') || 
-    ['bleepingcomputer.com', 'securityweek.com', 'thehackernews.com', 'packetstormsecurity.com', 'cisa.gov', 'exploit-db.com'].some(d => (articleData.link || '').includes(d)) ||
-    /lỗ hổng|bảo mật|vulnerability|exploit|zero-day|cve-|cvss/i.test(articleData.title);
+    ['packetstormsecurity.com', 'cisa.gov', 'exploit-db.com'].some(d => (articleData.link || '').includes(d)) ||
+    /lỗ hổng|zero-day|cve-|cvss|\bCVE\b/i.test(articleData.title);
 
   return { isSecurity, cveMatches, cvssScore, severity, vulnType, patchVersion };
 }
@@ -731,7 +731,7 @@ function renderSummaryRatingWidget(articleId) {
   if (voted) {
     const isUp = (voted === 'up');
     return `
-      <div id="summary-rating-group-${articleId}" style="margin-top: 18px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+      <div id="summary-rating-group-${articleId}" style="margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--border-light); display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
         <span style="color: ${isUp ? 'var(--accent-emerald)' : 'var(--accent-rose)'}; font-weight: 500; display: flex; align-items: center; gap: 6px;">
           <i class="ph-fill ph-check-circle"></i> Đã đóng góp đánh giá (${isUp ? 'Hữu ích 👍' : 'Chưa tốt 👎'})
         </span>
@@ -743,7 +743,7 @@ function renderSummaryRatingWidget(articleId) {
   }
   
   return `
-    <div id="summary-rating-group-${articleId}" style="margin-top: 18px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-muted);">
+    <div id="summary-rating-group-${articleId}" style="margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-muted);">
       <span>Tóm tắt này có hữu ích không?</span>
       <div style="display: flex; gap: 8px; align-items: center;">
         <button onclick="rateDetailedSummary('up', event, '${articleId}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.25); border-radius:6px; padding:4px 12px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:4px;" title="Hữu ích">👍 Hữu ích</button>
