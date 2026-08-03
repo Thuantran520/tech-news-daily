@@ -34,7 +34,7 @@
 
 /* AI Box */
 .ai-glass-box {
-  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.04)), rgba(15, 23, 42, 0.75);
+  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), rgba(16, 185, 129, 0.04)), var(--bg-card);
   border: 1px solid rgba(59, 130, 246, 0.2);
   border-radius: var(--radius-lg);
   padding: 24px;
@@ -47,7 +47,7 @@
   border-color: rgba(59, 130, 246, 0.45);
   box-shadow: 0 0 35px rgba(59, 130, 246, 0.25), var(--shadow-glass);
   transform: translateY(-3px);
-  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.06)), rgba(21, 31, 50, 0.85);
+  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.06)), var(--bg-card);
 }
 .ai-glass-box:active {
   transform: translateY(-1px) scale(0.995);
@@ -220,7 +220,7 @@
 /* Loading/Error */
 /* Detailed Summary Box */
 .detailed-summary-card {
-  background: rgba(15, 23, 42, 0.65);
+  background: var(--bg-card);
   border: 1px solid rgba(59, 130, 246, 0.2);
   border-radius: var(--radius-lg);
   padding: 24px;
@@ -261,7 +261,7 @@
 
 /* Security / CVE Specialized Summary Box */
 .security-summary-card {
-  background: radial-gradient(circle at top left, rgba(244, 63, 94, 0.12), rgba(15, 23, 42, 0.95));
+  background: radial-gradient(circle at top left, rgba(225, 29, 72, 0.05), var(--bg-card));
   border: 1px solid rgba(244, 63, 94, 0.35);
   border-radius: var(--radius-lg);
   padding: 24px;
