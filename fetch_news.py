@@ -330,15 +330,14 @@ def translate_content(xml_text, target_lang="vi"):
     try:
         xml_to_parse = xml_text.strip()
         root = ET.fromstring(xml_to_parse)
-        translator = GoogleTranslator(source='auto', target=target_lang)
         
         def recursive_translate(element):
             if element.text and element.text.strip():
                 text = element.text.strip()
                 if len(text) > 2 and any(c.isalpha() for c in text):
                     try:
-                        translated = translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
-                        if translated and "500 (Server Error)" not in translated:
+                        translated = translate_text(text, target_lang)
+                        if translated:
                             element.text = translated
                     except Exception as ex:
                         pass
@@ -347,8 +346,8 @@ def translate_content(xml_text, target_lang="vi"):
                 tail = element.tail.strip()
                 if len(tail) > 2 and any(c.isalpha() for c in tail):
                     try:
-                        translated = translator.translate(tail)
-                        if translated and "500 (Server Error)" not in translated:
+                        translated = translate_text(tail, target_lang)
+                        if translated:
                             element.tail = translated
                     except Exception as ex:
                         pass
