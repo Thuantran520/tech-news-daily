@@ -307,8 +307,18 @@ def translate_text(text, target_lang="vi"):
         return text
     try:
         translator = GoogleTranslator(source='auto', target=target_lang)
-        return translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
+        res = translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
+        if res and "500 (Server Error)" in res:
+            raise Exception("Google Translate 500 Error")
+        return res
     except Exception as e:
+        try:
+            from deep_translator import MyMemoryTranslator
+            res = MyMemoryTranslator(source='en', target=target_lang).translate(text)
+            if res and "500 (Server Error)" not in res:
+                return res
+        except Exception:
+            pass
         print(f"  [Dịch lỗi] {e}")
         return text
 
@@ -328,7 +338,7 @@ def translate_content(xml_text, target_lang="vi"):
                 if len(text) > 2 and any(c.isalpha() for c in text):
                     try:
                         translated = translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
-                        if translated:
+                        if translated and "500 (Server Error)" not in translated:
                             element.text = translated
                     except Exception as ex:
                         pass
@@ -338,7 +348,7 @@ def translate_content(xml_text, target_lang="vi"):
                 if len(tail) > 2 and any(c.isalpha() for c in tail):
                     try:
                         translated = translator.translate(tail)
-                        if translated:
+                        if translated and "500 (Server Error)" not in translated:
                             element.tail = translated
                     except Exception as ex:
                         pass
@@ -1239,150 +1249,148 @@ def scrape_and_process_item(item):
     # Nâng cấp hiển thị riêng biệt chuyên sâu cho cvefeed.io
     # Nâng cấp hiển thị riêng biệt chuyên sâu cho cvefeed.io
     if "cvefeed.io/vuln/detail/CVE-" in item.get("link", ""):
-        print(f"  [CVEFeed] Đang bóc tách dữ liệu hiển thị riêng cho: {item['link']}")
+        print(f"  [CVE NVD API] Đang bóc tách dữ liệu thông qua NVD cho: {item['link']}")
         try:
-            import requests
-            from bs4 import BeautifulSoup
-            req_headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                "Accept-Language": "vi,en-US;q=0.9,en;q=0.8"
-            }
-            resp = requests.get(item["link"], headers=req_headers, timeout=15)
-            if resp.status_code == 200:
-                soup = BeautifulSoup(resp.text, "html.parser")
-                cve_desc = ""
-
-                # 1. Lấy tựa đề chuẩn không trùng lặp
-                page_title = soup.title.string.strip() if soup.title else ""
-                if page_title:
-                    tm = re.search(r'^(CVE-\d{4}-\d+)\s*[-:]\s*(.*)', page_title, re.IGNORECASE)
-                    if tm:
-                        clean_t = f"{tm.group(1).upper()}: {tm.group(2).strip()}"
-                        item["title"] = clean_t
-                        item["original_title"] = clean_t
-
-                # 2. Lấy Description từ JSON-LD TechArticle hoặc Meta tag
-                cve_diagrams_html = ""
-                try:
-                    import pytesseract
-                    from PIL import Image
-                    import io
-                    import urllib.parse
-                    for img in soup.find_all("img"):
-                        src = img.get("src")
-                        if src and not src.startswith("data:"):
-                            if not src.startswith("http"):
-                                src = urllib.parse.urljoin(item["link"], src)
-                            img_resp = requests.get(src, timeout=10)
-                            if img_resp.status_code == 200:
-                                image = Image.open(io.BytesIO(img_resp.content))
-                                text = pytesseract.image_to_string(image, lang='vie+eng')
-                                if len(text.strip()) > 10:
-                                    cve_desc += "\n\n[OCR từ Sơ đồ/Hình ảnh]: " + text.strip()
-                                cve_diagrams_html += f'<br><img src="{src}" style="max-width:100%; height:auto;" alt="CVE Diagram"/>'
-                except Exception as e:
-                    print(f"  [OCR Error] {e}")
-
-                for script in soup.find_all("script", type="application/ld+json"):
-                    if script.string:
-                        try:
-                            ld_data = json.loads(script.string)
-                            if ld_data.get("@type") == "TechArticle":
-                                cve_desc = ld_data.get("articleBody", "")
+            import requests, time, urllib.parse
+            cve_id = item.get("link", "").split("/")[-1].split("?")[0].upper()
+            if not cve_id.startswith("CVE-"):
+                tm = re.search(r'(CVE-\d{4}-\d+)', item.get("link", ""), re.IGNORECASE)
+                if tm: cve_id = tm.group(1).upper()
+            
+            cve_desc = ""
+            cvss_score = ""
+            cvss_vector = ""
+            severity = ""
+            references_html = ""
+            cwe_html = ""
+            radar_html = ""
+            
+            if cve_id.startswith("CVE-"):
+                req_headers = {"User-Agent": "Mozilla/5.0"}
+                time.sleep(1)
+                resp = requests.get(f"https://services.nvd.nist.gov/rest/json/cves/2.0?cveId={cve_id}", headers=req_headers, timeout=15)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    vulns = data.get("vulnerabilities", [])
+                    if vulns:
+                        cve_data = vulns[0].get("cve", {})
+                        
+                        descs = cve_data.get("descriptions", [])
+                        for d in descs:
+                            if d.get("lang") == "en":
+                                cve_desc = d.get("value", "")
                                 break
-                        except Exception:
-                            pass
-
-                if not cve_desc:
-                    meta_desc = soup.find("meta", attrs={"name": "description"})
-                    if meta_desc:
-                        cve_desc = meta_desc.get("content", "")
-
-                # Giải mã HTML 2 lần để khử hoàn toàn &amp;#47; và &#47; thành ký tự / thực sự
-                cve_desc = html.unescape(html.unescape(cve_desc)).strip()
-
-                # Fallback nếu cve_desc rỗng: bóc tách từ RSS summary
-                if not cve_desc and item.get("original_summary"):
-                    raw_s = html.unescape(html.unescape(item["original_summary"]))
-                    dm = re.search(r'Description\s*:\s*(.*?)(?:Severity:|Visit the link|$)', raw_s, re.IGNORECASE | re.DOTALL)
-                    if dm:
-                        cve_desc = dm.group(1).strip()
-                    else:
-                        cve_desc = raw_s.strip()
-
-                # Lấy CVSS Score
-                cvss_score = ""
-                cvss_btn = soup.find("button", class_="cvss-tab-btn")
-                if cvss_btn and cvss_btn.has_attr("data-cvss-score"):
-                    cvss_score = cvss_btn["data-cvss-score"]
-                else:
-                    cvss_h5 = soup.find(lambda tag: tag.name == "h5" and "CVSS Score:" in tag.text)
-                    if cvss_h5:
-                        cvss_score = cvss_h5.text.split(":")[-1].strip()
-
-                # Lấy Vector
-                cvss_vector = ""
-                vector_inp = soup.find("input", attrs={"value": re.compile(r"^CVSS:")})
-                if vector_inp:
-                    cvss_vector = vector_inp["value"]
-
-                # Xử lý màu sắc & mức độ nghiêm trọng
-                severity_html = ""
-                if cvss_score:
-                    try:
-                        score_val = float(cvss_score)
-                        if score_val >= 9.0:
-                            sev_color, sev_text = "var(--accent-rose)", "NGHIÊM TRỌNG (CRITICAL)"
-                        elif score_val >= 7.0:
-                            sev_color, sev_text = "#ff6600", "CAO (HIGH)"
-                        elif score_val >= 4.0:
-                            sev_color, sev_text = "var(--accent-amber)", "TRUNG BÌNH (MEDIUM)"
-                        else:
-                            sev_color, sev_text = "var(--accent-emerald)", "THẤP (LOW)"
-
-                        severity_html = f"""
-                        <div style="display:flex; gap: 16px; margin-bottom: 20px; align-items: center; flex-wrap: wrap;">
-                          <div style="background: {sev_color}; color: #fff; padding: 12px 20px; border-radius: 8px; font-weight: bold; font-size: 24px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-                            CVSS {cvss_score} <span style="font-size: 14px; opacity: 0.9;">{sev_text}</span>
-                          </div>
-                          {f'<div style="font-family: monospace; font-size: 13px; color: var(--text-muted); background: rgba(0,0,0,0.2); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: 8px; word-break: break-all;">{cvss_vector}</div>' if cvss_vector else ''}
-                        </div>
-                        """
-                    except ValueError:
-                        pass
-
-                item["original_summary"] = cve_desc
-
-                # Dịch mô tả sang Tiếng Việt
-                cve_desc_vi = cve_desc
-                if item["region"] == "intl" and HAS_TRANSLATOR and cve_desc:
-                    cve_desc_translated = translate_text(cve_desc)
-                    if cve_desc_translated:
-                        cve_desc_vi = cve_desc_translated
-
-                item["summary"] = cve_desc_vi
-
-                cve_desc_html = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc_vi.replace(chr(10), '<br>')}</div>" if cve_desc_vi else ""
+                                
+                        metrics = cve_data.get("metrics", {})
+                        v31 = metrics.get("cvssMetricV31", [])
+                        if not v31: v31 = metrics.get("cvssMetricV30", [])
+                        if v31:
+                            cvss_data = v31[0].get("cvssData", {})
+                            cvss_score = str(cvss_data.get("baseScore", ""))
+                            cvss_vector = cvss_data.get("vectorString", "")
+                            severity = cvss_data.get("baseSeverity", "")
+                            
+                            av = cvss_data.get("attackVector", "")
+                            ac = cvss_data.get("attackComplexity", "")
+                            pr = cvss_data.get("privilegesRequired", "")
+                            ci = cvss_data.get("confidentialityImpact", "")
+                            radar_html = f"""
+                            <div style="margin-top:20px; padding:16px; background:rgba(0,0,0,0.1); border-radius:8px; border:1px solid var(--border-light);">
+                              <h4 style="margin-top:0; margin-bottom:12px; font-size:14px; color:var(--text-secondary); text-transform:uppercase;"><i class="ph-bold ph-chart-radar"></i> Phân tích kỹ thuật (CVSS Details)</h4>
+                              <ul style="margin:0; padding-left:20px; font-size:14px; color:var(--text-primary); line-height:1.8;">
+                                <li><strong>Access Vector:</strong> {av}</li>
+                                <li><strong>Access Complexity:</strong> {ac}</li>
+                                <li><strong>Authentication / Privileges:</strong> {pr}</li>
+                                <li><strong>Impact (C/I/A):</strong> {ci} / {cvss_data.get("integrityImpact", "")} / {cvss_data.get("availabilityImpact", "")}</li>
+                              </ul>
+                            </div>
+                            """
+                            
+                        weaknesses = cve_data.get("weaknesses", [])
+                        cwes = []
+                        for w in weaknesses:
+                            for d in w.get("description", []):
+                                if "CWE" in d.get("value", "") and d.get("value") not in cwes:
+                                    cwes.append(d.get("value"))
+                        if cwes:
+                            cwe_html = f"<div style='margin-top:16px;'><strong style='color:var(--text-primary);'>Mã phân loại (CWE):</strong> <span style='color:var(--accent-primary); font-family:monospace;'>{', '.join(cwes)}</span></div>"
+                            
+                        refs = cve_data.get("references", [])
+                        ref_links = []
+                        for r in refs[:5]:
+                            u = r.get("url", "")
+                            if u: ref_links.append(f"<li><a href='{u}' target='_blank' style='color:var(--accent-primary); text-decoration:none;'>{u[:50]}...</a></li>")
+                        if ref_links:
+                            references_html = f"<div style='margin-top:16px;'><strong style='color:var(--text-primary);'>Tài liệu tham khảo (References):</strong><ul style='margin-top:8px; padding-left:20px; font-size:14px;'>{''.join(ref_links)}</ul></div>"
+                            
+            if not cve_desc and item.get("original_summary"):
+                cve_desc = html.unescape(html.unescape(item.get("original_summary", "")))
                 
-                if 'cve_diagrams_html' in locals() and cve_diagrams_html:
-                    cve_desc_html += cve_diagrams_html
-
-                cve_id_header = item['title'].split(':')[0] if ':' in item['title'] else 'CVE'
-                custom_html = f"""
-                <div class="cve-custom-box" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; margin-top: 16px;">
-                  <h3 style="color: var(--text-primary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px;">
-                    <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> BÁO CÁO LỖ HỔNG BẢO MẬT ({cve_id_header})
-                  </h3>
-                  {severity_html}
-                  {cve_desc_html}
+            item["original_summary"] = cve_desc
+            
+            cve_desc_vi = cve_desc
+            if item["region"] == "intl" and HAS_TRANSLATOR and cve_desc:
+                cve_desc_translated = translate_text(cve_desc)
+                if cve_desc_translated:
+                    cve_desc_vi = cve_desc_translated
+            
+            item["summary"] = cve_desc_vi
+            
+            severity_html = ""
+            if cvss_score:
+                score_val = float(cvss_score)
+                if score_val >= 9.0:
+                    sev_color, sev_text = "var(--accent-rose)", "NGHIÊM TRỌNG (CRITICAL)"
+                elif score_val >= 7.0:
+                    sev_color, sev_text = "#ff6600", "CAO (HIGH)"
+                elif score_val >= 4.0:
+                    sev_color, sev_text = "var(--accent-amber)", "TRUNG BÌNH (MEDIUM)"
+                else:
+                    sev_color, sev_text = "var(--accent-emerald)", "THẤP (LOW)"
+                    
+                severity_html = f"""
+                <div style="display:flex; gap: 16px; margin-bottom: 20px; align-items: center; flex-wrap: wrap;">
+                  <div style="background: {sev_color}; color: #fff; padding: 12px 20px; border-radius: 8px; font-weight: bold; font-size: 24px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                    CVSS {cvss_score} <span style="font-size: 14px; opacity: 0.9;">{sev_text}</span>
+                  </div>
+                  {f'<div style="font-family: monospace; font-size: 13px; color: var(--text-muted); background: rgba(0,0,0,0.2); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: 8px; word-break: break-all;">{cvss_vector}</div>' if cvss_vector else ''}
                 </div>
                 """
-
-                item["original_content"] = custom_html
-                item["content"] = custom_html
-                return item
+                
+            cve_desc_html = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc_vi.replace(chr(10), '<br>')}</div>" if cve_desc_vi else ""
+            
+            cve_id_header = item.get('title', '').split(':')[0] if ':' in item.get('title', '') else (cve_id if cve_id else 'CVE')
+            
+            solution_html = f"""
+            <div style="margin-top:20px; padding:16px; background:rgba(16,185,129,0.1); border-radius:8px; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin-top:0; margin-bottom:12px; font-size:15px; color:var(--accent-emerald);"><i class="ph-bold ph-check-circle"></i> Giải pháp khắc phục (Solution)</h4>
+              <ul style="margin:0; padding-left:20px; font-size:14px; color:var(--text-primary); line-height:1.6;">
+                <li>Kiểm tra và cập nhật hệ thống, phần mềm hoặc firmware lên phiên bản mới nhất từ nhà cung cấp.</li>
+                <li>Áp dụng các bản vá bảo mật (Security Patches) liên quan đến thành phần bị lỗi.</li>
+                <li>Hạn chế quyền truy cập từ xa (Remote Access) và cấu hình tường lửa nếu chưa thể cập nhật ngay.</li>
+              </ul>
+            </div>
+            """
+            
+            custom_html = f"""
+            <div class="cve-custom-box" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; margin-top: 16px;">
+              <h3 style="color: var(--text-primary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px;">
+                <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> BÁO CÁO LỖ HỔNG BẢO MẬT ({cve_id_header})
+              </h3>
+              {severity_html}
+              {cve_desc_html}
+              {solution_html}
+              {cwe_html}
+              {references_html}
+              {radar_html}
+            </div>
+            """
+            
+            item["original_content"] = custom_html
+            item["content"] = custom_html
+            return item
         except Exception as e:
-            print(f"  [CVEFeed Error] {e}")
+            print(f"  [CVE NVD Error] {e}")
 
     has_youtube_transcript = False
     if is_youtube:
@@ -1542,7 +1550,7 @@ def scrape_and_process_item(item):
                 if not extracted:
                     from bs4 import BeautifulSoup
                     soup = BeautifulSoup(downloaded, "html.parser")
-                    for elem in soup(["script", "style", "nav", "footer", "header", "aside"]):
+                    for elem in soup(["script", "style", "nav", "footer", "header", "aside", "figure", "figcaption"]):
                         elem.decompose()
                     raw_text = ' '.join(soup.stripped_strings)
                     if len(raw_text) > 100:

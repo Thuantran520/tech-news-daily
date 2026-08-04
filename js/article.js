@@ -869,6 +869,36 @@ function renderSummaryRatingWidget(articleId) {
       </div>
     `;
   }
+  
+  // Nâng cấp xử lý thông minh video YouTube và MP4
+  enhanceVideoLinks(bodyEl);
+}
+
+function enhanceVideoLinks(container) {
+  const links = container.querySelectorAll('a');
+  links.forEach(a => {
+    const url = a.href;
+    if (!url) return;
+    
+    // Check if YouTube
+    const ytMatch = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i);
+    if (ytMatch) {
+      const videoId = ytMatch[1];
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:12px; margin: 24px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.15);';
+      wrapper.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen></iframe>`;
+      a.parentNode.replaceChild(wrapper, a);
+      return;
+    }
+    
+    // Check if MP4/WebM/Ogg
+    if (/\.(mp4|webm|ogg)(?:[?#]|$)/i.test(url)) {
+      const wrapper = document.createElement('div');
+      wrapper.style.cssText = 'margin: 24px 0; border-radius:12px; overflow:hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); background: #000; display:flex; justify-content:center;';
+      wrapper.innerHTML = `<video controls style="max-width:100%; max-height: 500px; border-radius:12px;"><source src="${url}" type="video/${url.split('.').pop().split(/[?#]/)[0].toLowerCase()}">Your browser does not support the video tag.</video>`;
+      a.parentNode.replaceChild(wrapper, a);
+    }
+  });
 }
 
 document.getElementById('lang-btn-vn').addEventListener('click', () => setLang('vn'));

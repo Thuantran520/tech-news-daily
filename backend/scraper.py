@@ -224,7 +224,7 @@ def extract_article_content(url, session=None):
         soup = BeautifulSoup(doc.summary(), 'html.parser')
 
         # Xóa tag rác
-        for tag in soup(['script', 'style', 'nav', 'header', 'footer', 'aside', 'noscript']):
+        for tag in soup(['script', 'style', 'nav', 'header', 'footer', 'aside', 'noscript', 'figure', 'figcaption']):
             tag.decompose()
 
         text = soup.get_text(separator=' ', strip=True)
@@ -243,11 +243,21 @@ def translate_chunk(text, translator, retries=2):
     """Dịch 1 đoạn văn, có retry khi lỗi mạng"""
     for attempt in range(retries + 1):
         try:
-            return translator.translate(text[:4900])
+            res = translator.translate(text[:4900])
+            if res and "500 (Server Error)" in res:
+                raise Exception("Google Translate 500 Server Error")
+            return res
         except Exception as e:
             if attempt < retries:
                 time.sleep(1)
             else:
+                try:
+                    from deep_translator import MyMemoryTranslator
+                    res = MyMemoryTranslator(source='en', target='vi').translate(text[:4900])
+                    if res and "500 (Server Error)" not in res:
+                        return res
+                except Exception:
+                    pass
                 print(f"      [!] Bỏ qua đoạn do lỗi dịch: {type(e).__name__}")
                 return None
     return None

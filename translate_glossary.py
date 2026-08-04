@@ -145,6 +145,8 @@ def translate_with_glossary(text, translator, glossary=GLOSSARY, chunk_size=4500
     if len(text) <= chunk_size:
         protected, placeholders = protect_terms(text, glossary)
         translated = translator.translate(protected)
+        if translated and "500 (Server Error)" in translated:
+            return text
         return restore_terms(translated, placeholders)
 
     # Văn bản dài -> cắt theo đoạn/câu rồi dịch từng phần, ghép lại
@@ -164,7 +166,10 @@ def translate_with_glossary(text, translator, glossary=GLOSSARY, chunk_size=4500
     for chunk in chunks:
         protected, placeholders = protect_terms(chunk, glossary)
         translated = translator.translate(protected)
-        translated_chunks.append(restore_terms(translated, placeholders))
+        if translated and "500 (Server Error)" in translated:
+            translated_chunks.append(chunk)
+        else:
+            translated_chunks.append(restore_terms(translated, placeholders))
 
     return " ".join(translated_chunks)
 
