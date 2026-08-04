@@ -514,14 +514,23 @@ function renderBodyContent(lang) {
   const translatorText = document.getElementById('a-translator-text');
   if (translatorBadge && translatorText) {
     translatorBadge.style.display = 'none';
-    if (contentText && lang === 'vi') {
-        const match = contentText.match(/\[Nguồn dịch:\s*([^\]]+)\]/);
+    if (lang === 'vi' || lang === 'bi') {
+        const match = (articleData.content || '').match(/\[Nguồn dịch:\s*([^\]]+)\]/);
         if (match) {
             translatorText.textContent = `Dịch: ${match[1]}`;
             translatorBadge.style.display = 'inline-flex';
-            contentText = contentText.replace(/<p[^>]*>\[Nguồn dịch:\s*[^\]]+\]<\/p>/g, '').replace(/\[Nguồn dịch:\s*[^\]]+\]/g, '');
         }
     }
+  }
+
+  // Globally strip the translation tag so it doesn't break Markdown parsing
+  const stripTranslatorTag = (text) => text ? text.replace(/<p[^>]*>\s*<small[^>]*>\[Nguồn dịch:\s*[^\]]+\]<\/small>\s*<\/p>/g, '').replace(/\[Nguồn dịch:\s*[^\]]+\]/g, '') : text;
+  
+  articleData.content = stripTranslatorTag(articleData.content);
+  articleData.summary = stripTranslatorTag(articleData.summary);
+  if (lang === 'vi') {
+    contentText = articleData.content || '';
+    summaryText = articleData.summary || '';
   }
   
   let summaryCardHtml = '';
