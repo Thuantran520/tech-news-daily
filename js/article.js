@@ -603,10 +603,20 @@ function renderBodyContent(lang) {
   // Handle PDF
   const linkLower = (articleData.link || "").toLowerCase();
   if (linkLower.endsWith('.pdf')) {
+    const encodedUrl = encodeURIComponent(articleData.link);
+    const viewerUrl = `https://docs.google.com/viewer?url=${encodedUrl}&embedded=true`;
+    
     bodyEl.innerHTML = `
       ${summaryCardHtml}
-      <div style="width: 100%; height: 85vh; border-radius: 12px; overflow: hidden; margin-bottom: 24px;">
-        <iframe src="${articleData.link}" width="100%" height="100%" style="border: none;"></iframe>
+      <div style="margin-bottom: 20px; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px;">
+          <p style="margin: 0; color: var(--text-primary); font-weight: 600; font-size: 15px;"><i class="ph-bold ph-file-pdf"></i> Trình xem trước PDF</p>
+          <p style="margin: 0; color: var(--text-muted); font-size: 14px;">Nếu PDF không hiển thị do bị chặn bảo mật (X-Frame-Options), hãy nhấn nút bên dưới để mở trong thẻ mới.</p>
+          <a href="${articleData.link}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration: none;">
+              <i class="ph-bold ph-arrow-square-out"></i> Mở PDF trong thẻ mới
+          </a>
+      </div>
+      <div style="width: 100%; height: 85vh; border-radius: 12px; overflow: hidden; margin-bottom: 24px; border: 1px solid var(--border-light);">
+        <iframe src="${viewerUrl}" width="100%" height="100%" style="border: none; background: var(--bg-dark);"></iframe>
       </div>
     `;
     return;
