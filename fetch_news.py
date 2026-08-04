@@ -305,22 +305,28 @@ def translate_text(text, target_lang="vi"):
     """Dịch văn bản bằng Google Translate thông qua deep-translator."""
     if not text or not HAS_TRANSLATOR:
         return text
-    try:
-        translator = GoogleTranslator(source='auto', target=target_lang)
-        res = translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
-        if res and "500 (Server Error)" in res:
-            raise Exception("Google Translate 500 Error")
-        return res
-    except Exception as e:
+    
+    import time
+    for attempt in range(3):
         try:
-            from deep_translator import MyMemoryTranslator
-            res = MyMemoryTranslator(source='en', target=target_lang).translate(text)
-            if res and "500 (Server Error)" not in res:
-                return res
-        except Exception:
-            pass
-        print(f"  [Dịch lỗi] {e}")
-        return text
+            translator = GoogleTranslator(source='auto', target=target_lang)
+            res = translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
+            if res and "500 (Server Error)" in res:
+                raise Exception("Google Translate 500 Error")
+            return res
+        except Exception as e:
+            try:
+                from deep_translator import MyMemoryTranslator
+                res = MyMemoryTranslator(source='en', target=target_lang).translate(text)
+                if res and "500 (Server Error)" not in res:
+                    return res
+            except Exception:
+                pass
+            if attempt < 2:
+                time.sleep(1)
+                continue
+            print(f"  [Dịch lỗi] {e}")
+            return text
 
 
 def translate_content(xml_text, target_lang="vi"):
@@ -1448,6 +1454,8 @@ def scrape_and_process_item(item):
             item["original_content"] = build_custom_html(is_vi=False)
             item["content"] = build_custom_html(is_vi=True)
             item["is_cve"] = True
+            item["has_ai_summary"] = 1
+            item["heuristic_algo"] = "NVD API"
             return item
         except Exception as e:
             print(f"  [CVE NVD Error] {e}")
@@ -1512,7 +1520,7 @@ def scrape_and_process_item(item):
                 
                 def score_extraction(text):
                     if not text: return 0
-                    import re
+
                     sentences = re.split(r'[.!?]\s+', text)
                     valid_sentences = [s for s in sentences if len(s.split()) >= 5]
                     if not valid_sentences: return 0
@@ -1569,7 +1577,7 @@ def scrape_and_process_item(item):
                 if not extracted:
                     try:
                         from readability import Document
-                        import re
+
                         safe_html = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '', downloaded) if downloaded else ""
                         doc = Document(safe_html)
                         h = html2text.HTML2Text()
@@ -1693,8 +1701,8 @@ def scrape_and_process_item(item):
                         item["thumbnail"] = thumb_url
                     else:
                         # 3. Fallback: Tìm ảnh <img> trong thân bài viết, hỗ trợ Lazy-load
-                        article_body = soup.find("article") or soup.find("div", class_=re.compile(r"content|detail|article|body", re.I)) or soup
-                        for img in article_body.find_all("img"):
+                        content_tag = soup.find('div', class_=re.compile(r'content|article|post|body', re.I)) or soup
+                        for img in content_tag.find_all("img"):
                             img_src = img.get("data-src") or img.get("data-lazy-src") or img.get("src")
                             abs_url = make_abs_url(img_src, item["link"])
                             if not abs_url: continue
