@@ -1290,7 +1290,19 @@ def remove_publish_date(text):
     while lines and not lines[0].strip():
         lines.pop(0)
         
-    return '\n'.join(lines).strip()
+    # Pass 2: Lọc các dòng là caption ảnh
+    new_lines = []
+    for line in lines:
+        if len(line) < 150:
+            # End with "Ảnh: Name" (tối đa 30 ký tự cho tên tác giả/nguồn)
+            if re.search(r'(?i)\b(?:ảnh|photo|nguồn|nguồn ảnh)\s*:\s*([^\.!?]{1,30})$', line):
+                continue
+            # Start with "Ảnh:"
+            if re.match(r'(?i)^\s*(?:ảnh|photo|nguồn ảnh|ảnh minh họa|hình ảnh)\s*:', line):
+                continue
+        new_lines.append(line)
+        
+    return '\n'.join(new_lines).strip()
 
 def scrape_and_process_item(item):
     """Scrape nội dung đầy đủ và sinh Tóm tắt + Highlights."""
