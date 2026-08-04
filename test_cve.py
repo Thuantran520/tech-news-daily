@@ -1,17 +1,22 @@
-import requests
+import cloudscraper
 from bs4 import BeautifulSoup
+import re
 
-url = "https://cvefeed.io/vuln/detail/CVE-2024-21412"
-req_headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-    "Accept-Language": "vi,en-US;q=0.9,en;q=0.8"
-}
-resp = requests.get(url, headers=req_headers, timeout=15)
-soup = BeautifulSoup(resp.text, "html.parser")
-print(soup.title.text if soup.title else "No title")
-desc_tag = soup.find('meta', attrs={'name': 'description'})
-print("Meta Desc:", desc_tag['content'] if desc_tag else "No meta desc")
-
-print("---")
-# Just dump some text to see if it's SSR or SPA
-print(soup.get_text()[:500])
+url = "https://cvefeed.io/vuln/detail/CVE-2026-58044"
+scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+resp = scraper.get(url)
+print(resp.status_code)
+soup = BeautifulSoup(resp.text, 'html.parser')
+solution_title = soup.find(lambda tag: tag.name == 'h6' and 'Solution' in tag.text)
+if solution_title:
+    card = solution_title.find_parent('div', class_='card')
+    if card:
+        body = card.find('div', class_='card-body')
+        if body:
+            print(body.prettify())
+        else:
+            print("No card body")
+    else:
+        print("No parent card")
+else:
+    print("No solution title")

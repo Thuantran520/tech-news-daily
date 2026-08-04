@@ -1251,10 +1251,35 @@ def scrape_and_process_item(item):
         print(f"  [CVE NVD API] Đang bóc tách dữ liệu thông qua NVD cho: {item['link']}")
         try:
             import requests, time, urllib.parse
-            cve_id = item.get("link", "").split("/")[-1].split("?")[0].upper()
+            cve_url = item.get("link", "")
+            cve_id = cve_url.split("/")[-1].split("?")[0].upper()
             if not cve_id.startswith("CVE-"):
-                tm = re.search(r'(CVE-\d{4}-\d+)', item.get("link", ""), re.IGNORECASE)
+                tm = re.search(r'(CVE-\d{4}-\d+)', cve_url, re.IGNORECASE)
                 if tm: cve_id = tm.group(1).upper()
+                
+            scraped_sol_text = ""
+            scraped_sol_items = []
+            
+            try:
+                import cloudscraper
+                from bs4 import BeautifulSoup
+                scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+                resp_cvefeed = scraper.get(cve_url, timeout=10)
+                if resp_cvefeed.status_code == 200:
+                    soup_cvefeed = BeautifulSoup(resp_cvefeed.text, 'html.parser')
+                    sol_title = soup_cvefeed.find(lambda tag: tag.name == 'h6' and tag.text and 'Solution' in tag.text)
+                    if sol_title:
+                        sol_card = sol_title.find_parent('div', class_='card')
+                        if sol_card:
+                            sol_body = sol_card.find('div', class_='card-body')
+                            if sol_body:
+                                c_text = sol_body.find('div', class_='card-text')
+                                if c_text:
+                                    scraped_sol_text = c_text.get_text(strip=True)
+                                for li in sol_body.find_all('li'):
+                                    scraped_sol_items.append(li.get_text(strip=True))
+            except Exception as e:
+                print(f"  [CVE Solution Fetch Error] {e}")
             
             cve_desc = ""
             cvss_score = ""
@@ -1365,27 +1390,41 @@ def scrape_and_process_item(item):
             
             cve_id_header = item.get('title', '').split(':')[0] if ':' in item.get('title', '') else (cve_id if cve_id else 'CVE')
             
-            solution_html_vi = f"""
-            <div style="margin-top:20px; padding:16px; background:rgba(16,185,129,0.1); border-radius:8px; border:1px solid rgba(16,185,129,0.3);">
-              <h4 style="margin-top:0; margin-bottom:12px; font-size:15px; color:var(--accent-emerald);"><i class="ph-bold ph-check-circle"></i> Giải pháp khắc phục (Solution)</h4>
-              <ul style="margin:0; padding-left:20px; font-size:14px; color:var(--text-primary); line-height:1.6;">
-                <li>Kiểm tra và cập nhật hệ thống, phần mềm hoặc firmware lên phiên bản mới nhất từ nhà cung cấp.</li>
-                <li>Áp dụng các bản vá bảo mật (Security Patches) liên quan đến thành phần bị lỗi.</li>
-                <li>Hạn chế quyền truy cập từ xa (Remote Access) và cấu hình tường lửa nếu chưa thể cập nhật ngay.</li>
-              </ul>
-            </div>
-            """
-            
-            solution_html_en = f"""
-            <div style="margin-top:20px; padding:16px; background:rgba(16,185,129,0.1); border-radius:8px; border:1px solid rgba(16,185,129,0.3);">
-              <h4 style="margin-top:0; margin-bottom:12px; font-size:15px; color:var(--accent-emerald);"><i class="ph-bold ph-check-circle"></i> Solution</h4>
-              <ul style="margin:0; padding-left:20px; font-size:14px; color:var(--text-primary); line-height:1.6;">
-                <li>Check and update systems, software, or firmware to the latest version from the vendor.</li>
-                <li>Apply security patches related to the vulnerable component.</li>
-                <li>Restrict remote access and configure firewalls if immediate updates are not possible.</li>
-              </ul>
-            </div>
-            """
+            if scraped_sol_text or scraped_sol_items:
+                sol_desc_en = scraped_sol_text
+                sol_items_en = scraped_sol_items
+                
+                sol_desc_vi = translate_text(sol_desc_en) if HAS_TRANSLATOR else sol_desc_en
+                sol_items_vi = [translate_text(li) if HAS_TRANSLATOR else li for li in sol_items_en]
+            else:
+                sol_desc_en = ""
+                sol_items_en = [
+                    "Check and update systems, software, or firmware to the latest version from the vendor.",
+                    "Apply security patches related to the vulnerable component.",
+                    "Restrict remote access and configure firewalls if immediate updates are not possible."
+                ]
+                sol_desc_vi = ""
+                sol_items_vi = [
+                    "Kiểm tra và cập nhật hệ thống, phần mềm hoặc firmware lên phiên bản mới nhất từ nhà cung cấp.",
+                    "Áp dụng các bản vá bảo mật (Security Patches) liên quan đến thành phần bị lỗi.",
+                    "Hạn chế quyền truy cập từ xa (Remote Access) và cấu hình tường lửa nếu chưa thể cập nhật ngay."
+                ]
+                
+            def build_sol_html(title, desc, items):
+                desc_html = f"<p style='margin-top:0; margin-bottom:12px; font-size:14px; color:var(--text-primary);'>{desc}</p>" if desc else ""
+                lis = "".join([f"<li>{li}</li>" for li in items])
+                return f"""
+                <div style="margin-top:20px; padding:16px; background:rgba(16,185,129,0.1); border-radius:8px; border:1px solid rgba(16,185,129,0.3);">
+                  <h4 style="margin-top:0; margin-bottom:12px; font-size:15px; color:var(--accent-emerald);"><i class="ph-bold ph-check-circle"></i> {title}</h4>
+                  {desc_html}
+                  <ul style="margin:0; padding-left:20px; font-size:14px; color:var(--text-primary); line-height:1.6;">
+                    {lis}
+                  </ul>
+                </div>
+                """
+                
+            solution_html_vi = build_sol_html("Giải pháp khắc phục (Solution)", sol_desc_vi, sol_items_vi)
+            solution_html_en = build_sol_html("Solution", sol_desc_en, sol_items_en)
             
             def build_custom_html(is_vi=True):
                 title = "BÁO CÁO LỖ HỔNG BẢO MẬT" if is_vi else "SECURITY ADVISORY"
