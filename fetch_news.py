@@ -1509,7 +1509,9 @@ def scrape_and_process_item(item):
                 if not extracted:
                     try:
                         from readability import Document
-                        doc = Document(downloaded)
+                        import re
+                        safe_html = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '', downloaded) if downloaded else ""
+                        doc = Document(safe_html)
                         h = html2text.HTML2Text()
                         h.ignore_links = True
                         h.ignore_images = False

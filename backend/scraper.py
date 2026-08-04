@@ -220,7 +220,9 @@ def extract_article_content(url, session=None):
         if meta_og and meta_og.get('content'):
             og_image = meta_og.get('content')
 
-        doc = Document(resp.text)
+        import re
+        safe_html = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '', resp.text) if resp.text else ""
+        doc = Document(safe_html)
         soup = BeautifulSoup(doc.summary(), 'html.parser')
 
         # Xóa tag rác
