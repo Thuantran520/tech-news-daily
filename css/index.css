@@ -463,6 +463,9 @@
   outline: none;
   border-color: var(--accent-primary);
 }
+.search-input::placeholder {
+  color: var(--text-muted);
+}
 
 
 
