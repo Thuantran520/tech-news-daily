@@ -1,5 +1,8 @@
 const params = new URLSearchParams(window.location.search);
-const articleId = params.get('id');
+let articleId = params.get('id');
+if (articleId && articleId.startsWith('topic_')) {
+    articleId = articleId.replace('topic_', '');
+}
 let articleData = null;
 let cachedData = null;
 
@@ -23,7 +26,12 @@ async function loadArticle() {
     
     renderArticle();
   } catch(e) {
+    console.error(e);
     showError();
+    const errDiv = document.getElementById('state-error');
+    if (errDiv) {
+        errDiv.innerHTML += `<br><pre style="color:red; text-align:left; font-size:12px; max-width:800px; margin:0 auto; overflow:auto;">${e.stack || e}</pre>`;
+    }
   }
 }
 
@@ -413,7 +421,7 @@ function renderBodyContent(lang) {
           ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
             <span>Thuật toán: <strong style="color:var(--accent-primary)">${algoDisplayName}</strong></span>
             <div style="${hideButtons}">
-              <button onclick="window.openUnifiedFeedback('${algo}', '${articleData.id}', ${contentText && lang === 'vi'})" style="cursor:pointer; background:rgba(59,130,246,0.1); color:#3b82f6; border:1px solid rgba(59,130,246,0.2); border-radius:6px; padding:6px 14px; display:flex; align-items:center; gap:6px; font-weight:500;" title="Phản hồi & Cải thiện">
+              <button onclick="window.openUnifiedFeedback('${algo}', '${articleData.id}', ${!!articleData.content && lang === 'vi'})" style="cursor:pointer; background:rgba(59,130,246,0.1); color:#3b82f6; border:1px solid rgba(59,130,246,0.2); border-radius:6px; padding:6px 14px; display:flex; align-items:center; gap:6px; font-weight:500;" title="Phản hồi & Cải thiện">
                 <i class="mdi mdi-lightbulb-on-outline"></i> Phản hồi / Đóng góp
               </button>
             </div>
