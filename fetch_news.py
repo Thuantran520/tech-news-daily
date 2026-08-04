@@ -301,7 +301,9 @@ def get_best_heuristic_algo():
     )
     return best_algo
 
-LAST_TRANSLATOR_USED = "GoogleTranslator"
+import threading
+thread_local = threading.local()
+thread_local.last_translator = 'Không xác định'
 
 def translate_text(text, target_lang="vi"):
     """Dịch văn bản bằng Google Translate thông qua deep-translator."""
@@ -322,9 +324,9 @@ def translate_text(text, target_lang="vi"):
         for attempt in range(3):
             try:
                 from deep_translator import GoogleTranslator
-                global LAST_TRANSLATOR_USED
+                
                 translator = GoogleTranslator(source='auto', target=target_lang)
-                LAST_TRANSLATOR_USED = 'GoogleTranslator'
+                thread_local.last_translator = 'GoogleTranslator'
                 # translate_with_glossary is defined elsewhere in the file
                 res = translate_with_glossary(p, translator) if target_lang == "vi" else translator.translate(p)
                 if res and "500 (Server Error)" in res:
@@ -337,7 +339,7 @@ def translate_text(text, target_lang="vi"):
                     from deep_translator import MyMemoryTranslator
                     res = MyMemoryTranslator(source='en', target=target_lang).translate(p)
                     if res:
-                        LAST_TRANSLATOR_USED = 'MyMemoryTranslator'
+                        thread_local.last_translator = 'MyMemoryTranslator'
                     if res and "500 (Server Error)" not in res:
                         translated_p = res
                         break
@@ -384,11 +386,12 @@ def translate_content(xml_text, target_lang="vi"):
                 recursive_translate(child)
                 
         recursive_translate(root)
-        global LAST_TRANSLATOR_USED
+        
         p = ET.Element("p")
         small = ET.SubElement(p, "small")
         small.set("style", "color:var(--text-muted); font-style:italic;")
-        small.text = f"[Nguồn dịch: {LAST_TRANSLATOR_USED}]"
+        algo = getattr(thread_local, 'last_translator', 'Không xác định')
+        small.text = f"[Nguồn dịch: {algo}]"
         root.append(p)
         return ET.tostring(root, encoding="utf-8").decode("utf-8")
     except Exception as e:
@@ -1250,21 +1253,43 @@ def remove_publish_date(text):
     if not text: return text
     lines = text.split('\n')
     import re
-    for i in range(min(3, len(lines))):
+    # Quét tối đa 15 dòng đầu để tìm các metadata (ScienceDaily format, etc.)
+    i = 0
+    while i < min(15, len(lines)):
         line = lines[i].strip()
-        if not line or len(line) > 60: continue
-        line_lower = line.lower()
-        if any(line_lower.startswith(p) for p in ("published", "updated", "cập nhật", "posted", "date:")):
-            lines[i] = ""
+        if not line:
+            i += 1
             continue
-        if re.search(r'\b202\d\b', line):
+        line_lower = line.lower()
+        
+        # Nếu dòng là các tiêu đề metadata
+        if line_lower in ("date:", "ngày:", "source:", "nguồn:", "summary:", "bản tóm tắt:"):
+            lines[i] = ""
+            # Xoá luôn dòng dữ liệu liền kề (nếu nó là Date hoặc Source)
+            if line_lower in ("date:", "ngày:", "source:", "nguồn:") and i + 1 < len(lines):
+                next_line = lines[i+1].strip()
+                if len(next_line) > 0 and len(next_line) < 80:
+                    lines[i+1] = ""
+                    i += 1 # Bỏ qua dòng tiếp theo vì đã xoá
+            i += 1
+            continue
+            
+        # Lọc các dòng chỉ chứa ngày tháng chung chung
+        if len(line) < 60 and any(line_lower.startswith(p) for p in ("published", "updated", "cập nhật", "posted")):
+            lines[i] = ""
+        elif len(line) < 60 and re.search(r'\b202\d\b', line):
             if re.search(r'\b\d{1,2}[/.-]\d{1,2}[/.-]202\d\b', line) or re.search(r'\b202\d[-/]\d{1,2}[-/]\d{1,2}\b', line):
                 lines[i] = ""
-                continue
-            months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "tháng"]
-            if any(m in line_lower for m in months):
-                lines[i] = ""
-                continue
+            else:
+                months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "tháng"]
+                if any(m in line_lower for m in months):
+                    lines[i] = ""
+        i += 1
+        
+    # Lọc bỏ các dòng rỗng dư thừa ở đầu
+    while lines and not lines[0].strip():
+        lines.pop(0)
+        
     return '\n'.join(lines).strip()
 
 def scrape_and_process_item(item):

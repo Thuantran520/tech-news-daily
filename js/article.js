@@ -501,6 +501,20 @@ function renderBodyContent(lang) {
     summaryText = articleData.summary || '';
   }
   
+  const translatorBadge = document.getElementById('a-translator');
+  const translatorText = document.getElementById('a-translator-text');
+  if (translatorBadge && translatorText) {
+    translatorBadge.style.display = 'none';
+    if (contentText && lang === 'vi') {
+        const match = contentText.match(/\[Nguồn dịch:\s*([^\]]+)\]/);
+        if (match) {
+            translatorText.textContent = `Dịch: ${match[1]}`;
+            translatorBadge.style.display = 'inline-flex';
+            contentText = contentText.replace(/<p[^>]*>\[Nguồn dịch:\s*[^\]]+\]<\/p>/g, '').replace(/\[Nguồn dịch:\s*[^\]]+\]/g, '');
+        }
+    }
+  }
+  
   let summaryCardHtml = '';
   if (summaryText || contentText || isVideo) {
     const cardIcon = isVideo ? '<i class="ph-fill ph-film-strip"></i>' : '<i class="ph-fill ph-book-open"></i>';
