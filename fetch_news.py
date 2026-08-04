@@ -301,6 +301,8 @@ def get_best_heuristic_algo():
     )
     return best_algo
 
+LAST_TRANSLATOR_USED = "GoogleTranslator"
+
 def translate_text(text, target_lang="vi"):
     """Dịch văn bản bằng Google Translate thông qua deep-translator."""
     if not text or not HAS_TRANSLATOR:
@@ -320,7 +322,9 @@ def translate_text(text, target_lang="vi"):
         for attempt in range(3):
             try:
                 from deep_translator import GoogleTranslator
+                global LAST_TRANSLATOR_USED
                 translator = GoogleTranslator(source='auto', target=target_lang)
+                LAST_TRANSLATOR_USED = 'GoogleTranslator'
                 # translate_with_glossary is defined elsewhere in the file
                 res = translate_with_glossary(p, translator) if target_lang == "vi" else translator.translate(p)
                 if res and "500 (Server Error)" in res:
@@ -332,6 +336,8 @@ def translate_text(text, target_lang="vi"):
                 try:
                     from deep_translator import MyMemoryTranslator
                     res = MyMemoryTranslator(source='en', target=target_lang).translate(p)
+                    if res:
+                        LAST_TRANSLATOR_USED = 'MyMemoryTranslator'
                     if res and "500 (Server Error)" not in res:
                         translated_p = res
                         break
@@ -378,6 +384,12 @@ def translate_content(xml_text, target_lang="vi"):
                 recursive_translate(child)
                 
         recursive_translate(root)
+        global LAST_TRANSLATOR_USED
+        p = ET.Element("p")
+        small = ET.SubElement(p, "small")
+        small.set("style", "color:var(--text-muted); font-style:italic;")
+        small.text = f"[Nguồn dịch: {LAST_TRANSLATOR_USED}]"
+        root.append(p)
         return ET.tostring(root, encoding="utf-8").decode("utf-8")
     except Exception as e:
         print(f"  [Dịch XML lỗi]: {e}")
@@ -1233,6 +1245,28 @@ def scrape_video_metadata(html_content, url):
     return None
 
 
+
+def remove_publish_date(text):
+    if not text: return text
+    lines = text.split('\n')
+    import re
+    for i in range(min(3, len(lines))):
+        line = lines[i].strip()
+        if not line or len(line) > 60: continue
+        line_lower = line.lower()
+        if any(line_lower.startswith(p) for p in ("published", "updated", "cập nhật", "posted", "date:")):
+            lines[i] = ""
+            continue
+        if re.search(r'\b202\d\b', line):
+            if re.search(r'\b\d{1,2}[/.-]\d{1,2}[/.-]202\d\b', line) or re.search(r'\b202\d[-/]\d{1,2}[-/]\d{1,2}\b', line):
+                lines[i] = ""
+                continue
+            months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "tháng"]
+            if any(m in line_lower for m in months):
+                lines[i] = ""
+                continue
+    return '\n'.join(lines).strip()
+
 def scrape_and_process_item(item):
     """Scrape nội dung đầy đủ và sinh Tóm tắt + Highlights."""
     # Bỏ qua cào nội dung chi tiết đối với link GitHub, GitLab để tránh cào README rác
@@ -1240,6 +1274,19 @@ def scrape_and_process_item(item):
     if is_code_repo:
         sum_text, _ = summarize_with_ml(item["title"], None, item["summary"])
         item["summary"] = sum_text
+        item["highlights"] = json.dumps([], ensure_ascii=False)
+        item["highlights_en"] = json.dumps([], ensure_ascii=False)
+        return item
+
+    is_pdf = item.get("link", "").lower().endswith(".pdf") or "[pdf]" in item.get("title", "").lower()
+    if is_pdf:
+        item["original_content"] = f'<embed src="{item["link"]}" width="100%" height="800px" type="application/pdf" style="border-radius:12px; border:1px solid var(--border-color);">'
+        item["content"] = item["original_content"]
+        item["has_ai_summary"] = 1
+        item["heuristic_algo"] = "Trình xem PDF"
+        if not item.get("summary"):
+            item["summary"] = "Vui lòng xem chi tiết tài liệu PDF trong Trình xem PDF bên dưới."
+        import json
         item["highlights"] = json.dumps([], ensure_ascii=False)
         item["highlights_en"] = json.dumps([], ensure_ascii=False)
         return item
@@ -1587,6 +1634,7 @@ def scrape_and_process_item(item):
                         print(f"  [{best_name}] Trích xuất thành công (Điểm: {best_score:.1f})")
                 
                 if best_raw_text:
+                    best_raw_text = remove_publish_date(best_raw_text)
                     extracted = "<doc>" + html.escape(best_raw_text.strip()) + "</doc>"
                 
                 # Fallback thông minh với readability-lxml
@@ -1627,6 +1675,7 @@ def scrape_and_process_item(item):
                         
                         raw_text = h.handle(html_summary)
                         if len(raw_text.strip()) > 100:
+                            raw_text = remove_publish_date(raw_text)
                             extracted = "<doc>" + html.escape(raw_text.strip()) + "</doc>"
                             print("  [Readability] Fallback trích xuất thành công.")
                     except Exception as e:
@@ -1640,6 +1689,7 @@ def scrape_and_process_item(item):
                         elem.decompose()
                     raw_text = ' '.join(soup.stripped_strings)
                     if len(raw_text) > 100:
+                        raw_text = remove_publish_date(raw_text)
                         extracted = "<doc>" + html.escape(raw_text) + "</doc>"
                         print("  [BeautifulSoup] Fallback thô thiển thành công.")
                         
