@@ -129,22 +129,24 @@ a:hover {
 
 .btn-primary {
   background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
-  color: white;
+  color: #ffffff !important;
   box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
 }
 .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px 0 rgba(59, 130, 246, 0.39);
+  color: #f8fafc !important; /* Hiệu ứng đổi màu chữ nhạt đi một chút trên hover */
 }
 
 .btn-emerald {
   background: linear-gradient(135deg, var(--accent-emerald), #059669);
-  color: white;
+  color: #ffffff !important;
   box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.39);
 }
 .btn-emerald:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px 0 rgba(16, 185, 129, 0.39);
+  color: #f8fafc !important;
 }
 
 .btn-outline {
