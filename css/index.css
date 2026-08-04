@@ -456,7 +456,7 @@
   border-radius: var(--radius-full);
   background: var(--bg-dark);
   border: 1px solid var(--border-strong);
-  color: white;
+  color: var(--text-primary);
   transition: var(--transition);
 }
 .search-input:focus {

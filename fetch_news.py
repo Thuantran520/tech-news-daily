@@ -1317,7 +1317,20 @@ def scrape_and_process_item(item):
 
     is_pdf = item.get("link", "").lower().endswith(".pdf") or "[pdf]" in item.get("title", "").lower()
     if is_pdf:
-        item["original_content"] = f'<embed src="{item["link"]}" width="100%" height="800px" type="application/pdf" style="border-radius:12px; border:1px solid var(--border-color);">'
+        import urllib.parse
+        encoded_url = urllib.parse.quote(item["link"], safe='')
+        viewer_url = f"https://docs.google.com/viewer?url={encoded_url}&embedded=true"
+        pdf_html = f'''
+        <div style="margin-bottom: 20px; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px;">
+            <p style="margin: 0; color: var(--text-primary); font-weight: 600; font-size: 15px;"><i class="ph-bold ph-file-pdf"></i> Trình xem trước PDF</p>
+            <p style="margin: 0; color: var(--text-muted); font-size: 14px;">Nếu PDF không hiển thị do bị chặn bảo mật (X-Frame-Options), hãy nhấn nút bên dưới để mở trong thẻ mới.</p>
+            <a href="{item["link"]}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration: none;">
+                <i class="ph-bold ph-arrow-square-out"></i> Mở PDF trong thẻ mới
+            </a>
+        </div>
+        <iframe src="{viewer_url}" width="100%" height="800px" style="border-radius:12px; border:1px solid var(--border-color); background: #f8fafc;"></iframe>
+        '''
+        item["original_content"] = pdf_html
         item["content"] = item["original_content"]
         item["has_ai_summary"] = 1
         item["heuristic_algo"] = "Trình xem PDF"
