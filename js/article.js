@@ -804,11 +804,11 @@ function renderSummaryRatingWidget(articleId) {
         <div class="bilingual-layout" style="display: flex; gap: 20px; flex-direction: column;">
           <div class="lang-vi" style="flex: 1;">
             <h3 style="color:var(--accent-primary); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;">Tiếng Việt</h3>
-            <div class="content-body" style="font-size: 15px; color: var(--text-primary); line-height: 1.6;">${parsedVN}</div>
+            <div class="content-body" style="text-align: justify; font-size: 15px; color: var(--text-primary); line-height: 1.6;">${parsedVN}</div>
           </div>
           <div class="lang-en" style="flex: 1;">
             <h3 style="color:var(--text-muted); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;">English</h3>
-            <div class="content-body" style="font-size: 14.5px; color: var(--text-muted); line-height: 1.6;">${parsedEN}</div>
+            <div class="content-body" style="text-align: justify; font-size: 14.5px; color: var(--text-muted); line-height: 1.6;">${parsedEN}</div>
           </div>
         </div>
         <style>
@@ -820,7 +820,7 @@ function renderSummaryRatingWidget(articleId) {
     } else {
       let activeContent = lang === 'en' ? (cveEnContent || cveVnContent) : cveVnContent;
       detailedSummaryHtml = `
-        <div class="content-body" style="font-size: 15px; color: var(--text-primary); line-height: 1.6;">
+        <div class="content-body" style="text-align: justify; font-size: 15px; color: var(--text-primary); line-height: 1.6;">
           ${marked.parse(activeContent || '')}
         </div>
       `;

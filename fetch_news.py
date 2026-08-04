@@ -306,27 +306,43 @@ def translate_text(text, target_lang="vi"):
     if not text or not HAS_TRANSLATOR:
         return text
     
+    # Tách đoạn văn để giữ nguyên format xuống dòng
+    paragraphs = text.split('\n')
+    translated_paragraphs = []
+    
     import time
-    for attempt in range(3):
-        try:
-            translator = GoogleTranslator(source='auto', target=target_lang)
-            res = translate_with_glossary(text, translator) if target_lang == "vi" else translator.translate(text)
-            if res and "500 (Server Error)" in res:
-                raise Exception("Google Translate 500 Error")
-            return res
-        except Exception as e:
+    for p in paragraphs:
+        if not p.strip():
+            translated_paragraphs.append('')
+            continue
+            
+        translated_p = p
+        for attempt in range(3):
             try:
-                from deep_translator import MyMemoryTranslator
-                res = MyMemoryTranslator(source='en', target=target_lang).translate(text)
-                if res and "500 (Server Error)" not in res:
-                    return res
-            except Exception:
-                pass
-            if attempt < 2:
-                time.sleep(1)
-                continue
-            print(f"  [Dịch lỗi] {e}")
-            return text
+                from deep_translator import GoogleTranslator
+                translator = GoogleTranslator(source='auto', target=target_lang)
+                # translate_with_glossary is defined elsewhere in the file
+                res = translate_with_glossary(p, translator) if target_lang == "vi" else translator.translate(p)
+                if res and "500 (Server Error)" in res:
+                    raise Exception("Google Translate 500 Error")
+                if res:
+                    translated_p = res
+                break
+            except Exception as e:
+                try:
+                    from deep_translator import MyMemoryTranslator
+                    res = MyMemoryTranslator(source='en', target=target_lang).translate(p)
+                    if res and "500 (Server Error)" not in res:
+                        translated_p = res
+                        break
+                except Exception:
+                    pass
+                if attempt < 2:
+                    time.sleep(1)
+                    continue
+        translated_paragraphs.append(translated_p)
+        
+    return '\n'.join(translated_paragraphs)
 
 
 def translate_content(xml_text, target_lang="vi"):
