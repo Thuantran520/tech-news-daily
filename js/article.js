@@ -385,8 +385,8 @@ function renderBodyContent(lang) {
     } else {
       // Build ratingHtml một lần — dùng chung cho cả 2 nhánh
       let ratingHtml = '';
-      if (!articleData.has_ai_summary && !articleData.title_only) {
-        const algo = articleData.heuristic_algo || 'TextRank';
+      if (!articleData.title_only) {
+        const algo = articleData.heuristic_algo || (articleData.has_ai_summary ? 'AI Summary' : 'TextRank');
         const modelBadgeMap = {
           "TextRank": "Thuật toán TextRank",
           "LSA": "Thuật toán LSA",
@@ -396,10 +396,14 @@ function renderBodyContent(lang) {
           "SumBasic": "Thuật toán SumBasic",
           "PyTextRank": "Thuật toán PyTextRank",
           "KLSum": "Thuật toán KLSum",
-          "Reduction": "Thuật toán Reduction"
+          "Reduction": "Thuật toán Reduction",
+          "NVD API": "Nguồn: NVD API",
+          "Trình xem PDF": "Tài liệu PDF",
+          "AI Summary": "Tóm tắt tự động"
         };
-        const algoDisplayName = articleData.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[algo] || algo || 'Thuật toán TextRank');
+        const algoDisplayName = modelBadgeMap[algo] || algo;
         const votedData = localStorage.getItem('heuristics_voted_' + articleData.id);
+        const hideButtons = (algo === 'NVD API' || algo === 'Trình xem PDF' || algo === 'AI Summary') ? 'display:none;' : 'display:flex; gap:8px;';
         if (votedData) {
           ratingHtml = `<div style="margin-top: 16px; font-size: 13px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px; display:flex; justify-content:space-between; align-items:center;">
             <span>Thuật toán: <strong style="color:var(--accent-primary)">${algoDisplayName}</strong></span>
@@ -408,7 +412,7 @@ function renderBodyContent(lang) {
         } else {
           ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
             <span>Thuật toán: <strong style="color:var(--accent-primary)">${algoDisplayName}</strong></span>
-            <div style="display:flex; gap:8px;">
+            <div style="${hideButtons}">
               <button onclick="rateHeuristicArticle('${algo}', 'up', event, '${articleData.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 12px;" title="Tốt">👍 Tốt</button>
               <button onclick="rateHeuristicArticle('${algo}', 'down', event, '${articleData.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 12px;" title="Tệ">👎 Tệ</button>
             </div>
