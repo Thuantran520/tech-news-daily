@@ -1311,7 +1311,6 @@ def scrape_and_process_item(item):
         item["heuristic_algo"] = "Trình xem PDF"
         if not item.get("summary"):
             item["summary"] = "Vui lòng xem chi tiết tài liệu PDF trong Trình xem PDF bên dưới."
-        import json
         item["highlights"] = json.dumps([], ensure_ascii=False)
         item["highlights_en"] = json.dumps([], ensure_ascii=False)
         return item
