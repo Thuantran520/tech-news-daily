@@ -764,8 +764,8 @@ function renderSummaryRatingWidget(articleId) {
     if (!txt.includes('<p>') && !txt.includes('<br>') && !txt.includes('<div>')) {
       if (txt.length > 300 && !txt.includes('\n')) {
         txt = txt.replace(/\.\s+(?=[A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴ0-9"'])/g, '.\n\n');
-      } else if (txt.includes('\n') && !txt.includes('\n\n')) {
-        txt = txt.replace(/\n/g, '\n\n');
+      } else if (txt.includes('\n')) {
+        txt = txt.replace(/\n+/g, '\n\n');
       }
       return txt;
     }
