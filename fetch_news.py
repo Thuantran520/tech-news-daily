@@ -1335,32 +1335,37 @@ def scrape_and_process_item(item):
             
             item["summary"] = cve_desc_vi
             
-            severity_html = ""
+            severity_html_vi = ""
+            severity_html_en = ""
             if cvss_score:
                 score_val = float(cvss_score)
                 if score_val >= 9.0:
-                    sev_color, sev_text = "var(--accent-rose)", "NGHIÊM TRỌNG (CRITICAL)"
+                    sev_color, sev_text_vi, sev_text_en = "var(--accent-rose)", "NGHIÊM TRỌNG (CRITICAL)", "CRITICAL"
                 elif score_val >= 7.0:
-                    sev_color, sev_text = "#ff6600", "CAO (HIGH)"
+                    sev_color, sev_text_vi, sev_text_en = "#ff6600", "CAO (HIGH)", "HIGH"
                 elif score_val >= 4.0:
-                    sev_color, sev_text = "var(--accent-amber)", "TRUNG BÌNH (MEDIUM)"
+                    sev_color, sev_text_vi, sev_text_en = "var(--accent-amber)", "TRUNG BÌNH (MEDIUM)", "MEDIUM"
                 else:
-                    sev_color, sev_text = "var(--accent-emerald)", "THẤP (LOW)"
+                    sev_color, sev_text_vi, sev_text_en = "var(--accent-emerald)", "THẤP (LOW)", "LOW"
                     
-                severity_html = f"""
-                <div style="display:flex; gap: 16px; margin-bottom: 20px; align-items: center; flex-wrap: wrap;">
-                  <div style="background: {sev_color}; color: #fff; padding: 12px 20px; border-radius: 8px; font-weight: bold; font-size: 24px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-                    CVSS {cvss_score} <span style="font-size: 14px; opacity: 0.9;">{sev_text}</span>
-                  </div>
-                  {f'<div style="font-family: monospace; font-size: 13px; color: var(--text-muted); background: rgba(0,0,0,0.2); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: 8px; word-break: break-all;">{cvss_vector}</div>' if cvss_vector else ''}
-                </div>
-                """
+                def make_severity_html(sev_text):
+                    return f"""
+                    <div style="display:flex; gap: 16px; margin-bottom: 20px; align-items: center; flex-wrap: wrap;">
+                      <div style="background: {sev_color}; color: #fff; padding: 12px 20px; border-radius: 8px; font-weight: bold; font-size: 24px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                        CVSS {cvss_score} <span style="font-size: 14px; opacity: 0.9;">{sev_text}</span>
+                      </div>
+                      {f'<div style="font-family: monospace; font-size: 13px; color: var(--text-muted); background: rgba(0,0,0,0.2); border: 1px solid var(--border-strong); padding: 10px 16px; border-radius: 8px; word-break: break-all;">{cvss_vector}</div>' if cvss_vector else ''}
+                    </div>
+                    """
+                severity_html_vi = make_severity_html(sev_text_vi)
+                severity_html_en = make_severity_html(sev_text_en)
                 
-            cve_desc_html = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc_vi.replace(chr(10), '<br>')}</div>" if cve_desc_vi else ""
+            cve_desc_html_vi = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc_vi.replace(chr(10), '<br>')}</div>" if cve_desc_vi else ""
+            cve_desc_html_en = f"<div style='font-size: 15px; line-height: 1.7; color: var(--text-secondary);'>{cve_desc.replace(chr(10), '<br>')}</div>" if cve_desc else ""
             
             cve_id_header = item.get('title', '').split(':')[0] if ':' in item.get('title', '') else (cve_id if cve_id else 'CVE')
             
-            solution_html = f"""
+            solution_html_vi = f"""
             <div style="margin-top:20px; padding:16px; background:rgba(16,185,129,0.1); border-radius:8px; border:1px solid rgba(16,185,129,0.3);">
               <h4 style="margin-top:0; margin-bottom:12px; font-size:15px; color:var(--accent-emerald);"><i class="ph-bold ph-check-circle"></i> Giải pháp khắc phục (Solution)</h4>
               <ul style="margin:0; padding-left:20px; font-size:14px; color:var(--text-primary); line-height:1.6;">
@@ -1371,22 +1376,39 @@ def scrape_and_process_item(item):
             </div>
             """
             
-            custom_html = f"""
-            <div class="cve-custom-box" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; margin-top: 16px;">
-              <h3 style="color: var(--text-primary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px;">
-                <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> BÁO CÁO LỖ HỔNG BẢO MẬT ({cve_id_header})
-              </h3>
-              {severity_html}
-              {cve_desc_html}
-              {solution_html}
-              {cwe_html}
-              {references_html}
-              {radar_html}
+            solution_html_en = f"""
+            <div style="margin-top:20px; padding:16px; background:rgba(16,185,129,0.1); border-radius:8px; border:1px solid rgba(16,185,129,0.3);">
+              <h4 style="margin-top:0; margin-bottom:12px; font-size:15px; color:var(--accent-emerald);"><i class="ph-bold ph-check-circle"></i> Solution</h4>
+              <ul style="margin:0; padding-left:20px; font-size:14px; color:var(--text-primary); line-height:1.6;">
+                <li>Check and update systems, software, or firmware to the latest version from the vendor.</li>
+                <li>Apply security patches related to the vulnerable component.</li>
+                <li>Restrict remote access and configure firewalls if immediate updates are not possible.</li>
+              </ul>
             </div>
             """
             
-            item["original_content"] = custom_html
-            item["content"] = custom_html
+            def build_custom_html(is_vi=True):
+                title = "BÁO CÁO LỖ HỔNG BẢO MẬT" if is_vi else "SECURITY ADVISORY"
+                sev_html = severity_html_vi if is_vi else severity_html_en
+                desc_html = cve_desc_html_vi if is_vi else cve_desc_html_en
+                sol_html = solution_html_vi if is_vi else solution_html_en
+                return f"""
+                <div class="cve-custom-box" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; margin-top: 16px;">
+                  <h3 style="color: var(--text-primary); margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; font-size: 18px;">
+                    <i class="ph-fill ph-shield-warning" style="color: var(--accent-rose);"></i> {title} ({cve_id_header})
+                  </h3>
+                  {sev_html}
+                  {desc_html}
+                  {sol_html}
+                  {cwe_html}
+                  {references_html}
+                  {radar_html}
+                </div>
+                """
+            
+            item["original_content"] = build_custom_html(is_vi=False)
+            item["content"] = build_custom_html(is_vi=True)
+            item["is_cve"] = True
             return item
         except Exception as e:
             print(f"  [CVE NVD Error] {e}")
@@ -2301,8 +2323,8 @@ def main():
                 # Chạy im lặng khi Gemini đang tắt
                 pass
             
-            # Fallback heuristics nếu gọi Gemini API lỗi hoặc bài quá cũ
-            if not success_ai:
+            # Fallback heuristics nếu gọi Gemini API lỗi hoặc bài quá cũ, BỎ QUA NẾU LÀ CVE
+            if not success_ai and not item.get("is_cve"):
                 algo = get_best_heuristic_algo()
                 item["heuristic_algo"] = algo
                 sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"), lang="vietnamese", algo=algo)
@@ -2315,7 +2337,7 @@ def main():
             
             # Heuristics cho bài tiếng Anh (nếu chưa có AI xử lý)
             if item.get("region") != "vn":
-                if not success_ai or not item.get("original_summary"):
+                if (not success_ai or not item.get("original_summary")) and not item.get("is_cve"):
                     algo = get_best_heuristic_algo()
                     item["heuristic_algo"] = algo
                     orig_sum, orig_hi = summarize_with_ml(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"), lang="english", algo=algo)
