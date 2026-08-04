@@ -413,8 +413,9 @@ function renderBodyContent(lang) {
           ratingHtml = `<div id="rating-group-article-${articleData.id}" style="margin-top: 16px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 12px;">
             <span>Thuật toán: <strong style="color:var(--accent-primary)">${algoDisplayName}</strong></span>
             <div style="${hideButtons}">
-              <button onclick="rateHeuristicArticle('${algo}', 'up', event, '${articleData.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:4px 12px;" title="Tốt">👍 Tốt</button>
-              <button onclick="rateHeuristicArticle('${algo}', 'down', event, '${articleData.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:4px 12px;" title="Tệ">👎 Tệ</button>
+              <button onclick="window.openUnifiedFeedback('${algo}', '${articleData.id}', ${contentText && lang === 'vi'})" style="cursor:pointer; background:rgba(59,130,246,0.1); color:#3b82f6; border:1px solid rgba(59,130,246,0.2); border-radius:6px; padding:6px 14px; display:flex; align-items:center; gap:6px; font-weight:500;" title="Phản hồi & Cải thiện">
+                <i class="mdi mdi-lightbulb-on-outline"></i> Phản hồi / Đóng góp
+              </button>
             </div>
           </div>`;
         }
@@ -745,30 +746,7 @@ function detectSecurityDetails(articleData, contentText) {
 }
 
 function renderSummaryRatingWidget(articleId) {
-  const voted = localStorage.getItem('summary_voted_' + articleId);
-  if (voted) {
-    const isUp = (voted === 'up');
-    return `
-      <div id="summary-rating-group-${articleId}" style="margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--border-light); display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
-        <span style="color: ${isUp ? 'var(--accent-emerald)' : 'var(--accent-rose)'}; font-weight: 500; display: flex; align-items: center; gap: 6px;">
-          <i class="ph-fill ph-check-circle"></i> Đã đóng góp đánh giá (${isUp ? 'Hữu ích 👍' : 'Chưa tốt 👎'})
-        </span>
-        <button onclick="retrySummaryWithAdjustment('${articleId}')" class="btn btn-ghost" style="padding: 4px 10px; font-size: 12px; color: var(--accent-primary); border: 1px solid rgba(59,130,246,0.25); border-radius: 6px; display: flex; align-items: center; gap: 4px;">
-          <i class="ph-bold ph-arrow-clockwise"></i> Tóm tắt lại
-        </button>
-      </div>
-    `;
-  }
-  
-  return `
-    <div id="summary-rating-group-${articleId}" style="margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-muted);">
-      <span>Tóm tắt này có hữu ích không?</span>
-      <div style="display: flex; gap: 8px; align-items: center;">
-        <button onclick="rateDetailedSummary('up', event, '${articleId}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.25); border-radius:6px; padding:4px 12px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:4px;" title="Hữu ích">👍 Hữu ích</button>
-        <button onclick="rateDetailedSummary('down', event, '${articleId}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.25); border-radius:6px; padding:4px 12px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:4px;" title="Chưa tốt">👎 Chưa tốt</button>
-      </div>
-    </div>
-  `;
+  return '';
 }
 
   function formatArticleContent(text) {
