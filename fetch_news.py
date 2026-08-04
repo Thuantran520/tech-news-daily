@@ -1263,14 +1263,29 @@ def remove_publish_date(text):
         line_lower = line.lower()
         
         # Nếu dòng là các tiêu đề metadata
-        if line_lower in ("date:", "ngày:", "source:", "nguồn:", "summary:", "bản tóm tắt:"):
-            lines[i] = ""
-            # Xoá luôn dòng dữ liệu liền kề (nếu nó là Date hoặc Source)
-            if line_lower in ("date:", "ngày:", "source:", "nguồn:") and i + 1 < len(lines):
-                next_line = lines[i+1].strip()
-                if len(next_line) > 0 and len(next_line) < 80:
-                    lines[i+1] = ""
-                    i += 1 # Bỏ qua dòng tiếp theo vì đã xoá
+        if line_lower.startswith(("date:", "ngày:", "source:", "nguồn:", "summary:", "bản tóm tắt:")):
+            prefix = ""
+            for p in ("date:", "ngày:", "source:", "nguồn:", "summary:", "bản tóm tắt:"):
+                if line_lower.startswith(p):
+                    prefix = p
+                    break
+                    
+            value_on_same_line = line_lower[len(prefix):].strip()
+            is_summary = prefix in ("summary:", "bản tóm tắt:")
+            idx = line_lower.find(prefix)
+            
+            if value_on_same_line:
+                if is_summary:
+                    lines[i] = line[idx + len(prefix):].strip()
+                else:
+                    lines[i] = ""
+            else:
+                lines[i] = ""
+                if not is_summary and i + 1 < len(lines):
+                    next_line = lines[i+1].strip()
+                    if len(next_line) > 0 and len(next_line) < 80 and not next_line.lower().startswith(("date:", "ngày:", "source:", "nguồn:", "summary:", "bản tóm tắt:")):
+                        lines[i+1] = ""
+                        i += 1
             i += 1
             continue
             
