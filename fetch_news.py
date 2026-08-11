@@ -914,7 +914,6 @@ def get_youtube_transcript(url, use_proxy=None):
     """
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
-        import urllib.parse
         import os, tempfile
         
         parsed = urllib.parse.urlparse(url)
@@ -1332,7 +1331,6 @@ def scrape_and_process_item(item):
 
     is_pdf = item.get("link", "").lower().endswith(".pdf") or "[pdf]" in item.get("title", "").lower()
     if is_pdf:
-        import urllib.parse
         encoded_url = urllib.parse.quote(item["link"], safe='')
         viewer_url = f"https://docs.google.com/viewer?url={encoded_url}&embedded=true"
         pdf_html = f'''
@@ -1383,7 +1381,7 @@ def scrape_and_process_item(item):
     if "cvefeed.io/vuln/detail/CVE-" in item.get("link", ""):
         print(f"  [CVE NVD API] Đang bóc tách dữ liệu thông qua NVD cho: {item['link']}")
         try:
-            import requests, time, urllib.parse
+            import requests, time
             cve_url = item.get("link", "")
             cve_id = cve_url.split("/")[-1].split("?")[0].upper()
             if not cve_id.startswith("CVE-"):
@@ -1716,7 +1714,6 @@ def scrape_and_process_item(item):
                             import pytesseract
                             from PIL import Image
                             import io
-                            import urllib.parse
                             from bs4 import BeautifulSoup
                             s = BeautifulSoup(doc.summary(), "html.parser")
                             for img in s.find_all("img"):
@@ -1727,7 +1724,7 @@ def scrape_and_process_item(item):
                                     img_resp = requests.get(src, timeout=10)
                                     if img_resp.status_code == 200:
                                         image = Image.open(io.BytesIO(img_resp.content))
-                                        text = pytesseract.image_to_string(image, lang='vie+eng')
+                                        text = pytesseract.image_to_string(image, lang='vie+eng', timeout=30)
                                         if len(text.strip()) > 10:
                                             new_tag = s.new_tag("p")
                                             new_tag.string = f"[OCR từ Hình ảnh]: {text.strip()}"
