@@ -457,7 +457,10 @@ def fetch_source(source):
                     import requests
                     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
                     resp = requests.get(url, headers=headers, timeout=15)
-                soup = BeautifulSoup(resp.text, "html.parser")
+                    html_content = resp.text
+                except Exception:
+                    html_content = ""
+                soup = BeautifulSoup(html_content, "html.parser")
                 
                 # Tìm thẻ rss
                 rss_link = soup.find("link", type="application/rss+xml")
@@ -1608,15 +1611,14 @@ def scrape_and_process_item(item):
             # Nâng cấp: cơ chế fallback dùng urllib.request với trình duyệt thật
             if not downloaded:
                 try:
-                    try:
-                        import requests
-                        req_headers = {
-                            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-                            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-                            "Accept-Language": "vi,en-US;q=0.7,en;q=0.3",
-                            "Referer": "https://www.google.com/"
-                        }
-                        resp = requests.get(item["link"], headers=req_headers, timeout=12)
+                    import requests
+                    req_headers = {
+                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+                        "Accept-Language": "vi,en-US;q=0.7,en;q=0.3",
+                        "Referer": "https://www.google.com/"
+                    }
+                    resp = requests.get(item["link"], headers=req_headers, timeout=12)
                     if resp.status_code == 200:
                         downloaded = resp.text
                 except Exception:
