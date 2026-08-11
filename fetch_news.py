@@ -454,10 +454,6 @@ def fetch_source(source):
                 # 2. Không có RSS, cào HTML
                 print(f"  [Auto] Đang quét giao diện để tìm link: {url}")
                 try:
-                    import cloudscraper
-                    scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-                    resp = scraper.get(url, timeout=15)
-                except ImportError:
                     import requests
                     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
                     resp = requests.get(url, headers=headers, timeout=15)
@@ -1396,10 +1392,9 @@ def scrape_and_process_item(item):
             scraped_sol_items = []
             
             try:
-                import cloudscraper
-                from bs4 import BeautifulSoup
-                scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-                resp_cvefeed = scraper.get(cve_url, timeout=10)
+                import requests
+                req_headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"}
+                resp_cvefeed = requests.get(cve_url, headers=req_headers, timeout=10)
                 if resp_cvefeed.status_code == 200:
                     soup_cvefeed = BeautifulSoup(resp_cvefeed.text, 'html.parser')
                     sol_title = soup_cvefeed.find(lambda tag: tag.name == 'h6' and tag.text and 'Solution' in tag.text)
@@ -1614,10 +1609,6 @@ def scrape_and_process_item(item):
             if not downloaded:
                 try:
                     try:
-                        import cloudscraper
-                        scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-                        resp = scraper.get(item["link"], timeout=12)
-                    except ImportError:
                         import requests
                         req_headers = {
                             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
