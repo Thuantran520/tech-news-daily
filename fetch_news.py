@@ -365,10 +365,17 @@ def translate_content(xml_text, target_lang="vi"):
         xml_to_parse = xml_text.strip()
         root = ET.fromstring(xml_to_parse)
         
+        translated_chars = [0]
+        max_chars = 15000
+        
         def recursive_translate(element):
+            if translated_chars[0] > max_chars:
+                return
+            
             if element.text and element.text.strip():
                 text = element.text.strip()
                 if len(text) > 2 and any(c.isalpha() for c in text):
+                    translated_chars[0] += len(text)
                     try:
                         translated = translate_text(text, target_lang)
                         if translated:
@@ -379,6 +386,7 @@ def translate_content(xml_text, target_lang="vi"):
             if element.tail and element.tail.strip():
                 tail = element.tail.strip()
                 if len(tail) > 2 and any(c.isalpha() for c in tail):
+                    translated_chars[0] += len(tail)
                     try:
                         translated = translate_text(tail, target_lang)
                         if translated:
@@ -1396,6 +1404,7 @@ def scrape_and_process_item(item):
             
             try:
                 import requests
+                from bs4 import BeautifulSoup
                 req_headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"}
                 resp_cvefeed = requests.get(cve_url, headers=req_headers, timeout=10)
                 if resp_cvefeed.status_code == 200:
