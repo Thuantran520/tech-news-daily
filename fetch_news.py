@@ -7,6 +7,10 @@ gộp nhóm tin tức cùng chủ đề (clustering), lưu vào SQLite và xuấ
 
 import json
 import html
+import socket
+
+# Thiết lập timeout mặc định cho toàn bộ các kết nối mạng (tránh treo vĩnh viễn)
+socket.setdefaulttimeout(30)
 try:
     import html2text
 except ImportError:
