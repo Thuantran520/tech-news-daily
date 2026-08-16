@@ -23,21 +23,9 @@ on:
         default: 'false'
         type: boolean
 
-  # Tự động trigger sau khi fetch_daily hoàn tất
-  workflow_run:
-    workflows: ["🕷️ Auto Fetch News Daily"]
-    types: [completed]
-    branches: [main, master]
-
 jobs:
   train:
     runs-on: ubuntu-latest
-    # Chỉ chạy khi trigger thủ công, theo lịch, hoặc fetch_daily thành công
-    if: >
-      github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'schedule' ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
-
     permissions:
       contents: write
 

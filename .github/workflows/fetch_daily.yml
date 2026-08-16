@@ -1,9 +1,10 @@
 name: 🕷️ Auto Fetch News Daily
 
 on:
-#   schedule:
-#     # VN time: 5:00 (Sáng), 12:00 (Trưa), 18:00 (Chiều), 22:00 (Tối) -> UTC: 22:00, 5:00, 11:00, 15:00
-#     - cron: '0 22,5,11,15 * * *'
+  schedule:
+    # Giờ Việt Nam: 6:00 (Sáng), 12:00 (Trưa), 18:00 (Chiều), 22:00 (Tối)
+    # Tương ứng UTC: 23:00, 05:00, 11:00, 15:00
+    - cron: '0 23,5,11,15 * * *'
   workflow_dispatch:
     inputs:
       force_rescrape:
@@ -63,14 +64,18 @@ jobs:
           PROXY_URL: ${{ secrets.PROXY_URL }}
         timeout-minutes: 15
 
-      - name: ⚽ Update AI Super League
-        run: python ai_league.py
+      - name: ⚛️ Run Quantum NLP Pipeline Enrichment
+        run: python run_pipeline.py --mode quick
+        env:
+          PYTHONUNBUFFERED: 1
 
+      - name: ⚽ Update AI Super League
+        run: python ai_league.py || true
 
       - name: 💾 Commit & Push
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "🌅 Tự động cập nhật tin tức (Sáng/Trưa/Chiều/Tối)"
+          commit_message: "🌅 Tự động cập nhật tin tức (6h/12h/18h/22h)"
           file_pattern: |
             data/news.json
             data/news.js
