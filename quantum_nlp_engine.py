@@ -85,16 +85,46 @@ NEWSLETTER_BOILERPLATE_PATTERNS = [
 ]
 COMPILED_BOILERPLATE = [re.compile(p, re.IGNORECASE) for p in NEWSLETTER_BOILERPLATE_PATTERNS]
 
+JS_BLOCK_PATTERNS = [
+    r'(?i)javascript (?:bị vô hiệu hóa|is disabled|is required|must be enabled)',
+    r'(?i)vui lòng (?:kích hoạt|bật) javascript',
+    r'(?i)please (?:enable|turn on) javascript',
+    r'(?i)không thể tải một phần bắt buộc của trang web',
+    r'(?i)a required part of this site (?:couldn\'t|could not) be loaded',
+    r'(?i)verify you are human',
+    r'(?i)vui lòng xác minh bạn là con người',
+    r'(?i)checking your browser before accessing',
+    r'(?i)access denied|attention required|cloudflare|ddos-guard',
+    r'(?i)please enable cookies',
+    r'(?i)turn on javascript to continue',
+    r'(?i)enable javascript and cookies to continue',
+    r'(?i)this (?:page|site) requires javascript',
+    r'(?i)you need to enable javascript to run this app',
+    r'(?i)bạn cần bật javascript để chạy ứng dụng này',
+]
+COMPILED_JS_BLOCK = [re.compile(p, re.IGNORECASE) for p in JS_BLOCK_PATTERNS]
+
+
+def is_js_blocked_or_interstitial(text: str) -> bool:
+    """Phát hiện các trang thông báo lỗi chặn JavaScript / Captcha / Cloudflare."""
+    if not text:
+        return False
+    return any(p.search(text) for p in COMPILED_JS_BLOCK)
+
 
 def clean_scientific_and_newsletter_text(text: str, title: str = "") -> str:
     """
     Thuật toán tiền xử lý & chuẩn hóa chuyên sâu cho các bài báo khoa học và bản tin công nghệ:
     - Loại bỏ mã thẻ XML/HTML/doc thô
+    - Loại bỏ các trang chặn JavaScript / Captcha
     - Sửa lỗi dịch máy thuật ngữ AI / Khoa học (máy biến áp -> kiến trúc Transformer)
     - Tách các mục tổng hợp tin tức đánh số 1., 2., 3. bị dính liền
     - Loại bỏ các câu marketing, đăng ký nhận tin, quảng bá tòa soạn
     """
     if not text:
+        return ""
+    
+    if is_js_blocked_or_interstitial(text):
         return ""
     
     # 1. Làm sạch XML/HTML và thẻ đánh dấu
@@ -596,6 +626,24 @@ def generate_quantum_summary(
     Hàm tổng hợp toàn trình cấp cao (High-Level Quantum Summary Generator).
     Tự động nhận diện và xuất bản bản tin chuyên biệt cho CVE hoặc Tech News chung.
     """
+    # 0. Kiểm tra nếu bài viết bị chặn JavaScript / Captcha / Cloudflare
+    if is_js_blocked_or_interstitial(text) or is_js_blocked_or_interstitial(title):
+        fallback_summary = f"Bản tin công nghệ: {title}. Trang nguồn yêu cầu mở trực tiếp trên trình duyệt."
+        return {
+            "core_takeaway": fallback_summary,
+            "key_insights": [
+                f"📌 Chủ đề: {title}",
+                "🔒 Trang nguồn yêu cầu mở trực tiếp trên trình duyệt (Bảo mật JavaScript/Chống bot từ máy chủ gốc).",
+                "🌐 Vui lòng bấm vào liên kết để đọc bài viết gốc tại trang chủ."
+            ],
+            "deep_dive": f"Nội dung từ trang nguồn yêu cầu quyền truy cập trực tiếp từ trình duyệt của bạn (do cơ chế bảo mật chống bot hoặc JavaScript bắt buộc). Vui lòng nhấn vào nút 'Mở bài gốc tại nguồn' để đọc bài viết hoàn chỉnh: {title}.",
+            "entities": extract_entities_and_keywords(title),
+            "reading_time_mins": 1,
+            "compression_ratio": 1.0,
+            "security_info": None,
+            "is_external_only": True
+        }
+
     # 1. Kiểm tra nếu là bản tin bảo mật / CVE
     sec_info = CVEIntelligenceParser.parse_security_details(text, title)
     

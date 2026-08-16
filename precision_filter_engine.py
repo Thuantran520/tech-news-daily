@@ -136,9 +136,28 @@ BOILERPLATE_CLEANUP_PATTERNS = [
     r'\[\s*\]\(\s*\)'
 ]
 
+JS_AND_INTERSTITIAL_PATTERNS = [
+    r'(?i)javascript (?:bị vô hiệu hóa|is disabled|is required|must be enabled)',
+    r'(?i)vui lòng (?:kích hoạt|bật) javascript',
+    r'(?i)please (?:enable|turn on) javascript',
+    r'(?i)không thể tải một phần bắt buộc của trang web',
+    r'(?i)a required part of this site (?:couldn\'t|could not) be loaded',
+    r'(?i)verify you are human',
+    r'(?i)vui lòng xác minh bạn là con người',
+    r'(?i)checking your browser before accessing',
+    r'(?i)access denied|attention required|cloudflare|ddos-guard',
+    r'(?i)please enable cookies',
+    r'(?i)turn on javascript to continue',
+    r'(?i)enable javascript and cookies to continue',
+    r'(?i)this (?:page|site) requires javascript',
+    r'(?i)you need to enable javascript to run this app',
+    r'(?i)bạn cần bật javascript để chạy ứng dụng này',
+]
+
 COMPILED_TECH_CORE = [re.compile(p, re.IGNORECASE) for p in TECH_CORE_PATTERNS]
 COMPILED_NON_TECH_REJECT = [re.compile(p, re.IGNORECASE) for p in NON_TECH_REJECT_PATTERNS]
 COMPILED_BOILERPLATES = [re.compile(p, re.IGNORECASE) for p in BOILERPLATE_CLEANUP_PATTERNS]
+COMPILED_JS_INTERSTITIALS = [re.compile(p, re.IGNORECASE) for p in JS_AND_INTERSTITIAL_PATTERNS]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -514,6 +533,10 @@ class PrecisionFilterEngine:
 
         cleaned = text.strip()
         
+        # Kiểm tra nếu toàn bộ nội dung là trang chặn JavaScript / Captcha / Cloudflare
+        if any(pat.search(cleaned) for pat in COMPILED_JS_INTERSTITIALS):
+            return ""
+
         # 1. Áp dụng các regex boilerplate
         for pat in COMPILED_BOILERPLATES:
             cleaned = pat.sub("", cleaned).strip()

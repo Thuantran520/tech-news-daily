@@ -23,6 +23,23 @@ const filterBanner = document.getElementById('filter-banner');
 const filterSourceName = document.getElementById('filter-source-name');
 const hotBannerContainer = document.getElementById('hot-banner-container');
 
+function isJsBlockedArticle(article) {
+  if (!article) return false;
+  if (article.is_external_only) return true;
+  const checkText = `${article.title || ''} ${article.summary || ''} ${article.content || ''} ${(article.highlights || []).join(' ')}`.toLowerCase();
+  return (
+    checkText.includes('javascript bị vô hiệu hóa') ||
+    checkText.includes('javascript is disabled') ||
+    checkText.includes('vui lòng kích hoạt javascript') ||
+    checkText.includes('please enable javascript') ||
+    checkText.includes('không thể tải một phần bắt buộc') ||
+    checkText.includes('a required part of this site') ||
+    checkText.includes('turn on javascript to continue') ||
+    checkText.includes('verify you are human') ||
+    checkText.includes('vui lòng xác minh bạn là con người')
+  );
+}
+
 // Safe Color Converter Helper (replaces unsafe color-mix CSS functions)
 function hexToRgba(hex, alpha = 0.2) {
   if (!hex) return `rgba(59, 130, 246, ${alpha})`;
@@ -548,10 +565,11 @@ function renderFeed(searchQuery = '', append = false) {
         } catch(e) {}
       }
 
+      const isBlockedOrExternal = isJsBlockedArticle(item);
       let cardHref = `article.html?id=${encodeURIComponent(item.id)}`;
       let cardTarget = '';
       let cardStyle = '';
-      if (item.source && item.source.toLowerCase().includes('reddit')) {
+      if ((item.source && item.source.toLowerCase().includes('reddit')) || isBlockedOrExternal) {
         cardHref = item.link;
         cardTarget = 'target="_blank" rel="noopener noreferrer"';
       }
@@ -1555,8 +1573,17 @@ window.openQuickPeek = function(itemId, event) {
     entitiesWrap.style.display = 'none';
   }
 
-  document.getElementById('btn-qp-full').href = item.title_only ? item.link : `article.html?id=${encodeURIComponent(item.id)}`;
-  if (item.title_only) document.getElementById('btn-qp-full').target = "_blank";
+  const isBlocked = isJsBlockedArticle(item);
+  const fullBtn = document.getElementById('btn-qp-full');
+  if (isBlocked || item.title_only) {
+    fullBtn.href = item.link;
+    fullBtn.target = "_blank";
+    fullBtn.innerHTML = `<i class="ph-bold ph-arrow-square-out"></i> Mở tại trang nguồn ↗`;
+  } else {
+    fullBtn.href = `article.html?id=${encodeURIComponent(item.id)}`;
+    fullBtn.target = "_self";
+    fullBtn.innerHTML = `Đọc toàn bộ bài ↗`;
+  }
 
   modal.style.display = 'flex';
 };

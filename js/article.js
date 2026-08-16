@@ -436,12 +436,88 @@ function renderBodyContent(lang) {
       displayTitle = displayTitle.replace(/^CVE-\d+-\d+\s*[-:]\s*/i, '');
   }
   titleEl.textContent = displayTitle;  
-  
-  const isVideo = articleData.type === 'youtube';
 
-  // Render highlights block ONLY for normal articles (Hide standalone highlights box for YouTube videos to ensure EXACTLY 1 CARD!)
+  function isJsBlockedArticle(article) {
+    if (!article) return false;
+    if (article.is_external_only) return true;
+    const checkText = `${article.title || ''} ${article.summary || ''} ${article.content || ''} ${(article.highlights || []).join(' ')}`.toLowerCase();
+    return (
+      checkText.includes('javascript bị vô hiệu hóa') ||
+      checkText.includes('javascript is disabled') ||
+      checkText.includes('vui lòng kích hoạt javascript') ||
+      checkText.includes('please enable javascript') ||
+      checkText.includes('không thể tải một phần bắt buộc') ||
+      checkText.includes('a required part of this site') ||
+      checkText.includes('turn on javascript to continue') ||
+      checkText.includes('verify you are human') ||
+      checkText.includes('vui lòng xác minh bạn là con người')
+    );
+  }
+
+  const isVideo = articleData.type === 'youtube';
   const hlBox = document.getElementById('article-highlights');
   const hlList = document.getElementById('highlights-list');
+
+  // Xử lý các bài viết bị trang nguồn chặn JavaScript / Anti-Bot: Tự động tạo thẻ điều hướng trực tiếp
+  if (isJsBlockedArticle(articleData)) {
+    if (hlBox) {
+      hlBox.innerHTML = `
+        <div class="quantum-nlp-box" style="border-color: rgba(239, 68, 68, 0.4); background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(245, 158, 11, 0.04));">
+          <div class="quantum-nlp-header">
+            <div class="quantum-nlp-title" style="color: #f87171;">
+              <i class="ph-bold ph-shield-warning"></i> NỘI DUNG YÊU CẦU MỞ TẠI TRANG NGUỒN
+            </div>
+            <span class="quantum-badge-live" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.3);"><i class="ph-bold ph-arrow-square-out"></i> External Source</span>
+          </div>
+          <div style="padding: 16px 20px; font-size: 14.5px; color: var(--text-secondary); line-height: 1.6;">
+            Trang nguồn <strong>${escapeHtml(articleData.source || 'Gốc')}</strong> yêu cầu mở trực tiếp trên trình duyệt để đọc (do cơ chế bảo mật chống thu thập tự động hoặc yêu cầu JavaScript từ máy chủ gốc).
+          </div>
+          <div style="padding: 12px 20px 20px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <a href="${articleData.link}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 10px 24px; font-size: 14px; border-radius: 99px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(37,99,235,0.4);">
+              <i class="ph-bold ph-arrow-square-out"></i> Mở bài viết gốc tại ${escapeHtml(articleData.source || 'trang nguồn')} ↗
+            </a>
+            <a href="index.html" class="btn btn-outline" style="padding: 10px 18px; font-size: 13.5px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="ph-bold ph-arrow-left"></i> Quay lại trang chủ
+            </a>
+            <span id="auto-redirect-countdown" style="font-size: 12.5px; color: var(--text-muted); margin-left: auto;">
+              Đang chuyển hướng trong <strong id="redirect-sec" style="color:var(--accent-primary)">3</strong>s...
+            </span>
+          </div>
+        </div>
+      `;
+      hlBox.style.display = 'block';
+
+      // Auto countdown & redirect
+      let countdown = 3;
+      const secEl = document.getElementById('redirect-sec');
+      const redirectTimer = setInterval(() => {
+        countdown--;
+        if (secEl) secEl.textContent = countdown;
+        if (countdown <= 0) {
+          clearInterval(redirectTimer);
+          window.location.href = articleData.link;
+        }
+      }, 1000);
+    }
+
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="detailed-summary-card" style="text-align: center; padding: 40px 24px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); margin-bottom: 32px;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(59, 130, 246, 0.1); color: var(--accent-primary); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px auto;">
+            <i class="ph-bold ph-browsers"></i>
+          </div>
+          <h3 style="font-size: 18px; color: var(--text-primary); margin-bottom: 10px;">${escapeHtml(articleData.title)}</h3>
+          <p style="font-size: 14px; color: var(--text-secondary); max-width: 600px; margin: 0 auto 24px auto; line-height: 1.6;">
+            Bài viết này được bảo vệ bởi máy chủ của <strong>${escapeHtml(articleData.source || 'trang nguồn')}</strong>.
+          </p>
+          <a href="${articleData.link}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 12px 28px; font-size: 15px; border-radius: 99px; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="ph-bold ph-arrow-square-out"></i> Đọc trực tiếp tại nguồn ↗
+          </a>
+        </div>
+      `;
+    }
+    return;
+  }
   if (hlBox && hlList) {
     if (isVideo) {
       hlBox.style.display = 'none'; // Consolidate into single video card below!

@@ -173,6 +173,7 @@ def enrich_news_dataset(items: list, verbose: bool = True) -> list:
         item_enriched["compression_ratio"] = analysis["compression_ratio"]
         item_enriched["quantum_optimized"] = True
         item_enriched["engine_mode"] = "100% On-Premise Quantum Graph Extractor"
+        item_enriched["is_external_only"] = analysis.get("is_external_only", False) or item.get("is_external_only", False)
 
         enriched_items.append(item_enriched)
 
