@@ -129,8 +129,11 @@ BOILERPLATE_CLEANUP_PATTERNS = [
     r'(?i)(?:mọi thắc mắc|ý kiến bạn đọc|bình luận|chia sẻ bài viết|nguồn:|theo\s+(?:reuters|bloomberg|afp|vnexpress|ttxvn|vietnamnet|tuổi trẻ|thanh niên))[\s\S]*$',
     r'(?i)(?:ảnh:\s*[\w\s,.-]+|nguồn ảnh:\s*[\w\s,.-]+|\(ảnh:\s*[\w\s,.-]+\)|\(nguồn:\s*[\w\s,.-]+\))',
     r'(?i)(?:disclaimer:?|affiliate disclosure:?|sponsored content:?|advertisement:?)[\s\S]*$',
-    r'(?i)(?:read next:?|related stories:?|more from:?|trending now:?|sign up for our newsletter)[\s\S]*$',
-    r'(?i)(?:hà nội,\s*\d+[\/-]\d+|\bthành phố hồ chí minh,\s*\d+[\/-]\d+|\btp\.?hcm,\s*\d+[\/-]\d+|\bsan francisco,\s*[a-z]{2}\b|\bnew york,\s*[a-z]{2}\b)\s*[-—–]\s*'
+    r'(?i)(?:read next:?|related stories:?|more from:?|trending now:?|sign up for our newsletter|join our discord)[\s\S]*$',
+    r'(?i)(?:hà nội,\s*\d+[\/-]\d+|\bthành phố hồ chí minh,\s*\d+[\/-]\d+|\btp\.?hcm,\s*\d+[\/-]\d+|\bsan francisco,\s*[a-z]{2}\b|\bnew york,\s*[a-z]{2}\b)\s*[-—–]\s*',
+    r'(?i)(?:we use cookies|by clicking accept|cookie consent|gdpr notice|privacy preference)[\s\S]*?(?:accept|close|agree)\b',
+    r'!\[\s*\]\(\s*\)',
+    r'\[\s*\]\(\s*\)'
 ]
 
 COMPILED_TECH_CORE = [re.compile(p, re.IGNORECASE) for p in TECH_CORE_PATTERNS]

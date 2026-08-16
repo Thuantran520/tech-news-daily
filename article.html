@@ -66,29 +66,48 @@
       <!-- Lang Switcher -->
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         <div id="lang-toggle-wrap" style="display:none; gap:4px; background:var(--bg-elevated); border:1px solid var(--border-strong); padding:3px 6px; border-radius:8px;">
-          <button id="lang-btn-vn" class="btn btn-ghost" style="padding: 3px 10px; font-size: 11px; border-radius: 6px; background: var(--bg-card); color: var(--text-primary);">Tiếng Việt</button>
-          <button id="lang-btn-en" class="btn btn-ghost" style="padding: 3px 10px; font-size: 11px; border-radius: 6px;">English</button>
-          <button id="lang-btn-bi" class="btn btn-ghost" style="padding: 3px 10px; font-size: 11px; border-radius: 6px;">Song ngữ</button>
+          <button id="lang-btn-vn" onclick="setLang('vn')" class="btn btn-ghost" style="padding: 4px 12px; font-size: 11.5px; font-weight: 700; border-radius: 6px; background: var(--bg-card); color: var(--text-primary);"><i class="ph-bold ph-globe"></i> Tiếng Việt</button>
+          <button id="lang-btn-en" onclick="setLang('en')" class="btn btn-ghost" style="padding: 4px 12px; font-size: 11.5px; font-weight: 700; border-radius: 6px; color: var(--text-muted);"><i class="ph-bold ph-translate"></i> English</button>
+          <button id="lang-btn-bi" onclick="setLang('bi')" class="btn btn-ghost" style="padding: 4px 12px; font-size: 11.5px; font-weight: 700; border-radius: 6px; color: var(--text-muted);"><i class="ph-bold ph-columns"></i> Song ngữ</button>
         </div>
       </div>
     </div>
     
     <h1 id="a-title" class="hero-title" style="margin-bottom: 20px;">Tiêu đề bài viết</h1>
     
-    <img id="a-image" class="hero-image" src="" alt="Thumbnail" style="display:none; border-radius: var(--radius-lg); margin-bottom: 24px;" onerror="this.style.display='none'">
+    <!-- Unified Hero Media & Fallback Tech Graphic Container -->
+    <div id="hero-media-wrap" class="hero-media-container">
+      <img id="a-image" class="hero-image" src="" alt="Thumbnail" style="display:none;" onerror="handleArticleImageError(this)">
+      <div id="hero-fallback-banner" class="hero-fallback-tech-banner" style="display:none;">
+        <div class="tech-mesh-bg"></div>
+        <div class="tech-banner-content">
+          <div class="tech-banner-badge" id="hero-fallback-badge"><i class="ph-bold ph-cpu"></i> TIN TỨC CÔNG NGHỆ</div>
+          <div class="tech-banner-title" id="hero-fallback-title"></div>
+          <div class="tech-banner-footer">
+            <span id="hero-fallback-source"><i class="ph-bold ph-newspaper"></i> Tech News Daily</span>
+            <span id="hero-fallback-tag"><i class="ph-bold ph-shield-check"></i> Quantum Verified</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Quantum Graph NLP Analysis Box -->
     <div class="ai-glass-box" id="article-highlights" style="display: none; border-radius: var(--radius-lg); margin-bottom: 32px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <h3 style="color: var(--accent-primary); font-size: 16px; display: flex; align-items: center; gap: 8px; margin: 0;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px;">
+        <h3 style="color: var(--accent-primary); font-size: 16px; display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 800;">
           <i class="ph-fill ph-atom"></i> Phân Tích Tổng Hợp Đa Chiều (Quantum NLP)
         </h3>
-        <button id="btn-copy-summary" class="btn btn-ghost" style="padding: 4px 10px; font-size: 12px;" title="Sao chép tóm tắt">
-          <i class="ph-bold ph-copy"></i> Copy
-        </button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="quantum-verified-pill" class="ft-status-pill" style="font-size: 11px; padding: 2px 8px;">
+            <span class="ft-status-dot"></span> <span id="quantum-trust-label">Bayes 85%</span>
+          </span>
+          <button id="btn-copy-summary" class="btn btn-ghost" style="padding: 4px 10px; font-size: 12px;" title="Sao chép tóm tắt">
+            <i class="ph-bold ph-copy"></i> Copy
+          </button>
+        </div>
       </div>
 
-      <!-- Core Takeaway -->
+      <!-- Dimension 1: Core Takeaway -->
       <div id="quantum-takeaway-wrap" class="quantum-takeaway-container" style="display: none;">
         <div class="quantum-takeaway-title">
           <i class="ph-fill ph-target"></i> Cốt Lõi Vấn Đề (Core Takeaway)
@@ -96,18 +115,26 @@
         <div id="quantum-takeaway-content" class="quantum-takeaway-text"></div>
       </div>
 
-      <!-- Key Insights -->
+      <!-- Dimension 2: Key Technical Insights -->
       <div style="margin-top: 14px;">
-        <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">
-          ⚡ Điểm Nhấn Kỹ Thuật (Key Insights)
+        <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <i class="ph-bold ph-lightning" style="color:#f59e0b;"></i> Điểm Nhấn Kỹ Thuật (Key Insights)
         </div>
         <div id="highlights-list" class="quantum-insights-container"></div>
       </div>
 
-      <!-- Tech Entities -->
+      <!-- Dimension 3: Deep Dive & Mechanism -->
+      <div id="quantum-deepdive-wrap" style="margin-top: 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 12px 14px; display: none;">
+        <div style="font-size: 11.5px; font-weight: 700; color: var(--accent-emerald); text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+          <i class="ph-bold ph-microscope"></i> Phân Tích Chuyên Sâu & Bối Cảnh:
+        </div>
+        <div id="quantum-deepdive-content" style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;"></div>
+      </div>
+
+      <!-- Dimension 4: Tech Entities & Taxonomy -->
       <div id="quantum-entities-wrap" style="margin-top: 16px; border-top: 1px solid var(--border-light); padding-top: 12px; display: none;">
-        <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">
-          🏷️ Thực Thể & Từ Khóa Nhận Diện:
+        <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+          <i class="ph-bold ph-tag"></i> Thực Thể & Từ Khóa Nhận Diện:
         </div>
         <div id="quantum-entities-list" class="quantum-entity-list"></div>
       </div>

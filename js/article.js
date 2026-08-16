@@ -126,27 +126,59 @@ function renderArticle() {
   }
 
   const img = document.getElementById('a-image');
+  const fallbackBanner = document.getElementById('hero-fallback-banner');
+  const mediaWrap = document.getElementById('hero-media-wrap');
+
   if (articleData.type === 'youtube') {
-    img.style.display = 'none'; // Hide thumbnail for Youtube since we show iframe
-    
-    // Hide 'Youtube' source badge if requested
+    if (mediaWrap) mediaWrap.style.display = 'none'; // Hide thumbnail for Youtube since we show iframe
     const srcBadge = document.getElementById('a-source');
     if (srcBadge && srcBadge.textContent.toLowerCase().includes('youtube')) {
       srcBadge.style.display = 'none';
     }
   } else if (finalThumbnail) {
-    img.src = finalThumbnail;
-    img.style.display = 'block';
+    if (mediaWrap) mediaWrap.style.display = 'block';
+    if (fallbackBanner) fallbackBanner.style.display = 'none';
+    if (img) {
+      img.src = finalThumbnail;
+      img.style.display = 'block';
+    }
   } else {
-    img.style.display = 'none';
+    if (mediaWrap) mediaWrap.style.display = 'block';
+    if (img) img.style.display = 'none';
+    handleArticleImageError(img);
   }
   
   renderBodyContent('vn');
 }
 
+function handleArticleImageError(imgEl) {
+  if (imgEl) imgEl.style.display = 'none';
+  const fallbackBanner = document.getElementById('hero-fallback-banner');
+  if (fallbackBanner && articleData) {
+    const titleEl = document.getElementById('hero-fallback-title');
+    const sourceEl = document.getElementById('hero-fallback-source');
+    const badgeEl = document.getElementById('hero-fallback-badge');
+    
+    if (titleEl) titleEl.textContent = articleData.title || 'Bản Tin Công Nghệ';
+    if (sourceEl) sourceEl.innerHTML = `<i class="ph-bold ph-newspaper"></i> ${articleData.source || 'Tech News Daily'}`;
+    
+    const fullText = `${articleData.title} ${articleData.summary || ''}`.toLowerCase();
+    if (fullText.includes('cve-') || fullText.includes('bảo mật') || fullText.includes('vulnerability') || fullText.includes('security')) {
+      if (badgeEl) badgeEl.innerHTML = `<i class="ph-bold ph-shield-warning"></i> AN NINH MẠNG & CVE`;
+    } else if (fullText.includes('ai') || fullText.includes('llm') || fullText.includes('deepseek') || fullText.includes('gpt') || fullText.includes('gemini')) {
+      if (badgeEl) badgeEl.innerHTML = `<i class="ph-bold ph-sparkle"></i> TRÍ TUỆ NHÂN TẠO & LLM`;
+    } else if (fullText.includes('gpu') || fullText.includes('cpu') || fullText.includes('chip') || fullText.includes('bán dẫn') || fullText.includes('nvidia')) {
+      if (badgeEl) badgeEl.innerHTML = `<i class="ph-bold ph-hard-drives"></i> BÁN DẪN & PHẦN CỨNG`;
+    } else {
+      if (badgeEl) badgeEl.innerHTML = `<i class="ph-bold ph-cpu"></i> TIN TỨC CÔNG NGHỆ`;
+    }
+    
+    fallbackBanner.style.display = 'flex';
+  }
+}
+
 let currentLang = 'vn';
 function setLang(lang) {
-  if (lang === currentLang) return;
   currentLang = lang;
   
   const btnVn = document.getElementById('lang-btn-vn');
@@ -155,15 +187,15 @@ function setLang(lang) {
   
   if (btnVn) {
     btnVn.style.background = lang === 'vn' ? 'var(--bg-card)' : 'transparent';
-    btnVn.style.color = lang === 'vn' ? 'var(--text-primary)' : 'var(--text-secondary)';
+    btnVn.style.color = lang === 'vn' ? 'var(--text-primary)' : 'var(--text-muted)';
   }
   if (btnEn) {
     btnEn.style.background = lang === 'en' ? 'var(--bg-card)' : 'transparent';
-    btnEn.style.color = lang === 'en' ? 'var(--text-primary)' : 'var(--text-secondary)';
+    btnEn.style.color = lang === 'en' ? 'var(--text-primary)' : 'var(--text-muted)';
   }
   if (btnBi) {
     btnBi.style.background = lang === 'bi' ? 'var(--bg-card)' : 'transparent';
-    btnBi.style.color = lang === 'bi' ? 'var(--text-primary)' : 'var(--text-secondary)';
+    btnBi.style.color = lang === 'bi' ? 'var(--text-primary)' : 'var(--text-muted)';
   }
   
   renderBodyContent(lang);
@@ -465,21 +497,38 @@ function renderBodyContent(lang) {
       // ── Quantum Multi-Facet Presentation ──────────────────────────
       const takeawayWrap = document.getElementById('quantum-takeaway-wrap');
       const takeawayContent = document.getElementById('quantum-takeaway-content');
+      const deepdiveWrap = document.getElementById('quantum-deepdive-wrap');
+      const deepdiveContent = document.getElementById('quantum-deepdive-content');
       const entitiesWrap = document.getElementById('quantum-entities-wrap');
       const entitiesList = document.getElementById('quantum-entities-list');
+      const trustLabel = document.getElementById('quantum-trust-label');
 
-      const coreTakeaway = articleData.core_takeaway || (currentHighlights && currentHighlights[0]) || articleData.summary;
+      // Update Bayesian trust metric
+      if (trustLabel) {
+        const pIdx = articleData.precision_index ? Number(articleData.precision_index).toFixed(1) : '85.0';
+        const fScore = articleData.factuality_score ? Number(articleData.factuality_score).toFixed(1) : '82.0';
+        trustLabel.textContent = `Bayes ${pIdx}% • Factuality ${fScore}%`;
+      }
+
+      // 1. Dimension 1: Core Takeaway
+      const coreTakeaway = (lang === 'en' ? articleData.original_summary : null) || articleData.core_takeaway || (currentHighlights && currentHighlights[0]) || articleData.summary;
       if (coreTakeaway && takeawayWrap && takeawayContent) {
         takeawayContent.textContent = coreTakeaway;
         takeawayWrap.style.display = 'block';
       }
 
-      // Render Key Insights
+      // Helper for metric highlighting in insights
+      const highlightMetricsInText = (txt) => {
+        if (!txt) return '';
+        return txt.replace(/(\b\d+(?:[\.,]\d+)?%\b|\b\$\d+(?:[\.,]\d+)?(?:\s*(?:tỷ|triệu|billion|million|k))?\b|\b\d+(?:[\.,]\d+)?\s*(?:GB|TB|RAM|Hz|GHz|MP|W|mAh|petaflops|ms)\b)/gi, '<strong class="metric-highlight">$1</strong>');
+      };
+
+      // 2. Dimension 2: Key Insights
       if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
         hlList.innerHTML = currentHighlights.map((h, i) => `
           <div class="quantum-insight-item">
             <span class="quantum-insight-num">${i + 1}</span>
-            <span>${h}</span>
+            <span>${highlightMetricsInText(h)}</span>
           </div>
         `).join('');
       } else {
@@ -499,14 +548,23 @@ function renderBodyContent(lang) {
             hlList.innerHTML = bullets.map((b, i) => `
               <div class="quantum-insight-item">
                 <span class="quantum-insight-num">${i + 1}</span>
-                <span>${b}</span>
+                <span>${highlightMetricsInText(b)}</span>
               </div>
             `).join('');
           }
         }
       }
 
-      // Render Entities
+      // 3. Dimension 3: Deep Dive & Mechanism
+      const deepDiveText = articleData.deep_dive || (articleData.verified_facts && articleData.verified_facts.length ? articleData.verified_facts.join(' ') : null);
+      if (deepDiveText && deepdiveWrap && deepdiveContent) {
+        deepdiveContent.textContent = deepDiveText;
+        deepdiveWrap.style.display = 'block';
+      } else if (deepdiveWrap) {
+        deepdiveWrap.style.display = 'none';
+      }
+
+      // 4. Dimension 4: Tech Entities & Taxonomy
       const entities = articleData.entities || [];
       if (entities.length > 0 && entitiesWrap && entitiesList) {
         entitiesList.innerHTML = entities.map(e => `
@@ -515,6 +573,8 @@ function renderBodyContent(lang) {
           </span>
         `).join('');
         entitiesWrap.style.display = 'block';
+      } else if (entitiesWrap) {
+        entitiesWrap.style.display = 'none';
       }
 
       hlBox.style.display = 'block';
@@ -887,26 +947,59 @@ function renderSummaryRatingWidget(articleId) {
     let detailedSummaryHtml = '';
 
     if (lang === 'bi' && hasAnyOriginal && !isVideo) {
-      let parsedVN = marked.parse(cveVnContent || '');
-      let parsedEN = marked.parse(cveEnContent || '');
-      
-      detailedSummaryHtml = `
-        <div class="bilingual-layout" style="display: flex; gap: 20px; flex-direction: column;">
-          <div class="lang-vi" style="flex: 1;">
-            <h4 style="color:var(--accent-primary); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;"><i class="ph-bold ph-globe-hemisphere-west"></i> Bản Tiếng Việt</h4>
-            <div class="content-body" style="text-align: left; font-size: 15px; color: var(--text-primary); line-height: 1.75; word-break: break-word; overflow-wrap: break-word;">${parsedVN}</div>
+      // Split into paragraphs for synchronous pairing
+      const vnParagraphs = (cveVnContent || '').split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length > 0);
+      const enParagraphs = (cveEnContent || '').split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length > 0);
+
+      if (vnParagraphs.length > 1 && enParagraphs.length > 1) {
+        let pairedHtml = '';
+        const maxLen = Math.max(vnParagraphs.length, enParagraphs.length);
+        for (let i = 0; i < maxLen; i++) {
+          const vp = vnParagraphs[i] || '';
+          const ep = enParagraphs[i] || '';
+          pairedHtml += `
+            <div class="bilingual-pair-card">
+              ${vp ? `<div class="bilingual-vi-text">${marked.parse(vp)}</div>` : ''}
+              ${ep ? `
+                <div class="bilingual-en-box">
+                  <div class="bilingual-en-label"><i class="ph-bold ph-translate"></i> Original English (Đoạn ${i + 1})</div>
+                  <div class="bilingual-en-text">${marked.parse(ep)}</div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        detailedSummaryHtml = `
+          <div class="bilingual-paired-container">
+            <div style="margin-bottom: 20px; font-size: 13px; color: var(--accent-primary); display: flex; align-items: center; gap: 8px; font-weight: 600;">
+              <i class="ph-bold ph-columns"></i> Chế độ đọc song ngữ đối chiếu đoạn văn (Paragraph Parallel View)
+            </div>
+            ${pairedHtml}
           </div>
-          <div class="lang-en" style="flex: 1;">
-            <h4 style="color:var(--text-muted); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;"><i class="ph-bold ph-translate"></i> Original English</h4>
-            <div class="content-body" style="text-align: left; font-size: 14.5px; color: var(--text-muted); line-height: 1.75; word-break: break-word; overflow-wrap: break-word;">${parsedEN}</div>
+        `;
+      } else {
+        // Fallback dual-column view if paragraphs are short/single
+        let parsedVN = marked.parse(cveVnContent || '');
+        let parsedEN = marked.parse(cveEnContent || '');
+        detailedSummaryHtml = `
+          <div class="bilingual-layout" style="display: flex; gap: 20px; flex-direction: column;">
+            <div class="lang-vi" style="flex: 1;">
+              <h4 style="color:var(--accent-primary); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;"><i class="ph-bold ph-globe"></i> Bản Tiếng Việt</h4>
+              <div class="content-body" style="text-align: left; font-size: 15px; color: var(--text-primary); line-height: 1.75; word-break: break-word; overflow-wrap: break-word;">${parsedVN}</div>
+            </div>
+            <div class="lang-en" style="flex: 1;">
+              <h4 style="color:var(--text-muted); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;"><i class="ph-bold ph-translate"></i> Original English</h4>
+              <div class="content-body" style="text-align: left; font-size: 14.5px; color: var(--text-muted); line-height: 1.75; word-break: break-word; overflow-wrap: break-word;">${parsedEN}</div>
+            </div>
           </div>
-        </div>
-        <style>
-          @media (min-width: 768px) {
-            .bilingual-layout { flex-direction: row !important; }
-          }
-        </style>
-      `;
+          <style>
+            @media (min-width: 768px) {
+              .bilingual-layout { flex-direction: row !important; }
+            }
+          </style>
+        `;
+      }
     } else {
       let activeContent = lang === 'en' ? (cveEnContent || cveVnContent) : cveVnContent;
       detailedSummaryHtml = `
