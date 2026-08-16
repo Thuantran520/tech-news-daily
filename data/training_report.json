@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-07-23T11:19:32.833736+00:00",
+  "generated_at": "2026-08-16T13:14:27.321052+00:00",
   "mode": "adapt",
   "feedback_trends": {
-    "total_feedback": 38,
-    "positive": 34,
-    "negative": 4,
+    "total_feedback": 0,
+    "positive": 0,
+    "negative": 0,
     "ai_summarized": 0,
-    "overall_positive_rate": 0.895
+    "overall_positive_rate": 0.0
   },
   "algo_stats": {
     "TextRank": {
-      "win_rate": 0.876,
-      "confidence": 38,
-      "alpha": 35.0,
-      "beta": 5.8
+      "win_rate": 0.5,
+      "confidence": 0,
+      "alpha": 1.0,
+      "beta": 1.0
     },
     "LSA": {
-      "win_rate": 0.0,
-      "confidence": 1,
+      "win_rate": 0.5,
+      "confidence": 0,
       "alpha": 1.0,
-      "beta": 2.2
+      "beta": 1.0
     },
     "LexRank": {
       "win_rate": 0.5,
@@ -35,9 +35,9 @@
     },
     "SumBasic": {
       "win_rate": 0.5,
-      "confidence": 2,
-      "alpha": 2.0,
-      "beta": 2.0
+      "confidence": 0,
+      "alpha": 1.0,
+      "beta": 1.0
     },
     "PyTextRank": {
       "win_rate": 0.5,
@@ -46,6 +46,18 @@
       "beta": 1.0
     },
     "Newspaper3k": {
+      "win_rate": 0.5,
+      "confidence": 0,
+      "alpha": 1.0,
+      "beta": 1.0
+    },
+    "KLSum": {
+      "win_rate": 0.5,
+      "confidence": 0,
+      "alpha": 1.0,
+      "beta": 1.0
+    },
+    "Reduction": {
       "win_rate": 0.5,
       "confidence": 0,
       "alpha": 1.0,
