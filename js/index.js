@@ -159,8 +159,8 @@ async function loadNews() {
       return b.published_ts - a.published_ts;
     });
 
-    // Giới hạn tối đa 5 card nổi bật nhất
-    trendingItems = validTrending.slice(0, 5);
+    // Giới hạn tối đa 10 card chủ đề nóng nổi bật nhất
+    trendingItems = validTrending.slice(0, 10);
     
     // Custom sort: Newest -> Hot -> Oldest
     const hotIds = new Set();
@@ -825,8 +825,8 @@ function renderTrending() {
     }
   }
 
-  // Giới hạn hiển thị tối đa 5 card (trên mobile 1 hero + 4 bài tiếp theo, trên desktop 5 bài hot nhất)
-  const displayItems = isMobile ? trendingItems.slice(1, 5) : trendingItems.slice(0, 5);
+  // Hiển thị tối đa 10 card chủ đề nóng (trên mobile 1 hero + 9 bài tiếp theo, trên desktop 10 bài hot nhất)
+  const displayItems = isMobile ? trendingItems.slice(1, 10) : trendingItems.slice(0, 10);
   
   if (displayItems.length === 0) {
     trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Đang cập nhật các chủ đề nổi bật...</p>';

@@ -193,37 +193,72 @@
     box-sizing: border-box;
   }
   .top-nav {
-    padding: 12px 16px;
+    padding: 10px 14px !important;
     justify-content: space-between;
-    border-bottom: none;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     width: 100%;
+    height: 56px;
     box-sizing: border-box;
+  }
+  .top-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .btn-sidebar-toggle {
+    width: 36px;
+    height: 36px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
   }
   .nav-actions {
     display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
   }
-  .nav-actions .btn {
-    padding: 8px;
-    font-size: 0; /* Hide text */
+  .btn-header-action {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
-  .nav-actions .btn i {
-    font-size: 18px; /* Show only icon */
-    margin: 0;
-  }
-  .nav-actions .desktop-only {
+  .btn-header-action span {
     display: none !important;
   }
+  .btn-header-action i {
+    font-size: 18px !important;
+    margin: 0 !important;
+  }
+  .nav-actions .desktop-only,
   .desktop-only {
     display: none !important;
   }
 
-
   .logo {
-    font-size: 20px;
+    font-size: 17px !important;
+    gap: 8px !important;
   }
-  .logo-icon {
-    font-size: 22px;
+  .logo-icon svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  .logo-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .filter-tab[data-filter="saved"] {
     display: none !important;
@@ -233,11 +268,12 @@
 /* Horizontal List Cards for Small Phones */
 @media (max-width: 600px) {
   .top-nav {
-    padding: 10px 16px !important;
+    padding: 8px 12px !important;
+    height: 52px;
   }
   .logo {
-    font-size: 18px !important;
-    white-space: nowrap;
+    font-size: 16px !important;
+  }
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -339,10 +375,55 @@
   -webkit-text-fill-color: initial;
 }
 
-.nav-actions {
+.top-nav-left {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 12px;
+}
+
+.btn-sidebar-toggle {
+  display: none;
+}
+
+.btn-header-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.btn-header-action:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.btn-header-action:active {
+  transform: scale(0.97);
+}
+
+.btn-header-primary {
+  background: var(--accent-primary) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+}
+
+.btn-header-primary:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
 }
 
 
