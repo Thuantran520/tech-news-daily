@@ -73,9 +73,12 @@ jobs:
           commit_message: "🌅 Tự động cập nhật tin tức (Sáng/Trưa/Chiều/Tối)"
           file_pattern: |
             data/news.json
+            data/news.js
             data/news.db
             data/stats.json
+            data/stats.js
             data/graph.json
+            data/graph.js
             data/precision_metrics.json
             data/source_credibility.json
             data/ai_league.json
@@ -84,6 +87,7 @@ jobs:
             data/coach_report.json
             data/algo_memory.json
             data/training_report.json
+            data/metrics_history.jsonl
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           skip_dirty_check: false
