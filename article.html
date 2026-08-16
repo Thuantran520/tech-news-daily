@@ -236,12 +236,13 @@
   <script src="js/utils.js?v=5.3"></script>
   <script src="js/article.js?v=5.3"></script>
   <script>
-    console.log("%c🛑 HỆ THỐNG BẢO MẬT TECH NEWS DAILY", "color: #f43f5e; font-size: 24px; font-weight: 800;");
-    console.log("%cĐây là web cá nhân không mang mục đích thương mại. Mọi hành vi can thiệp trái phép đều bị cấm.", "color: #10b981; font-size: 14px;");
-    document.addEventListener('contextmenu', e => e.preventDefault());
-    document.onkeydown = function(e) {
-      if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) || (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) return false;
-    };
+    console.log("%c🚀 TECH NEWS DAILY - Article Reader", "color: #38bdf8; font-size: 16px; font-weight: 700;");
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      document.addEventListener('contextmenu', e => e.preventDefault());
+      document.onkeydown = function(e) {
+        if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) || (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) return false;
+      };
+    }
   </script>
 </body>
 </html>

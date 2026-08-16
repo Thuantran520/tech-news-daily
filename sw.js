@@ -1,9 +1,14 @@
-const CACHE_NAME = 'technewsdaily-v36';
+const CACHE_NAME = 'technewsdaily-v37';
 const urlsToCache = [
   './',
   './index.html',
+  './article.html',
+  './sources.html',
   './css/theme.css',
   './css/index.css',
+  './css/article.css',
+  './css/sources.css',
+  './js/utils.js',
   './js/index.js',
   './js/article.js'
 ];
@@ -12,7 +17,7 @@ self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
+      .then(cache => cache.addAll(urlsToCache).catch(err => console.warn('[SW] Cache addAll warning:', err)))
   );
 });
 
@@ -32,18 +37,24 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  if (!event.request.url.startsWith('http')) return;
+  if (event.request.method !== 'GET') return;
+
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        // Clone the response and update the cache in the background
-        const resClone = response.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(event.request, resClone);
-        });
+        if (response && response.status === 200 && response.type === 'basic') {
+          const resClone = response.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, resClone).catch(() => {});
+          }).catch(() => {});
+        }
         return response;
       })
-      .catch(() => {
-        return caches.match(event.request);
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        return new Response('Network error occurred', { status: 408, headers: { 'Content-Type': 'text/plain' } });
       })
   );
 });
