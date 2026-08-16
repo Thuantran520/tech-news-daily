@@ -12,22 +12,25 @@
   flex-grow: 1;
 }
 
-/* Trending List: Scrollable container with hidden scrollbar */
+/* Trending List: Scrollable container with expanded height */
 #trending-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-height: 480px;
+  gap: 12px;
+  max-height: 850px;
   overflow-y: auto;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  padding-right: 4px;
 }
 
 #trending-list::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
-  width: 0;
-  height: 0;
+  width: 4px;
+}
+
+#trending-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
 }
 
 .main-column {
@@ -353,11 +356,10 @@
 /* Sidebar Widgets */
 .sidebar-sticky {
   position: sticky;
-  top: 100px;
+  top: 80px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  height: calc(100vh - 120px);
+  gap: 24px;
 }
 
 .widget {
