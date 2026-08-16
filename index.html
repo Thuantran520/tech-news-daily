@@ -197,11 +197,11 @@
     <aside class="featured-column" id="sidebar-hot">
       <button class="mobile-close-btn" onclick="toggleHotSidebar()"><i class="ph-bold ph-x"></i></button>
       <div class="sidebar-sticky">
-        <div class="widget" style="background: linear-gradient(180deg, var(--bg-card), var(--bg-dark)); border-color: var(--accent-primary)">
-          <div class="widget-header">
+        <div class="widget" style="background: linear-gradient(180deg, var(--bg-card), var(--bg-dark)); border-color: var(--accent-primary); display: flex; flex-direction: column; flex: 1; overflow: hidden; min-height: 200px;">
+          <div class="widget-header" style="flex-shrink: 0;">
             <span class="widget-title" style="color: var(--accent-primary)"><i class="ph-fill ph-fire"></i> Chủ đề nóng</span>
           </div>
-          <div id="trending-list" style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="hide-scroll" id="trending-list" style="display: flex; flex-direction: column; gap: 14px; overflow-y: auto; flex: 1; padding-right: 4px;">
             <!-- Render via JS -->
           </div>
         </div>
