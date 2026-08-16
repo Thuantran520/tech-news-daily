@@ -6,7 +6,7 @@
     "type": "rss"
   },
   {
-    "name": "Thanh ni\u00ean",
+    "name": "Thanh niên",
     "url": "https://thanhnien.vn/rss/cong-nghe.rss",
     "region": "vn",
     "type": "rss"
@@ -18,7 +18,7 @@
     "type": "rss"
   },
   {
-    "name": "Tu\u1ed5i tr\u1ebb",
+    "name": "Tuổi trẻ",
     "url": "https://tuoitre.vn/nhip-song-so.rss",
     "region": "vn",
     "type": "rss"
@@ -193,13 +193,6 @@
   {
     "name": "Ars Technica",
     "url": "https://feeds.arstechnica.com/arstechnica/index",
-    "region": "intl",
-    "type": "rss",
-    "category": "tech"
-  },
-  {
-    "name": "Hacker News Front Page",
-    "url": "https://hnrss.org/frontpage",
     "region": "intl",
     "type": "rss",
     "category": "tech"
