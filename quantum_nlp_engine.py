@@ -611,10 +611,21 @@ def generate_quantum_summary(
         entities = [cve_id, sev, "BẢO MẬT", "CVE"] + sec_info["affected_systems"]
         total_words = len(text.split())
 
+        deep_dive_parts = []
+        if core_takeaway:
+            deep_dive_parts.append(core_takeaway)
+        
+        detail_snippet = clean_text_for_nlp(text)[:350].strip()
+        if detail_snippet:
+            deep_dive_parts.append(f"Chi tiết: {detail_snippet}...")
+            
+        if remediation:
+            deep_dive_parts.append(f"Khuyến nghị: {remediation}")
+
         return {
             "core_takeaway": core_takeaway,
             "key_insights": key_insights,
-            "deep_dive": f"{core_takeaway} Chi tiết: {clean_text_for_nlp(text)[:350]}... Khuyến nghị: {remediation}",
+            "deep_dive": "\n\n".join(deep_dive_parts),
             "entities": list(dict.fromkeys(entities))[:8],
             "reading_time_mins": max(1, math.ceil(total_words / 200)),
             "compression_ratio": 0.35,
@@ -661,7 +672,7 @@ def generate_quantum_summary(
     if core_takeaway not in key_insights:
         key_insights = [core_takeaway] + key_insights[:target_insights - 1]
 
-    deep_dive_text = " ".join(key_insights)
+    deep_dive_text = "\n\n".join(key_insights)
     entities = extract_entities_and_keywords(f"{title} {text}")
     summary_words = len(deep_dive_text.split())
     compression = round(summary_words / max(1, total_words), 2)

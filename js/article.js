@@ -556,9 +556,28 @@ function renderBodyContent(lang) {
       }
 
       // 3. Dimension 3: Deep Dive & Mechanism
-      const deepDiveText = articleData.deep_dive || (articleData.verified_facts && articleData.verified_facts.length ? articleData.verified_facts.join(' ') : null);
+      const deepDiveText = articleData.deep_dive || (articleData.verified_facts && articleData.verified_facts.length ? articleData.verified_facts.join('\n\n') : null);
       if (deepDiveText && deepdiveWrap && deepdiveContent) {
-        deepdiveContent.textContent = deepDiveText;
+        // Tách các phần như "Chi tiết:", "Khuyến nghị:", "Tác động:" thành đoạn văn độc lập
+        let formattedDeepDive = deepDiveText
+          .replace(/Chi tiết:\s*/gi, '\n\n**🔬 Chi tiết:** ')
+          .replace(/Khuyến nghị:\s*/gi, '\n\n**🛡️ Khuyến nghị:** ')
+          .replace(/Tác động:\s*/gi, '\n\n**⚡ Tác động:** ')
+          .replace(/Bối cảnh:\s*/gi, '\n\n**🌐 Bối cảnh:** ')
+          .replace(/Tổng quan:\s*/gi, '\n\n**📌 Tổng quan:** ');
+
+        const paragraphs = formattedDeepDive
+          .split(/\n\s*\n/)
+          .map(p => p.trim())
+          .filter(p => p.length > 0);
+
+        if (paragraphs.length > 1) {
+          deepdiveContent.innerHTML = paragraphs
+            .map(p => `<p style="margin-bottom: 12px; line-height: 1.7; color: var(--text-secondary);">${typeof marked !== 'undefined' ? marked.parseInline(p) : p}</p>`)
+            .join('');
+        } else {
+          deepdiveContent.innerHTML = `<p style="line-height: 1.7; margin:0; color: var(--text-secondary);">${typeof marked !== 'undefined' ? marked.parseInline(formattedDeepDive) : formattedDeepDive}</p>`;
+        }
         deepdiveWrap.style.display = 'block';
       } else if (deepdiveWrap) {
         deepdiveWrap.style.display = 'none';
