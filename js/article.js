@@ -1323,27 +1323,6 @@ window.addEventListener('scroll', () => {
   }
 });
 
-// 2. Focus Mode (Zen Reader)
-
-// Focus Mode (Zen Reader)
-const btnFocus = document.getElementById('btn-focus-mode');
-let isFocusActive = false;
-if (btnFocus) {
-  btnFocus.addEventListener('click', () => {
-    isFocusActive = !isFocusActive;
-    document.body.classList.toggle('focus-mode-active', isFocusActive);
-    if (isFocusActive) {
-      btnFocus.style.background = 'var(--accent-primary)';
-      btnFocus.style.color = '#fff';
-      btnFocus.innerHTML = '<i class="ph-bold ph-arrows-in-simple"></i> Thoát Zen';
-      showToastArticle("Đã bật chế độ đọc tập trung (Zen Mode) 🧘");
-    } else {
-      btnFocus.style.background = 'transparent';
-      btnFocus.style.color = 'var(--text-secondary)';
-      btnFocus.innerHTML = '<i class="ph-bold ph-arrows-out-simple"></i> Tập trung';
-    }
-  });
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FULL-SCREEN IMAGE LIGHTBOX & ZOOM CONTROLLER
@@ -1426,52 +1405,6 @@ function attachImageLightboxListeners() {
 }
 
 
-// 3. Bionic Reading Mode
-let isBionicActive = false;
-const btnBionic = document.getElementById('btn-bionic');
-
-function formatBionicWord(word) {
-  if (word.length <= 1) return word;
-  const mid = Math.ceil(word.length / 2);
-  return `<span class="bionic-highlight">${word.slice(0, mid)}</span>${word.slice(mid)}`;
-}
-
-function applyBionicReading(container) {
-  if (!container) return;
-  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
-  const textNodes = [];
-  while (walker.nextNode()) {
-    if (walker.currentNode.nodeValue.trim().length > 0) {
-      textNodes.push(walker.currentNode);
-    }
-  }
-  textNodes.forEach(node => {
-    const words = node.nodeValue.split(/(\s+)/);
-    const span = document.createElement('span');
-    span.innerHTML = words.map(w => {
-      if (/^\s+$/.test(w) || !w) return w;
-      return formatBionicWord(w);
-    }).join('');
-    node.parentNode.replaceChild(span, node);
-  });
-}
-
-if (btnBionic) {
-  btnBionic.addEventListener('click', () => {
-    isBionicActive = !isBionicActive;
-    if (isBionicActive) {
-      btnBionic.style.background = 'var(--accent-primary)';
-      btnBionic.style.color = '#fff';
-      if (bodyEl) applyBionicReading(bodyEl);
-      showToastArticle("Đã kích hoạt chế độ đọc nhanh Bionic ⚡");
-    } else {
-      btnBionic.style.background = 'transparent';
-      btnBionic.style.color = 'var(--text-secondary)';
-      renderBodyContent(currentLang);
-      showToastArticle("Đã tắt chế độ Bionic");
-    }
-  });
-}
 
 // 5. Copy Summary Markdown
 const btnCopySummary = document.getElementById('btn-copy-summary');

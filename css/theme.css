@@ -1119,11 +1119,6 @@ img, svg {
   transition: width 0.1s ease;
 }
 
-/* Bionic Reading Highlighting */
-.bionic-highlight {
-  font-weight: 750;
-  color: var(--text-primary);
-}
 
 /* ─────────────────────────────────────────────────────────────────────────────
    FULL-SCREEN IMAGE LIGHTBOX & ZOOM STYLES
@@ -1198,25 +1193,6 @@ img, svg {
   user-select: none;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   FOCUS / ZEN READER MODE
-   ───────────────────────────────────────────────────────────────────────────── */
-body.focus-mode-active .top-nav,
-body.focus-mode-active .bottom-nav,
-body.focus-mode-active .app-footer,
-body.focus-mode-active .article-nav {
-  display: none !important;
-}
-
-body.focus-mode-active .article-container {
-  max-width: 740px !important;
-  margin: 20px auto !important;
-  padding: 0 16px !important;
-}
-
-body.focus-mode-active {
-  background-color: var(--bg-card) !important;
-}
 
 .clickable-zoom-img {
   cursor: zoom-in !important;
