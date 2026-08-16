@@ -675,12 +675,14 @@ def clean_content_text(html_content):
 
 
 def clean_sentence(text):
-    """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa, và credit ảnh/nguồn/boilerplate."""
+    """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa, và credit ảnh/nguồn/boilerplate/reddit snippets."""
     import re
     text = re.sub(r'\[\d+\]', '', text)
     text = re.sub(r'\(Ảnh:.*?\)', '', text, flags=re.IGNORECASE)
     text = re.sub(r'\(Nguồn:.*?\)', '', text, flags=re.IGNORECASE)
     text = re.sub(r'(?i)>>>.*?xem thêm:?.*', '', text)
+    text = re.sub(r'(?i)(?:submitted by|được gửi bởi)\s*(?:/u/|u/)?[\w-]+(?:\s*\[(?:link|comments|liên kết|nhận xét)\])*.*', '', text)
+    text = re.sub(r'\[(?:link|comments|liên kết|nhận xét|bình luận)\]', '', text, flags=re.IGNORECASE)
     text = re.sub(r'\s+', ' ', text).strip()
     if PRECISION_ENGINE:
         text = PRECISION_ENGINE.clean_article_boilerplate(text)

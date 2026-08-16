@@ -133,9 +133,30 @@ def enrich_news_dataset(items: list, verbose: bool = True) -> list:
 
         # Ưu tiên lấy content -> original_content -> summary
         raw_text = item.get("content") or item.get("original_content") or item.get("summary") or ""
-        cleaned_content = clean_scientific_and_newsletter_text(raw_text, title)
-        if cleaned_content:
+        cleaned_content = clean_scientific_and_newsletter_text(raw_text, title).strip()
+        if cleaned_content and len(cleaned_content) >= 20:
             item_enriched["content"] = cleaned_content
+        else:
+            item_enriched["content"] = None
+
+        # Làm sạch sâu summary
+        cleaned_sum = clean_scientific_and_newsletter_text(item.get("summary") or "", title).strip()
+        if not cleaned_sum or len(cleaned_sum) < 20:
+            cleaned_sum = f"Bản tin công nghệ cập nhật sự kiện: {title}."
+        item_enriched["summary"] = cleaned_sum
+
+        # Làm sạch sâu original_summary & original_content
+        orig_raw = item.get("original_content") or ""
+        cleaned_orig_content = clean_scientific_and_newsletter_text(orig_raw, title).strip()
+        if cleaned_orig_content and len(cleaned_orig_content) >= 20:
+            item_enriched["original_content"] = cleaned_orig_content
+        else:
+            item_enriched["original_content"] = None
+
+        cleaned_orig_sum = clean_scientific_and_newsletter_text(item.get("original_summary") or "", title).strip()
+        if not cleaned_orig_sum or len(cleaned_orig_sum) < 20:
+            cleaned_orig_sum = f"Tech news update: {item.get('original_title') or title}."
+        item_enriched["original_summary"] = cleaned_orig_sum
         
         # Gọi Quantum NLP Engine
         analysis = generate_quantum_summary(

@@ -54,7 +54,7 @@ EN_STOPWORDS = {
 ALL_STOPWORDS = VI_STOPWORDS.union(EN_STOPWORDS)
 
 
-# Danh sách các từ nhiễu và boilerplate trong bản tin/tạp chí khoa học
+# Danh sách các từ nhiễu và boilerplate trong bản tin/tạp chí khoa học & mạng xã hội
 NEWSLETTER_BOILERPLATE_PATTERNS = [
     r'^\s*Đây là ấn bản hôm nay của',
     r'^\s*Câu chuyện này nằm trong loạt bài',
@@ -75,7 +75,13 @@ NEWSLETTER_BOILERPLATE_PATTERNS = [
     r'^\s*Tải xuống\s*$',
     r'^\s*(?:Bản\s+)?(?:Bản tin\s+)?The Download:.*$',
     r'^\s*Thêm vào đó:.*$',
-    r'^\s*MIT Technology Review\s*$'
+    r'^\s*MIT Technology Review\s*$',
+    r'(?i)(?:submitted by|được gửi bởi)\s*(?:/u/|u/)?[\w-]+',
+    r'(?i)\[(?:link|comments|liên kết|nhận xét|bình luận)\]',
+    r'(?i)^\s*(?:được gửi bởi|submitted by)\s+.*$',
+    r'(?i)^\s*https?://\S+\s*$',
+    r'(?i)^\s*(?:ảnh|nguồn ảnh|photo|credit|via):\s*.*$',
+    r'(?i)^\s*(?:disclaimer|advertisement|sponsored|quảng cáo):?.*$'
 ]
 COMPILED_BOILERPLATE = [re.compile(p, re.IGNORECASE) for p in NEWSLETTER_BOILERPLATE_PATTERNS]
 
@@ -95,6 +101,8 @@ def clean_scientific_and_newsletter_text(text: str, title: str = "") -> str:
     t = re.sub(r'<[^>]+>', ' ', text)
     t = re.sub(r'\[Nguồn dịch:[^\]]+\]', '', t, flags=re.IGNORECASE)
     t = re.sub(r'&[a-zA-Z]+;', ' ', t)
+    t = re.sub(r'(?i)(?:submitted by|được gửi bởi)\s*(?:/u/|u/)?[\w-]+(?:\s*\[(?:link|comments|liên kết|nhận xét|bình luận)\])*.*', '', t)
+    t = re.sub(r'(?i)\[(?:link|comments|liên kết|nhận xét|bình luận)\]', '', t)
     
     # 2. Sửa lỗi dịch máy thuật ngữ AI / Khoa học
     if re.search(r'\b(?:ai|llm|mô hình|mạng nơ-ron|google|nghiên cứu|ngôn ngữ lớn|attention|transformer)\b', t, re.IGNORECASE):
@@ -637,12 +645,18 @@ def generate_quantum_summary(
     total_words = len(text.split())
     
     if not sentences:
-        fallback_summary = clean_text_for_nlp(text)[:200] + "..." if len(text) > 200 else text
+        cleaned_raw = clean_text_for_nlp(text)
+        is_junk = any(bp.search(cleaned_raw) for bp in COMPILED_BOILERPLATE) or len(cleaned_raw.strip()) < 20
+        if is_junk or not cleaned_raw:
+            fallback_summary = f"Bản tin công nghệ cập nhật sự kiện: {title}."
+        else:
+            fallback_summary = cleaned_raw[:220] + "..." if len(cleaned_raw) > 220 else cleaned_raw
+
         return {
             "core_takeaway": fallback_summary,
             "key_insights": [fallback_summary],
             "deep_dive": fallback_summary,
-            "entities": extract_entities_and_keywords(text),
+            "entities": extract_entities_and_keywords(f"{title} {text}"),
             "reading_time_mins": max(1, math.ceil(total_words / 200)),
             "compression_ratio": 1.0,
             "security_info": None
