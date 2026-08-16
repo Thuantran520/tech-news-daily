@@ -1941,6 +1941,8 @@ def upsert_articles(conn, items):
             "title": r[1],
             "keywords": extract_keywords(combined_text)
         })
+        if PRECISION_ENGINE:
+            PRECISION_ENGINE.lsh_index.index_document(r[0], combined_text, metadata={"title": r[1]})
         
     now_ts = datetime.now(timezone.utc).timestamp()
     new_count = 0

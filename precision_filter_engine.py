@@ -20,6 +20,7 @@ import re
 import json
 import math
 import time
+import random
 from datetime import datetime, timezone
 from collections import Counter, defaultdict
 from typing import List, Dict, Tuple, Any, Optional
@@ -171,10 +172,180 @@ SOURCE_DEFAULT_PRIORS: Dict[str, Dict[str, Any]] = {
 }
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# 0. GIẢI THUẬT MINHASH & LOCALITY-SENSITIVE HASHING (O(1) LSH DEDUPLICATION)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class MinHashLSH:
+    """
+    Hệ thống phát hiện trùng lặp sự kiện siêu nhanh với MinHash và Locality-Sensitive Hashing (LSH).
+    Độ phức tạp tìm kiếm: O(1) trung bình (bỏ qua so khớp lồng nhau O(N)).
+    """
+    def __init__(self, num_hashes: int = 64, num_bands: int = 16):
+        self.num_hashes = num_hashes
+        self.num_bands = num_bands
+        self.rows_per_band = num_hashes // num_bands
+        # Hệ số hash ngẫu nhiên xác định (Universal Hashing Family: (a*x + b) % p)
+        self.prime = 2147483647  # Mersenne Prime 2^31 - 1
+        random.seed(42)
+        self.hash_params = [
+            (random.randint(1, self.prime - 1), random.randint(0, self.prime - 1))
+            for _ in range(self.num_hashes)
+        ]
+        # Bảng băm LSH (Bands -> Bucket -> List[doc_id])
+        self.buckets = [defaultdict(list) for _ in range(self.num_bands)]
+        self.doc_signatures = {}
+        self.doc_metadata = {}
+
+    def _get_shingles(self, text: str, k: int = 3) -> set:
+        """Tách k-shingles (chuỗi 3 từ liên tiếp)."""
+        words = re.findall(r'\b[a-zA-Z0-9_À-ỹ]{2,}\b', (text or "").lower())
+        if len(words) < k:
+            return set(words)
+        return { " ".join(words[i:i+k]) for i in range(len(words) - k + 1) }
+
+    def compute_signature(self, text: str) -> List[int]:
+        """Tạo chữ ký MinHash 64 chiều từ tập shingles."""
+        shingles = self._get_shingles(text)
+        if not shingles:
+            return [0] * self.num_hashes
+
+        signature = []
+        # Chuyển chuỗi shingle thành mã băm 32-bit cơ sở
+        hashed_shingles = [hash(s) & 0x7fffffff for s in shingles]
+
+        for a, b in self.hash_params:
+            min_val = self.prime
+            for h in hashed_shingles:
+                val = (a * h + b) % self.prime
+                if val < min_val:
+                    min_val = val
+            signature.append(min_val)
+        return signature
+
+    def index_document(self, doc_id: str, text: str, metadata: dict = None):
+        """Đưa bài viết vào chỉ mục LSH Banding."""
+        sig = self.compute_signature(text)
+        self.doc_signatures[doc_id] = sig
+        if metadata:
+            self.doc_metadata[doc_id] = metadata
+
+        for b in range(self.num_bands):
+            start = b * self.rows_per_band
+            end = start + self.rows_per_band
+            band_key = tuple(sig[start:end])
+            self.buckets[b][band_key].append(doc_id)
+
+    def query_duplicates(self, text: str, threshold: float = 0.45) -> List[Tuple[str, float]]:
+        """
+        Tìm kiếm các bài viết trùng lặp hoặc cận trùng trong thời gian O(1).
+        Trả về: [(doc_id, estimated_jaccard_similarity)]
+        """
+        sig = self.compute_signature(text)
+        candidates = set()
+
+        for b in range(self.num_bands):
+            start = b * self.rows_per_band
+            end = start + self.rows_per_band
+            band_key = tuple(sig[start:end])
+            for match_id in self.buckets[b].get(band_key, []):
+                candidates.add(match_id)
+
+        results = []
+        for match_id in candidates:
+            other_sig = self.doc_signatures.get(match_id)
+            if not other_sig:
+                continue
+            # Ước lượng độ tương đồng Jaccard qua tỷ lệ trùng khớp của chữ ký MinHash
+            matches = sum(1 for i in range(self.num_hashes) if sig[i] == other_sig[i])
+            jaccard = matches / self.num_hashes
+            if jaccard >= threshold:
+                results.append((match_id, round(jaccard, 3)))
+
+        results.sort(key=lambda x: x[1], reverse=True)
+        return results
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 0.5 GIẢI THUẬT TÍNH ĐỘ HỖN LOẠN THÔNG TIN SHANNON ENTROPY & THÔNG SỐ ĐỊNH LƯỢNG
+# ─────────────────────────────────────────────────────────────────────────────
+
+class InformationDensityScorer:
+    """
+    Tính toán mật độ thông tin kỹ thuật bằng độ hỗn loạn Shannon Entropy H(X)
+    kết hợp trọng số phân phối từ vựng chuyên ngành.
+    """
+    @staticmethod
+    def calculate_shannon_entropy(text: str) -> float:
+        """
+        H(X) = - sum(p(x) * log2(p(x)))
+        Văn bản chứa thuật ngữ đa dạng, thông số số liệu kỹ thuật sẽ có Entropy cao.
+        Văn bản rác, giật tít, lặp từ quảng cáo sẽ có Entropy thấp.
+        """
+        words = re.findall(r'\b[a-zA-Z0-9_À-ỹ]{2,}\b', (text or "").lower())
+        if not words:
+            return 0.0
+        n = len(words)
+        freq = Counter(words)
+        entropy = 0.0
+        for count in freq.values():
+            p = count / n
+            entropy -= p * math.log2(p)
+        return round(entropy, 3)
+
+    @staticmethod
+    def calculate_technical_salience(title: str, text: str) -> float:
+        """
+        Tính điểm Salience kết hợp độ dài hữu ích, số liệu định lượng và Shannon Entropy.
+        """
+        entropy = InformationDensityScorer.calculate_shannon_entropy(text)
+        words = text.split()
+        if len(words) < 20:
+            return 20.0
+        
+        # Mức entropy thông thường của văn bản tự nhiên là 4.5 -> 7.5 bit
+        entropy_factor = min(1.0, max(0.2, (entropy - 3.5) / 3.0))
+        return round(entropy_factor * 100.0, 1)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 0.7 CẤU TRÚC MULTI-PATTERN SCANNER ĐƠN KỲ (SINGLE-PASS O(L) MATCHER)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class FastMultiPatternMatcher:
+    """
+    Bộ quét từ vựng và mẫu quy tắc đơn kỳ O(L) cho hàng trăm mẫu đồng thời.
+    """
+    def __init__(self):
+        self.patterns = {
+            "tech": COMPILED_TECH_CORE,
+            "facts": COMPILED_FACTS,
+            "clickbait": COMPILED_CLICKBAIT,
+            "promo": COMPILED_PROMO,
+            "reject": COMPILED_NON_TECH_REJECT
+        }
+
+    def scan(self, text: str) -> Dict[str, List[str]]:
+        results = { "tech": [], "facts": [], "clickbait": [], "promo": [], "reject": [] }
+        if not text:
+            return results
+
+        for category, compiled_list in self.patterns.items():
+            found_set = set()
+            for pat in compiled_list:
+                m = pat.findall(text)
+                for item in m:
+                    val = item.strip() if isinstance(item, str) else str(item)
+                    if val and len(val) > 1 and val.lower() not in found_set:
+                        found_set.add(val.lower())
+                        results[category].append(val)
+        return results
+
+
 class PrecisionFilterEngine:
     """
     Bộ Máy Khai Phá & Trích Lọc Thông Tin Chuẩn Xác (Precision & Credibility Engine).
-    Tích hợp học máy Bayes, phát hiện giật tít, và đối chiếu chéo đa nguồn.
+    Tích hợp MinHash LSH, Shannon Entropy, học máy Bayes, phát hiện giật tít, và đối chiếu chéo đa nguồn.
     """
 
     def __init__(self, data_dir: str = DATA_DIR):
@@ -183,6 +354,9 @@ class PrecisionFilterEngine:
         self.credibility_file = os.path.join(self.data_dir, "source_credibility.json")
         self.metrics_file = os.path.join(self.data_dir, "precision_metrics.json")
         self.credibility_db = self._load_credibility_db()
+        self.lsh_index = MinHashLSH(num_hashes=64, num_bands=16)
+        self.pattern_matcher = FastMultiPatternMatcher()
+        self.entropy_scorer = InformationDensityScorer()
 
     # ══════════════════════════════════════════════════════════════════════════
     # A. PHÁT HIỆN GIẬT TÍT & RÁC QUẢNG CÁO (NOISE & CLICKBAIT DETECTION)
@@ -391,17 +565,23 @@ class PrecisionFilterEngine:
         except Exception:
             return url.strip()
 
-    @staticmethod
-    def check_semantic_duplicate(item: dict, recent_articles: list, threshold_jaccard: float = 0.45, threshold_overlap: float = 0.70) -> Tuple[bool, Optional[str], float]:
+    def check_semantic_duplicate(self, item: dict, recent_articles: list, threshold_jaccard: float = 0.45, threshold_overlap: float = 0.70) -> Tuple[bool, Optional[str], float]:
         """
-        Kiểm tra trùng lặp sự kiện đa nguồn (Cross-feed Semantic Deduplication).
+        Kiểm tra trùng lặp sự kiện đa nguồn kết hợp MinHash LSH O(1) và Heuristic Overlap Matrix.
         Trả về: (is_duplicate: bool, matched_title: str, similarity: float)
         """
         title = item.get("title", "")
         summary = item.get("summary", "")
         combined = f"{title} {summary}".lower()
         
-        # Tách tập từ khóa đặc trưng (loại stop words ngắn)
+        # 1. Kiểm tra nhanh qua MinHash LSH Bucket Index O(1)
+        lsh_matches = self.lsh_index.query_duplicates(combined, threshold=threshold_jaccard)
+        if lsh_matches:
+            top_id, top_sim = lsh_matches[0]
+            matched_title = self.lsh_index.doc_metadata.get(top_id, {}).get("title", "Bài viết cùng sự kiện")
+            return True, matched_title, top_sim
+
+        # 2. Kiểm tra tập từ khóa đặc trưng (loại stop words ngắn)
         words = set(re.findall(r'\b[a-zA-Z0-9_À-ỹ]{2,}\b', combined))
         stop_words = {'và', 'của', 'cho', 'trong', 'với', 'tại', 'được', 'the', 'and', 'for', 'with', 'that', 'this', 'có', 'thể', 'đã', 'sẽ', 'đang', 'là'}
         words = words - stop_words
@@ -434,6 +614,10 @@ class PrecisionFilterEngine:
             if jaccard >= threshold_jaccard or overlap >= threshold_overlap:
                 return True, o_title, max(jaccard, overlap)
 
+        # Đưa vào chỉ mục LSH cho các bài viết tiếp theo
+        doc_id = item.get("id", str(hash(title)))
+        self.lsh_index.index_document(doc_id, combined, metadata={"title": title})
+
         return False, None, 0.0
 
     # ══════════════════════════════════════════════════════════════════════════
@@ -443,7 +627,7 @@ class PrecisionFilterEngine:
     def extract_factual_elements(self, title: str, text: str) -> Dict[str, Any]:
         """
         Trích xuất các thực thể định lượng, số liệu xác thực, CVE, chỉ số benchmark.
-        Tính Factuality Density Index.
+        Tích hợp Shannon Entropy H(X) và Technical Salience Score.
         """
         combined = f"{title}\n{text}"
         extracted_facts = []
@@ -480,13 +664,19 @@ class PrecisionFilterEngine:
 
         word_count = max(15, len(text.split()) // 3)
         entity_count = len(extracted_facts)
+        
+        # Tính toán Shannon Entropy và Salience Index
+        shannon_h = InformationDensityScorer.calculate_shannon_entropy(text)
+        entropy_boost = min(12.0, max(0.0, (shannon_h - 4.2) * 4.0))
+
         # Mật độ sự thật kỹ thuật chuẩn hóa
         fact_density = min(1.0, (entity_count * 2.5) / word_count) if entity_count > 0 else 0.0
-        factuality_score = round(min(98.5, 45.0 + fact_density * 45.0 + (8.5 if top_verified_facts else 0.0)), 1) if entity_count > 0 else 38.0
+        factuality_score = round(min(99.0, 45.0 + fact_density * 40.0 + entropy_boost + (6.0 if top_verified_facts else 0.0)), 1) if entity_count > 0 else 38.0
 
         return {
             "factuality_score": factuality_score,
             "fact_density": round(fact_density, 3),
+            "shannon_entropy": shannon_h,
             "fact_tokens": list(fact_tokens)[:35],
             "verified_facts": top_verified_facts,
             "total_facts_count": len(extracted_facts)

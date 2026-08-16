@@ -1,27 +1,27 @@
 {
   "version": "2.0-precision",
-  "last_updated": "2026-08-16T12:44:00.663442+00:00",
+  "last_updated": "2026-08-16T12:50:52.982780+00:00",
   "total_sources_tracked": 27,
   "sources": {
     "CVE Feed": {
-      "alpha": 197.72,
+      "alpha": 218.45,
       "beta": 1.0,
       "trust_score": 99.5,
       "tier": "A+",
       "type": "official_security",
-      "articles_evaluated": 120,
-      "fact_ratio_avg": 0.588,
-      "last_updated": "2026-08-16T12:44:00.663404+00:00"
+      "articles_evaluated": 132,
+      "fact_ratio_avg": 0.677,
+      "last_updated": "2026-08-16T12:50:52.982736+00:00"
     },
     "CVE": {
-      "alpha": 188.63,
+      "alpha": 208.22,
       "beta": 1.0,
       "trust_score": 99.5,
       "tier": "A+",
       "type": "official_security",
-      "articles_evaluated": 101,
-      "fact_ratio_avg": 0.645,
-      "last_updated": "2026-08-16T12:44:00.663389+00:00"
+      "articles_evaluated": 111,
+      "fact_ratio_avg": 0.713,
+      "last_updated": "2026-08-16T12:50:52.982719+00:00"
     },
     "NIST NVD": {
       "alpha": 20.0,
@@ -34,24 +34,24 @@
       "last_updated": "2026-08-16T06:43:22.722487+00:00"
     },
     "BleepingComputer": {
-      "alpha": 196.44,
+      "alpha": 216.6,
       "beta": 19.0,
-      "trust_score": 91.2,
+      "trust_score": 91.9,
       "tier": "A",
       "type": "security_news",
-      "articles_evaluated": 127,
-      "fact_ratio_avg": 0.579,
-      "last_updated": "2026-08-16T12:44:00.663409+00:00"
+      "articles_evaluated": 139,
+      "fact_ratio_avg": 0.669,
+      "last_updated": "2026-08-16T12:50:52.982741+00:00"
     },
     "The Hackers News": {
-      "alpha": 129.64,
+      "alpha": 142.53,
       "beta": 2.0,
-      "trust_score": 98.5,
+      "trust_score": 98.6,
       "tier": "A+",
       "type": "security_news",
-      "articles_evaluated": 50,
-      "fact_ratio_avg": 0.56,
-      "last_updated": "2026-08-16T12:44:00.663423+00:00"
+      "articles_evaluated": 55,
+      "fact_ratio_avg": 0.652,
+      "last_updated": "2026-08-16T12:50:52.982757+00:00"
     },
     "The Hacker News": {
       "alpha": 16.5,
@@ -64,24 +64,24 @@
       "last_updated": "2026-08-16T06:43:22.722494+00:00"
     },
     "Ars Technica": {
-      "alpha": 190.36,
+      "alpha": 205.41,
       "beta": 2.0,
       "trust_score": 99.0,
       "tier": "A+",
       "type": "tech_analysis",
-      "articles_evaluated": 147,
-      "fact_ratio_avg": 0.532,
-      "last_updated": "2026-08-16T12:44:00.663386+00:00"
+      "articles_evaluated": 159,
+      "fact_ratio_avg": 0.607,
+      "last_updated": "2026-08-16T12:50:52.982714+00:00"
     },
     "Hacker News Front Page": {
-      "alpha": 168.28,
+      "alpha": 186.05,
       "beta": 2.5,
-      "trust_score": 98.5,
+      "trust_score": 98.7,
       "tier": "A+",
       "type": "community_curated",
-      "articles_evaluated": 120,
-      "fact_ratio_avg": 0.581,
-      "last_updated": "2026-08-16T12:44:00.663393+00:00"
+      "articles_evaluated": 132,
+      "fact_ratio_avg": 0.642,
+      "last_updated": "2026-08-16T12:50:52.982723+00:00"
     },
     "Hacker News": {
       "alpha": 16.0,
@@ -94,44 +94,44 @@
       "last_updated": "2026-08-16T06:43:22.722500+00:00"
     },
     "ScienceDaily": {
-      "alpha": 154.33,
+      "alpha": 170.87,
+      "beta": 1.5,
+      "trust_score": 99.1,
+      "tier": "A+",
+      "type": "scientific_paper",
+      "articles_evaluated": 132,
+      "fact_ratio_avg": 0.592,
+      "last_updated": "2026-08-16T12:50:52.982769+00:00"
+    },
+    "MIT Tech Review": {
+      "alpha": 153.58,
       "beta": 1.5,
       "trust_score": 99.0,
       "tier": "A+",
-      "type": "scientific_paper",
-      "articles_evaluated": 120,
-      "fact_ratio_avg": 0.514,
-      "last_updated": "2026-08-16T12:44:00.663433+00:00"
-    },
-    "MIT Tech Review": {
-      "alpha": 140.22,
-      "beta": 1.5,
-      "trust_score": 98.9,
-      "tier": "A+",
       "type": "academic_review",
-      "articles_evaluated": 50,
-      "fact_ratio_avg": 0.555,
-      "last_updated": "2026-08-16T12:44:00.663420+00:00"
+      "articles_evaluated": 55,
+      "fact_ratio_avg": 0.648,
+      "last_updated": "2026-08-16T12:50:52.982754+00:00"
     },
     "TechCrunch": {
-      "alpha": 165.3,
+      "alpha": 182.4,
       "beta": 3.0,
-      "trust_score": 98.2,
+      "trust_score": 98.4,
       "tier": "A+",
       "type": "venture_startup",
-      "articles_evaluated": 125,
-      "fact_ratio_avg": 0.546,
-      "last_updated": "2026-08-16T12:44:00.663367+00:00"
+      "articles_evaluated": 137,
+      "fact_ratio_avg": 0.63,
+      "last_updated": "2026-08-16T12:50:52.982694+00:00"
     },
     "The Verge": {
-      "alpha": 169.07,
+      "alpha": 186.67,
       "beta": 3.5,
-      "trust_score": 98.0,
+      "trust_score": 98.2,
       "tier": "A+",
       "type": "consumer_tech",
-      "articles_evaluated": 100,
-      "fact_ratio_avg": 0.547,
-      "last_updated": "2026-08-16T12:44:00.663401+00:00"
+      "articles_evaluated": 110,
+      "fact_ratio_avg": 0.63,
+      "last_updated": "2026-08-16T12:50:52.982732+00:00"
     },
     "Wired": {
       "alpha": 15.0,
@@ -144,44 +144,44 @@
       "last_updated": "2026-08-16T06:43:22.722510+00:00"
     },
     "Reddit Cybersecurity": {
-      "alpha": 96.61,
+      "alpha": 106.28,
       "beta": 11.0,
-      "trust_score": 89.8,
+      "trust_score": 90.6,
       "tier": "A",
       "type": "community_forum",
-      "articles_evaluated": 110,
-      "fact_ratio_avg": 0.484,
-      "last_updated": "2026-08-16T12:44:00.663375+00:00"
+      "articles_evaluated": 121,
+      "fact_ratio_avg": 0.498,
+      "last_updated": "2026-08-16T12:50:52.982702+00:00"
     },
     "VNExpress": {
-      "alpha": 154.67,
-      "beta": 27.5,
-      "trust_score": 84.9,
+      "alpha": 171.3,
+      "beta": 30.0,
+      "trust_score": 85.1,
       "tier": "A",
       "type": "mainstream_news",
-      "articles_evaluated": 120,
-      "fact_ratio_avg": 0.546,
-      "last_updated": "2026-08-16T12:44:00.663416+00:00"
+      "articles_evaluated": 132,
+      "fact_ratio_avg": 0.63,
+      "last_updated": "2026-08-16T12:50:52.982749+00:00"
     },
     "Tuổi trẻ": {
-      "alpha": 73.29,
+      "alpha": 79.78,
       "beta": 2.5,
-      "trust_score": 96.7,
+      "trust_score": 97.0,
       "tier": "A+",
       "type": "mainstream_news",
-      "articles_evaluated": 40,
-      "fact_ratio_avg": 0.477,
-      "last_updated": "2026-08-16T12:44:00.663427+00:00"
+      "articles_evaluated": 44,
+      "fact_ratio_avg": 0.519,
+      "last_updated": "2026-08-16T12:50:52.982762+00:00"
     },
     "Thanh niên": {
-      "alpha": 146.66,
+      "alpha": 162.24,
       "beta": 3.0,
-      "trust_score": 98.0,
+      "trust_score": 98.2,
       "tier": "A+",
       "type": "mainstream_news",
-      "articles_evaluated": 120,
-      "fact_ratio_avg": 0.535,
-      "last_updated": "2026-08-16T12:44:00.663380+00:00"
+      "articles_evaluated": 132,
+      "fact_ratio_avg": 0.611,
+      "last_updated": "2026-08-16T12:50:52.982709+00:00"
     },
     "VTV": {
       "alpha": 16.5,
@@ -194,14 +194,14 @@
       "last_updated": "2026-08-16T06:43:22.722519+00:00"
     },
     "GenK AI": {
-      "alpha": 127.31,
+      "alpha": 140.13,
       "beta": 3.5,
-      "trust_score": 97.3,
+      "trust_score": 97.6,
       "tier": "A+",
       "type": "tech_portal",
-      "articles_evaluated": 60,
-      "fact_ratio_avg": 0.554,
-      "last_updated": "2026-08-16T12:44:00.663439+00:00"
+      "articles_evaluated": 66,
+      "fact_ratio_avg": 0.647,
+      "last_updated": "2026-08-16T12:50:52.982777+00:00"
     },
     "GenK": {
       "alpha": 13.0,
@@ -214,14 +214,14 @@
       "last_updated": "2026-08-16T06:43:22.722526+00:00"
     },
     "Viettimes": {
-      "alpha": 112.54,
+      "alpha": 124.16,
       "beta": 3.0,
-      "trust_score": 97.4,
+      "trust_score": 97.6,
       "tier": "A+",
       "type": "business_tech",
-      "articles_evaluated": 90,
-      "fact_ratio_avg": 0.526,
-      "last_updated": "2026-08-16T12:44:00.663397+00:00"
+      "articles_evaluated": 99,
+      "fact_ratio_avg": 0.597,
+      "last_updated": "2026-08-16T12:50:52.982727+00:00"
     },
     "PUBG News": {
       "alpha": 13.07,
@@ -234,44 +234,44 @@
       "last_updated": "2026-08-16T12:43:35.517465+00:00"
     },
     "Ubuntu": {
-      "alpha": 68.17,
+      "alpha": 74.69,
       "beta": 3.0,
-      "trust_score": 95.8,
+      "trust_score": 96.1,
       "tier": "A+",
       "type": "general_rss",
-      "articles_evaluated": 10,
-      "fact_ratio_avg": 0.588,
-      "last_updated": "2026-08-16T12:44:00.663412+00:00"
+      "articles_evaluated": 11,
+      "fact_ratio_avg": 0.677,
+      "last_updated": "2026-08-16T12:50:52.982745+00:00"
     },
     "Dark Reading": {
-      "alpha": 144.61,
+      "alpha": 160.35,
       "beta": 3.0,
-      "trust_score": 98.0,
+      "trust_score": 98.2,
       "tier": "A+",
       "type": "general_rss",
-      "articles_evaluated": 80,
-      "fact_ratio_avg": 0.558,
-      "last_updated": "2026-08-16T12:44:00.663430+00:00"
+      "articles_evaluated": 88,
+      "fact_ratio_avg": 0.65,
+      "last_updated": "2026-08-16T12:50:52.982765+00:00"
     },
     "Google AI Blog": {
-      "alpha": 75.62,
+      "alpha": 82.58,
       "beta": 3.0,
-      "trust_score": 96.2,
+      "trust_score": 96.5,
       "tier": "A+",
       "type": "general_rss",
-      "articles_evaluated": 10,
-      "fact_ratio_avg": 0.544,
-      "last_updated": "2026-08-16T12:44:00.663436+00:00"
+      "articles_evaluated": 11,
+      "fact_ratio_avg": 0.638,
+      "last_updated": "2026-08-16T12:50:52.982773+00:00"
     },
     "CVE Security Advisory": {
-      "alpha": 107.67,
+      "alpha": 117.22,
       "beta": 1.0,
-      "trust_score": 99.1,
+      "trust_score": 99.2,
       "tier": "A+",
       "type": "official_security",
-      "articles_evaluated": 20,
-      "fact_ratio_avg": 0.631,
-      "last_updated": "2026-08-16T12:44:00.663330+00:00"
+      "articles_evaluated": 21,
+      "fact_ratio_avg": 0.7,
+      "last_updated": "2026-08-16T12:50:52.982654+00:00"
     }
   }
 }
