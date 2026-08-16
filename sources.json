@@ -48,19 +48,6 @@
     "url_hot_is_hot": true
   },
   {
-    "name": "PUBG News",
-    "url": "https://www.google.com/alerts/feeds/14836082765740736705/627936677040738793",
-    "region": "vn",
-    "type": "auto",
-    "url_hot_is_hot": false,
-    "url_hot": "",
-    "title_only": true,
-    "color": "#edbc07",
-    "custom_icon": "https://th.bing.com/th/id/ODF.uSKbaPtURe55Mb_WSl2HUg?w=32&h=32&qlt=90&pcl=fffffc&o=6&pid=1.2",
-    "glow_intensity": 0.6,
-    "glow_fill": true
-  },
-  {
     "name": "Reddit Cybersecurity",
     "url": "https://www.reddit.com/r/cybersecurity/.rss",
     "region": "intl",
