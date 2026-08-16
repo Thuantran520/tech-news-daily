@@ -71,6 +71,15 @@ except ImportError as _e:
     HAS_SMART_SUMMARIZER = False
     print(f"[SmartSummarizer] ⚠️  Không tìm thấy smart_summarizer.py ({_e}). Dùng heuristics cũ.")
 
+# ── Precision Filter Engine (4-Tier Quality Gating & Noise Suppression) ─────
+try:
+    from precision_filter_engine import PrecisionFilterEngine
+    PRECISION_ENGINE = PrecisionFilterEngine()
+    print("[PrecisionEngine] 🛡️ Đã kích hoạt Bộ Lọc Chuẩn Xác & Khử Nhiễu (Precision & Noise Filter)")
+except Exception as _e:
+    PRECISION_ENGINE = None
+    print(f"[PrecisionEngine] ⚠️  Không nạp được precision_filter_engine: {_e}")
+
 AI_MODEL_NAME = "gemini-2.0-flash"
 ENABLE_GEMINI_API = False # Tắt vĩnh viễn Gemini API để tiết kiệm token (chạy 100% Local ML)
 
@@ -214,7 +223,10 @@ def init_db():
         ("is_trained", "INTEGER DEFAULT 0"),
         ("heuristic_algo", "TEXT"),
         ("reading_paragraphs", "TEXT"),
-        ("listening_lines", "TEXT")
+        ("listening_lines", "TEXT"),
+        ("precision_index", "REAL DEFAULT 80.0"),
+        ("factuality_score", "REAL DEFAULT 50.0"),
+        ("noise_score", "REAL DEFAULT 0.0")
     ]
     for col_name, col_type in new_cols:
         try:
@@ -536,6 +548,10 @@ def fetch_source(source):
         if not title or not link:
             continue
 
+        # Chuẩn hóa link loại bỏ các tham số tracking thừa
+        if PRECISION_ENGINE:
+            link = PRECISION_ENGINE.normalize_url_canonical(link)
+
         published_dt, is_estimated = parse_entry_time(entry, is_vn=(source.get("region") == "vn"))
 
         video_id = None
@@ -645,27 +661,29 @@ def fetch_source(source):
 
 
 def clean_content_text(html_content):
-    """Lọc text sạch từ HTML bài viết để làm tóm tắt."""
+    """Lọc text sạch từ HTML bài viết để làm tóm tắt, loại bỏ boilerplate và liên kết rác."""
     if not html_content:
         return ""
     text = re.sub(r"<script.*?>.*?</script>", "", html_content, flags=re.DOTALL | re.IGNORECASE)
     text = re.sub(r"<style.*?>.*?</style>", "", text, flags=re.DOTALL | re.IGNORECASE)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\s+", " ", text)
-    return text.strip()
-
-
-
+    cleaned = text.strip()
+    if PRECISION_ENGINE:
+        cleaned = PRECISION_ENGINE.clean_article_boilerplate(cleaned)
+    return cleaned
 
 
 def clean_sentence(text):
-    """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa, và credit ảnh/nguồn."""
+    """Làm sạch câu: Xóa ngoặc trích dẫn [1], khoảng trắng thừa, và credit ảnh/nguồn/boilerplate."""
     import re
     text = re.sub(r'\[\d+\]', '', text)
     text = re.sub(r'\(Ảnh:.*?\)', '', text, flags=re.IGNORECASE)
     text = re.sub(r'\(Nguồn:.*?\)', '', text, flags=re.IGNORECASE)
     text = re.sub(r'(?i)>>>.*?xem thêm:?.*', '', text)
     text = re.sub(r'\s+', ' ', text).strip()
+    if PRECISION_ENGINE:
+        text = PRECISION_ENGINE.clean_article_boilerplate(text)
     # Nếu câu kết thúc bằng ký tự lạ, thêm dấu chấm
     if text and text[-1] not in (".", "!", "?", '"', '”', '’'):
         text += "."
@@ -1864,27 +1882,48 @@ def scrape_and_process_item(item):
 
 
 def is_valid_article(item: dict) -> bool:
-    """Kiểm tra và lọc dữ liệu rác (Data Validation)."""
-    # 1. Tiêu đề không được quá ngắn
-    if not item.get("title") or len(item["title"].strip()) < 10:
-        return False
-    # 2. URL (link) phải hợp lệ
+    """Kiểm tra và lọc dữ liệu rác, giật tít và tin tức phi công nghệ (Intelligent Quality Gating)."""
+    title = item.get("title", "")
+    summary = item.get("summary", "")
+    source = item.get("source", "")
     link = item.get("link", "")
+
+    # 1. Tiêu đề không được quá ngắn hoặc chứa toàn khoảng trắng
+    if not title or len(title.strip()) < 10:
+        return False
+
+    # 2. URL (link) phải hợp lệ
     if not link.startswith("http://") and not link.startswith("https://"):
         return False
+
     # 3. Phải có ID
     if not item.get("id"):
         return False
+
     # 4. Tránh mã độc HTML hoặc JS rác trong nội dung
-    summary = item.get("summary", "")
     if "<script" in summary.lower() or "<?php" in summary.lower():
         return False
-        
+
+    # 5. Bộ lọc Chọn lọc Chủ đề Công nghệ (Tech Relevance Gate)
+    if PRECISION_ENGINE:
+        # Kiểm tra độ liên quan công nghệ
+        rel_eval = PRECISION_ENGINE.evaluate_tech_relevance(title, summary, source_name=source)
+        if not rel_eval.get("is_tech_relevant", True):
+            reason = rel_eval.get("reject_reason", "Phi công nghệ")
+            print(f"  🚫 [Tech Relevance Filter] Bỏ qua bài viết ngoài ngành: '{title[:50]}...' ({reason})")
+            return False
+
+        # Kiểm tra giật tít / rác quảng cáo cực đoan
+        noise_eval = PRECISION_ENGINE.detect_noise_and_clickbait(title, summary)
+        if noise_eval.get("noise_score", 0) > 0.60:
+            print(f"  🚫 [Anti-Clickbait Shield] Chặn bài viết giật tít/quảng cáo rác ({noise_eval.get('noise_score'):.2f}): '{title[:50]}...'")
+            return False
+
     return True
 
 
 def upsert_articles(conn, items):
-    """Ghi bài viết mới vào DB."""
+    """Ghi bài viết mới vào DB với cơ chế chống trùng lặp đa nguồn & chấm điểm định lượng."""
     
     # 1. Nạp danh sách các bài viết gần đây vào bộ nhớ để so sánh ngữ nghĩa (Semantic Deduplication)
     recent_cur = conn.execute("SELECT id, title, summary FROM articles ORDER BY published_ts DESC LIMIT 300")
@@ -1907,54 +1946,72 @@ def upsert_articles(conn, items):
     new_count = 0
     for item in items:
         if not is_valid_article(item):
-            print(f"  [Validation failed] Bỏ qua bài viết: {item.get('title', 'No Title')}")
             continue
             
         cur = conn.execute("SELECT 1 FROM articles WHERE id = ?", (item["id"],))
         if cur.fetchone() is not None:
             continue
             
-        # 2. Kiểm tra Semantic Duplicate (Trùng ngữ nghĩa do khác tiêu đề nhưng chung sự kiện)
-        combined_new = (item.get("title") or "") + " " + (item.get("summary") or "")
-        new_keywords = extract_keywords(combined_new)
-        
+        # 2. Kiểm tra Semantic Duplicate đa tầng (Precision Engine + Jaccard / Overlap)
         is_semantic_duplicate = False
-        if len(new_keywords) >= 8 and item.get("type") != "youtube": # Chỉ so sánh khi bài có đủ ngữ cảnh và không phải video YouTube
-            for feat in recent_features:
-                if len(feat["keywords"]) < 8: continue
-                intersection = len(new_keywords.intersection(feat["keywords"]))
-                union = len(new_keywords.union(feat["keywords"]))
-                jaccard = intersection / union if union > 0 else 0
-                
-                # Tính cả Overlap Coefficient (bao hàm) - xử lý bài ngắn bị bao hàm trong bài dài
-                overlap = intersection / min(len(new_keywords), len(feat["keywords"]))
-                
-                if jaccard > 0.35 or overlap > 0.65:
-                    is_semantic_duplicate = True
-                    print(f"  [Semantic Deduplication] Bỏ qua: '{item.get('title', '')[:45]}...'")
-                    print(f"      -> Trùng sự kiện (Jaccard: {jaccard:.2f}, Overlap: {overlap:.2f}) với bài cũ: '{feat['title'][:45]}...'")
-                    break
+        if PRECISION_ENGINE and item.get("type") != "youtube":
+            is_dup, match_title, score = PRECISION_ENGINE.check_semantic_duplicate(item, recent_articles)
+            if is_dup:
+                is_semantic_duplicate = True
+                print(f"  [Semantic Deduplication] 🚫 Bỏ qua: '{item.get('title', '')[:45]}...'")
+                print(f"      -> Trùng sự kiện (Similarity: {score:.2f}) với bài: '{str(match_title)[:45]}...'")
+
+        if not is_semantic_duplicate and item.get("type") != "youtube":
+            combined_new = (item.get("title") or "") + " " + (item.get("summary") or "")
+            new_keywords = extract_keywords(combined_new)
+            if len(new_keywords) >= 8:
+                for feat in recent_features:
+                    if len(feat["keywords"]) < 8: continue
+                    intersection = len(new_keywords.intersection(feat["keywords"]))
+                    union = len(new_keywords.union(feat["keywords"]))
+                    jaccard = intersection / union if union > 0 else 0
+                    overlap = intersection / min(len(new_keywords), len(feat["keywords"]))
+                    if jaccard > 0.35 or overlap > 0.65:
+                        is_semantic_duplicate = True
+                        print(f"  [Keyword Deduplication] Bỏ qua: '{item.get('title', '')[:45]}...' (Jaccard: {jaccard:.2f})")
+                        break
         
         if is_semantic_duplicate:
             continue
             
         # Đưa vào bộ nhớ để check chéo các bài trong cùng 1 lần cào
+        combined_new = (item.get("title") or "") + " " + (item.get("summary") or "")
+        new_keywords = extract_keywords(combined_new)
         recent_features.append({"id": item["id"], "title": item.get("title", ""), "keywords": new_keywords})
+        recent_articles.append((item["id"], item.get("title", ""), item.get("summary", "")))
+
+        # 3. Tính toán trước điểm chuẩn xác kỹ thuật định lượng
+        prec_val = 80.0
+        fact_val = 50.0
+        noise_val = 0.0
+        if PRECISION_ENGINE:
+            n_eval = PRECISION_ENGINE.detect_noise_and_clickbait(item.get("title", ""), item.get("summary", ""))
+            f_eval = PRECISION_ENGINE.extract_factual_elements(item.get("title", ""), item.get("summary", ""))
+            noise_val = n_eval.get("noise_score", 0.0)
+            fact_val = f_eval.get("factuality_score", 50.0)
+            prec_val = round(max(30.0, min(99.0, fact_val * 0.6 + (1.0 - noise_val) * 40.0)), 1)
 
         conn.execute("""
             INSERT INTO articles
                 (id, title, link, summary, content, source, region,
                  published_ts, published_is_estimated, first_seen_ts,
                  original_title, original_summary, original_content,
-                 video_id, thumbnail, highlights, has_ai_summary, type, reading_paragraphs, listening_lines)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 video_id, thumbnail, highlights, has_ai_summary, type, reading_paragraphs, listening_lines,
+                 precision_index, factuality_score, noise_score)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             item["id"], item["title"], item["link"], item["summary"], item["content"],
             item["source"], item["region"],
             item["published_ts"], int(item["published_is_estimated"]), now_ts,
             item["original_title"], item["original_summary"], item["original_content"],
             item["video_id"], item["thumbnail"], item["highlights"],
-            item["has_ai_summary"], item["type"], item.get("reading_paragraphs", "[]"), item.get("listening_lines", "[]")
+            item["has_ai_summary"], item["type"], item.get("reading_paragraphs", "[]"), item.get("listening_lines", "[]"),
+            prec_val, fact_val, noise_val
         ))
         new_count += 1
     conn.commit()
@@ -2235,6 +2292,13 @@ def export_recent_to_json(conn, active_sources=None):
     # Thực hiện Topic Clustering bằng thuật toán Jaccard
     trending = group_articles_into_topics(articles)
 
+    # Thực hiện kiểm chứng chéo và gán chỉ số chuẩn xác chất lượng cao
+    if PRECISION_ENGINE:
+        try:
+            articles = PRECISION_ENGINE.verify_articles_corpus(articles)
+        except Exception as ex:
+            print(f"  [Precision Engine Corpus] Cảnh báo: {ex}")
+
     scraped_count = sum(1 for item in articles if item.get("content"))
     estimated_count = sum(1 for item in articles if item["published_is_estimated"])
 
@@ -2253,6 +2317,11 @@ def export_recent_to_json(conn, active_sources=None):
 
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
+
+    # Xuất bản file JavaScript tĩnh để chống chặn CORS khi mở file trực tiếp
+    news_js_path = os.path.join(output_dir, "news.js")
+    with open(news_js_path, "w", encoding="utf-8") as f:
+        f.write(f"window.__TECH_NEWS_DATA__ = {json.dumps(output, ensure_ascii=False)};\n")
 
     return len(articles), scraped_count, estimated_count, len(trending)
 

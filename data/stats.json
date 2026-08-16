@@ -1,6 +1,6 @@
 {
   "status": "online",
-  "last_rebuild_at": "2026-08-16T12:25:55.217255+00:00",
+  "last_rebuild_at": "2026-08-16T12:44:00.783056+00:00",
   "total_articles": 167,
   "total_sources": 20,
   "zero_api_mode": true,
@@ -14,7 +14,7 @@
     "Multi-Feature Sentence Centrality Scorer"
   ],
   "reading_optimization": {
-    "avg_compression_ratio": 0.115,
+    "avg_compression_ratio": 0.114,
     "avg_reading_time_mins": 5.0,
     "total_entities_extracted": 1201
   },
@@ -35,7 +35,7 @@
     "vn": 43
   },
   "precision_analytics": {
-    "overall_precision_index": 82.2,
+    "overall_precision_index": 82.3,
     "average_factuality_score": 55.1,
     "cross_verified_percentage": 97.6,
     "noise_filtered_percentage": 0.6,
@@ -43,91 +43,91 @@
     "top_credible_sources": [
       {
         "name": "CVE Feed",
-        "alpha": 178.6,
+        "alpha": 197.72,
         "beta": 1.0,
-        "trust_score": 99.4,
+        "trust_score": 99.5,
         "tier": "A+",
         "type": "official_security",
-        "articles_evaluated": 108,
+        "articles_evaluated": 120,
         "fact_ratio_avg": 0.588,
-        "last_updated": "2026-08-16T12:25:55.070510+00:00"
+        "last_updated": "2026-08-16T12:44:00.663404+00:00"
       },
       {
         "name": "CVE",
-        "alpha": 170.06,
+        "alpha": 188.63,
         "beta": 1.0,
-        "trust_score": 99.4,
+        "trust_score": 99.5,
         "tier": "A+",
         "type": "official_security",
-        "articles_evaluated": 91,
+        "articles_evaluated": 101,
         "fact_ratio_avg": 0.645,
-        "last_updated": "2026-08-16T12:25:55.070495+00:00"
+        "last_updated": "2026-08-16T12:44:00.663389+00:00"
       },
       {
         "name": "CVE Security Advisory",
-        "alpha": 98.22,
+        "alpha": 107.67,
         "beta": 1.0,
-        "trust_score": 99.0,
+        "trust_score": 99.1,
         "tier": "A+",
         "type": "official_security",
-        "articles_evaluated": 19,
+        "articles_evaluated": 20,
         "fact_ratio_avg": 0.631,
-        "last_updated": "2026-08-16T12:25:55.070433+00:00"
+        "last_updated": "2026-08-16T12:44:00.663330+00:00"
       },
       {
         "name": "Ars Technica",
-        "alpha": 175.02,
+        "alpha": 190.36,
         "beta": 2.0,
-        "trust_score": 98.9,
+        "trust_score": 99.0,
         "tier": "A+",
         "type": "tech_analysis",
-        "articles_evaluated": 134,
+        "articles_evaluated": 147,
         "fact_ratio_avg": 0.532,
-        "last_updated": "2026-08-16T12:25:55.070490+00:00"
+        "last_updated": "2026-08-16T12:44:00.663386+00:00"
       },
       {
         "name": "ScienceDaily",
-        "alpha": 139.21,
+        "alpha": 154.33,
         "beta": 1.5,
-        "trust_score": 98.9,
+        "trust_score": 99.0,
         "tier": "A+",
         "type": "scientific_paper",
-        "articles_evaluated": 108,
+        "articles_evaluated": 120,
         "fact_ratio_avg": 0.514,
-        "last_updated": "2026-08-16T12:25:55.070550+00:00"
+        "last_updated": "2026-08-16T12:44:00.663433+00:00"
       },
       {
         "name": "MIT Tech Review",
-        "alpha": 127.56,
+        "alpha": 140.22,
         "beta": 1.5,
-        "trust_score": 98.8,
+        "trust_score": 98.9,
         "tier": "A+",
         "type": "academic_review",
-        "articles_evaluated": 45,
+        "articles_evaluated": 50,
         "fact_ratio_avg": 0.555,
-        "last_updated": "2026-08-16T12:25:55.070527+00:00"
+        "last_updated": "2026-08-16T12:44:00.663420+00:00"
       },
       {
         "name": "Hacker News Front Page",
-        "alpha": 151.65,
+        "alpha": 168.28,
         "beta": 2.5,
-        "trust_score": 98.4,
+        "trust_score": 98.5,
         "tier": "A+",
         "type": "community_curated",
-        "articles_evaluated": 108,
+        "articles_evaluated": 120,
         "fact_ratio_avg": 0.581,
-        "last_updated": "2026-08-16T12:25:55.070499+00:00"
+        "last_updated": "2026-08-16T12:44:00.663393+00:00"
       },
       {
         "name": "The Hackers News",
-        "alpha": 117.44,
+        "alpha": 129.64,
         "beta": 2.0,
-        "trust_score": 98.3,
+        "trust_score": 98.5,
         "tier": "A+",
         "type": "security_news",
-        "articles_evaluated": 45,
+        "articles_evaluated": 50,
         "fact_ratio_avg": 0.56,
-        "last_updated": "2026-08-16T12:25:55.070531+00:00"
+        "last_updated": "2026-08-16T12:44:00.663423+00:00"
       }
     ]
   }

@@ -93,6 +93,49 @@ FACT_PATTERNS = [
 ]
 COMPILED_FACTS = [re.compile(p, re.IGNORECASE) for p in FACT_PATTERNS]
 
+# ─────────────────────────────────────────────────────────────────────────────
+# 1.5 TỪ ĐIỂN CHỌN LỌC CÔNG NGHỆ & LOẠI BỎ RÁC PHI CÔNG NGHỆ (TECH RELEVANCE & JUNK)
+# ─────────────────────────────────────────────────────────────────────────────
+
+TECH_CORE_PATTERNS = [
+    # Công nghệ phần mềm, AI, Bán dẫn, An ninh mạng, Điện toán, Thiết bị
+    r'\b(?:ai|artificial intelligence|trí tuệ nhân tạo|machine learning|học máy|deep learning|llm|gpt|transformer|neural network|mô hình ngôn ngữ|prompt|diffusion)\b',
+    r'\b(?:semiconductor|bán dẫn|vi mạch|chip|gpu|cpu|tpu|npu|soc|transistor|wafer|fab|tsmc|nvidia|intel|amd|qualcomm|arm|geforce|radeon)\b',
+    r'\b(?:cybersecurity|an ninh mạng|bảo mật|lỗ hổng|vulnerability|cve|malware|ransomware|tin tặc|hacker|tấn công mạng|rce|zero-day|0-day|phishing|botnet|trojan)\b',
+    r'\b(?:software|phần mềm|ứng dụng|hệ điều hành|operating system|windows|linux|macos|android|ios|kernel|open source|mã nguồn mở|github|gitlab|api|sdk|source code)\b',
+    r'\b(?:cloud|đám mây|aws|azure|gcp|datacenter|trung tâm dữ liệu|server|máy chủ|kubernetes|docker|devops|database|cơ sở dữ liệu|sql|nosql|sqlite|postgres|redis)\b',
+    r'\b(?:internet|5g|6g|wifi|viễn thông|telecom|băng thông|cáp quang|vệ tinh|starlink|mạng không dây|giao thức|protocol|http|dns|tcp|broadband)\b',
+    r'\b(?:robotics|robot|tự hành|autonomous|drone|xe điện|ev|pin|battery|quantum computing|máy tính lượng tử|biotech|công nghệ sinh học|vũ trụ|space tech)\b',
+    r'\b(?:tech startup|kỳ lân công nghệ|big tech|công ty công nghệ|thung lũng silicon|silicon valley|chuyển đổi số|digital transformation)\b',
+    r'\b(?:smartphone|điện thoại thông minh|laptop|máy tính bảng|tablet|smartwatch|đồng hồ thông minh|tai nghe|headphone|vr|ar|xr|metaverse|oled|microled)\b'
+]
+
+NON_TECH_REJECT_PATTERNS = [
+    # Giải trí, Showbiz, Drama, Scandal, Hoa hậu
+    r'\b(?:showbiz|sao việt|người mẫu|hoa hậu|á hậu|diễn viên|ca sĩ|bạn trai tin đồn|ly hôn|ngoại tình|váy áo|thảm đỏ|bóc phốt|scandal|hẹn hò|lộ ảnh|bầu bì|khoe của|hậu trường phim)\b',
+    # Thể thao không liên quan công nghệ
+    r'\b(?:bóng đá|v-league|ngoại hạng anh|champions league|premier league|world cup|euro|ghi bàn|trọng tài|đội tuyển quốc gia|chuyển nhượng cầu thủ|quần vợt|tennis|cầu lông|bóng rổ|bàn thắng)\b',
+    # Pháp luật xã hội, Tai nạn, Án mạng, Cướp giật
+    r'\b(?:vụ án mạng|đâm chém|tai nạn giao thông|xe máy va chạm|cướp giật|bắt sới bạc|đánh bạc truyền thống|cháy nhà dân|buôn lậu|ma túy đá|bắt tạm giam|truy nã|đánh ghen)\b',
+    # Bất động sản, Giá vàng, Tử vi, Phong thủy, Giảm cân
+    r'\b(?:giá vàng hôm nay|giá vàng sjc|sốt đất|đất nền|căn hộ chung cư|thị trường bất động sản|tử vi|chiêm tinh|phong thủy|cung hoàng đạo|xổ số|vietlott|lô đề|mỹ phẩm dưỡng da|giảm cân thần tốc|trị nám)\b'
+]
+
+BOILERPLATE_CLEANUP_PATTERNS = [
+    # Dọn dẹp dòng chữ rác cuối bài
+    r'(?i)(?:>>>\s*)?(?:xem thêm|đọc thêm|tin liên quan|bài viết liên quan|cùng chuyên mục|tin cùng chuyên mục|bài cùng chủ đề)[\s\S]*$',
+    r'(?i)(?:theo dõi|follow|subscribe|đăng ký)\s+(?:kênh|fanpage|trang|chúng tôi|bản tin)[\s\S]*$',
+    r'(?i)(?:mọi thắc mắc|ý kiến bạn đọc|bình luận|chia sẻ bài viết|nguồn:|theo\s+(?:reuters|bloomberg|afp|vnexpress|ttxvn|vietnamnet|tuổi trẻ|thanh niên))[\s\S]*$',
+    r'(?i)(?:ảnh:\s*[\w\s,.-]+|nguồn ảnh:\s*[\w\s,.-]+|\(ảnh:\s*[\w\s,.-]+\)|\(nguồn:\s*[\w\s,.-]+\))',
+    r'(?i)(?:disclaimer:?|affiliate disclosure:?|sponsored content:?|advertisement:?)[\s\S]*$',
+    r'(?i)(?:read next:?|related stories:?|more from:?|trending now:?|sign up for our newsletter)[\s\S]*$',
+    r'(?i)(?:hà nội,\s*\d+[\/-]\d+|\bthành phố hồ chí minh,\s*\d+[\/-]\d+|\btp\.?hcm,\s*\d+[\/-]\d+|\bsan francisco,\s*[a-z]{2}\b|\bnew york,\s*[a-z]{2}\b)\s*[-—–]\s*'
+]
+
+COMPILED_TECH_CORE = [re.compile(p, re.IGNORECASE) for p in TECH_CORE_PATTERNS]
+COMPILED_NON_TECH_REJECT = [re.compile(p, re.IGNORECASE) for p in NON_TECH_REJECT_PATTERNS]
+COMPILED_BOILERPLATES = [re.compile(p, re.IGNORECASE) for p in BOILERPLATE_CLEANUP_PATTERNS]
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 2. BẢNG ĐỘ TIN CẬY BAN ĐẦU CỦA CÁC NGUỒN BÁO (SOURCE REPUTATION PRIORS)
@@ -206,6 +249,192 @@ class PrecisionFilterEngine:
             "clickbait_detected": any("Clickbait" in f or "exclamation" in f for f in flags),
             "promo_detected": any("Promotional" in f for f in flags),
         }
+
+    # ══════════════════════════════════════════════════════════════════════════
+    # A0. CHỌN LỌC CHUYÊN SÂU & ĐÁNH GIÁ ĐỘ PHÙ HỢP CÔNG NGHỆ (TECH RELEVANCE GATE)
+    # ══════════════════════════════════════════════════════════════════════════
+
+    def evaluate_tech_relevance(self, title: str, text: str, source_name: str = "") -> Dict[str, Any]:
+        """
+        Đánh giá xem bài viết có thực sự thuộc lĩnh vực Công nghệ / Khoa học / An ninh mạng hay không.
+        Tự động loại bỏ tin tức rác ngoài ngành (Showbiz, thể thao, tin giật gân, bất động sản...).
+        """
+        combined = f"{title or ''}\n{text or ''}".lower()
+        
+        # 1. Kiểm tra các mẫu từ chối trực tiếp (Negative Triggers)
+        reject_matches = []
+        for pat in COMPILED_NON_TECH_REJECT:
+            found = pat.findall(combined)
+            if found:
+                reject_matches.extend(found)
+
+        # 2. Kiểm tra các mẫu công nghệ cốt lõi (Positive Tech Triggers)
+        tech_matches = []
+        for pat in COMPILED_TECH_CORE:
+            found = pat.findall(combined)
+            if found:
+                tech_matches.extend(found)
+
+        # Kiểm tra thêm mẫu số liệu kỹ thuật (CVE, GPU, GHz,...)
+        fact_matches = []
+        for pat in COMPILED_FACTS:
+            found = pat.findall(combined)
+            if found:
+                fact_matches.extend(found)
+
+        tech_hit_count = len(tech_matches) + len(fact_matches)
+        reject_hit_count = len(reject_matches)
+
+        # Đối với nguồn chuyên biệt công nghệ (như CVE, BleepingComputer, Ars Technica) -> Luôn ưu tiên chấp nhận
+        is_dedicated_tech_source = any(k.lower() in (source_name or '').lower() for k in [
+            'cve', 'bleeping', 'hacker', 'arstechnica', 'ars technica', 'sciencedaily',
+            'mit tech', 'techcrunch', 'wired', 'the verge', 'reddit cybersecurity'
+        ])
+
+        if is_dedicated_tech_source:
+            is_relevant = True
+            relevance_score = 95.0
+            reject_reason = None
+        else:
+            # Đối với nguồn tin tổng hợp (VNExpress, Thanh Niên, Tuổi Trẻ, VTV...)
+            if reject_hit_count >= 2 and tech_hit_count < 2:
+                is_relevant = False
+                relevance_score = 15.0
+                reject_reason = f"Phát hiện nội dung phi công nghệ ({', '.join(set(reject_matches[:3]))})"
+            elif tech_hit_count >= 2:
+                is_relevant = True
+                relevance_score = min(98.0, 60.0 + tech_hit_count * 5.0)
+                reject_reason = None
+            elif tech_hit_count == 1 and reject_hit_count == 0:
+                is_relevant = True
+                relevance_score = 65.0
+                reject_reason = None
+            else:
+                is_relevant = False
+                relevance_score = 30.0
+                reject_reason = "Không tìm thấy đủ thực thể hoặc từ khóa công nghệ cốt lõi"
+
+        return {
+            "is_tech_relevant": is_relevant,
+            "relevance_score": round(relevance_score, 1),
+            "tech_hits": list(set(tech_matches[:5])),
+            "reject_hits": list(set(reject_matches[:3])),
+            "reject_reason": reject_reason
+        }
+
+    # ══════════════════════════════════════════════════════════════════════════
+    # A1. DỌN DẸP RÁC BOILERPLATE & LIÊN KẾT THỪA (DEEP BOILERPLATE CLEANER)
+    # ══════════════════════════════════════════════════════════════════════════
+
+    @staticmethod
+    def clean_article_boilerplate(text: str) -> str:
+        """
+        Lọc sạch sâu các câu rác điều hướng, lời kêu gọi like/share, liên kết đọc thêm,
+        credit ảnh thừa, và chữ ký tác giả ở cuối bài viết.
+        """
+        if not text:
+            return ""
+
+        cleaned = text.strip()
+        
+        # 1. Áp dụng các regex boilerplate
+        for pat in COMPILED_BOILERPLATES:
+            cleaned = pat.sub("", cleaned).strip()
+
+        # 2. Xóa các dòng rác ngắn lẻ loi (như "Ảnh:", "Video:", "Tags:")
+        lines = cleaned.split("\n")
+        good_lines = []
+        for line in lines:
+            l_str = line.strip()
+            if not l_str:
+                continue
+            # Bỏ qua dòng chỉ có tên tác giả hoặc nhãn tag ngắn ngủn
+            if re.match(r'^(?:tác giả|nguồn|theo|ảnh|video|tags|chủ đề|chia sẻ|bình luận):?\s*[\w\s,.-]{0,30}$', l_str, re.IGNORECASE):
+                continue
+            if re.match(r'^(?:xem thêm|đọc tiếp|bài liên quan|tin cùng chuyên mục):?.*$', l_str, re.IGNORECASE):
+                continue
+            good_lines.append(l_str)
+
+        cleaned_text = "\n\n".join(good_lines).strip()
+        return cleaned_text
+
+    # ══════════════════════════════════════════════════════════════════════════
+    # A2. CHUẨN HÓA URL & PHÁT HIỆN TRÙNG LẶP SỰ KIỆN (CANONICAL & DEDUPLICATION)
+    # ══════════════════════════════════════════════════════════════════════════
+
+    @staticmethod
+    def normalize_url_canonical(url: str) -> str:
+        """
+        Chuẩn hóa URL: Xóa các tham số UTM tracking, ref, amp để nhận diện link trùng lặp gốc.
+        """
+        if not url:
+            return ""
+        try:
+            import urllib.parse
+            parsed = urllib.parse.urlparse(url)
+            # Giữ lại query params quan trọng, xóa các tracking params
+            query_tuples = urllib.parse.parse_qsl(parsed.query)
+            clean_queries = [
+                (k, v) for k, v in query_tuples
+                if not re.match(r'^(?:utm_|fbclid|gclid|_ga|_gl|ref|source|tracking)', k, re.IGNORECASE)
+            ]
+            new_query = urllib.parse.urlencode(clean_queries)
+            clean_url = urllib.parse.urlunparse((
+                parsed.scheme,
+                parsed.netloc.lower(),
+                parsed.path.rstrip('/'),
+                parsed.params,
+                new_query,
+                ''  # Xóa fragment #...
+            ))
+            return clean_url
+        except Exception:
+            return url.strip()
+
+    @staticmethod
+    def check_semantic_duplicate(item: dict, recent_articles: list, threshold_jaccard: float = 0.45, threshold_overlap: float = 0.70) -> Tuple[bool, Optional[str], float]:
+        """
+        Kiểm tra trùng lặp sự kiện đa nguồn (Cross-feed Semantic Deduplication).
+        Trả về: (is_duplicate: bool, matched_title: str, similarity: float)
+        """
+        title = item.get("title", "")
+        summary = item.get("summary", "")
+        combined = f"{title} {summary}".lower()
+        
+        # Tách tập từ khóa đặc trưng (loại stop words ngắn)
+        words = set(re.findall(r'\b[a-zA-Z0-9_À-ỹ]{2,}\b', combined))
+        stop_words = {'và', 'của', 'cho', 'trong', 'với', 'tại', 'được', 'the', 'and', 'for', 'with', 'that', 'this', 'có', 'thể', 'đã', 'sẽ', 'đang', 'là'}
+        words = words - stop_words
+
+        if len(words) < 6:
+            return False, None, 0.0
+
+        for other in recent_articles:
+            o_title = other.get("title", "") if isinstance(other, dict) else (other[1] if len(other) > 1 else "")
+            o_summary = other.get("summary", "") if isinstance(other, dict) else (other[2] if len(other) > 2 else "")
+            o_combined = f"{o_title} {o_summary}".lower()
+            o_words = set(re.findall(r'\b[a-zA-Z0-9_À-ỹ]{2,}\b', o_combined)) - stop_words
+
+            if len(o_words) < 6:
+                continue
+
+            intersection = len(words.intersection(o_words))
+            union = len(words.union(o_words))
+            jaccard = intersection / union if union > 0 else 0.0
+            overlap = intersection / min(len(words), len(o_words)) if min(len(words), len(o_words)) > 0 else 0.0
+
+            # Kiểm tra xem có chung mã CVE không (ví dụ CVE-2026-1234)
+            cves_in_new = set(re.findall(r'cve-\d{4}-\d+', combined))
+            cves_in_other = set(re.findall(r'cve-\d{4}-\d+', o_combined))
+            common_cves = cves_in_new.intersection(cves_in_other)
+
+            if common_cves:
+                return True, o_title, 1.0
+
+            if jaccard >= threshold_jaccard or overlap >= threshold_overlap:
+                return True, o_title, max(jaccard, overlap)
+
+        return False, None, 0.0
 
     # ══════════════════════════════════════════════════════════════════════════
     # B. TRÍCH XUẤT SỰ THẬT KỸ THUẬT & ĐỊNH LƯỢNG (FACT & METRIC EXTRACTION)
