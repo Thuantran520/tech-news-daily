@@ -441,62 +441,95 @@ async function fetchSourcesFromGithub() {
   }
 }
 
-async function pushSourcesToGithub() {
-  const owner = ghOwner.value.trim();
-  const repo = ghRepo.value.trim();
+async function pushSourcesToGithub(customCommitMessage = 'Update sources via Web UI') {
+  const owner = ghOwner.value.trim() || 'Thuantran520';
+  const repo = ghRepo.value.trim() || 'tech-news-daily';
   let token = ghToken.value.trim();
   if (token === '********') token = savedCreds.token;
   
-  if(!owner || !repo || !token) {
-    alert("Vui lòng nhập Personal Access Token để có quyền lưu thay đổi lên GitHub.");
-    return;
+  if(!owner || !repo) {
+    setStatus("Vui lòng nhập GitHub Username và Repo.", true);
+    return false;
+  }
+
+  if(!token) {
+    token = prompt("🔐 Nhập GitHub Personal Access Token (PAT) để đồng bộ lưu dữ liệu lên GitHub:")?.trim();
+    if (token) {
+      ghToken.value = '********';
+      savedCreds.token = token;
+      savedCreds.owner = owner;
+      savedCreds.repo = repo;
+      localStorage.setItem('gh_creds', JSON.stringify({ owner, repo, token }));
+    } else {
+      setStatus("Chưa cung cấp Personal Access Token để đồng bộ GitHub.", true);
+      alert("Cần có GitHub Token để đồng bộ thay đổi lên repository.");
+      return false;
+    }
   }
   
-  setStatus("Đang lưu lên GitHub...");
+  setStatus("Đang kết nối và đồng bộ lên GitHub...");
   btnSave.disabled = true;
   
   try {
+    const headers = {
+      'Accept': 'application/vnd.github.v3+json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    // Luôn lấy SHA mới nhất từ GitHub để tránh lỗi 409/422 Conflict
+    try {
+      const shaRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/sources.json`, { headers });
+      if (shaRes.ok) {
+        const shaData = await shaRes.json();
+        githubSha = shaData.sha;
+      }
+    } catch(err) {
+      console.warn("Could not pre-fetch SHA:", err);
+    }
+
     const contentStr = JSON.stringify(sourcesData, null, 2);
     const encodedContent = window.btoa(unescape(encodeURIComponent(contentStr)));
     
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/sources.json`, {
       method: 'PUT',
       headers: {
-        'Accept': 'application/vnd.github.v3+json',
-        'Authorization': `Bearer ${token}`,
+        ...headers,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        message: 'Update sources via Web UI',
+        message: customCommitMessage,
         content: encodedContent,
         sha: githubSha
       })
     });
     
-    if(!res.ok) throw new Error(res.statusText);
+    if(!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || res.statusText);
+    }
     const data = await res.json();
-    githubSha = data.content.sha;
+    githubSha = data.content ? data.content.sha : githubSha;
     
-    setStatus("Đã lưu thành công lên GitHub!", false, true);
+    setStatus("✅ Đã đồng bộ thành công lên GitHub!", false, true);
     resetForm();
     renderSources();
     
-    // Tự kích hoạt actions
+    // Tự kích hoạt GitHub Actions để cập nhật cào tin
     try {
       await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/fetch_daily.yml/dispatches`, {
         method: 'POST',
-        headers: {
-          'Accept': 'application/vnd.github.v3+json',
-          'Authorization': `Bearer ${token}`
-        },
+        headers,
         body: JSON.stringify({ ref: 'main' })
       });
-      setStatus("Đã lưu và tự động kích hoạt tiến trình cào tin!", false, true);
+      setStatus("✅ Đã lưu và kích hoạt GitHub Actions cào tin theo nguồn mới!", false, true);
     } catch(e) {}
+
+    return true;
     
   } catch(e) {
-    setStatus(`Lỗi lưu file: ${e.message}`, true);
-    alert(`Lỗi lưu: ${e.message}`);
+    setStatus(`❌ Lỗi lưu GitHub: ${e.message}`, true);
+    alert(`Lỗi đồng bộ GitHub: ${e.message}`);
+    return false;
   } finally {
     btnSave.disabled = false;
   }
@@ -603,9 +636,26 @@ window.editSource = function(idx) {
 };
 
 window.deleteSource = async function(idx) {
-  if(!confirm(`Xóa nguồn "${sourcesData[idx].name}"?`)) return;
+  const sourceToDelete = sourcesData[idx];
+  if (!sourceToDelete) return;
+  
+  const ok = confirm(`🗑️ Bạn có chắc chắn muốn xóa nguồn "${sourceToDelete.name}" (${sourceToDelete.url}) và đồng bộ cập nhật lên GitHub không?`);
+  if (!ok) return;
+  
+  // Tạm xóa khỏi danh sách giao diện
   sourcesData.splice(idx, 1);
-  await pushSourcesToGithub();
+  renderSources();
+  
+  setStatus(`Đang xóa nguồn "${sourceToDelete.name}" và đồng bộ lên GitHub...`);
+  const success = await pushSourcesToGithub(`🗑️ Xóa nguồn tin: ${sourceToDelete.name}`);
+  
+  if (success) {
+    alert(`✅ Đã xóa nguồn "${sourceToDelete.name}" và đồng bộ lên GitHub thành công!`);
+  } else {
+    // Hoàn tác lại danh sách nếu lưu thất bại
+    sourcesData.splice(idx, 0, sourceToDelete);
+    renderSources();
+  }
 };
 
 function resetForm() {
@@ -675,10 +725,20 @@ btnSave.addEventListener('click', () => {
 
 btnLoadGh.addEventListener('click', fetchSourcesFromGithub);
 
-// Auto load if creds exist
-if(savedCreds.owner && savedCreds.repo) {
-  fetchSourcesFromGithub();
-}
+// Tự động tải danh sách nguồn khi khởi động trang
+(async function init() {
+  if (savedCreds.owner && savedCreds.repo) {
+    await fetchSourcesFromGithub();
+  } else {
+    try {
+      const res = await fetch('sources.json?t=' + Date.now());
+      if (res.ok) {
+        sourcesData = await res.json();
+        renderSources();
+      }
+    } catch(e) {}
+  }
+})();
 
 
 
