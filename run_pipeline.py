@@ -360,15 +360,24 @@ def main():
 
     with open(NEWS_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(output_payload, f, ensure_ascii=False, indent=2)
-    print(f"  💾 Đã xuất bản: {NEWS_JSON_PATH} ({len(enriched_items)} bài viết, {len(trending_topics)} cụm chủ đề nóng)")
+    news_js_path = os.path.join(DATA_DIR, "news.js")
+    with open(news_js_path, "w", encoding="utf-8") as f:
+        f.write("window.__TECH_NEWS_DATA__ = " + json.dumps(output_payload, ensure_ascii=False) + ";\n")
+    print(f"  💾 Đã xuất bản: {NEWS_JSON_PATH} & {news_js_path} ({len(enriched_items)} bài viết, {len(trending_topics)} cụm chủ đề nóng)")
 
     with open(GRAPH_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(graph_data, f, ensure_ascii=False, indent=2)
-    print(f"  💾 Đã xuất bản: {GRAPH_JSON_PATH} ({graph_data['total_nodes']} Nodes, {graph_data['total_links']} Links)")
+    graph_js_path = os.path.join(DATA_DIR, "graph.js")
+    with open(graph_js_path, "w", encoding="utf-8") as f:
+        f.write("window.__TECH_GRAPH_DATA__ = " + json.dumps(graph_data, ensure_ascii=False) + ";\n")
+    print(f"  💾 Đã xuất bản: {GRAPH_JSON_PATH} & {graph_js_path} ({graph_data['total_nodes']} Nodes, {graph_data['total_links']} Links)")
 
     with open(STATS_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(stats_data, f, ensure_ascii=False, indent=2)
-    print(f"  💾 Đã xuất bản: {STATS_JSON_PATH}")
+    stats_js_path = os.path.join(DATA_DIR, "stats.js")
+    with open(stats_js_path, "w", encoding="utf-8") as f:
+        f.write("window.__TECH_STATS_DATA__ = " + json.dumps(stats_data, ensure_ascii=False) + ";\n")
+    print(f"  💾 Đã xuất bản: {STATS_JSON_PATH} & {stats_js_path}")
 
     print("\n" + "=" * 75)
     print("🎉 HOÀN TẤT TOÀN BỘ TIẾN TRÌNH REBUILD! HỆ THỐNG ĐÃ SẴN SÀNG.")

@@ -89,9 +89,22 @@ async function loadNews() {
         <p class="loader-status" style="justify-content: center;"><span class="loader-dot"></span> ĐANG TẢI DỮ LIỆU TIN TỨC...</p>
       </div>
     `;
-    const res = await fetch(`data/news.json?_=${Date.now()}`);
-    if (!res.ok) throw new Error("Không thể tải tin tức");
-    const data = await res.json();
+    let data = null;
+    try {
+      const res = await fetch(`data/news.json?_=${Date.now()}`);
+      if (res.ok) {
+        data = await res.json();
+      }
+    } catch(fetchErr) {
+      console.warn("fetch('data/news.json') blocked or failed, using local script data fallback:", fetchErr);
+    }
+    
+    if (!data && typeof window.__TECH_NEWS_DATA__ !== 'undefined' && window.__TECH_NEWS_DATA__) {
+      data = window.__TECH_NEWS_DATA__;
+    }
+    
+    if (!data) throw new Error("Không thể tải tin tức từ máy chủ hoặc tệp cục bộ.");
+
     allItems = data.items || [];
     allItems.sort((a, b) => b.published_ts - a.published_ts);
     const rawTrending = data.trending || [];
@@ -1322,9 +1335,18 @@ window.openKnowledgeGraphModal = async function() {
   modal.style.display = 'flex';
 
   try {
-    const res = await fetch(`data/graph.json?t=${Date.now()}`);
-    kgData = await res.json();
-    initKnowledgeGraphSimulation(kgData);
+    if (!kgData) {
+      try {
+        const res = await fetch(`data/graph.json?t=${Date.now()}`);
+        if (res.ok) kgData = await res.json();
+      } catch(e) {}
+      if (!kgData && typeof window.__TECH_GRAPH_DATA__ !== 'undefined' && window.__TECH_GRAPH_DATA__) {
+        kgData = window.__TECH_GRAPH_DATA__;
+      }
+    }
+    if (kgData) {
+      initKnowledgeGraphSimulation(kgData);
+    }
   } catch (e) {
     console.error("Lỗi nạp graph.json:", e);
     showToast("Không thể tải dữ liệu đồ thị tri thức", "error");

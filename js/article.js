@@ -17,8 +17,22 @@ async function loadArticle() {
   }
   
   try {
-    const res = await fetch(`data/news.json?_=${Date.now()}`);
-    const data = await res.json();
+    let data = null;
+    try {
+      const res = await fetch(`data/news.json?_=${Date.now()}`);
+      if (res.ok) {
+        data = await res.json();
+      }
+    } catch(fetchErr) {
+      console.warn("fetch('data/news.json') blocked or failed, using local script data fallback:", fetchErr);
+    }
+    
+    if (!data && typeof window.__TECH_NEWS_DATA__ !== 'undefined' && window.__TECH_NEWS_DATA__) {
+      data = window.__TECH_NEWS_DATA__;
+    }
+    
+    if (!data) throw new Error("Không thể nạp dữ liệu bài viết");
+
     cachedData = data;
     
     articleData = data.items.find(i => i.id === articleId);
