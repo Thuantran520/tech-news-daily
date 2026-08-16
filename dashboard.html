@@ -49,10 +49,14 @@
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
     .app-footer {
       width: 100%;
+      align-self: stretch;
       margin-top: 64px;
     }
 
@@ -800,8 +804,11 @@
             historyContainer.innerHTML = html;
         }
         
-        const date = new Date(data.last_updated);
-        document.getElementById('last-updated').innerText = date.toLocaleTimeString('vi-VN') + " - " + date.toLocaleDateString('vi-VN');
+        const rawDate = data.last_updated || data.last_rebuild_at || new Date().toISOString();
+        const date = new Date(rawDate);
+        if (!isNaN(date.getTime())) {
+          document.getElementById('last-updated').innerText = date.toLocaleTimeString('vi-VN') + " - " + date.toLocaleDateString('vi-VN');
+        }
       } catch (e) {
         document.getElementById('loading').innerHTML = '<i class="ph-bold ph-warning-circle" style="color:#f59e0b;"></i> <span style="color:var(--text-muted)">Đang chờ Workflow chạy...</span>';
       }
