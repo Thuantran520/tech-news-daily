@@ -12,25 +12,22 @@
   flex-grow: 1;
 }
 
-/* Trending List: Scrollable container with expanded height */
+/* Trending List: Scrollable container with hidden scrollbar */
 #trending-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-height: 850px;
+  gap: 14px;
+  max-height: 480px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-  padding-right: 4px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  padding-right: 2px;
 }
 
 #trending-list::-webkit-scrollbar {
-  width: 4px;
-}
-
-#trending-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 4px;
+  display: none; /* Chrome, Safari, Opera */
+  width: 0;
+  height: 0;
 }
 
 .main-column {
@@ -196,37 +193,34 @@
     box-sizing: border-box;
   }
   .top-nav {
-    padding: 10px 16px;
+    padding: 12px 16px;
     justify-content: space-between;
+    border-bottom: none;
     box-shadow: 0 2px 10px rgba(0,0,0,0.2);
     width: 100%;
     box-sizing: border-box;
-    height: 56px;
   }
   .nav-actions {
     display: flex;
-    gap: 8px;
-    align-items: center;
   }
   .nav-actions .btn {
-    padding: 8px 10px;
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    padding: 8px;
+    font-size: 0; /* Hide text */
   }
   .nav-actions .btn i {
-    font-size: 18px;
+    font-size: 18px; /* Show only icon */
     margin: 0;
   }
-  .nav-actions .desktop-only,
+  .nav-actions .desktop-only {
+    display: none !important;
+  }
   .desktop-only {
     display: none !important;
   }
 
+
   .logo {
-    font-size: 18px;
-    white-space: nowrap;
+    font-size: 20px;
   }
   .logo-icon {
     font-size: 22px;
@@ -356,10 +350,11 @@
 /* Sidebar Widgets */
 .sidebar-sticky {
   position: sticky;
-  top: 80px;
+  top: 100px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 32px;
+  height: calc(100vh - 120px);
 }
 
 .widget {
