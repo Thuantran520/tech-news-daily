@@ -596,6 +596,28 @@ function renderBodyContent(lang) {
         entitiesWrap.style.display = 'none';
       }
 
+      // 5. Dimension 5: Feedback & Algorithm Self-Learning Contribution Bar
+      const algo = articleData.heuristic_algo || (articleData.has_ai_summary ? 'AI Summary' : 'TextRank');
+      const algoBadge = document.getElementById('quantum-algo-badge');
+      if (algoBadge) algoBadge.textContent = algo;
+
+      const fbActions = document.getElementById('quantum-feedback-actions');
+      const bottomFb = document.getElementById('bottom-feedback-buttons');
+      const hasVoted = localStorage.getItem('heuristics_voted_' + articleData.id);
+
+      const feedbackButtonsHtml = hasVoted ? `
+        <span style="color:var(--accent-emerald); font-size:12.5px; display:inline-flex; align-items:center; gap:6px; font-weight:600;">
+          <i class="ph-fill ph-check-circle"></i> Đã đóng góp huấn luyện AI
+        </span>
+      ` : `
+        <button onclick="window.openUnifiedFeedback('${algo}', '${articleData.id}', ${lang === 'vn'})" class="btn btn-ghost" style="padding: 6px 14px; font-size: 12px; font-weight: 600; border-radius: 6px; background: rgba(59,130,246,0.12); color: #38bdf8; border: 1px solid rgba(59,130,246,0.3); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;" title="Phản hồi chất lượng">
+          <i class="ph-bold ph-lightbulb"></i> Phản hồi / Huấn luyện AI
+        </button>
+      `;
+
+      if (fbActions) fbActions.innerHTML = feedbackButtonsHtml;
+      if (bottomFb) bottomFb.innerHTML = feedbackButtonsHtml;
+
       hlBox.style.display = 'block';
 
       // Cập nhật thời gian đọc
@@ -1206,15 +1228,16 @@ window.toggleSave = function() {
 loadArticle();
 
 window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, event, articleId) {
-  event.stopPropagation();
-  event.preventDefault();
-  
-  const btn = event.currentTarget;
+  if (event) {
+    if (typeof event.stopPropagation === 'function') event.stopPropagation();
+    if (typeof event.preventDefault === 'function') event.preventDefault();
+  }
   
   let reason = null;
   if (rating === 'down') {
-    reason = await window.promptFeedbackReason(algo);
-    if (!reason) return; // cancelled
+    if (typeof window.promptFeedbackReason === 'function') {
+      reason = await window.promptFeedbackReason(algo);
+    }
   }
   
   // Save vote locally immediately
@@ -1223,7 +1246,15 @@ window.rateHeuristicArticle = async function rateHeuristicArticle(algo, rating, 
   if (group) {
     group.innerHTML = `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp (${rating === 'up' ? 'Tốt 👍' : 'Chưa tốt 👎'})</span>`;
   }
-  showToastArticle("Cảm ơn bạn! Đánh giá đã được ghi nhận.");
+  const qGroup = document.getElementById('quantum-feedback-actions');
+  if (qGroup) {
+    qGroup.innerHTML = `<span style="color:var(--accent-emerald); font-size:12.5px; display:inline-flex; align-items:center; gap:6px; font-weight:600;"><i class="ph-fill ph-check-circle"></i> Đã đóng góp (${rating === 'up' ? 'Tốt 👍' : 'Chưa tốt 👎'})</span>`;
+  }
+  const bGroup = document.getElementById('bottom-feedback-buttons');
+  if (bGroup) {
+    bGroup.innerHTML = `<span style="color:var(--accent-emerald); font-size:13px; display:inline-flex; align-items:center; gap:6px; font-weight:600;"><i class="ph-fill ph-check-circle"></i> Cảm ơn bạn! Đã ghi nhận phản hồi (${rating === 'up' ? 'Tốt 👍' : 'Chưa tốt 👎'})</span>`;
+  }
+  showToastArticle("Cảm ơn bạn! Đánh giá đã được ghi nhận vào hệ thống tự học.");
   
   // Optionally sync to GitHub if PAT is available
   try {

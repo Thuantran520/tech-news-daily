@@ -346,14 +346,14 @@ window.openUnifiedFeedback = function(algoName, articleId, hasTranslation) {
     <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #1e293b; background:#0b0f19;">
       <div style="display:flex; align-items:center; gap:8px;">
         <span style="display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:4px; background:rgba(59,130,246,0.12); color:#60a5fa; font-size:13px;">
-          <i class="mdi mdi-lightbulb-on"></i>
+          <i class="ph-bold ph-lightbulb"></i>
         </span>
         <h3 style="margin:0; font-size:14px; font-weight:700; color:#f8fafc; letter-spacing:-0.2px;">
           Đóng góp Cải thiện
         </h3>
       </div>
       <button id="feedback-close-x" style="background:transparent; border:none; color:#64748b; cursor:pointer; font-size:16px; width:28px; height:28px; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; transition:background 0.15s, color 0.15s;">
-        <i class="mdi mdi-close"></i>
+        <i class="ph-bold ph-x"></i>
       </button>
     </div>
 
@@ -367,10 +367,10 @@ window.openUnifiedFeedback = function(algoName, articleId, hasTranslation) {
       <p style="font-size:13px; color:#94a3b8; margin:0 0 16px 0;">Đánh giá chất lượng tóm tắt của <strong>${displayAlgo}</strong>:</p>
       <div style="display:flex; gap:12px; margin-bottom:16px;">
         <button id="btn-rate-up" style="flex:1; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:6px; color:#f8fafc; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
-          <i class="mdi mdi-thumb-up" style="color:#10b981;"></i> Tốt
+          <i class="ph-bold ph-thumbs-up" style="color:#10b981;"></i> Tốt
         </button>
         <button id="btn-rate-down" style="flex:1; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:6px; color:#f8fafc; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
-          <i class="mdi mdi-thumb-down" style="color:#ef4444;"></i> Chưa Tốt
+          <i class="ph-bold ph-thumbs-down" style="color:#ef4444;"></i> Chưa Tốt
         </button>
       </div>
       
@@ -401,7 +401,7 @@ window.openUnifiedFeedback = function(algoName, articleId, hasTranslation) {
         <input type="text" id="trans-vi-term" placeholder="Ví dụ: lỗ hổng zero-day..." style="width:100%; background:#0b0f19; border:1px solid #1e293b; padding:10px; border-radius:6px; color:#fff; font-size:13px; box-sizing:border-box;">
       </div>
       <button id="btn-submit-translate" style="width:100%; background:#10b981; color:#fff; border:none; padding:10px; border-radius:6px; cursor:pointer; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px;">
-        <i class="mdi mdi-school"></i> Huấn Luyện AI
+        <i class="ph-bold ph-graduation-cap"></i> Huấn Luyện AI
       </button>
     </div>
   `;
