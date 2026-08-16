@@ -5,7 +5,7 @@ let currentFilter = 'all';
 // PWA Service Worker Registration
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => {
+    navigator.serviceWorker.register('./sw.js?v=35').catch(err => {
       console.log('ServiceWorker registration failed: ', err);
     });
   });
@@ -61,8 +61,21 @@ function toggleHotSidebar() {
 window.toggleSidebar = toggleSidebar;
 window.toggleHotSidebar = toggleHotSidebar;
 
-const ICON_SAVE_OUTLINE = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
-const ICON_SAVE_FILLED = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
+const ICON_SAVE_OUTLINE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
+const ICON_SAVE_FILLED = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`;
+
+function getYoutubeId(item) {
+  if (!item) return null;
+  if (item.video_id) return item.video_id;
+  const link = item.link || '';
+  const m1 = link.match(/[?&]v=([^&#]+)/);
+  if (m1) return m1[1];
+  const m2 = link.match(/youtu\.be\/([^?&#]+)/);
+  if (m2) return m2[1];
+  const m3 = link.match(/youtube\.com\/embed\/([^?&#]+)/);
+  if (m3) return m3[1];
+  return null;
+}
 
 async function loadNews() {
   try {
@@ -81,8 +94,60 @@ async function loadNews() {
     const data = await res.json();
     allItems = data.items || [];
     allItems.sort((a, b) => b.published_ts - a.published_ts);
-    trendingItems = data.trending || [];
-    trendingItems.sort((a, b) => b.published_ts - a.published_ts);
+    const rawTrending = data.trending || [];
+    // Lọc chỉ giữ các chủ đề có từ 2 nguồn đưa tin trở lên
+    const validTrending = rawTrending.filter(t => {
+      const srcCount = (t.sources || []).length;
+      const artSrcs = t.articles ? new Set(t.articles.map(a => a.source)).size : 0;
+      return srcCount >= 2 || artSrcs >= 2;
+    });
+    
+    // Tự động phân cụm bổ sung nếu danh sách hợp lệ ít hơn 2 cụm
+    if (validTrending.length < 2) {
+      const topicMap = {};
+      allItems.forEach(art => {
+        const ents = art.entities || [];
+        const domain = (()=>{ try { return new URL(art.link).hostname; } catch(e){ return ''; } })();
+        const favicon = art.custom_icon || (domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=64` : '');
+        
+        let primaryKey = ents[0] || (art.source || 'Công nghệ');
+        if (!topicMap[primaryKey]) {
+          topicMap[primaryKey] = {
+            id: art.id,
+            title: art.title,
+            summary: art.core_takeaway || art.summary || '',
+            highlights: art.highlights || [],
+            published: art.published,
+            published_ts: art.published_ts,
+            lead_article: art,
+            articles: [art],
+            sources: [{ name: art.source, link: art.link, favicon }],
+            is_hot: false
+          };
+        } else {
+          topicMap[primaryKey].articles.push(art);
+          if (!topicMap[primaryKey].sources.some(s => s.name === art.source)) {
+            topicMap[primaryKey].sources.push({ name: art.source, link: art.link, favicon });
+          }
+        }
+      });
+      
+      const dynamicTopics = Object.values(topicMap).filter(t => t.sources.length >= 2 || t.articles.length >= 2);
+      dynamicTopics.forEach(t => { t.is_hot = true; });
+      validTrending.push(...dynamicTopics);
+    }
+
+    // Sắp xếp: Nhiều nguồn đưa tin nhất luôn nằm trên đầu
+    validTrending.sort((a, b) => {
+      const diffSrc = ((b.sources || []).length) - ((a.sources || []).length);
+      if (diffSrc !== 0) return diffSrc;
+      const diffArt = ((b.articles || []).length) - ((a.articles || []).length);
+      if (diffArt !== 0) return diffArt;
+      return b.published_ts - a.published_ts;
+    });
+
+    // Giới hạn tối đa 5 card nổi bật nhất
+    trendingItems = validTrending.slice(0, 5);
     
     // Custom sort: Newest -> Hot -> Oldest
     const hotIds = new Set();
@@ -200,7 +265,44 @@ async function loadNews() {
     }
     
   } catch (e) {
-    feedContainer.innerHTML = `<div style="text-align:center; color:var(--accent-rose); padding: 40px">Lỗi: ${e.message}</div>`;
+    let errMsg = `Lỗi: ${e.message}`;
+    if (window.location.protocol === 'file:') {
+      errMsg = `
+        <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 16px; padding: 32px 24px; max-width: 620px; margin: 40px auto; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(239, 68, 68, 0.15); display: flex; align-items: center; justify-content: center; color: var(--accent-rose); font-size: 24px;">
+              <i class="ph-bold ph-warning-circle"></i>
+            </div>
+            <div>
+              <h3 style="color: var(--accent-rose); font-size: 17px; font-weight: 700; margin: 0;">Đang mở qua giao thức file://</h3>
+              <p style="color: var(--text-muted); font-size: 13px; margin: 2px 0 0 0;">Trình duyệt chặn fetch JSON cục bộ vì chính sách bảo mật CORS</p>
+            </div>
+          </div>
+          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px; margin-bottom: 18px;">
+            <p style="color: var(--text-primary); font-size: 13.5px; font-weight: 600; margin: 0 0 8px 0;">👉 Cách khắc phục nhanh:</p>
+            <p style="color: var(--text-secondary); font-size: 13px; margin: 0 0 10px 0;">Vui lòng truy cập qua máy chủ cục bộ (Local Server đã được chạy):</p>
+            <a href="http://localhost:8080" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 18px;">
+              <i class="ph-bold ph-globe"></i> Mở http://localhost:8080
+            </a>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+            💡 Hoặc khởi động server bằng lệnh: <code style="background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 4px; color: var(--accent-cyan);">python3 -m http.server 8080</code>
+          </div>
+        </div>
+      `;
+    } else {
+      errMsg = `
+        <div style="text-align:center; color:var(--accent-rose); padding: 50px 20px;">
+          <div style="font-size: 32px; margin-bottom: 12px;"><i class="ph-bold ph-warning"></i></div>
+          <p style="font-size: 15px; font-weight: 600; margin-bottom: 8px;">Không thể tải dữ liệu tin tức</p>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Chi tiết lỗi: ${e.message}</p>
+          <button onclick="location.reload()" class="btn btn-outline" style="display: inline-flex; align-items: center; gap: 8px; margin: 0 auto;">
+            <i class="ph-bold ph-arrow-clockwise"></i> Thử lại
+          </button>
+        </div>
+      `;
+    }
+    feedContainer.innerHTML = errMsg;
     // Hide splash screen on error too
     const appLoader = document.getElementById('app-loader');
     if (appLoader) {
@@ -287,33 +389,54 @@ function toggleSave(id, e) {
 window.toggleSave = toggleSave;
 
 function renderHotBanner() {
-  const topTrending = trendingItems.find(t => t.is_hot);
+  const topTrending = (trendingItems && trendingItems.length > 0) ? (trendingItems.find(t => t.is_hot) || trendingItems[0]) : null;
   if (!topTrending) {
     hotBannerContainer.style.display = 'none';
     return;
   }
   
   hotBannerContainer.style.display = 'block';
+  const srcCount = (topTrending.sources && topTrending.sources.length) || 1;
+  const sourcesList = topTrending.sources || [];
+
   hotBannerContainer.innerHTML = `
     <a href="article.html?id=${encodeURIComponent(topTrending.id)}" class="news-card sway-hover morph-up" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(239, 68, 68, 0.3); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.2);">
       <div class="card-content" style="padding: 24px;">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
           <span class="tag tag-hot" style="font-size: 14px; padding: 4px 10px;"><span class="pulse-dot"></span> ĐANG NÓNG</span>
-          <span style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Được ${topTrending.sources.length} nguồn đồng loạt đưa tin</span>
+          <span style="font-size: 13px; color: var(--text-secondary); font-weight: 600;">Được ${srcCount} nguồn đồng loạt đưa tin</span>
         </div>
         <h3 style="font-size: 22px; line-height: 1.4; margin-bottom: 12px; color: var(--text-primary); font-weight: 800;">${topTrending.title}</h3>
-        <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;">${topTrending.summary}</p>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          ${topTrending.sources.map(s => `
-            <div style="display:flex; align-items:center; gap:6px; background:var(--bg-elevated); padding:4px 8px; border-radius:4px; font-size:12px; color:var(--text-secondary)">
-              <img src="${s.favicon}" style="width:14px; height:14px; border-radius:2px" onerror="this.style.display='none'">
-              ${s.name}
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          ${sourcesList.slice(0, 4).map(s => `
+            <div style="display:flex; align-items:center; gap:6px; background:var(--bg-elevated); border:1px solid var(--border-light); padding:4px 10px; border-radius:6px; font-size:12px; color:var(--text-secondary)">
+              ${s.favicon ? `<img src="${s.favicon}" style="width:14px; height:14px; border-radius:2px" onerror="this.style.display='none'">` : '<i class="ph-bold ph-newspaper" style="color:var(--accent-primary)"></i>'}
+              <span>${s.name}</span>
             </div>
           `).join('')}
+          ${sourcesList.length > 4 ? `
+            <div style="display:flex; align-items:center; gap:4px; background:var(--bg-elevated); border:1px solid var(--border-light); padding:4px 10px; border-radius:6px; font-size:12px; color:var(--text-muted); font-weight:600">
+              +${sourcesList.length - 4} nguồn khác
+            </div>
+          ` : ''}
         </div>
       </div>
     </a>
   `;
+}
+
+function isSecurityArticle(i) {
+  if (!i) return false;
+  return i.region === 'security' ||
+    i.source === 'CVE' ||
+    i.source === 'CVE Feed' ||
+    i.source === 'CVE Security Advisory' ||
+    i.source === 'BleepingComputer' ||
+    i.source === 'The Hacker News' ||
+    i.source === 'The Hackers News' ||
+    i.source === 'Reddit Cybersecurity' ||
+    (i.title && /CVE-\d{4}-\d+/i.test(i.title)) ||
+    (i.link && i.link.includes('cvefeed'));
 }
 
 function renderFeed(searchQuery = '', append = false) {
@@ -325,11 +448,16 @@ function renderFeed(searchQuery = '', append = false) {
   if (currentFilter === 'vn') {
     filtered = filtered.filter(i => i.region === 'vn');
   } else if (currentFilter === 'intl') {
-    filtered = filtered.filter(i => i.region === 'intl' || i.region === 'science');
+    filtered = filtered.filter(i => (i.region === 'intl' || i.region === 'science') && !i.link.includes('cvefeed'));
   } else if (currentFilter === 'science') {
     filtered = filtered.filter(i => i.region === 'science');
+  } else if (currentFilter === 'security') {
+    filtered = filtered.filter(i => isSecurityArticle(i));
   } else if (currentFilter === 'saved') {
     filtered = filtered.filter(i => savedArticles.includes(i.id));
+  } else if (currentFilter === 'all') {
+    // Tab "Tất cả": Ẩn toàn bộ bài báo CVE & Bảo mật để ưu tiên nổi bật tin tức Việt Nam, Quốc tế và Khoa học
+    filtered = filtered.filter(i => !isSecurityArticle(i));
   }
   
   if (currentSourceFilter) {
@@ -361,74 +489,69 @@ function renderFeed(searchQuery = '', append = false) {
   
   itemsToShow.forEach((item, idx) => {
     // Ước tính chiều cao card để cân bằng các cột
-    let h = 150; // Base height (padding, meta, footer)
-    if (item.thumbnail) h += 180; // Hình ảnh (fixed height)
+    let h = 150;
+    const ytId = getYoutubeId(item);
+    if (ytId) h += 220;
+    else if (item.thumbnail) h += 180;
     h += item.title.length > 60 ? 80 : (item.title.length > 30 ? 50 : 25);
     if (!item.title_only && item.summary) {
       h += item.summary.length > 100 ? 70 : (item.summary.length > 50 ? 45 : 25);
     }
     
-    // Bắt buộc 3 hàng ngang đầu tiên (9 tin) chia đều các cột
-    let targetIdx = 0;
-    if (idx < colCount * 3) {
-      targetIdx = idx % colCount;
-    } else {
-      let minIdx = 0;
-      for (let i = 1; i < colCount; i++) {
-        if (colHeights[i] < colHeights[minIdx]) {
-          minIdx = i;
-        }
+    // Tìm cột đang có tổng chiều cao nhỏ nhất
+    let minColIdx = 0;
+    for (let c = 1; c < colCount; c++) {
+      if (colHeights[c] < colHeights[minColIdx]) {
+        minColIdx = c;
       }
-      targetIdx = minIdx;
     }
-    
-    cols[targetIdx].push(item);
-    colHeights[targetIdx] += h;
+    cols[minColIdx].push({ item, idx });
+    colHeights[minColIdx] += h;
   });
-  
-  let html = cols.map(colItems => {
-    return `<div style="display: flex; flex-direction: column; min-width: 0;">` + colItems.map((item, idx) => {
+
+  const html = cols.map(columnItems => {
+    return `<div class="feed-column">` + columnItems.map(({ item, idx }) => {
       const isSaved = savedArticles.includes(item.id);
-      let domain = '';
-      try { domain = new URL(item.link).hostname; } catch(e){}
       
-      let sourceTypeLabel = 'BÁO';
-      let typeClass = '';
-      if (item.type === 'youtube' || domain.includes('youtube.com') || domain.includes('youtu.be')) { sourceTypeLabel = 'VIDEO'; typeClass = 'tag-yt'; }
-      else if (['facebook.com','twitter.com','x.com','reddit.com','t.me','tiktok.com'].some(d => domain.includes(d))) { sourceTypeLabel = 'MXH'; typeClass = 'tag-intl'; }
-      else if (item.type === 'html' || item.type === 'auto') { sourceTypeLabel = 'WEB'; typeClass = 'tag-intl'; }
+      let sourceTypeLabel = 'WEB';
+      let typeClass = 'tag-web';
       
-      const favicon = item.custom_icon ? item.custom_icon : (domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : '');
-      
-      // Calculate delay based on original index to keep animation sequential
-      const originalIdx = itemsToShow.indexOf(item);
-      const morphClass = originalIdx % 2 === 0 ? 'morph-up' : 'morph-right';
-      const delay = (originalIdx % 10) * 0.05;
-      
-      const isCodeRepo = (item.link || '').toLowerCase().includes('github.com');
-      const isDirectLink = item.title_only || sourceTypeLabel === 'MXH' || isCodeRepo;
-      const cardHref = isDirectLink ? item.link : `article.html?id=${encodeURIComponent(item.id)}`;
-      const cardTarget = isDirectLink ? 'target="_blank" rel="noopener"' : '';
-      
-      let cardStyle = `animation-delay: ${delay}s;`;
-      if (item.color) {
-        const intensity = item.glow_intensity !== undefined ? parseFloat(item.glow_intensity) : 0.5;
-        const fill = !!item.glow_fill;
-        const mixPercent = Math.round(intensity * 20); // 0% to 20%
-        
-        if (fill) {
-          cardStyle += ` background: linear-gradient(135deg, ${hexToRgba(item.color, 0.12)}, var(--bg-card));`;
+      if (item.source && item.source.toLowerCase().includes('reddit')) {
+        sourceTypeLabel = 'REDDIT';
+        typeClass = 'tag-reddit';
+      } else {
+        const domain = (()=>{ try { return new URL(item.link).hostname; } catch(e){ return ''; } })();
+        if (item.type === 'youtube' || domain.includes('youtube.com') || domain.includes('youtu.be') || getYoutubeId(item)) { 
+          sourceTypeLabel = 'VIDEO'; 
+          typeClass = 'tag-yt'; 
         }
-        cardStyle += ` border: 1px solid ${hexToRgba(item.color, 0.35)};`;
-        cardStyle += ` box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), 0 0 18px ${hexToRgba(item.color, 0.25)}; --hover-glow-color: ${item.color};`;
       }
-  
-      let displaySummary = (!item.title_only && item.summary) ? item.summary : '';
-      let mainSevColor = 'var(--accent-red)';
+
+      let favicon = item.custom_icon || "";
+      if (!favicon) {
+        try {
+          const domain = new URL(item.link).hostname;
+          favicon = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+        } catch(e) {}
+      }
+
+      let cardHref = `article.html?id=${encodeURIComponent(item.id)}`;
+      let cardTarget = '';
+      let cardStyle = '';
+      if (item.source && item.source.toLowerCase().includes('reddit')) {
+        cardHref = item.link;
+        cardTarget = 'target="_blank" rel="noopener noreferrer"';
+      }
+
+      const morphClass = idx % 3 === 0 ? 'morph-up' : (idx % 3 === 1 ? 'morph-left' : 'morph-right');
+
+      let displaySummary = item.summary;
       let score = null;
+      let mainSevColor = '#3b82f6';
       
       // Định dạng riêng cho thẻ bảo mật (CVE & CISA)
-      if ((item.link.includes('cvefeed.io') || item.title.match(/CVE-/i)) && (displaySummary || item.original_summary)) {
+      const isCVEItem = (item.link && item.link.includes('cvefeed.io')) || (item.title && item.title.match(/CVE-/i));
+      if (isCVEItem && (displaySummary || item.original_summary)) {
           let level = null;
           const textToParse = item.original_summary || displaySummary;
           const sevMatch = textToParse.match(/(?:Severity|Mức độ|Nghiêm trọng)[^\d]*([\d.]+)\s*(?:\||-)?\s*([A-Za-z]+)?/i) || textToParse.match(/CVSS[^\d]+([\d.]+)/i);
@@ -442,13 +565,13 @@ function renderFeed(searchQuery = '', append = false) {
           if (descMatch) descText = descMatch[1];
           
           let desc = descText
-                                 .replace(/CVE ID\s*:\s*CVE-[\d-]+/ig, '')
-                                 .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/ig, '')
-                                 .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/ig, '')
-                                 .replace(/(?:Mức độ|Nghiêm trọng)[^\d]*[\d.]+\s*(?:\||-)?\s*[A-Za-z]*/ig, '')
-                                 .replace(/Visit the link for more details.*/ig, '')
-                                 .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
-                                 .trim();
+            .replace(/CVE ID\s*:\s*CVE-[\d-]+/ig, '')
+            .replace(/Published\s*:[^|]+\|\s*[^A-Z]+/ig, '')
+            .replace(/Severity:\s*[\d.]+\s*\|\s*[A-Z]+/ig, '')
+            .replace(/(?:Mức độ|Nghiêm trọng)[^\d]*[\d.]+\s*(?:\||-)?\s*[A-Za-z]*/ig, '')
+            .replace(/Visit the link for more details.*/ig, '')
+            .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
+            .trim();
           
           let badgeHtml = '';
           if (score !== null && !isNaN(score) && score > 0) {
@@ -459,32 +582,29 @@ function renderFeed(searchQuery = '', append = false) {
               else if (score >= 4.0) { sevColor = '#f59e0b'; textColor = '#fbbf24'; }
               mainSevColor = sevColor;
               
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${textColor}; padding:4px 10px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:13px; margin-bottom:10px;"><i class="ph-fill ph-shield-warning" style="font-size:16px;"></i> CVSS ${score}${level && level !== 'NA' ? ' - ' + level : ''}</div>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${textColor}; padding:3px 8px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:12px; margin-bottom:8px;"><i class="ph-fill ph-shield-warning" style="font-size:14px;"></i> CVSS ${score}${level && level !== 'NA' ? ' - ' + level : ''}</div>`;
           } else {
-              let sevColor = '#3b82f6';
-              mainSevColor = sevColor;
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(59, 130, 246, 0.15); color:#60a5fa; padding:4px 10px; border-radius:6px; border: 1px solid rgba(59, 130, 246, 0.35); font-weight:800; font-size:13px; margin-bottom:10px;"><i class="ph-fill ph-shield-warning" style="font-size:16px;"></i> BÁO CÁO CVE</div>`;
+              mainSevColor = '#3b82f6';
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(59, 130, 246, 0.15); color:#60a5fa; padding:3px 8px; border-radius:6px; border: 1px solid rgba(59, 130, 246, 0.35); font-weight:800; font-size:12px; margin-bottom:8px;"><i class="ph-fill ph-shield-warning" style="font-size:14px;"></i> BÁO CÁO CVE</div>`;
           }
           
           if (badgeHtml) {
-              displaySummary = `<div style="background:var(--bg-elevated); border: 1px solid ${hexToRgba(mainSevColor, 0.3)}; border-radius:8px; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
+              displaySummary = `<div style="background:var(--bg-elevated); border: 1px solid ${hexToRgba(mainSevColor, 0.25)}; border-radius:8px; padding:10px 12px; margin-top:8px; margin-bottom:8px;">${badgeHtml}<div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${desc}</div></div>`;
           } else {
               displaySummary = desc;
           }
-      } else if (item.link.includes('cisa.gov') && displaySummary) {
+      } else if (item.link && item.link.includes('cisa.gov') && displaySummary) {
           score = null;
           const scoreMatch = displaySummary.match(/(?:v[234]\s+|CVSS[^\d]+)([\d.]+)/i);
-          if (scoreMatch) {
-              score = parseFloat(scoreMatch[1]);
-          }
+          if (scoreMatch) score = parseFloat(scoreMatch[1]);
           
           let descText = displaySummary.replace(/<[^>]+>/g, ' ');
           let desc = descText
-                                 .replace(/View CSAF/ig, '')
-                                 .replace(/Summary/ig, '')
-                                 .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/ig, '')
-                                 .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
-                                 .trim();
+            .replace(/View CSAF/ig, '')
+            .replace(/Summary/ig, '')
+            .replace(/CVSS Vendor Equipment Vulnerabilities.*?v[234]\s+[\d.]+/ig, '')
+            .replace(/^(BÁO CÁO LỖ HỔNG BẢO MẬT|BÁO CÁO BẢO MẬT|SECURITY ADVISORY|VULNERABILITY REPORT|CẢNH BÁO:?)\s*/gi, '')
+            .trim();
           
           let badgeHtml = '';
           if (score !== null && !isNaN(score) && score > 0) {
@@ -494,111 +614,106 @@ function renderFeed(searchQuery = '', append = false) {
               else if (score >= 7.0) { sevColor = '#ff6600'; textColor = '#fb923c'; }
               else if (score >= 4.0) { sevColor = '#f59e0b'; textColor = '#fbbf24'; }
               mainSevColor = sevColor;
-              
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${textColor}; padding:4px 10px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:13px; margin-bottom:10px;"><i class="ph-fill ph-shield-check" style="font-size:16px;"></i> CISA CVSS ${score}</div>`;
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:${hexToRgba(sevColor, 0.15)}; color:${textColor}; padding:3px 8px; border-radius:6px; border: 1px solid ${hexToRgba(sevColor, 0.35)}; font-weight:800; font-size:12px; margin-bottom:8px;"><i class="ph-fill ph-shield-check" style="font-size:14px;"></i> CISA CVSS ${score}</div>`;
           } else {
-              let sevColor = '#f59e0b';
-              mainSevColor = sevColor;
-              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:#fbbf24; padding:4px 10px; border-radius:6px; border: 1px solid rgba(245,158,11,0.35); font-weight:800; font-size:13px; margin-bottom:10px;"><i class="ph-fill ph-warning-circle" style="font-size:16px;"></i> CISA ALERT</div>`;
+              mainSevColor = '#f59e0b';
+              badgeHtml = `<div style="display:inline-flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); color:#fbbf24; padding:3px 8px; border-radius:6px; border: 1px solid rgba(245,158,11,0.35); font-weight:800; font-size:12px; margin-bottom:8px;"><i class="ph-fill ph-warning-circle" style="font-size:14px;"></i> CISA ALERT</div>`;
           }
           
           if (badgeHtml) {
-              displaySummary = `<div style="background:var(--bg-elevated); border: 1px solid ${hexToRgba(mainSevColor, 0.3)}; border-radius:8px; padding:12px; margin-top:12px; margin-bottom:12px;">${badgeHtml}<div style="-webkit-line-clamp: 4; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:14px; color:var(--text-secondary); line-height:1.6; font-family:monospace;">${desc}</div></div>`;
+              displaySummary = `<div style="background:var(--bg-elevated); border: 1px solid ${hexToRgba(mainSevColor, 0.25)}; border-radius:8px; padding:10px 12px; margin-top:8px; margin-bottom:8px;">${badgeHtml}<div style="-webkit-line-clamp: 3; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; font-size:13px; color:var(--text-secondary); line-height:1.5; font-family:monospace;">${desc}</div></div>`;
           } else {
               displaySummary = desc;
           }
       }
   
-          let displayTitle = item.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          const cveTitleMatch = displayTitle.match(/^(CVE-\d{4}-\d+)\s*[-:]\s*(.*)/i);
-          if (cveTitleMatch) {
-              displayTitle = `<span style="color:#ef4444; font-family:monospace; font-weight:800; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); padding:1px 6px; border-radius:4px; margin-right:6px; font-size:0.9em;">${cveTitleMatch[1].toUpperCase()}</span>${cveTitleMatch[2]}`;
-          }
-          
-          // Tự động quét và tạo các tag bảo mật (CVE, CVSS, CWSS)
-          let extraTagsHtml = '';
-          const allTags = new Set();
+      let displayTitle = item.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const cveTitleMatch = displayTitle.match(/^(CVE-\d{4}-\d+)\s*[-:]\s*(.*)/i);
+      let matchedCveId = null;
+      if (cveTitleMatch) {
+          matchedCveId = cveTitleMatch[1].toUpperCase();
+          displayTitle = `<span style="color:#ef4444; font-family:monospace; font-weight:800; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); padding:1px 6px; border-radius:4px; margin-right:6px; font-size:0.9em;">${matchedCveId}</span>${cveTitleMatch[2]}`;
+      }
+      
+      // Quét tag bảo mật gọn gàng, loại bỏ tag trùng lặp
+      let extraTagsHtml = '';
+      if (!isCVEItem && score !== null && !isNaN(score) && score > 0) {
+          extraTagsHtml += `<span class="tag" style="background:${mainSevColor}; color:#fff; font-weight:bold; padding:2px 6px;"><i class="ph-bold ph-shield-warning"></i> CVSS ${score}</span>`;
+      }
+      
+      const ytId = getYoutubeId(item);
+      const isVideo = sourceTypeLabel === 'VIDEO' || item.type === 'youtube' || !!ytId;
+      const textOnlyClass = (!item.thumbnail && !ytId) ? 'card-text-only' : '';
+      
+      const fallbackImg = "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80";
+      let mediaHtml = '';
+      if (isVideo && ytId) {
+        mediaHtml = `
+          <div class="card-media-wrapper video-media" style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:12px 12px 0 0; background:#000;" onclick="event.stopPropagation();">
+            <iframe src="https://www.youtube-nocookie.com/embed/${ytId}" 
+              title="${item.title.replace(/"/g, '&quot;')}" 
+              style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+              allowfullscreen 
+              loading="lazy">
+            </iframe>
+          </div>`;
+      } else if (item.thumbnail) {
+        mediaHtml = `<div class="card-media-wrapper article-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.src='${fallbackImg}'"></div>`;
+      }
 
-          if (score !== null && !isNaN(score) && score > 0) {
-              allTags.add(`<i class="ph-bold ph-shield-warning"></i> CVSS ${score}`);
-          }
+      const onClickSave = `onclick="savePageState()"`;
 
-          const securityRegex = /(CVE-\d{4}-\d+)/ig;
-          const fullTextForTags = item.title + ' ' + (item.original_summary || '') + ' ' + (item.summary || '');
-          let mTag;
-          while ((mTag = securityRegex.exec(fullTextForTags)) !== null) {
-              allTags.add(`<i class="ph-bold ph-bug"></i> ${mTag[1].toUpperCase()}`);
-          }
-          
-          const cwssRegex = /CWSS:?\s*(\d+(\.\d+)?)/ig;
-          while ((mTag = cwssRegex.exec(fullTextForTags)) !== null) {
-              allTags.add(`<i class="ph-bold ph-shield-warning"></i> CWSS ${mTag[1]}`);
-          }
-          
-          allTags.forEach(tagContent => {
-              extraTagsHtml += `<span class="tag" style="background:${mainSevColor}; color:#fff; font-weight:bold; padding:2px 6px; box-shadow: 0 2px 8px ${hexToRgba(mainSevColor, 0.3)};">${tagContent}</span>`;
-          });
-          
-          const isVideo = sourceTypeLabel === 'VIDEO' || item.type === 'youtube';
-          const textOnlyClass = (!item.thumbnail) ? 'card-text-only' : '';
-          
-          const fallbackImg = "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format&fit=crop&q=80";
-          let mediaHtml = '';
-          if (item.thumbnail) {
-            if (isVideo) {
-              mediaHtml = `<div class="card-media-wrapper video-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.src='${fallbackImg}'"><span class="video-play-badge"><i class="ph-fill ph-play"></i> Watch Video</span></div>`;
-            } else {
-              mediaHtml = `<div class="card-media-wrapper article-media"><img src="${item.thumbnail}" class="card-image" loading="lazy" onerror="this.src='${fallbackImg}'"></div>`;
-            }
-          }
-
-          const onClickSave = `onclick="savePageState()"`;
-          const modelBadgeMap = {
-            "TextRank": "Thuật toán TextRank",
-            "LSA": "Thuật toán LSA",
-            "Newspaper3k": "Thuật toán Newspaper3k",
-            "LexRank": "Thuật toán LexRank",
-            "Luhn": "Thuật toán Luhn",
-            "SumBasic": "Thuật toán SumBasic",
-            "PyTextRank": "Thuật toán PyTextRank",
-            "KLSum": "Thuật toán KLSum",
-            "Reduction": "Thuật toán Reduction"
-          };
-          const algoDisplayName = item.has_ai_summary ? '✨ Gemini 2.0 AI' : (modelBadgeMap[item.heuristic_algo] || item.heuristic_algo || 'Thuật toán TextRank');
-
-          return `
+      return `
       <a href="${cardHref}" ${cardTarget} ${onClickSave} class="news-card sway-hover ${morphClass} ${textOnlyClass}" style="${cardStyle}">
         ${mediaHtml}
         <div class="card-content">
           <div class="card-meta">
-            <div class="card-source">
+            <div class="card-source" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               ${favicon ? `<img src="${favicon}" alt="logo" onerror="this.style.display='none'">` : ''}
               <span>${item.source}</span>
             </div>
             ${!isVideo ? `<span>${timeAgo(item.published_ts * 1000)}</span>` : ''}
           </div>
           <h3 class="card-title">${displayTitle}</h3>
-          ${displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : '')}
-          ${displaySummary && !item.title_only ? `
-              <div style="margin-top: 10px; margin-bottom: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px;">
-                <span>Mô hình: <strong style="color:var(--accent-primary); font-weight:600;">${algoDisplayName}</strong></span>
-                <div style="display:flex; gap:8px;" id="rating-group-home-${item.id}">
-                  ${localStorage.getItem('heuristics_voted_' + item.id) ? `<span style="color:var(--accent-emerald)"><i class="ph-fill ph-check-circle"></i> Đã đóng góp</span>` : `
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'up', event, '${item.id}')" style="cursor:pointer; background:rgba(16,185,129,0.1); color:var(--accent-emerald); border:1px solid rgba(16,185,129,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Tốt (+10 Coins)">👍 Tốt</button>
-                  <button onclick="rateHeuristic('${item.heuristic_algo || 'TextRank'}', 'down', event, '${item.id}')" style="cursor:pointer; background:rgba(239,68,68,0.1); color:var(--accent-rose); border:1px solid rgba(239,68,68,0.2); border-radius:4px; padding:3px 8px; font-size:11px;" title="Góp ý (+10 Coins)">👎 Góp ý</button>
-                  `}
-                </div>
-              </div>` : ''}
-          <div class="card-footer">
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <span class="tag ${item.region === 'vn' ? 'tag-vn' : (item.region === 'science' ? 'tag-science' : 'tag-intl')}">${item.region === 'vn' ? 'VN' : (item.region === 'science' ? 'KHOA HỌC' : 'QUỐC TẾ')}</span>
-              <span class="tag ${typeClass}" style="${item.color ? `background: ${item.color}; color: #fff; box-shadow: 0 2px 10px ${hexToRgba(item.color, 0.4)};` : 'background:var(--bg-elevated); color:var(--text-muted);'}">${sourceTypeLabel}</span>
-              ${extraTagsHtml}
-              ${item.has_ai_summary ? `<span class="ai-badge">✨ AI</span>` : ''}
+          
+          ${item.core_takeaway ? `
+            <div style="background: rgba(56, 189, 248, 0.05); border-left: 3px solid var(--accent-primary); border-radius: 6px; padding: 7px 10px; margin: 8px 0; font-size: 13px; line-height: 1.5; color: var(--text-primary); border-top: 1px solid rgba(56, 189, 248, 0.1); border-right: 1px solid rgba(56, 189, 248, 0.1); border-bottom: 1px solid rgba(56, 189, 248, 0.1);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                <span style="font-weight: 800; color: var(--accent-primary); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em;"><i class="ph-fill ph-target"></i> Cốt lõi</span>
+                <span onclick="window.openQuickPeek('${item.id}', event)" style="font-size: 11px; color: var(--accent-primary); cursor: pointer; font-weight: 600;" title="Xem nhanh toàn bộ ý chính"><i class="ph-bold ph-eye"></i> Xem nhanh</span>
+              </div>
+              <div style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary);">
+                ${item.core_takeaway}
+              </div>
             </div>
-            <button onclick="toggleSave('${item.id}', event)" style="background:none; border:none; color:${isSaved ? 'var(--accent-primary)' : 'var(--text-muted)'}; cursor:pointer;" title="Lưu tin">
-              ${isSaved ? ICON_SAVE_FILLED : ICON_SAVE_OUTLINE}
-            </button>
+          ` : (displaySummary ? `<div class="card-summary" ${displaySummary.includes('CVSS') || displaySummary.includes('CISA ALERT') ? 'style="overflow:visible; display:block;"' : ''}>${displaySummary}</div>` : (item.title_only ? '<div class="card-summary" style="font-style:italic; color:var(--text-muted); font-size:13px;"><i class="ph-bold ph-link"></i> Mở trực tiếp trang web</div>' : ''))}
+
+          ${(item.entities && item.entities.length > 0) ? `
+            <div style="display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px 0;">
+              ${item.entities.filter(e => !matchedCveId || !e.toUpperCase().includes(matchedCveId)).slice(0, 3).map(e => `
+                <span onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('search-box').value='${e}'; renderFeed('${e}');" class="quantum-entity-tag" style="font-size: 10.5px; padding: 2px 7px; cursor: pointer;" title="Lọc theo #${e}">
+                  #${e}
+                </span>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="card-footer" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:10px;">
+            <div class="card-footer-tags" style="display:flex; gap:5px; flex-wrap:wrap; align-items:center; flex:1; min-width:0;">
+              <span class="tag ${item.region === 'vn' ? 'tag-vn' : (item.region === 'science' ? 'tag-science' : 'tag-intl')}">${item.region === 'vn' ? 'VN' : (item.region === 'science' ? 'KHOA HỌC' : 'QUỐC TẾ')}</span>
+              <span class="tag tag-tech">${sourceTypeLabel}</span>
+              ${item.reading_time_mins ? `<span class="tag" style="background: rgba(56, 189, 248, 0.08); color: var(--accent-primary); border: 1px solid rgba(56, 189, 248, 0.2);"><i class="ph-bold ph-clock"></i> ${item.reading_time_mins}p</span>` : ''}
+              ${extraTagsHtml}
+            </div>
+            <div class="card-actions" style="display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto;">
+              <button onclick="window.openQuickPeek('${item.id}', event)" class="btn-ghost" style="width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border:none; color:var(--text-muted); cursor:pointer; font-size:16px;" title="Xem nhanh tóm tắt">
+                <i class="ph-bold ph-eye"></i>
+              </button>
+              <button onclick="toggleSave('${item.id}', event)" class="btn-ghost" style="width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border:none; color:${isSaved ? 'var(--accent-primary)' : 'var(--text-muted)'}; cursor:pointer;" title="Lưu tin">
+                ${isSaved ? ICON_SAVE_FILLED : ICON_SAVE_OUTLINE}
+              </button>
+            </div>
           </div>
         </div>
       </a>
@@ -666,81 +781,92 @@ function renderTrending() {
     // 1. Render Hero Card cho tin nóng số #1 trên điện thoại
     const heroTopic = trendingItems[0];
     if (heroTopic) {
-      const favIconsHtml = heroTopic.sources.map(s => `
-        <div style="display:flex; align-items:center; gap:6px; background:var(--bg-elevated); padding:4px 8px; border-radius:6px; font-size:11px; color:var(--text-secondary)">
-          <img src="${s.favicon}" style="width:12px; height:12px; border-radius:2px" onerror="this.style.display='none'">
-          ${s.name}
+      const topSources = (heroTopic.sources || []).slice(0, 3);
+      const remainingCount = (heroTopic.sources || []).length - 3;
+      const favIconsHtml = topSources.map(s => `
+        <div style="display:flex; align-items:center; gap:6px; background:var(--bg-elevated); border:1px solid var(--border-light); padding:4px 8px; border-radius:6px; font-size:11px; color:var(--text-secondary)">
+          ${s.favicon ? `<img src="${s.favicon}" style="width:12px; height:12px; border-radius:2px" onerror="this.style.display='none'">` : '<i class="ph-bold ph-newspaper" style="color:var(--accent-primary); font-size:11px;"></i>'}
+          <span>${s.name}</span>
         </div>
-      `).join('');
+      `).join('') + (remainingCount > 0 ? `
+        <div style="display:flex; align-items:center; gap:4px; background:var(--bg-elevated); border:1px solid var(--border-light); padding:4px 8px; border-radius:6px; font-size:11px; color:var(--text-muted); font-weight:600">
+          +${remainingCount} nguồn khác
+        </div>
+      ` : '');
 
       html += `
-        <div class="sway-hover morph-up" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(239, 68, 68, 0.35); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.25); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 24px; animation-delay: 0s;">
-          <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
-            <span class="tag tag-hot" style="font-size: 12px; padding: 4px 10px;"><span class="pulse-dot"></span> ĐANG NÓNG #1</span>
-            <span style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">${heroTopic.sources.length} nguồn đồng loạt đưa tin</span>
+        <div class="sway-hover morph-up" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(245, 158, 11, 0.08)); border: 1px solid rgba(239, 68, 68, 0.35); box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.2); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; animation-delay: 0s;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span class="tag tag-hot" style="font-size: 11px; padding: 3px 8px;"><span class="pulse-dot"></span> ĐANG NÓNG #1</span>
+            <span style="font-size: 11px; color: var(--text-secondary); font-weight: 600;">${heroTopic.sources.length} nguồn đưa tin</span>
           </div>
           <a href="article.html?id=${encodeURIComponent(heroTopic.id)}" style="text-decoration:none; display:block;">
-            <h3 style="font-size: 18px; line-height: 1.4; margin-bottom: 10px; color: var(--text-primary); font-weight: 800; font-family: var(--font-tech);">${heroTopic.title}</h3>
+            <h3 style="font-size: 17px; line-height: 1.4; margin-bottom: 10px; color: var(--text-primary); font-weight: 800; font-family: var(--font-tech);">${heroTopic.title}</h3>
           </a>
-          <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; font-family: var(--font-sans);">${heroTopic.summary || ''}</p>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             ${favIconsHtml}
           </div>
         </div>
-        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin: 24px 0 16px 0; letter-spacing: 1px; font-family: var(--font-tech); border-bottom: 1px solid var(--border-strong); padding-bottom: 8px;">CÁC CHỦ ĐỀ NÓNG KHÁC</div>
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin: 20px 0 14px 0; letter-spacing: 1px; font-family: var(--font-tech); border-bottom: 1px solid var(--border-strong); padding-bottom: 6px;">CÁC CHỦ ĐỀ NÓNG KHÁC</div>
       `;
     }
   }
 
-  // Các bài tin tiếp theo (2 đến 6)
-  const displayItems = trendingItems.slice(1, 6);
+  // Giới hạn hiển thị tối đa 5 card (trên mobile 1 hero + 4 bài tiếp theo, trên desktop 5 bài hot nhất)
+  const displayItems = isMobile ? trendingItems.slice(1, 5) : trendingItems.slice(0, 5);
   
-  if (displayItems.length === 0 && !isMobile) {
-    trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Chưa có chủ đề nổi bật khác.</p>';
+  if (displayItems.length === 0) {
+    trendingContainer.innerHTML = '<p style="color:var(--text-muted); font-size:13px">Đang cập nhật các chủ đề nổi bật...</p>';
     return;
   }
   
   html += displayItems.map((topic, idx) => {
+    const srcLen = (topic.sources || []).length;
     if (isMobile) {
       // Bản hiển thị thẻ glassmorphism sang trọng trên điện thoại
-      const favIconsRow = topic.sources.slice(0, 4).map(s => `
-        <img src="${s.favicon}" style="width:16px; height:16px; border-radius:4px" title="${s.name}" onerror="this.style.display='none'">
+      const topSourcesList = (topic.sources || []).slice(0, 2).map(s => s.name).join(', ') + (srcLen > 2 ? ` (+${srcLen - 2})` : '');
+      const favIconsRow = (topic.sources || []).slice(0, 3).map(s => `
+        ${s.favicon ? `<img src="${s.favicon}" style="width:14px; height:14px; border-radius:3px" title="${s.name}" onerror="this.style.display='none'">` : '<i class="ph-bold ph-newspaper" style="color:var(--accent-primary); font-size:12px;"></i>'}
       `).join('');
-      const plusCount = topic.sources.length > 4 ? `<span style="font-size:11px; color:var(--text-muted); margin-left:4px">+${topic.sources.length - 4}</span>` : '';
-      const namesList = topic.sources.map(s => s.name).slice(0, 2).join(', ') + (topic.sources.length > 2 ? '...' : '');
 
       return `
-        <div class="sway-hover morph-up" style="background: var(--bg-card); border: 1px solid var(--border-light); box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05); border-radius: var(--radius-lg); padding: 16px; animation-delay: ${(idx + 1) * 0.08}s; margin-bottom: 16px;">
-          <div style="font-size:11px; color:var(--text-muted); margin-bottom:10px; display:flex; align-items:center; gap:8px">
+        <div class="sway-hover morph-up" style="background: var(--bg-card); border: 1px solid var(--border-light); box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.05); border-radius: var(--radius-lg); padding: 14px 16px; animation-delay: ${(idx + 1) * 0.06}s; margin-bottom: 14px;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span class="tag tag-hot" style="font-size:10px; padding: 2px 6px;"><span class="pulse-dot"></span> HOT #${idx + 2}</span>
-            <span>${topic.sources.length} nguồn đưa tin</span>
+            <span style="font-weight:600; color:var(--text-secondary)">${srcLen} nguồn đưa tin</span>
           </div>
-          <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:16px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:10px; text-decoration:none; font-family: var(--font-tech);">
+          <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:15px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:8px; text-decoration:none; font-family: var(--font-tech);">
             ${topic.title}
           </a>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div style="display:flex; gap:4px; align-items:center;">
+          <div style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-muted);">
+            <div style="display:flex; gap:3px; align-items:center;">
               ${favIconsRow}
-              ${plusCount}
             </div>
-            <span style="font-size:11px; color:var(--text-muted); font-style:italic;">(${namesList})</span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-style:italic;">(${topSourcesList})</span>
           </div>
         </div>
       `;
     } else {
-      // Bản hiển thị sidebar nhỏ gọn truyền thống trên desktop
+      // Bản hiển thị sidebar nhỏ gọn sang trọng trên desktop
+      const topSrcs = (topic.sources || []).slice(0, 2).map(s => s.name).join(', ') + (srcLen > 2 ? ` (+${srcLen - 2})` : '');
+      const favIcons = (topic.sources || []).slice(0, 3).map(s => `
+        ${s.favicon ? `<img src="${s.favicon}" style="width:13px; height:13px; border-radius:2px;" onerror="this.style.display='none'">` : '<i class="ph-bold ph-newspaper" style="color:var(--accent-primary); font-size:11px;"></i>'}
+      `).join('');
+
       return `
-        <div class="sway-hover morph-left" style="animation-delay: ${idx * 0.1}s; padding-bottom: 16px; border-bottom: 1px solid var(--border-strong); ${idx === displayItems.length - 1 ? 'border:none; padding:0' : ''}">
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px; display:flex; align-items:center; gap:6px">
-            <span class="tag tag-hot"><span class="pulse-dot"></span> HOT</span>
-            <span>${topic.sources.length} nguồn đưa tin</span>
+        <div class="sway-hover morph-left" style="animation-delay: ${idx * 0.06}s; padding: 12px 0; border-bottom: 1px solid var(--border-strong); ${idx === displayItems.length - 1 ? 'border:none; padding-bottom:0' : ''}">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px; display:flex; align-items:center; justify-content:space-between;">
+            <span class="tag tag-hot" style="font-size:9.5px; padding:2px 6px;"><span class="pulse-dot"></span> HOT #${idx + 1}</span>
+            <span style="font-size:10.5px; font-weight:600; color:var(--text-secondary)">${srcLen} nguồn</span>
           </div>
-          <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:15px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:6px">
+          <a href="article.html?id=${encodeURIComponent(topic.id)}" style="font-size:14px; font-weight:700; color:var(--text-primary); line-height:1.4; display:block; margin-bottom:6px; text-decoration:none; font-family: var(--font-tech);">
             ${topic.title}
           </a>
-          <div style="display:flex; gap:6px">
-            ${topic.sources.slice(0,3).map(s => `<img src="${s.favicon}" style="width:16px; height:16px; border-radius:4px">`).join('')}
-            ${topic.sources.length > 3 ? `<span style="font-size:11px; color:var(--text-muted)">+${topic.sources.length - 3}</span>` : ''}
+          <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <div style="display:flex; gap:3px; align-items:center; flex-shrink:0;">
+              ${favIcons}
+            </div>
+            <span style="overflow:hidden; text-overflow:ellipsis; font-style:italic;">${topSrcs}</span>
           </div>
         </div>
       `;
@@ -1180,3 +1306,243 @@ function showToast(message, type = 'success') {
   toast._timer = setTimeout(() => { toast.style.opacity = 0; }, 3500);
 }
 window.showToast = showToast;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DYNAMIC KNOWLEDGE GRAPH FORCE SIMULATION (GRADUATION EDITION)
+// ─────────────────────────────────────────────────────────────────────────────
+
+let kgAnimationId = null;
+let kgData = null;
+let kgNodes = [];
+let kgLinks = [];
+
+window.openKnowledgeGraphModal = async function() {
+  const modal = document.getElementById('kg-modal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+
+  try {
+    const res = await fetch(`data/graph.json?t=${Date.now()}`);
+    kgData = await res.json();
+    initKnowledgeGraphSimulation(kgData);
+  } catch (e) {
+    console.error("Lỗi nạp graph.json:", e);
+    showToast("Không thể tải dữ liệu đồ thị tri thức", "error");
+  }
+};
+
+window.closeKnowledgeGraphModal = function() {
+  const modal = document.getElementById('kg-modal');
+  if (modal) modal.style.display = 'none';
+  if (kgAnimationId) cancelAnimationFrame(kgAnimationId);
+};
+
+function initKnowledgeGraphSimulation(data) {
+  const canvas = document.getElementById('kg-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  const width = canvas.parentElement.clientWidth || 900;
+  const height = canvas.parentElement.clientHeight || 480;
+  canvas.width = width;
+  canvas.height = height;
+
+  document.getElementById('kg-stats-text').textContent = `${data.nodes.length} Thực thể • ${data.links.length} Liên kết đồng xuất hiện`;
+
+  const groupColors = {
+    1: '#38bdf8', // General Tech (Cyan)
+    2: '#818cf8', // AI & LLM (Indigo)
+    3: '#34d399', // Chip & GPU (Emerald)
+    4: '#f87171', // Security / CVE (Rose)
+    5: '#fbbf24'  // Big Tech (Amber)
+  };
+
+  // Khởi tạo vị trí nodes
+  kgNodes = data.nodes.map((n, i) => {
+    const angle = (i / data.nodes.length) * 2 * Math.PI;
+    const radius = 120 + Math.random() * 80;
+    return {
+      ...n,
+      x: width / 2 + radius * Math.cos(angle),
+      y: height / 2 + radius * Math.sin(angle),
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5,
+      radius: Math.min(24, Math.max(8, Math.sqrt(n.value || 1) * 4.5)),
+      color: groupColors[n.group] || '#38bdf8'
+    };
+  });
+
+  const nodeMap = new Map(kgNodes.map(n => [n.id, n]));
+  kgLinks = data.links.map(l => ({
+    source: nodeMap.get(l.source),
+    target: nodeMap.get(l.target),
+    value: l.value
+  })).filter(l => l.source && l.target);
+
+  // Force-directed loop
+  let step = 0;
+  function simulate() {
+    ctx.clearRect(0, 0, width, height);
+
+    // 1. Repulsion giữa các hạt
+    for (let i = 0; i < kgNodes.length; i++) {
+      for (let j = i + 1; j < kgNodes.length; j++) {
+        const n1 = kgNodes[i];
+        const n2 = kgNodes[j];
+        const dx = n2.x - n1.x;
+        const dy = n2.y - n1.y;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (dist < 200) {
+          const force = (200 - dist) / dist * 0.04;
+          n1.vx -= dx * force;
+          n1.vy -= dy * force;
+          n2.vx += dx * force;
+          n2.vy += dy * force;
+        }
+      }
+    }
+
+    // 2. Spring attraction giữa các liên kết
+    for (const link of kgLinks) {
+      const dx = link.target.x - link.source.x;
+      const dy = link.target.y - link.source.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const targetDist = 90;
+      const force = (dist - targetDist) * 0.005 * (link.value || 1);
+      link.source.vx += (dx / dist) * force;
+      link.source.vy += (dy / dist) * force;
+      link.target.vx -= (dx / dist) * force;
+      link.target.vy -= (dy / dist) * force;
+    }
+
+    // 3. Center gravity & Dampening
+    for (const node of kgNodes) {
+      node.vx += (width / 2 - node.x) * 0.0015;
+      node.vy += (height / 2 - node.y) * 0.0015;
+      node.vx *= 0.88;
+      node.vy *= 0.88;
+      node.x += node.vx;
+      node.y += node.vy;
+
+      // Bound to canvas
+      node.x = Math.max(node.radius + 10, Math.min(width - node.radius - 10, node.x));
+      node.y = Math.max(node.radius + 10, Math.min(height - node.radius - 10, node.y));
+    }
+
+    // Draw Links
+    ctx.lineWidth = 1;
+    for (const link of kgLinks) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+      ctx.beginPath();
+      ctx.moveTo(link.source.x, link.source.y);
+      ctx.lineTo(link.target.x, link.target.y);
+      ctx.stroke();
+    }
+
+    // Draw Nodes
+    for (const node of kgNodes) {
+      ctx.fillStyle = node.color;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Halo ring
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Label
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(node.label, node.x, node.y + node.radius + 12);
+    }
+
+    step++;
+    kgAnimationId = requestAnimationFrame(simulate);
+  }
+
+  if (kgAnimationId) cancelAnimationFrame(kgAnimationId);
+  simulate();
+
+  // Canvas Click to search
+  canvas.onclick = function(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
+
+    for (const node of kgNodes) {
+      const dist = Math.sqrt((clickX - node.x) ** 2 + (clickY - node.y) ** 2);
+      if (dist <= node.radius + 5) {
+        window.closeKnowledgeGraphModal();
+        const searchBox = document.getElementById('search-box');
+        if (searchBox) {
+          searchBox.value = node.id;
+          renderFeed(node.id);
+          showToast(`Đang lọc tin tức theo chủ đề: #${node.id}`);
+        }
+        break;
+      }
+    }
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// QUANTUM QUICK PEEK CONTROLLER (SMART CARD EXPANDER)
+// ─────────────────────────────────────────────────────────────────────────────
+let qpCurrentItem = null;
+let qpUtterance = null;
+
+window.openQuickPeek = function(itemId, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  const item = allItems.find(i => i.id === itemId);
+  if (!item) return;
+  qpCurrentItem = item;
+
+  const modal = document.getElementById('quick-peek-modal');
+  if (!modal) return;
+
+  document.getElementById('qp-title').textContent = item.title;
+  document.getElementById('qp-source').textContent = item.source;
+  document.getElementById('qp-readtime').textContent = `~${item.reading_time_mins || 2}p đọc`;
+  document.getElementById('qp-takeaway').textContent = item.core_takeaway || item.summary || 'Không có tóm tắt.';
+
+  const insightsContainer = document.getElementById('qp-insights');
+  const insights = item.highlights || [item.core_takeaway || item.summary];
+  insightsContainer.innerHTML = insights.map((h, i) => `
+    <div class="quantum-insight-item" style="font-size: 13px;">
+      <span class="quantum-insight-num">${i + 1}</span>
+      <span>${h}</span>
+    </div>
+  `).join('');
+
+  const entitiesWrap = document.getElementById('qp-entities-wrap');
+  const entitiesList = document.getElementById('qp-entities');
+  if (item.entities && item.entities.length > 0) {
+    entitiesList.innerHTML = item.entities.map(e => `
+      <span class="quantum-entity-tag" onclick="window.closeQuickPeek(); document.getElementById('search-box').value='${e}'; renderFeed('${e}');">
+        #${e}
+      </span>
+    `).join('');
+    entitiesWrap.style.display = 'block';
+  } else {
+    entitiesWrap.style.display = 'none';
+  }
+
+  document.getElementById('btn-qp-full').href = item.title_only ? item.link : `article.html?id=${encodeURIComponent(item.id)}`;
+  if (item.title_only) document.getElementById('btn-qp-full').target = "_blank";
+
+  modal.style.display = 'flex';
+};
+
+window.closeQuickPeek = function() {
+  const modal = document.getElementById('quick-peek-modal');
+  if (modal) modal.style.display = 'none';
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+};
+
+

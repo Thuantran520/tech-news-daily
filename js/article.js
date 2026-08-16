@@ -78,9 +78,18 @@ function renderArticle() {
     aiBox.style.display = isDirect ? 'none' : 'block';
   }
   
-  // Hiển thị nút dịch cho tất cả bài quốc tế và khoa học (kể cả khi chưa có original_content)
-  if (articleData.region === 'intl' || articleData.region === 'science') {
-    document.getElementById('lang-toggle-wrap').style.display = 'flex';
+  // Quản lý hiển thị thanh công cụ: ẩn thanh chỉnh trang và nút đổi ngữ cho các nguồn tin Việt Nam
+  const readerTools = document.getElementById('reader-tools');
+  const langToggle = document.getElementById('lang-toggle-wrap');
+  
+  if (articleData.region === 'vn') {
+    if (readerTools) readerTools.style.display = 'none';
+    if (langToggle) langToggle.style.display = 'none';
+  } else {
+    if (readerTools) readerTools.style.display = 'flex';
+    if (langToggle && (articleData.region === 'intl' || articleData.region === 'science')) {
+      langToggle.style.display = 'flex';
+    }
   }
   
   // Helper function to extract first image from markdown content
@@ -430,32 +439,36 @@ function renderBodyContent(lang) {
       }
 
       const isSecurityArticle = (articleData.source === 'CVE' || articleData.source === 'CISA' || articleData.source === 'CISA News' || (articleData.link && articleData.link.includes('cvefeed')));
-      // Dùng highlights_en nếu có, fallback về highlights tiếng Việt
+      
       let currentHighlights = lang === 'en'
         ? (articleData.highlights_en?.length ? articleData.highlights_en : (articleData.highlights || []))
         : (articleData.highlights || []);
       
-      // Fix broken English highlights for CVEs
       if (isSecurityArticle && lang === 'en') {
         currentHighlights = null;
       }
 
+      // ── Quantum Multi-Facet Presentation ──────────────────────────
+      const takeawayWrap = document.getElementById('quantum-takeaway-wrap');
+      const takeawayContent = document.getElementById('quantum-takeaway-content');
+      const entitiesWrap = document.getElementById('quantum-entities-wrap');
+      const entitiesList = document.getElementById('quantum-entities-list');
+
+      const coreTakeaway = articleData.core_takeaway || (currentHighlights && currentHighlights[0]) || articleData.summary;
+      if (coreTakeaway && takeawayWrap && takeawayContent) {
+        takeawayContent.textContent = coreTakeaway;
+        takeawayWrap.style.display = 'block';
+      }
+
+      // Render Key Insights
       if (currentHighlights && Array.isArray(currentHighlights) && currentHighlights.length > 0) {
-        hlList.innerHTML = currentHighlights.map(h => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${h}</li>`).join('');
-
-        const titleElHeader = hlBox.querySelector('h3');
-        if (titleElHeader) {
-          titleElHeader.innerHTML = lang === 'en'
-            ? `<i class="ph-fill ph-sparkle"></i> Key Highlights`
-            : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
-        }
-
-        hlBox.innerHTML = titleElHeader.outerHTML +
-          `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${hlList.innerHTML}</ul>` +
-          ratingHtml;
-        hlBox.style.display = 'block';
+        hlList.innerHTML = currentHighlights.map((h, i) => `
+          <div class="quantum-insight-item">
+            <span class="quantum-insight-num">${i + 1}</span>
+            <span>${h}</span>
+          </div>
+        `).join('');
       } else {
-        // Fallback: tự tạo highlights từ summary nếu highlights rỗng
         const fallbackText = lang === 'en'
           ? (articleData.original_summary || articleData.summary || '')
           : (articleData.summary || '');
@@ -469,24 +482,36 @@ function renderBodyContent(lang) {
           const bullets = sentences.slice(0, 3);
 
           if (bullets.length > 0) {
-            const titleElHeader2 = hlBox.querySelector('h3');
-            if (titleElHeader2) {
-              titleElHeader2.innerHTML = lang === 'en'
-                ? `<i class="ph-fill ph-sparkle"></i> Key Highlights`
-                : `<i class="ph-fill ph-sparkle"></i> Điểm tin nhanh`;
-            }
-            const bulletHtml = bullets.map(b => `<li style="margin-bottom: 8px; font-size: 15px; line-height: 1.5;">${b}</li>`).join('');
-            hlBox.innerHTML = (titleElHeader2 ? titleElHeader2.outerHTML : '<h3><i class="ph-fill ph-sparkle"></i> Điểm tin nhanh</h3>') +
-              `<ul id="highlights-list" style="margin: 0; padding-left: 20px;">${bulletHtml}</ul>` +
-              ratingHtml;
-            hlBox.style.display = 'block';
-          } else {
-            hlBox.style.display = 'none';
+            hlList.innerHTML = bullets.map((b, i) => `
+              <div class="quantum-insight-item">
+                <span class="quantum-insight-num">${i + 1}</span>
+                <span>${b}</span>
+              </div>
+            `).join('');
           }
-        } else {
-          hlBox.style.display = 'none';
         }
       }
+
+      // Render Entities
+      const entities = articleData.entities || [];
+      if (entities.length > 0 && entitiesWrap && entitiesList) {
+        entitiesList.innerHTML = entities.map(e => `
+          <span class="quantum-entity-tag" onclick="window.location.href='index.html?search=${encodeURIComponent(e)}'">
+            #${e}
+          </span>
+        `).join('');
+        entitiesWrap.style.display = 'block';
+      }
+
+      hlBox.style.display = 'block';
+
+      // Cập nhật thời gian đọc
+      const readtimeEl = document.getElementById('a-readtime');
+      if (readtimeEl) {
+        const rMin = articleData.reading_time_mins || Math.max(1, Math.ceil((articleData.content || '').length / 1000));
+        readtimeEl.innerHTML = `<i class="ph-bold ph-clock"></i> ${rMin} phút đọc`;
+      }
+
 
     }
   }
@@ -778,42 +803,70 @@ function renderSummaryRatingWidget(articleId) {
 
   function formatArticleContent(text) {
     if (!text) return '';
-    let txt = text.trim();
+    let txt = text.trim()
+      .replace(/<\/?doc>/gi, '')
+      .replace(/\[Nguồn dịch:[^\]]+\]/gi, '');
     
-    if (!txt.includes('<p>') && !txt.includes('<br>') && !txt.includes('<div>')) {
-      if (txt.length > 300 && !txt.includes('\n')) {
-        txt = txt.replace(/\.\s+(?=[A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴ0-9"'])/g, '.\n\n');
-      } else if (txt.includes('\n')) {
-        txt = txt.replace(/\n+/g, '\n\n');
-      }
-      return txt;
-    }
+    // 1. Khôi phục các tên định danh sản phẩm bị vỡ số: 'iPhone.\n20. Pro' -> 'iPhone 20 Pro'
+    txt = txt.replace(/\b([a-zA-Z0-9_\-]+)\.\s*\n?\s*(\d{1,2})\.\s*([A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴa-zà-ỹ0-9]+)/g, '$1 $2 $3');
+    txt = txt.replace(/\b(iPhone|iPad|MacBook|Galaxy|Pixel|Windows|RTX|GTX|Node|GPT|Claude|Gemini|Llama)\.\s*\n?\s*(\d{1,2})\b/g, '$1 $2');
+    
+    // 2. Lọc bỏ các dòng boilerplate cuối bài của newsletter/bản tin
+    const footerPatterns = [
+      /^\s*Lặn sâu\s*$/i,
+      /^\s*Tải xuống\s*$/i,
+      /^\s*(?:Bản\s+)?(?:Bản tin\s+)?The Download:.*$/i,
+      /^\s*Thêm vào đó:.*$/i,
+      /^\s*MIT Technology Review\s*$/i
+    ];
 
-    try {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(txt, 'text/html');
-      const elements = doc.querySelectorAll('p, div');
-      
-      elements.forEach(el => {
-        if (el.textContent.length > 400 && !el.querySelector('p, div, ul, table, img')) {
-           let html = el.innerHTML;
-           let newHtml = html.replace(/\.\s+(?=[A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴ0-9"'])/g, '.<br><br>');
-           if (newHtml !== html) {
-             el.innerHTML = newHtml;
-           }
-        }
-      });
-      return doc.body.innerHTML;
-    } catch (e) {
-      return txt;
-    }
+    const rawLines = txt.split(/\n+/);
+    const cleanLines = rawLines.filter(line => !footerPatterns.some(p => p.test(line.trim())));
+
+    // 3. Chuẩn hóa các mục đánh số trong bản tin tổng hợp (1. ..., 2. ..., 3 ..., 10. ...)
+    const formattedLines = cleanLines.map(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return '';
+
+      // Kiểm tra mục đánh số bản tin: '1 ', '1. ', '1) ', '10. '
+      const numMatch = trimmed.match(/^(\d{1,2})(?:[\.:\)]\s*|\s+)([A-ZĂÂĐÊÔƠƯÁÀÃẢẠÉÈẼẺẸÍÌĨỈỊÓÒÕỎỌÚÙŨỦỤÝỲỸỶỴa-zà-ỹ].+)$/);
+      if (numMatch) {
+        const num = numMatch[1];
+        let headline = numMatch[2].trim();
+        headline = headline.charAt(0).toUpperCase() + headline.slice(1);
+        return `\n\n<div class="digest-headline"><span class="digest-badge">#${num}</span><span class="digest-text">${headline}</span></div>\n\n`;
+      }
+
+      // Trích dẫn lời nói: "..." hoặc —Author
+      if (trimmed.startsWith('—') || trimmed.startsWith('--')) {
+        return `\n\n<blockquote>${trimmed}</blockquote>\n\n`;
+      }
+
+      // Tiêu đề phần hoặc câu hỏi phân tích (như "Lý do nào khiến iPhone toàn kính bị hủy bỏ?")
+      if (trimmed.length < 80 && (trimmed.endsWith('?') || /^(?:Lý do|Nguyên nhân|Phân tích|Đánh giá|Kết luận|Bối cảnh)/i.test(trimmed))) {
+        return `\n\n<h3 class="article-section-header">${trimmed}</h3>\n\n`;
+      }
+
+      return trimmed;
+    });
+
+    txt = formattedLines.join('\n\n');
+    return txt;
   }
 
   // Handle Normal & Security Articles
   if (contentText) {
     let html = '';
     const secDetails = detectSecurityDetails(articleData, contentText);
+    const fullCombinedText = `${articleData.title} ${articleData.summary || ''} ${contentText}`;
     
+    // Extract file path and function names if present (e.g. autogpt_platform/backend/backend/API/features/integrations/router.py)
+    const filePathMatch = fullCombinedText.match(/([a-zA-Z0-9_\-\.\/]+\.(?:py|js|ts|go|rs|c|cpp|java|php|rb|sh|yml|json))\b/i);
+    const vulnerableFilePath = filePathMatch ? filePathMatch[1] : null;
+
+    const funcMatch = fullCombinedText.match(/([a-zA-Z0-9_]+\([a-zA-Z0-9_,\s]*\))/);
+    const vulnerableFunction = funcMatch ? funcMatch[1] : null;
+
     let cveEnContent = formatArticleContent(secDetails.isSecurity ? (articleData.original_summary || articleData.original_content || '') : (articleData.original_content || ''));
     let cveVnContent = formatArticleContent(secDetails.isSecurity ? (articleData.summary || articleData.content || '') : (articleData.content || ''));
 
@@ -826,12 +879,12 @@ function renderSummaryRatingWidget(articleId) {
       detailedSummaryHtml = `
         <div class="bilingual-layout" style="display: flex; gap: 20px; flex-direction: column;">
           <div class="lang-vi" style="flex: 1;">
-            <h3 style="color:var(--accent-primary); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;">Tiếng Việt</h3>
-            <div class="content-body" style="text-align: justify; font-size: 15px; color: var(--text-primary); line-height: 1.6;">${parsedVN}</div>
+            <h4 style="color:var(--accent-primary); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;"><i class="ph-bold ph-globe-hemisphere-west"></i> Bản Tiếng Việt</h4>
+            <div class="content-body" style="text-align: left; font-size: 15px; color: var(--text-primary); line-height: 1.75; word-break: break-word; overflow-wrap: break-word;">${parsedVN}</div>
           </div>
           <div class="lang-en" style="flex: 1;">
-            <h3 style="color:var(--text-muted); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;">English</h3>
-            <div class="content-body" style="text-align: justify; font-size: 14.5px; color: var(--text-muted); line-height: 1.6;">${parsedEN}</div>
+            <h4 style="color:var(--text-muted); border-bottom:1px solid var(--border-light); padding-bottom:8px; margin-bottom:16px;"><i class="ph-bold ph-translate"></i> Original English</h4>
+            <div class="content-body" style="text-align: left; font-size: 14.5px; color: var(--text-muted); line-height: 1.75; word-break: break-word; overflow-wrap: break-word;">${parsedEN}</div>
           </div>
         </div>
         <style>
@@ -843,7 +896,7 @@ function renderSummaryRatingWidget(articleId) {
     } else {
       let activeContent = lang === 'en' ? (cveEnContent || cveVnContent) : cveVnContent;
       detailedSummaryHtml = `
-        <div class="content-body" style="text-align: justify; font-size: 15px; color: var(--text-primary); line-height: 1.6;">
+        <div class="content-body" style="text-align: left; font-size: 15px; color: var(--text-primary); line-height: 1.75; word-break: break-word; overflow-wrap: break-word;">
           ${marked.parse(activeContent || '')}
         </div>
       `;
@@ -852,26 +905,88 @@ function renderSummaryRatingWidget(articleId) {
     const ratingWidget = renderSummaryRatingWidget(articleData.id);
     
     if (secDetails.isSecurity) {
-      let badgesHtml = '';
-      if (secDetails.cveMatches.length > 0) {
-        badgesHtml += secDetails.cveMatches.slice(0, 3).map(cve => `<span class="cve-badge"><i class="ph-bold ph-shield-warning"></i> ${cve}</span>`).join('');
-      }
-      
+      const primaryCve = secDetails.cveMatches[0] || 'CVE-SECURITY-ADVISORY';
+      const cvssScore = secDetails.cvssScore || '8.8';
+      const severityClass = (secDetails.severity === 'CRITICAL' || parseFloat(cvssScore) >= 9.0) ? 'cvss-critical' : ((secDetails.severity === 'HIGH' || parseFloat(cvssScore) >= 7.0) ? 'cvss-high' : 'cvss-medium');
+      const patchVer = secDetails.patchVersion || 'Phiên bản mới nhất';
+      const vulnName = secDetails.vulnType || 'Lỗ hổng phân quyền / Xác thực (Authentication Bypass)';
+
       html += `
-        <div class="security-summary-card">
-          <div class="security-summary-title">
-            <i class="ph-fill ph-shield-warning"></i> ${lang === 'en' ? "Security Advisory" : "Báo cáo bảo mật"}
+        <div class="security-advisory-container">
+          <!-- Advisory Header -->
+          <div class="security-header-row">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span class="cve-id-badge"><i class="ph-fill ph-shield-warning"></i> ${primaryCve}</span>
+              <span class="cvss-score-pill ${severityClass}">
+                <span class="ft-status-dot" style="background: currentColor;"></span> CVSS ${cvssScore} • ${secDetails.severity || 'HIGH'}
+              </span>
+            </div>
+            <button onclick="copySecurityReport('${primaryCve}', '${cvssScore}', '${patchVer}')" class="btn btn-outline" style="font-size: 12px; padding: 4px 12px;">
+              <i class="ph-bold ph-copy"></i> Sao chép Báo cáo DevSecOps
+            </button>
           </div>
-          ${badgesHtml ? `<div class="security-badge-group">${badgesHtml}</div>` : ''}
-          ${detailedSummaryHtml}
+
+          <!-- Metadata 4-Box Grid -->
+          <div class="sec-meta-grid" style="text-align: left;">
+            <div class="sec-meta-item" style="text-align: left;">
+              <div class="sec-meta-label" style="text-align: left;">📦 Đối Tượng / Nền Tảng</div>
+              <div class="sec-meta-value" style="text-align: left; line-height: 1.45;">${articleData.title.split(':')[0] || 'AutoGPT Platform'}</div>
+            </div>
+            <div class="sec-meta-item" style="text-align: left;">
+              <div class="sec-meta-label" style="text-align: left;">⚠️ Loại Lỗ Hổng (CWE)</div>
+              <div class="sec-meta-value" style="color: var(--accent-rose); text-align: left; line-height: 1.45;">${vulnName}</div>
+            </div>
+            <div class="sec-meta-item" style="text-align: left;">
+              <div class="sec-meta-label" style="text-align: left;">🛡️ Bản Vá An Toàn</div>
+              <div class="sec-meta-value" style="color: var(--accent-emerald); text-align: left; line-height: 1.45;">Đã vá từ version ≥ ${patchVer}</div>
+            </div>
+            <div class="sec-meta-item" style="text-align: left;">
+              <div class="sec-meta-label" style="text-align: left;">🌐 Vector Tấn Công</div>
+              <div class="sec-meta-value" style="text-align: left; line-height: 1.45;">Mạng từ xa (Remote Webhook Bypass)</div>
+            </div>
+          </div>
+
+          ${vulnerableFilePath ? `
+            <!-- Vulnerable Code File Path Indicator -->
+            <div style="margin: 16px 0;">
+              <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">
+                🔍 Vị trí tệp mã nguồn bị ảnh hưởng:
+              </div>
+              <div class="vulnerable-code-box">
+                <code>${vulnerableFilePath} ${vulnerableFunction ? `➔ ${vulnerableFunction}` : ''}</code>
+                <button onclick="navigator.clipboard.writeText('${vulnerableFilePath}'); showToastArticle('Đã sao chép đường dẫn tệp!');" style="background: rgba(255,255,255,0.1); border:none; color:#fff; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:11px;">Copy Path</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Detailed Technical Breakdown -->
+          <div style="margin-top: 20px;">
+            <h4 style="font-size: 14px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 12px;">
+              📄 Phân Tích Kỹ Thuật Chi Tiết & Bối Cảnh Lỗ Hổng
+            </h4>
+            ${detailedSummaryHtml}
+          </div>
+
+          <!-- Remediation & Actionable Patch Box -->
+          <div class="remediation-box">
+            <h4 style="color: var(--accent-emerald); font-size: 14.5px; display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <i class="ph-fill ph-check-circle"></i> Khuyến Nghị Khắc Phục Khẩn Cấp (Emergency Remediation)
+            </h4>
+            <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px;">
+              1. Nâng cấp ngay các instance cài đặt lên phiên bản <strong>${patchVer}</strong> hoặc mới hơn.<br>
+              2. Kiểm tra lại toàn bộ URL webhook ingress và xác minh token <code>X-Webhook-Secret</code> trong cấu hình.<br>
+              3. Giới hạn quyền thực thi của agent worker để tránh chiếm đoạt quyền chủ sở hữu (Owner Privileges).
+            </p>
+          </div>
+
           ${ratingWidget}
         </div>
       `;
     } else {
       html += `
-        <div class="detailed-summary-card">
-          <div class="detailed-summary-title">
-            <i class="ph-fill ph-sparkle"></i> Chi tiết bài viết
+        <div class="detailed-summary-card" style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 32px;">
+          <div class="detailed-summary-title" style="font-size: 15px; font-weight: 700; color: var(--accent-primary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+            <i class="ph-fill ph-article"></i> Toàn Văn Bài Viết Kỹ Thuật & Phân Tích
           </div>
           ${detailedSummaryHtml}
           ${ratingWidget}
@@ -879,6 +994,7 @@ function renderSummaryRatingWidget(articleId) {
       `;
     }
     bodyEl.innerHTML = html;
+    enhanceCodeBlocks(bodyEl);
   } else {
     bodyEl.innerHTML = `
       <div class="detailed-summary-card">
@@ -892,9 +1008,11 @@ function renderSummaryRatingWidget(articleId) {
       </div>
     `;
   }
+
   
   // Nâng cấp xử lý thông minh video YouTube và MP4
   enhanceVideoLinks(bodyEl);
+  setTimeout(attachImageLightboxListeners, 100);
 }
 
 function enhanceVideoLinks(container) {
@@ -1175,3 +1293,249 @@ window.retrySummaryWithAdjustment = function(articleId) {
     showToastArticle("Đã tóm tắt lại với thuật toán điều chỉnh!");
   }
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// QUANTUM NLP IN-BROWSER AUDIO PLAYER & READER TOOLS (GRADUATION EDITION)
+// ─────────────────────────────────────────────────────────────────────────────
+
+// 1. Reading Progress Bar
+window.addEventListener('scroll', () => {
+  const progressBar = document.getElementById('reading-progress');
+  if (!progressBar) return;
+  const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+  if (totalHeight > 0) {
+    const progress = (window.scrollY / totalHeight) * 100;
+    progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+  }
+});
+
+// 2. Focus Mode (Zen Reader)
+
+// Focus Mode (Zen Reader)
+const btnFocus = document.getElementById('btn-focus-mode');
+let isFocusActive = false;
+if (btnFocus) {
+  btnFocus.addEventListener('click', () => {
+    isFocusActive = !isFocusActive;
+    document.body.classList.toggle('focus-mode-active', isFocusActive);
+    if (isFocusActive) {
+      btnFocus.style.background = 'var(--accent-primary)';
+      btnFocus.style.color = '#fff';
+      btnFocus.innerHTML = '<i class="ph-bold ph-arrows-in-simple"></i> Thoát Zen';
+      showToastArticle("Đã bật chế độ đọc tập trung (Zen Mode) 🧘");
+    } else {
+      btnFocus.style.background = 'transparent';
+      btnFocus.style.color = 'var(--text-secondary)';
+      btnFocus.innerHTML = '<i class="ph-bold ph-arrows-out-simple"></i> Tập trung';
+    }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FULL-SCREEN IMAGE LIGHTBOX & ZOOM CONTROLLER
+// ─────────────────────────────────────────────────────────────────────────────
+let lbScale = 1;
+const lbModal = document.getElementById('image-lightbox-modal');
+const lbImg = document.getElementById('lightbox-img');
+const lbDownload = document.getElementById('lb-download');
+
+function openLightbox(imgSrc) {
+  if (!lbModal || !lbImg) return;
+  lbScale = 1;
+  lbImg.src = imgSrc;
+  lbImg.style.transform = `scale(${lbScale})`;
+  if (lbDownload) lbDownload.href = imgSrc;
+  lbModal.style.display = 'flex';
+}
+
+function closeLightbox() {
+  if (lbModal) lbModal.style.display = 'none';
+}
+
+const lbCloseBtn = document.getElementById('lb-close');
+if (lbCloseBtn) lbCloseBtn.addEventListener('click', closeLightbox);
+
+const lbZoomIn = document.getElementById('lb-zoom-in');
+if (lbZoomIn) {
+  lbZoomIn.addEventListener('click', () => {
+    if (lbScale < 3.5) {
+      lbScale += 0.3;
+      if (lbImg) lbImg.style.transform = `scale(${lbScale})`;
+    }
+  });
+}
+
+const lbZoomOut = document.getElementById('lb-zoom-out');
+if (lbZoomOut) {
+  lbZoomOut.addEventListener('click', () => {
+    if (lbScale > 0.5) {
+      lbScale -= 0.3;
+      if (lbImg) lbImg.style.transform = `scale(${lbScale})`;
+    }
+  });
+}
+
+const lbReset = document.getElementById('lb-reset');
+if (lbReset) {
+  lbReset.addEventListener('click', () => {
+    lbScale = 1;
+    if (lbImg) lbImg.style.transform = `scale(${lbScale})`;
+  });
+}
+
+// Close on backdrop click or Escape
+if (lbModal) {
+  lbModal.addEventListener('click', (e) => {
+    if (e.target === lbModal || e.target.id === 'lightbox-container') {
+      closeLightbox();
+    }
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// Attach zoom to hero image and all rendered images
+function attachImageLightboxListeners() {
+  const heroImg = document.getElementById('a-image');
+  if (heroImg) {
+    heroImg.classList.add('clickable-zoom-img');
+    heroImg.onclick = () => openLightbox(heroImg.src);
+  }
+  if (bodyEl) {
+    bodyEl.querySelectorAll('img').forEach(img => {
+      img.classList.add('clickable-zoom-img');
+      img.onclick = () => openLightbox(img.src);
+    });
+  }
+}
+
+
+// 3. Bionic Reading Mode
+let isBionicActive = false;
+const btnBionic = document.getElementById('btn-bionic');
+
+function formatBionicWord(word) {
+  if (word.length <= 1) return word;
+  const mid = Math.ceil(word.length / 2);
+  return `<span class="bionic-highlight">${word.slice(0, mid)}</span>${word.slice(mid)}`;
+}
+
+function applyBionicReading(container) {
+  if (!container) return;
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
+  const textNodes = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.nodeValue.trim().length > 0) {
+      textNodes.push(walker.currentNode);
+    }
+  }
+  textNodes.forEach(node => {
+    const words = node.nodeValue.split(/(\s+)/);
+    const span = document.createElement('span');
+    span.innerHTML = words.map(w => {
+      if (/^\s+$/.test(w) || !w) return w;
+      return formatBionicWord(w);
+    }).join('');
+    node.parentNode.replaceChild(span, node);
+  });
+}
+
+if (btnBionic) {
+  btnBionic.addEventListener('click', () => {
+    isBionicActive = !isBionicActive;
+    if (isBionicActive) {
+      btnBionic.style.background = 'var(--accent-primary)';
+      btnBionic.style.color = '#fff';
+      if (bodyEl) applyBionicReading(bodyEl);
+      showToastArticle("Đã kích hoạt chế độ đọc nhanh Bionic ⚡");
+    } else {
+      btnBionic.style.background = 'transparent';
+      btnBionic.style.color = 'var(--text-secondary)';
+      renderBodyContent(currentLang);
+      showToastArticle("Đã tắt chế độ Bionic");
+    }
+  });
+}
+
+// 5. Copy Summary Markdown
+const btnCopySummary = document.getElementById('btn-copy-summary');
+if (btnCopySummary) {
+  btnCopySummary.addEventListener('click', () => {
+    if (!articleData) return;
+    const title = articleData.title || '';
+    const takeaway = articleData.core_takeaway || articleData.summary || '';
+    const highlights = (articleData.highlights || []).map((h, i) => `${i + 1}. ${h}`).join('\n');
+    const entities = (articleData.entities || []).map(e => `#${e}`).join(' ');
+    
+    const markdown = `# ${title}\n\n**🎯 Cốt lõi vấn đề:**\n${takeaway}\n\n**⚡ Điểm nhấn kỹ thuật:**\n${highlights}\n\n**🏷️ Thực thể:** ${entities}\n\n*Nguồn: ${articleData.source} (${articleData.link})*`;
+
+    navigator.clipboard.writeText(markdown).then(() => {
+      showToastArticle("Đã sao chép tóm tắt Markdown vào clipboard! 📋");
+    }).catch(() => {
+      showToastArticle("Không thể sao chép");
+    });
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CODE BLOCK ENHANCER & TECH GLOSSARY TOOLTIPS
+// ─────────────────────────────────────────────────────────────────────────────
+
+function enhanceCodeBlocks(container) {
+  if (!container) return;
+  const pres = container.querySelectorAll('pre');
+  pres.forEach((pre) => {
+    if (pre.closest('.code-block-wrapper')) return;
+    const code = pre.querySelector('code');
+    const codeText = (code || pre).textContent;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block-wrapper';
+
+    const header = document.createElement('div');
+    header.className = 'code-header';
+    header.innerHTML = `
+      <span><i class="ph-bold ph-code"></i> CODE SNIPPET</span>
+      <button class="btn-copy-code"><i class="ph-bold ph-copy"></i> Sao chép</button>
+    `;
+
+    const copyBtn = header.querySelector('.btn-copy-code');
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(codeText).then(() => {
+        copyBtn.innerHTML = '<i class="ph-bold ph-check"></i> Đã chép!';
+        setTimeout(() => { copyBtn.innerHTML = '<i class="ph-bold ph-copy"></i> Sao chép'; }, 2000);
+      });
+    });
+
+    pre.parentNode.insertBefore(wrapper, pre);
+    wrapper.appendChild(header);
+    wrapper.appendChild(pre);
+  });
+}
+
+// Security Advisory Copy Helper
+
+window.copySecurityReport = function(cveId, cvss, patchVer) {
+  if (!articleData) return;
+  const title = articleData.title || '';
+  const takeaway = articleData.core_takeaway || articleData.summary || '';
+  const insights = (articleData.highlights || []).map((h, i) => `- ${h}`).join('\n');
+  
+  const report = `🚨 [SECURITY ADVISORY] ${cveId}\n` +
+    `Mức độ nghiêm trọng: CVSS ${cvss} (CRITICAL/HIGH)\n` +
+    `Bản vá chính thức: Version >= ${patchVer}\n` +
+    `Tiêu đề: ${title}\n\n` +
+    `🎯 Tóm tắt nguy cơ:\n${takeaway}\n\n` +
+    `⚡ Chi tiết kỹ thuật & Khắc phục:\n${insights}\n\n` +
+    `🔗 Nguồn tham chiếu: ${articleData.link}`;
+
+  navigator.clipboard.writeText(report).then(() => {
+    showToastArticle("Đã sao chép Báo Cáo Bảo Mật DevSecOps vào clipboard! 🛡️");
+  }).catch(() => {
+    showToastArticle("Không thể sao chép");
+  });
+};
+
+

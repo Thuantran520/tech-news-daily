@@ -74,9 +74,16 @@ jobs:
           file_pattern: |
             data/news.json
             data/news.db
+            data/stats.json
+            data/graph.json
+            data/precision_metrics.json
+            data/source_credibility.json
             data/ai_league.json
             data/heuristics_feedback.json
             data/squad_rotation.json
+            data/coach_report.json
+            data/algo_memory.json
+            data/training_report.json
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           skip_dirty_check: false

@@ -13,7 +13,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📰</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
-<link rel="stylesheet" href="css/index.css?v=5">
+<link rel="stylesheet" href="css/theme.css?v=5.1">
+<link rel="stylesheet" href="css/index.css?v=5.1">
 </head>
 <body>
   
@@ -66,6 +67,7 @@
     </div>
     <div class="nav-actions">
       <a href="sources.html" class="btn btn-outline desktop-only"><i class="ph-bold ph-gear"></i> Quản lý Nguồn</a>
+      <button onclick="window.openKnowledgeGraphModal()" class="btn btn-outline"><i class="ph-bold ph-atom"></i> Đồ thị Tri thức</button>
       <button id="btn-refresh" class="btn btn-primary" onclick="refreshNews()">
         <i class="ph-bold ph-arrow-clockwise"></i>
         Làm mới
@@ -76,12 +78,16 @@
   <!-- Mobile Bottom Navigation -->
   <nav class="bottom-nav">
     <div class="bottom-nav-item active" id="nav-home" onclick="window.switchTab('home')">
-      <span class="icon"><i class="ph-fill ph-house"></i></span>
+      <span class="icon"><i class="ph-fill ph-newspaper"></i></span>
       <span>Tin tức</span>
     </div>
     <div class="bottom-nav-item" id="nav-hot" onclick="window.switchTab('hot')">
       <span class="icon"><i class="ph-fill ph-fire"></i></span>
       <span>Tin hot</span>
+    </div>
+    <div class="bottom-nav-item" id="nav-security" onclick="window.switchTab('security')">
+      <span class="icon"><i class="ph-fill ph-shield-warning"></i></span>
+      <span>Bảo mật</span>
     </div>
     <div class="bottom-nav-item" id="nav-saved" onclick="window.switchTab('saved')">
       <span class="icon"><i class="ph-fill ph-bookmark"></i></span>
@@ -163,11 +169,11 @@
           <input type="text" class="search-input" id="search-box" placeholder="Tìm kiếm tin tức...">
         </div>
         <div class="filter-tabs">
-          <button class="filter-tab" data-filter="all">Tất cả</button>
+          <button class="filter-tab active" data-filter="all">Tất cả</button>
           <button class="filter-tab" data-filter="vn">Việt Nam</button>
           <button class="filter-tab" data-filter="intl">Quốc tế</button>
           <button class="filter-tab" data-filter="science"><i class="ph-bold ph-atom"></i> Khoa học</button>
-
+          <button class="filter-tab" data-filter="security"><i class="ph-fill ph-shield-warning"></i> Bảo Mật & CVE</button>
           <button class="filter-tab" data-filter="saved"><i class="ph-fill ph-bookmark"></i> Tin đã lưu</button>
         </div>
       </div>
@@ -293,8 +299,68 @@
     </div>
   </footer>
 
-  <script src="js/utils.js"></script>
-  <script src="js/index.js?v=2.3"></script>
+  <!-- Dynamic Knowledge Graph Modal -->
+  <div id="kg-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 17, 32, 0.88); backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 16px; width: 100%; max-width: 960px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.5);">
+      <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <i class="ph-fill ph-atom" style="font-size: 24px; color: var(--accent-primary);"></i>
+          <div>
+            <h3 style="font-size: 16px; margin: 0; color: var(--text-primary);">Đồ Thị Tri Thức Động (Topic Co-occurrence Graph)</h3>
+            <p style="font-size: 12px; margin: 0; color: var(--text-muted);">Mạng lưới liên kết các thực thể công nghệ trích xuất từ các bài báo hôm nay</p>
+          </div>
+        </div>
+        <button onclick="window.closeKnowledgeGraphModal()" class="btn btn-ghost" style="padding: 6px 12px;"><i class="ph-bold ph-x"></i> Đóng</button>
+      </div>
+      <div style="flex: 1; position: relative; min-height: 480px; background: radial-gradient(circle at center, rgba(37,99,235,0.05), transparent);">
+        <canvas id="kg-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
+        <div id="kg-tooltip" style="display: none; position: absolute; background: var(--bg-elevated); border: 1px solid var(--border-strong); padding: 8px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; box-shadow: var(--shadow-card);"></div>
+      </div>
+      <div style="padding: 12px 24px; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted);">
+        <span>💡 Nhấp vào một nút để lọc nhanh tất cả bài viết liên quan đến công nghệ đó.</span>
+        <span id="kg-stats-text">0 Nodes • 0 Links</span>
+      </div>
+    </div>
+  <!-- Quick Peek Preview Modal (Xem Nhanh Thông Minh) -->
+  <div id="quick-peek-modal" style="display: none; position: fixed; inset: 0; background: rgba(11, 17, 32, 0.85); backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 16px; width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.5); animation: pageEnter 0.25s ease;">
+      <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="quantum-badge-core"><i class="ph-fill ph-atom"></i> Quantum Quick Peek</span>
+          <span id="qp-source" class="tag tag-intl">Nguồn</span>
+          <span id="qp-readtime" style="font-size: 12px; color: var(--text-muted);">~2p đọc</span>
+        </div>
+        <button onclick="window.closeQuickPeek()" class="btn btn-ghost" style="padding: 4px 8px;"><i class="ph-bold ph-x"></i></button>
+      </div>
+      <div style="padding: 20px; overflow-y: auto; flex: 1;">
+        <h2 id="qp-title" style="font-size: 18px; line-height: 1.4; color: var(--text-primary); margin-bottom: 16px;">Tiêu đề bài viết</h2>
+        
+        <!-- Core Takeaway Box -->
+        <div class="quantum-takeaway-container" style="margin-top: 0;">
+          <div class="quantum-takeaway-title"><i class="ph-fill ph-target"></i> Cốt Lõi Vấn Đề (Core Takeaway)</div>
+          <div id="qp-takeaway" class="quantum-takeaway-text"></div>
+        </div>
+
+        <!-- Key Insights List -->
+        <div style="margin-top: 16px;">
+          <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">⚡ Điểm Nhấn Kỹ Thuật (Key Insights)</div>
+          <div id="qp-insights" class="quantum-insights-container"></div>
+        </div>
+
+        <!-- Entities List -->
+        <div id="qp-entities-wrap" style="margin-top: 14px; display: none;">
+          <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">🏷️ Thực Thể & Từ Khóa:</div>
+          <div id="qp-entities" class="quantum-entity-list"></div>
+        </div>
+      </div>
+      <div style="padding: 14px 20px; border-top: 1px solid var(--border-light); background: var(--bg-elevated); display: flex; justify-content: flex-end; align-items: center;">
+        <a id="btn-qp-full" href="#" class="btn btn-primary" style="font-size: 12px; padding: 6px 16px; border-radius: 99px;">Đọc toàn bộ bài ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/utils.js?v=5.2"></script>
+  <script src="js/index.js?v=5.2"></script>
   <script>
     // Security & Console warning
     console.log("%c🛑 HỆ THỐNG BẢO MẬT TECH NEWS DAILY", "color: #f43f5e; font-size: 24px; font-weight: 800; text-shadow: 2px 2px 0 #000;");

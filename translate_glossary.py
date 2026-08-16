@@ -56,9 +56,15 @@ GLOSSARY = {
     "CVE": "CVE",
     "CVSS": "CVSS",
 
-    # --- AI / Machine Learning ---
+    # --- AI / Machine Learning & Kiến trúc ---
     "large language model": "mô hình ngôn ngữ lớn",
+    "large language models": "các mô hình ngôn ngữ lớn",
     "LLM": "LLM",
+    "LLMs": "các mô hình LLM",
+    "transformer": "kiến trúc Transformer",
+    "transformers": "mô hình Transformer",
+    "attention mechanism": "cơ chế chú ý (attention mechanism)",
+    "dense attention": "cơ chế chú ý dày đặc",
     "fine-tuning": "tinh chỉnh (fine-tuning)",
     "inference": "suy luận (inference)",
     "training data": "dữ liệu huấn luyện",
@@ -70,10 +76,25 @@ GLOSSARY = {
     "token": "token",
     "embedding": "embedding",
     "agent": "AI agent",
+    "open-weight": "trọng số mở (open-weight)",
+    "world model": "mô hình thế giới (world model)",
+    "world models": "các mô hình thế giới (world models)",
+
+    # --- Tạp chí khoa học & Bản tin công nghệ uy tín ---
+    "MIT Technology Review": "MIT Technology Review",
+    "The Download": "Bản tin The Download",
+    "The Algorithm": "Bản tin The Algorithm",
+    "The Guardian": "The Guardian",
+    "Nature": "Tạp chí Nature",
+    "Wired": "Tạp chí Wired",
+    "Fortune": "Tạp chí Fortune",
+    "ScienceDaily": "ScienceDaily",
 
     # --- Công nghệ / dev nói chung ---
     "open source": "mã nguồn mở",
+    "open-source": "mã nguồn mở",
     "container": "container",
+    "containers": "các container",
     "kernel": "kernel",
     "API": "API",
     "cloud computing": "điện toán đám mây",

@@ -1,4 +1,4 @@
-@import url('theme.css?v=2');
+@import url('theme.css?v=5.0');
 
 /* Main Layout */
 .app-container {
@@ -10,6 +10,24 @@
   padding: 24px;
   min-height: 100vh;
   flex-grow: 1;
+}
+
+/* Trending List: Scrollable container with hidden scrollbar */
+#trending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 480px;
+  overflow-y: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  padding-right: 2px;
+}
+
+#trending-list::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+  width: 0;
+  height: 0;
 }
 
 .main-column {

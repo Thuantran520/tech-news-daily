@@ -449,6 +449,22 @@ def main():
                 save_knowledge(knowledge)
                 print(f"  [NeuralTrain] ✅ Đã lưu → data/neural_knowledge.json")
 
+        print("\n[4.6] Cập nhật Mô hình Học Máy Thích Ứng Độ Uy Tín Nguồn Tin (Bayesian Credibility)...")
+        try:
+            from precision_filter_engine import PrecisionFilterEngine
+            news_json_file = os.path.join(os.path.dirname(__file__), "data", "news.json")
+            if os.path.exists(news_json_file):
+                with open(news_json_file, "r", encoding="utf-8") as f:
+                    data_obj = json.load(f)
+                    news_items = data_obj.get("items", [])
+                    if news_items:
+                        prec_engine = PrecisionFilterEngine()
+                        prec_engine.update_from_feedback_and_corpus(news_items)
+                        prec_report = prec_engine.generate_precision_report(news_items)
+                        print(f"  [PrecisionTrain] ✅ Đã đồng bộ Bayes Credibility cho {len(news_items)} bài viết.")
+        except Exception as pe:
+            print(f"  [PrecisionTrain] ⚠️ Bỏ qua: {pe}")
+
     conn.close()
 
     # [5] Tạo báo cáo
