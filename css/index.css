@@ -1,9 +1,6 @@
 @import url('theme.css?v=5.0');
 
-/* ==========================================================================
-   1. BASE LAYOUT & GRID (DESKTOP)
-   ========================================================================== */
-
+/* Main Layout */
 .app-container {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr) 320px;
@@ -15,6 +12,24 @@
   flex-grow: 1;
 }
 
+/* Trending List: Scrollable container with hidden scrollbar */
+#trending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 480px;
+  overflow-y: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  padding-right: 2px;
+}
+
+#trending-list::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+  width: 0;
+  height: 0;
+}
+
 .main-column {
   animation: pageEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -24,120 +39,318 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Grid Feed */
 .feed-masonry {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 
-/* ==========================================================================
-   2. TOP NAVIGATION HEADER (BASE DESKTOP)
-   ========================================================================== */
+/* Default Hidden on Desktop */
+.mobile-close-btn {
+  display: none;
+}
 
+@media (max-width: 1200px) {
+  .app-container {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .featured-column {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .app-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Sidebars as Bottom Sheet on Mobile/Tablet */
+  .sidebar-column, .featured-column {
+    position: fixed;
+    bottom: -100%;
+    left: 12px;
+    width: calc(100% - 24px);
+    height: 85vh;
+    background: var(--bg-card);
+    z-index: 2000;
+    transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    padding: 24px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: block !important;
+  }
+  
+  .sidebar-column::-webkit-scrollbar, .featured-column::-webkit-scrollbar {
+    display: none;
+  }
+  .sidebar-column, .featured-column {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .sidebar-column.active, .featured-column.active {
+    bottom: 12px;
+  }
+  .sidebar-column .widget, .featured-column .widget {
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+    margin-bottom: 16px !important;
+  }
+  .sidebar-column .source-list, .featured-column .source-list {
+    overflow-y: visible !important;
+    max-height: none !important;
+  }
+  .sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(18, 18, 18, 0.8);
+    backdrop-filter: none;
+    z-index: 1999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .sidebar-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mobile-close-btn {
+    display: flex !important;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar-sticky {
+    position: static !important;
+    max-height: none !important;
+    height: auto !important;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 1025px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 10px;
+    padding-bottom: 80px; /* Room for bottom nav */
+  }
+  .feed-masonry {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .feed-toolbar {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+    border-radius: var(--radius-lg);
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .filter-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    padding: 0 12px 8px 12px;
+    margin-left: -12px;
+    margin-right: -12px;
+    overflow-x: auto;
+    width: 100%;
+    min-width: 0;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .search-wrapper {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .top-nav {
+    padding: 10px 16px;
+    justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    width: 100%;
+    box-sizing: border-box;
+    height: 56px;
+  }
+  .nav-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .nav-actions .btn {
+    padding: 8px 10px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-actions .btn i {
+    font-size: 18px;
+    margin: 0;
+  }
+  .nav-actions .desktop-only,
+  .desktop-only {
+    display: none !important;
+  }
+
+  .logo {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .logo-icon {
+    font-size: 22px;
+  }
+  .filter-tab[data-filter="saved"] {
+    display: none !important;
+  }
+}
+
+/* Horizontal List Cards for Small Phones */
+@media (max-width: 600px) {
+  .top-nav {
+    padding: 10px 16px !important;
+  }
+  .logo {
+    font-size: 18px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .feed-toolbar {
+    margin-bottom: 16px !important;
+    padding: 12px !important;
+    gap: 12px !important;
+    border-radius: var(--radius-lg) !important;
+  }
+  
+  .filter-tab {
+    white-space: nowrap;
+    padding: 6px 14px;
+    font-size: 13px;
+    background: var(--bg-elevated);
+    border-radius: 20px;
+  }
+  .filter-tab.active {
+    background: var(--accent-primary) !important;
+  }
+  
+  .feed-masonry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .news-card {
+    flex-direction: row;
+    height: auto;
+    align-items: flex-start;
+    margin-bottom: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .card-image {
+    width: 85px;
+    height: 85px;
+    margin: 10px;
+    border-radius: var(--radius-md);
+    border: none;
+    flex-shrink: 0;
+    object-fit: cover;
+  }
+  .card-content {
+    padding: 10px 10px 10px 0;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .card-title {
+    font-size: 14px;
+    margin-bottom: 4px;
+    -webkit-line-clamp: 3;
+    line-height: 1.4;
+  }
+  .card-summary {
+    display: none;
+  }
+  .card-meta {
+    font-size: 11px;
+    margin-bottom: 0;
+  }
+  .card-footer {
+    display: none;
+  }
+}
+
+/* Header Navbar */
 .top-nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 28px;
+  padding: 16px 32px;
   background: var(--bg-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   position: sticky;
   top: 0;
   z-index: 100;
   border-bottom: 1px solid var(--border-light);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.top-nav-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.btn-sidebar-toggle {
-  display: none;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 22px;
+  gap: 12px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.5px;
   background: linear-gradient(135deg, var(--accent-primary), var(--accent-emerald));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-decoration: none;
-  white-space: nowrap;
 }
-
 .logo-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  font-size: 28px;
+  background: none;
   -webkit-text-fill-color: initial;
-}
-
-.logo-text {
-  font-family: var(--font-tech, inherit);
-  white-space: nowrap;
 }
 
 .nav-actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
-  flex-shrink: 0;
 }
 
-.btn-header-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-light);
-  color: var(--text-secondary);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  text-decoration: none;
-  line-height: 1;
-}
 
-.btn-header-action:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--accent-primary);
-  color: var(--text-primary);
-  transform: translateY(-1px);
-}
 
-.btn-header-action:active {
-  transform: scale(0.97);
-}
-
-.btn-header-primary {
-  background: var(--accent-primary) !important;
-  color: #ffffff !important;
-  border-color: transparent !important;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
-}
-
-.btn-header-primary:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
-}
-
-/* ==========================================================================
-   3. SIDEBAR & WIDGETS (BASE DESKTOP)
-   ========================================================================== */
-
+/* Sidebar Widgets */
 .sidebar-sticky {
   position: sticky;
   top: 100px;
@@ -160,7 +373,6 @@
   align-items: center;
   margin-bottom: 16px;
 }
-
 .widget-title {
   font-size: 13px;
   font-weight: 700;
@@ -169,29 +381,11 @@
   color: var(--text-secondary);
 }
 
-#trending-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-height: 520px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding-right: 2px;
-}
-
-#trending-list::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-
 .stat-box {
   background: var(--bg-dark);
   padding: 16px;
@@ -199,35 +393,30 @@
   text-align: center;
   border: 1px solid var(--border-strong);
 }
-
 .stat-value {
   font-size: 24px;
   font-weight: 800;
   color: var(--accent-primary);
   margin-bottom: 4px;
 }
-
 .stat-label {
   font-size: 12px;
   color: var(--text-muted);
   font-weight: 500;
 }
 
+/* Sync GitHub Panel */
 .gh-sync-panel {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--border-strong);
 }
-
 .gh-sync-panel input {
   margin-bottom: 8px;
   padding: 8px 12px;
 }
 
-/* ==========================================================================
-   4. FEED TOOLBAR & FILTERS
-   ========================================================================== */
-
+/* Feed Toolbar */
 .feed-toolbar {
   display: flex;
   flex-direction: column;
@@ -248,23 +437,21 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-
 .filter-tab {
   padding: 8px 20px;
   border-radius: var(--radius-full);
   font-weight: 600;
-  cursor: pointer;
+    cursor: pointer;
   font-size: 14px;
   color: var(--text-secondary);
+  cursor: pointer;
   transition: var(--transition);
   border: none;
   background: transparent;
 }
-
 .filter-tab:hover {
   color: var(--text-primary);
 }
-
 .filter-tab.active {
   background: var(--accent-primary);
   color: #ffffff;
@@ -275,7 +462,6 @@
   width: 100%;
   max-width: 400px;
 }
-
 .search-wrapper svg {
   position: absolute;
   left: 14px;
@@ -285,7 +471,6 @@
   height: 18px;
   color: var(--text-muted);
 }
-
 .search-input {
   width: 100%;
   padding: 10px 16px 10px 40px;
@@ -295,15 +480,15 @@
   color: var(--text-primary);
   transition: var(--transition);
 }
-
 .search-input:focus {
   outline: none;
   border-color: var(--accent-primary);
 }
-
 .search-input::placeholder {
   color: var(--text-muted);
 }
+
+
 
 .empty-state {
   grid-column: 1 / -1;
@@ -322,10 +507,7 @@ input[type="radio"]:checked + .region-btn {
   border-color: var(--accent-emerald) !important;
 }
 
-/* ==========================================================================
-   5. NEWS CARDS (CONTENT-AWARE DYNAMIC CARDS)
-   ========================================================================== */
-
+/* News Card (Content-Aware Dynamic Smart Card) */
 .news-card {
   background: var(--bg-card);
   border-radius: var(--radius-md, 12px);
@@ -341,12 +523,6 @@ input[type="radio"]:checked + .region-btn {
   break-inside: avoid;
   margin-bottom: 20px;
   will-change: transform, box-shadow;
-  animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .news-card:hover {
@@ -361,6 +537,7 @@ input[type="radio"]:checked + .region-btn {
   transition: transform 0.1s ease;
 }
 
+/* Media Wrapper & Dynamic Aspect Ratio */
 .card-media-wrapper {
   position: relative;
   width: 100%;
@@ -403,6 +580,7 @@ input[type="radio"]:checked + .region-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  backdrop-filter: none;
   box-shadow: 0 2px 8px rgba(0,0,0,0.5);
 }
 
@@ -411,6 +589,7 @@ input[type="radio"]:checked + .region-btn {
   font-size: 13px;
 }
 
+/* Text-Only Card Variant (No Thumbnail) */
 .news-card.card-text-only {
   border: 1px solid var(--border-light);
   background: linear-gradient(145deg, var(--bg-card), var(--bg-elevated));
@@ -497,12 +676,12 @@ input[type="radio"]:checked + .region-btn {
   border-radius: 4px;
 }
 
+/* Source List */
 .source-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-
 .source-item {
   display: flex;
   align-items: center;
@@ -512,30 +691,27 @@ input[type="radio"]:checked + .region-btn {
   transition: var(--transition);
   cursor: pointer;
 }
-
 .source-item:hover {
   background: var(--bg-elevated);
 }
-
 .source-item img {
   width: 24px;
   height: 24px;
   border-radius: 6px;
 }
-
 .source-item-name {
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+    cursor: pointer;
 }
 
+/* Loading */
 .loading {
   grid-column: 1 / -1;
   text-align: center;
   padding: 60px 20px;
   color: var(--text-muted);
 }
-
 .spinner {
   width: 40px;
   height: 40px;
@@ -545,117 +721,12 @@ input[type="radio"]:checked + .region-btn {
   animation: spin 1s linear infinite;
   margin: 0 auto 16px;
 }
-
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.mobile-close-btn {
-  display: none;
-}
 
-/* ==========================================================================
-   6. RESPONSIVE MEDIA QUERIES (CASCADING OVERRIDES)
-   ========================================================================== */
 
-@media (min-width: 1025px) {
-  .mobile-only {
-    display: none !important;
-  }
-}
-
-@media (max-width: 1200px) {
-  .app-container {
-    grid-template-columns: 240px minmax(0, 1fr);
-  }
-  .featured-column {
-    display: none;
-  }
-}
-
-@media (max-width: 1024px) {
-  .app-container {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  
-  .sidebar-column, .featured-column {
-    position: fixed;
-    bottom: -100%;
-    left: 12px;
-    width: calc(100% - 24px);
-    height: 85vh;
-    background: var(--bg-card);
-    z-index: 2000;
-    transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-    padding: 24px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    display: block !important;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  
-  .sidebar-column::-webkit-scrollbar, .featured-column::-webkit-scrollbar {
-    display: none;
-  }
-
-  .sidebar-column.active, .featured-column.active {
-    bottom: 12px;
-  }
-  .sidebar-column .widget, .featured-column .widget {
-    height: auto !important;
-    display: block !important;
-    overflow: visible !important;
-    margin-bottom: 16px !important;
-  }
-  .sidebar-column .source-list, .featured-column .source-list {
-    overflow-y: visible !important;
-    max-height: none !important;
-  }
-  .sidebar-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(18, 18, 18, 0.8);
-    backdrop-filter: none;
-    z-index: 1999;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-  }
-  .sidebar-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .mobile-close-btn {
-    display: flex !important;
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    background: rgba(255,255,255,0.1);
-    border: none;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .sidebar-sticky {
-    position: static !important;
-    max-height: none !important;
-    height: auto !important;
-    width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
-  }
-
+/* MOBILE HOT VIEW (SPA) */
+@media (max-width: 1023px) {
   body:not(.mobile-hot-view-active) #sidebar-hot { display: none !important; }
   body.mobile-hot-view-active .main-column { display: none !important; }
   body.mobile-hot-view-active #sidebar-left { display: none !important; }
@@ -693,219 +764,10 @@ input[type="radio"]:checked + .region-btn {
   body.mobile-hot-view-active .app-container { padding: 16px; display: block !important; }
 }
 
-@media (max-width: 768px) {
-  .top-nav {
-    padding: 8px 14px !important;
-    height: 56px !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-    background: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  .top-nav-left {
-    gap: 8px;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .btn-sidebar-toggle {
-    width: 36px;
-    height: 36px;
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-light);
-    color: var(--text-secondary);
-    padding: 0;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .logo {
-    font-size: 17px !important;
-    gap: 8px !important;
-    min-width: 0;
-  }
-
-  .logo-icon svg {
-    width: 22px !important;
-    height: 22px !important;
-  }
-
-  .logo-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .nav-actions {
-    gap: 6px;
-    flex-shrink: 0;
-  }
-
-  .btn-header-action {
-    width: 36px !important;
-    height: 36px !important;
-    padding: 0 !important;
-    border-radius: 8px !important;
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .btn-header-action span {
-    display: none !important;
-  }
-
-  .btn-header-action i {
-    font-size: 18px !important;
-    margin: 0 !important;
-  }
-
-  .nav-actions .desktop-only,
-  .desktop-only {
-    display: none !important;
-  }
-
-  .app-container {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 14px 10px;
-    padding-bottom: 80px;
-  }
-
-  .feed-masonry {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-
-  .feed-toolbar {
-    flex-direction: column;
-    gap: 14px;
-    align-items: stretch;
-    border-radius: var(--radius-lg);
-    min-width: 0;
-    box-sizing: border-box;
-    padding: 12px;
-  }
-
-  .filter-tabs {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    padding: 0 10px 6px 10px;
-    margin-left: -10px;
-    margin-right: -10px;
-    overflow-x: auto;
-    width: 100%;
-    min-width: 0;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .filter-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .search-wrapper {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    max-width: 100%;
-  }
-
-  .filter-tab[data-filter="saved"] {
-    display: none !important;
-  }
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
-@media (max-width: 600px) {
-  .top-nav {
-    padding: 6px 10px !important;
-    height: 52px !important;
-  }
-
-  .logo {
-    font-size: 15.5px !important;
-  }
-
-  .feed-toolbar {
-    margin-bottom: 16px !important;
-    padding: 10px !important;
-    gap: 10px !important;
-  }
-  
-  .filter-tab {
-    white-space: nowrap;
-    padding: 6px 12px;
-    font-size: 12.5px;
-    background: var(--bg-elevated);
-    border-radius: 20px;
-  }
-
-  .filter-tab.active {
-    background: var(--accent-primary) !important;
-  }
-  
-  .feed-masonry {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .news-card {
-    flex-direction: row;
-    height: auto;
-    align-items: flex-start;
-    margin-bottom: 0;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .card-media-wrapper.article-media,
-  .card-media-wrapper.video-media {
-    width: 90px;
-    height: 90px;
-    aspect-ratio: 1 / 1;
-    max-height: none;
-    margin: 10px;
-    border-radius: var(--radius-md);
-    flex-shrink: 0;
-  }
-
-  .card-image {
-    width: 90px;
-    height: 90px;
-    border-radius: var(--radius-md);
-    object-fit: cover;
-  }
-
-  .card-content {
-    padding: 10px 10px 10px 0;
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  .card-title {
-    font-size: 13.5px;
-    margin-bottom: 4px;
-    -webkit-line-clamp: 3;
-    line-height: 1.4;
-  }
-
-  .card-summary {
-    display: none;
-  }
-
-  .card-meta {
-    font-size: 11px;
-    margin-bottom: 0;
-  }
-
-  .card-footer {
-    display: none;
-  }
+.news-card {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

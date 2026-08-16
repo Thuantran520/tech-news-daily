@@ -43,9 +43,9 @@
   </div>
   
   <nav class="top-nav">
-    <div class="top-nav-left">
-      <button class="btn-sidebar-toggle mobile-only" onclick="toggleSidebar()" title="Bộ lọc nguồn tin" aria-label="Bộ lọc nguồn tin">
-        <i class="ph-bold ph-funnel" style="font-size: 18px; color: var(--text-secondary);"></i>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button class="btn btn-ghost mobile-only" onclick="toggleSidebar()" style="padding: 4px 8px; margin-left: -8px;" title="Bộ lọc nguồn tin">
+        <i class="ph-bold ph-funnel" style="font-size: 24px; color: var(--text-secondary);"></i>
       </button>
       <a href="index.html" class="logo" style="text-decoration: none; cursor: pointer;">
         <span class="logo-icon">
@@ -62,17 +62,15 @@
             </defs>
           </svg>
         </span>
-        <span class="logo-text">Tech News Daily</span>
+        Tech News Daily
       </a>
     </div>
     <div class="nav-actions">
-      <a href="sources.html" class="btn-header-action desktop-only"><i class="ph-bold ph-gear"></i> <span>Quản lý Nguồn</span></a>
-      <button onclick="window.openKnowledgeGraphModal()" class="btn-header-action" title="Đồ thị Tri thức" aria-label="Đồ thị Tri thức">
-        <i class="ph-bold ph-atom"></i> <span>Đồ thị Tri thức</span>
-      </button>
-      <button id="btn-refresh" class="btn-header-action btn-header-primary" onclick="refreshNews()" title="Làm mới" aria-label="Làm mới">
+      <a href="sources.html" class="btn btn-outline desktop-only"><i class="ph-bold ph-gear"></i> Quản lý Nguồn</a>
+      <button onclick="window.openKnowledgeGraphModal()" class="btn btn-outline" title="Đồ thị Tri thức"><i class="ph-bold ph-atom"></i> <span class="desktop-only">Đồ thị Tri thức</span></button>
+      <button id="btn-refresh" class="btn btn-primary" onclick="refreshNews()" title="Làm mới">
         <i class="ph-bold ph-arrow-clockwise"></i>
-        <span>Làm mới</span>
+        <span class="desktop-only">Làm mới</span>
       </button>
     </div>
   </nav>
