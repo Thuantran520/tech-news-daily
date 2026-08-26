@@ -55,20 +55,20 @@
   <article id="article-content" class="article-container" style="display:none">
 
     <!-- Hero Meta & Controls -->
-    <div class="hero-meta" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
-      <div id="meta-info-group" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+    <div class="hero-meta-controls">
+      <div id="meta-info-group" class="meta-info-group">
         <span id="a-source" class="tag tag-intl">Nguồn</span>
-        <span id="a-translator" class="tag tag-intl" style="display:none; background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3);"><i class="ph-bold ph-translate"></i> <span id="a-translator-text"></span></span>
+        <span id="a-translator" class="tag tag-intl translator-badge" style="display:none;"><i class="ph-bold ph-translate"></i> <span id="a-translator-text"></span></span>
         <span id="a-date"><i class="ph-bold ph-calendar-blank"></i> Thời gian</span>
         <span id="a-readtime" class="quantum-badge-core"><i class="ph-bold ph-clock"></i> 3 phút đọc</span>
       </div>
       
       <!-- Lang Switcher -->
-      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <div id="lang-toggle-wrap" style="display:none; gap:4px; background:var(--bg-elevated); border:1px solid var(--border-strong); padding:3px 6px; border-radius:8px;">
-          <button id="lang-btn-vn" onclick="setLang('vn')" class="btn btn-ghost" style="padding: 4px 12px; font-size: 11.5px; font-weight: 700; border-radius: 6px; background: var(--bg-card); color: var(--text-primary);"><i class="ph-bold ph-globe"></i> Tiếng Việt</button>
-          <button id="lang-btn-en" onclick="setLang('en')" class="btn btn-ghost" style="padding: 4px 12px; font-size: 11.5px; font-weight: 700; border-radius: 6px; color: var(--text-muted);"><i class="ph-bold ph-translate"></i> English</button>
-          <button id="lang-btn-bi" onclick="setLang('bi')" class="btn btn-ghost" style="padding: 4px 12px; font-size: 11.5px; font-weight: 700; border-radius: 6px; color: var(--text-muted);"><i class="ph-bold ph-columns"></i> Song ngữ</button>
+      <div class="lang-switcher-container">
+        <div id="lang-toggle-wrap" class="lang-toggle-wrap" style="display:none;">
+          <button id="lang-btn-vn" onclick="setLang('vn')" class="btn btn-ghost lang-btn active"><i class="ph-bold ph-globe"></i> Tiếng Việt</button>
+          <button id="lang-btn-en" onclick="setLang('en')" class="btn btn-ghost lang-btn"><i class="ph-bold ph-translate"></i> English</button>
+          <button id="lang-btn-bi" onclick="setLang('bi')" class="btn btn-ghost lang-btn"><i class="ph-bold ph-columns"></i> Song ngữ</button>
         </div>
       </div>
     </div>
@@ -92,16 +92,16 @@
     </div>
 
     <!-- Quantum Graph NLP Analysis Box -->
-    <div class="ai-glass-box" id="article-highlights" style="display: none; border-radius: var(--radius-lg); margin-bottom: 32px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px;">
-        <h3 style="color: var(--accent-primary); font-size: 16px; display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 800;">
+    <div class="ai-glass-box" id="article-highlights" style="display: none;">
+      <div class="quantum-nlp-header">
+        <h3 class="quantum-nlp-title">
           <i class="ph-fill ph-atom"></i> Phân Tích Tổng Hợp Đa Chiều (Quantum NLP)
         </h3>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span id="quantum-verified-pill" class="ft-status-pill" style="font-size: 11px; padding: 2px 8px;">
+        <div class="quantum-nlp-actions">
+          <span id="quantum-verified-pill" class="ft-status-pill quantum-nlp-pill">
             <span class="ft-status-dot"></span> <span id="quantum-trust-label">Bayes 85%</span>
           </span>
-          <button id="btn-copy-summary" class="btn btn-ghost" style="padding: 4px 10px; font-size: 12px;" title="Sao chép tóm tắt">
+          <button id="btn-copy-summary" class="btn btn-ghost btn-quantum-copy" title="Sao chép tóm tắt">
             <i class="ph-bold ph-copy"></i> Copy
           </button>
         </div>
@@ -173,23 +173,23 @@
   </article>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="bottom-nav">
-    <div class="bottom-nav-item" onclick="window.location.href='index.html'">
+  <nav class="bottom-nav" aria-label="Điều hướng chính di động">
+    <button class="bottom-nav-item" onclick="window.location.href='index.html'" aria-label="Mở trang tin tức">
       <span class="icon"><i class="ph-fill ph-house"></i></span>
       <span>Tin tức</span>
-    </div>
-    <div class="bottom-nav-item" onclick="window.location.href='index.html?hot=1'">
+    </button>
+    <button class="bottom-nav-item" onclick="window.location.href='index.html?hot=1'" aria-label="Mở trang tin hot">
       <span class="icon"><i class="ph-fill ph-fire"></i></span>
       <span>Tin hot</span>
-    </div>
-    <div class="bottom-nav-item" onclick="window.location.href='index.html?saved=1'">
+    </button>
+    <button class="bottom-nav-item" onclick="window.location.href='index.html?saved=1'" aria-label="Mở trang tin đã lưu">
       <span class="icon"><i class="ph-fill ph-bookmark"></i></span>
       <span>Đã lưu</span>
-    </div>
-    <div class="bottom-nav-item" onclick="window.location.href='sources.html'">
+    </button>
+    <button class="bottom-nav-item" onclick="window.location.href='sources.html'" aria-label="Mở trang cấu hình">
       <span class="icon"><i class="ph-fill ph-gear"></i></span>
       <span>Cấu hình</span>
-    </div>
+    </button>
   </nav>
 
   <!-- Enterprise Production-Ready Tech Publication Footer -->
@@ -261,11 +261,11 @@
   <!-- Full-Screen Image Lightbox Modal -->
   <div id="image-lightbox-modal" class="image-lightbox-overlay" style="display: none;">
     <div class="lightbox-toolbar">
-      <button id="lb-zoom-in" class="lb-btn" title="Phóng to (+)"><i class="ph-bold ph-magnifying-glass-plus"></i></button>
-      <button id="lb-zoom-out" class="lb-btn" title="Thu nhỏ (-)"><i class="ph-bold ph-magnifying-glass-minus"></i></button>
-      <button id="lb-reset" class="lb-btn" title="Kích thước gốc (1:1)"><i class="ph-bold ph-arrows-clockwise"></i></button>
-      <a id="lb-download" class="lb-btn" download="tech-news-image" title="Tải ảnh về máy"><i class="ph-bold ph-download-simple"></i></a>
-      <button id="lb-close" class="lb-btn" title="Đóng (Esc)"><i class="ph-bold ph-x"></i></button>
+      <button id="lb-zoom-in" class="lb-btn" title="Phóng to (+)" aria-label="Phóng to"><i class="ph-bold ph-magnifying-glass-plus"></i></button>
+      <button id="lb-zoom-out" class="lb-btn" title="Thu nhỏ (-)" aria-label="Thu nhỏ"><i class="ph-bold ph-magnifying-glass-minus"></i></button>
+      <button id="lb-reset" class="lb-btn" title="Kích thước gốc (1:1)" aria-label="Kích thước gốc"><i class="ph-bold ph-arrows-clockwise"></i></button>
+      <a id="lb-download" class="lb-btn" download="tech-news-image" title="Tải ảnh về máy" aria-label="Tải ảnh về máy"><i class="ph-bold ph-download-simple"></i></a>
+      <button id="lb-close" class="lb-btn" title="Đóng (Esc)" aria-label="Đóng"><i class="ph-bold ph-x"></i></button>
     </div>
     <div class="lightbox-img-container" id="lightbox-container">
       <img id="lightbox-img" src="" alt="Zoomed Graphic">
@@ -277,12 +277,6 @@
   <script src="js/article.js?v=5.3"></script>
   <script>
     console.log("%c🚀 TECH NEWS DAILY - Article Reader", "color: #38bdf8; font-size: 16px; font-weight: 700;");
-    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-      document.addEventListener('contextmenu', e => e.preventDefault());
-      document.onkeydown = function(e) {
-        if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) || (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) return false;
-      };
-    }
   </script>
 </body>
 </html>

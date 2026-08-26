@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-26T10:47:00Z",
+  "title": "Design System: Tech News Daily",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Electric Cyan", "canonical": "#38bdf8", "tonalRamp": ["#082f49", "#0c4a6e", "#0369a1", "#0284c7", "#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd"] },
+      "secondary": { "role": "secondary", "displayName": "Deep Cyan", "canonical": "#0284c7", "tonalRamp": ["#082f49", "#0c4a6e", "#0369a1", "#0284c7", "#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd"] },
+      "emerald": { "role": "tertiary", "displayName": "Neon Emerald", "canonical": "#10b981", "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#34d399", "#6ee7b7"] },
+      "rose": { "role": "tertiary", "displayName": "Alert Rose", "canonical": "#f43f5e", "tonalRamp": ["#4c0519", "#881337", "#9f1239", "#be123c", "#e11d48", "#f43f5e", "#fb7185", "#fda4af"] },
+      "amber": { "role": "tertiary", "displayName": "Warning Amber", "canonical": "#f59e0b", "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fcd34d"] },
+      "purple": { "role": "tertiary", "displayName": "Science Purple", "canonical": "#a855f7", "tonalRamp": ["#3b0764", "#581c87", "#6b21a8", "#7e22ce", "#9333ea", "#a855f7", "#c084fc", "#d8b4fe"] },
+      "bg-dark": { "role": "neutral", "displayName": "Deep Midnight Slate", "canonical": "#0b1120", "tonalRamp": ["#020617", "#0b1120", "#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8"] },
+      "bg-card": { "role": "neutral", "displayName": "Card Surface", "canonical": "#131d31", "tonalRamp": ["#020617", "#0f172a", "#131d31", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8"] },
+      "bg-elevated": { "role": "neutral", "displayName": "Elevated Surface", "canonical": "#1e293b", "tonalRamp": ["#020617", "#0f172a", "#131d31", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8"] },
+      "text-primary": { "role": "neutral", "displayName": "Text Primary", "canonical": "#f8fafc", "tonalRamp": ["#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#f8fafc", "#ffffff", "#ffffff", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Headings and prominent numerical data." },
+      "body": { "displayName": "Body", "purpose": "Long-form text and summaries." },
+      "mono": { "displayName": "Mono", "purpose": "Code snippets and specific technical data." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 4px 20px rgba(0, 0, 0, 0.3)", "purpose": "Standard depth for glass panels." },
+      { "name": "glass", "value": "0 8px 32px rgba(0, 0, 0, 0.4)", "purpose": "Deep elevation for modals." },
+      { "name": "neon-primary", "value": "0 4px 14px 0 rgba(59, 130, 246, 0.39)", "purpose": "Glowing shadow for primary actions." }
+    ],
+    "motion": [
+      { "name": "morph-duration", "value": "0.85s", "purpose": "Duration for component morph entry." },
+      { "name": "morph-easing", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Fluid liquid-like easing curve." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main call to action with neon glow.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">READ ARTICLE</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; font-family: 'Space Grotesk', sans-serif; cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease; border: none; } .ds-btn:active { transform: scale(0.96); } .ds-btn-primary { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39); } .ds-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px 0 rgba(59, 130, 246, 0.39); color: #f8fafc; }"
+    },
+    {
+      "name": "Emerald Button",
+      "kind": "button",
+      "refersTo": "button-emerald",
+      "description": "Positive action or Vietnam-specific features.",
+      "html": "<button class=\"ds-btn ds-btn-emerald\">SAVE</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; font-family: 'Space Grotesk', sans-serif; cursor: pointer; transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease; border: none; } .ds-btn:active { transform: scale(0.96); } .ds-btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.39); } .ds-btn-emerald:hover { transform: translateY(-2px); box-shadow: 0 6px 20px 0 rgba(16, 185, 129, 0.39); color: #f8fafc; }"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "card-glass",
+      "description": "Standard container for content.",
+      "html": "<div class=\"ds-glass-panel\"><h3>Tech News</h3><p>Latest updates in AI.</p></div>",
+      "css": ".ds-glass-panel { background: #131d31; border: 1px solid rgba(148, 163, 184, 0.12); border-radius: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); padding: 24px; color: #f8fafc; font-family: 'Plus Jakarta Sans', sans-serif; } .ds-glass-panel h3 { font-family: 'Space Grotesk', sans-serif; margin: 0 0 12px 0; }"
+    },
+    {
+      "name": "Intl Tag",
+      "kind": "chip",
+      "refersTo": "tag-intl",
+      "description": "International news tag.",
+      "html": "<span class=\"ds-tag ds-tag-intl\">INTL</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 9999px; font-size: 10.5px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; } .ds-tag-intl { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cybernetic Command Center",
+    "overview": "The visual language is deep, dimensional, and atmospheric with glowing accents, focusing on tech-heavy, neon-infused efficiency and dark mode dominance. We rely on layered depth and frosted glassmorphism for precise data delivery, creating an environment that feels like an advanced executive HUD. We reject flat, paper-like design entirely.",
+    "keyCharacteristics": [
+      "Deep Midnight Slate backgrounds anchoring neon data points.",
+      "Glassmorphic panels with subtle, ambient drop shadows.",
+      "Distinctly high-tech typography pairing (Space Grotesk + Plus Jakarta Sans).",
+      "Fluid morphing and glowing interactive states."
+    ],
+    "rules": [
+      { "name": "The Neon Contrast Rule", "body": "Saturated accent colors must always sit on top of deep dark neutrals. Do not mix mid-tones; the contrast between the dark void and the glowing neon is the essence of the system.", "section": "colors" },
+      { "name": "The Tech Grotesk Rule", "body": "Space Grotesk is strictly reserved for structural elements (headings, buttons, tags). Body text must always use the highly readable Plus Jakarta Sans.", "section": "typography" },
+      { "name": "The Atmospheric Depth Rule", "body": "Elements do not cast sharp, directional shadows. Depth is achieved through diffuse, ambient shadows that blend into the dark background, or through colored neon glows on interactive elements.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use the established gradient and glow combinations for primary calls to action.",
+      "Do maintain a strict dark mode environment; never introduce large areas of white or light gray.",
+      "Do use morphing animations for component entry and exit."
+    ],
+    "donts": [
+      "Don't use flat, shadowless cards. Every surface must have some ambient depth.",
+      "Don't apply Space Grotesk to paragraph text; it hinders readability.",
+      "Don't mix neon colors arbitrarily; adhere to the semantic mapping (Primary for action, Emerald for positive/VN, Rose for alerts/YT)."
+    ]
+  }
+}

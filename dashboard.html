@@ -131,9 +131,11 @@
     .col-span-12 { grid-column: span 12; }
 
     .stat-card {
-      background: var(--bg-elevated);
+      background: rgba(19, 29, 49, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.15);
       padding: 24px;
       border-radius: 20px;
       display: flex;
@@ -142,6 +144,7 @@
       transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
       position: relative;
       height: 100%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
     }
 
     .stat-card::before {
@@ -156,9 +159,9 @@
     }
 
     .stat-card:hover {
-      background: var(--bg-elevated);
-      border-color: rgba(255, 255, 255, 0.1);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6), 0 0 15px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255,255,255,0.1);
       transform: translateY(-4px);
     }
 

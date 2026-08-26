@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tech News Daily - Bản tin công nghệ</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1120">
@@ -76,27 +76,27 @@
   </nav>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="bottom-nav">
-    <div class="bottom-nav-item active" id="nav-home" onclick="window.switchTab('home')">
+  <nav class="bottom-nav" aria-label="Điều hướng chính di động">
+    <button class="bottom-nav-item active" id="nav-home" onclick="window.switchTab('home')" aria-label="Mở trang tin tức">
       <span class="icon"><i class="ph-fill ph-newspaper"></i></span>
       <span>Tin tức</span>
-    </div>
-    <div class="bottom-nav-item" id="nav-hot" onclick="window.switchTab('hot')">
+    </button>
+    <button class="bottom-nav-item" id="nav-hot" onclick="window.switchTab('hot')" aria-label="Mở trang tin hot">
       <span class="icon"><i class="ph-fill ph-fire"></i></span>
       <span>Tin hot</span>
-    </div>
-    <div class="bottom-nav-item" id="nav-security" onclick="window.switchTab('security')">
+    </button>
+    <button class="bottom-nav-item" id="nav-security" onclick="window.switchTab('security')" aria-label="Mở trang bảo mật">
       <span class="icon"><i class="ph-fill ph-shield-warning"></i></span>
       <span>Bảo mật</span>
-    </div>
-    <div class="bottom-nav-item" id="nav-saved" onclick="window.switchTab('saved')">
+    </button>
+    <button class="bottom-nav-item" id="nav-saved" onclick="window.switchTab('saved')" aria-label="Mở trang tin đã lưu">
       <span class="icon"><i class="ph-fill ph-bookmark"></i></span>
       <span>Đã lưu</span>
-    </div>
-    <div class="bottom-nav-item" onclick="window.location.href='sources.html'">
+    </button>
+    <button class="bottom-nav-item" onclick="window.location.href='sources.html'" aria-label="Mở trang cấu hình">
       <span class="icon"><i class="ph-fill ph-gear"></i></span>
       <span>Cấu hình</span>
-    </div>
+    </button>
   </nav>
 
   <!-- Mobile Sidebar Overlay -->
@@ -106,7 +106,7 @@
     
     <!-- L Cột Trái: Settings -->
     <aside class="sidebar-column" id="sidebar-left">
-      <button class="mobile-close-btn" onclick="toggleSidebar()"><i class="ph-bold ph-x"></i></button>
+      <button class="mobile-close-btn" onclick="toggleSidebar()" aria-label="Đóng sidebar"><i class="ph-bold ph-x"></i></button>
       <div class="sidebar-sticky">
         <div class="widget" style="flex-shrink: 0;">
           <div class="widget-header">
@@ -165,8 +165,8 @@
 
       <div class="feed-toolbar glass-panel">
         <div class="search-wrapper">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-          <input type="text" class="search-input" id="search-box" placeholder="Tìm kiếm tin tức...">
+          <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <input type="text" class="search-input" id="search-box" placeholder="Tìm kiếm tin tức..." aria-label="Tìm kiếm tin tức">
         </div>
         <div class="filter-tabs">
           <button class="filter-tab active" data-filter="all">Tất cả</button>
@@ -178,9 +178,9 @@
         </div>
       </div>
 
-      <div id="filter-banner" style="display:none; padding: 12px 16px; margin-bottom: 24px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--accent-primary); display: flex; justify-content: space-between; align-items: center;">
+      <div id="filter-banner" class="filter-banner-container" style="display:none;">
         <span>Đang lọc theo nguồn: <strong id="filter-source-name" style="color: #fff"></strong></span>
-        <button id="btn-clear-filter" style="background: none; border: none; color: var(--accent-primary); cursor: pointer; font-weight: 700; font-size: 12px; text-transform: uppercase;"><i class="ph-bold ph-x"></i> Hủy lọc</button>
+        <button id="btn-clear-filter" class="btn-clear-filter" aria-label="Hủy lọc nguồn"><i class="ph-bold ph-x"></i> Hủy lọc</button>
       </div>
 
       <div id="feed-content" class="feed-masonry">
@@ -195,7 +195,7 @@
 
     <!-- R Cột Phải: Tin Nổi Bật -->
     <aside class="featured-column" id="sidebar-hot">
-      <button class="mobile-close-btn" onclick="toggleHotSidebar()"><i class="ph-bold ph-x"></i></button>
+      <button class="mobile-close-btn" onclick="toggleHotSidebar()" aria-label="Đóng sidebar chủ đề nóng"><i class="ph-bold ph-x"></i></button>
       <div class="sidebar-sticky">
         <div class="widget" style="background: linear-gradient(180deg, var(--bg-card), var(--bg-dark)); border-color: var(--accent-primary); display: flex; flex-direction: column; flex: 1; overflow: hidden; min-height: 200px;">
           <div class="widget-header" style="flex-shrink: 0;">
@@ -366,15 +366,7 @@
   <script>
     // Security & Console warning
     console.log("%c🛑 HỆ THỐNG BẢO MẬT TECH NEWS DAILY", "color: #f43f5e; font-size: 24px; font-weight: 800; text-shadow: 2px 2px 0 #000;");
-    console.log("%cĐây là web cá nhân không mang mục đích thương mại. Hệ thống Database là tệp tĩnh phi máy chủ (Serverless), miễn nhiễm hoàn toàn với tấn công DDOS và SQL Injection. Mọi Token hiển thị đều được mã hóa và lưu nội bộ trên máy khách (Local Storage) nên an toàn tuyệt đối. Mọi hành vi can thiệp trái phép đều sẽ bị ghi nhận.", "color: #10b981; font-size: 14px; font-weight: 600; line-height: 1.5; padding: 10px; border: 1px solid #10b981; border-radius: 8px; background: #0f172a;");
-    
-    // Basic Anti-Inspect
-    document.addEventListener('contextmenu', e => e.preventDefault());
-    document.onkeydown = function(e) {
-      if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) || (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0))) {
-        return false;
-      }
-    };
+    console.log("%cĐây là web cá nhân không mang mục đích thương mại. Hệ thống Database là tệp tĩnh phi máy chủ (Serverless).", "color: #10b981; font-size: 14px; font-weight: 600; line-height: 1.5; padding: 10px; border: 1px solid #10b981; border-radius: 8px; background: #0f172a;");
   </script>
 </body>
 </html>
