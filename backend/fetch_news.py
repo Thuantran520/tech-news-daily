@@ -2821,7 +2821,7 @@ def main():
         if total_votes >= 50:
             print("🚀 [AutoTrain Trigger] Đã đạt ngưỡng 50 đánh giá! Tự động chạy train_adaptive_engine.py --mode adapt...")
             import subprocess
-            subprocess.run([sys.executable, "train_adaptive_engine.py", "--mode", "adapt"], check=False)
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "train_adaptive_engine.py"), "--mode", "adapt"], check=False)
     except Exception as e:
         print(f"⚠️ [AutoTrain Check] Không thể kiểm tra threshold: {e}")
 

@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from collections import Counter, defaultdict
 from typing import List, Dict, Tuple, Any, Optional
 
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 CREDIBILITY_PATH = os.path.join(DATA_DIR, "source_credibility.json")
 PRECISION_METRICS_PATH = os.path.join(DATA_DIR, "precision_metrics.json")

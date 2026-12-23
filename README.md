@@ -120,8 +120,8 @@ Nói cách khác: tool trên web giúp bạn **soạn sẵn** danh sách nguồn
 ## Chạy thử ở máy cá nhân (không bắt buộc)
 
 ```bash
-pip install -r requirements.txt
-python fetch_news.py
+pip install -r requirements.ci.txt
+python backend/fetch_news.py --no-youtube
 # Sau đó mở index.html bằng 1 local server, ví dụ:
 python -m http.server 8080
 # rồi vào http://localhost:8080
@@ -131,18 +131,28 @@ python -m http.server 8080
 
 ```
 tech-news-daily/
-├── fetch_news.py              # Script cào dữ liệu, xử lý AI song ngữ & gom nhóm tin
-├── requirements.txt           # Thư viện phụ thuộc Python
+├── backend/                   # Toàn bộ 20 module Python (crawler, anti-bot, router VI/EN, NLP, ML, RMD dict)
+│   ├── fetch_news.py          # Crawler & điều phối chính
+│   ├── run_pipeline.py        # Pipeline tổng hợp & làm giàu dữ liệu
+│   ├── http_client.py         # Anti-bot client (requests + curl_cffi + cloudscraper)
+│   ├── browser_fetcher.py     # Fallback Playwright Chromium + nạp extension
+│   ├── pipeline_router.py     # Phân luồng tách biệt VI / EN
+│   ├── topic_synthesizer.py   # Gom cụm & tổng hợp tóm tắt đa nguồn
+│   ├── translate_glossary.py  # Dịch thuật khóa thuật ngữ chuyên ngành
+│   ├── import_rmd_dict.py     # Nạp từ điển EN→VI từ RMD vào SQLite
+│   └── ...                    # Smart summarizer, Quantum NLP, Precision Filter, AI League...
+├── extension/                 # Chrome/Edge Extension (Manifest V3) cào tin bằng IP máy nhà
+├── css/                       # Bộ CSS giao diện và hoạt họa
+├── js/                        # Bộ điều khiển JavaScript phía Client
+├── data/                      # SQLite news.db, rmd_dict.json, news.json, news.js, graph, stats
 ├── index.html                 # Giao diện trang chủ (PC + Di động)
 ├── article.html               # Trang đọc bài viết chi tiết
 ├── sources.html               # Trang quản lý nguồn báo
-├── css/                       # Bộ CSS giao diện và hoạt họa (index.css, theme.css, article.css)
-├── js/                        # Bộ điều khiển JS (index.js, article.js, sources.js, utils.js)
-├── data/
-│   ├── news.db                # Cơ sở dữ liệu SQLite chính (lưu trữ lịch sử)
-│   └── news.json              # File JSON xuất tin tức 3 ngày gần nhất
+├── dashboard.html             # Trang Dashboard thống kê hệ thống
+├── sources.json               # Danh sách 28 nguồn tin RSS/Atom
 └── .github/workflows/
     ├── fetch_daily.yml        # Lịch chạy tự động cập nhật tin (06:00 & 22:00 VN)
+    ├── train_weekly.yml       # Lịch huấn luyện mô hình Adaptive ML hàng tuần
     └── deploy.yml             # Cấu hình tự động triển khai trang GitHub Pages
 ```
 

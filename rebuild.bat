@@ -60,7 +60,7 @@ if exist "requirements.ci.txt" (
 
 REM 4. Khởi chạy Quantum NLP Rebuild Pipeline
 echo [*] Khởi chạy Quantum NLP Graph Engine (Deduplication + Summary + Knowledge Graph)...
-%RUN_PY% run_pipeline.py --mode=enrich-only
+%RUN_PY% backend\run_pipeline.py --mode=enrich-only
 
 echo ===========================================================================
 echo [V] REBUILD HOÀN TẤT XUẤT SẮC! MỞ FILE index.html ĐỂ TRẢI NGHIỆM GIAO DIỆN.

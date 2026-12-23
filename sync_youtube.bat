@@ -5,7 +5,7 @@ git pull --rebase
 git stash pop
 
 echo 2. Dang cao cac video YouTube...
-python fetch_news.py --youtube-only
+python backend\fetch_news.py --youtube-only
 
 echo 3. Dang day du lieu YouTube len GitHub...
 git add data/news.db data/news.json data/stats.json

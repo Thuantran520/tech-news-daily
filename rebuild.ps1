@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # rebuild.ps1 — KỊCH BẢN TỰ ĐỘNG HÓA REBUILD TRÊN POWERSHELL (GRADUATION EDITION)
 # ==============================================================================
 
@@ -49,7 +49,7 @@ if (Test-Path "requirements.ci.txt") {
 
 # 4. Chạy Quantum NLP Pipeline
 Write-Host "[*] Khởi chạy Quantum NLP Graph Engine (Deduplication + Summary + Knowledge Graph)..." -ForegroundColor Yellow
-& $runPy run_pipeline.py --mode=enrich-only
+& $runPy backend\run_pipeline.py --mode=enrich-only
 
 Write-Host "===========================================================================" -ForegroundColor Cyan
 Write-Host "🎉 REBUILD HOÀN TẤT XUẤT SẮC! MỞ FILE index.html ĐỂ TRẢI NGHIỆM GIAO DIỆN." -ForegroundColor Green

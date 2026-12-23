@@ -18,7 +18,7 @@ import json
 import os
 import sqlite3
 
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DEFAULT_DB_PATH = os.path.join(BASE_DIR, "data", "news.db")
 DEFAULT_JSON_PATH = os.path.join(BASE_DIR, "data", "rmd_dict.json")
 

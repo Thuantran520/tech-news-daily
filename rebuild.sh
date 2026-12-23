@@ -35,7 +35,7 @@ fi
 
 # 4. Kích hoạt Quantum NLP Rebuild Pipeline
 echo "⚛️ Khởi chạy Quantum NLP Graph Engine (Deduplication + Summary + Knowledge Graph)..."
-python3 run_pipeline.py --mode=enrich-only
+python3 backend/run_pipeline.py --mode=enrich-only
 
 echo "==========================================================================="
 echo "🎉 REBUILD HOÀN TẤT XUẤT SẮC! BẠN CÓ THỂ MỞ INDEX.HTML ĐỂ TRẢI NGHIỆM."

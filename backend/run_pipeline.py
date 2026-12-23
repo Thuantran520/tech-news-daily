@@ -31,7 +31,7 @@ from collections import Counter, defaultdict
 from quantum_nlp_engine import generate_quantum_summary, clean_text_for_nlp, clean_scientific_and_newsletter_text
 from precision_filter_engine import run_precision_extraction_pipeline, PrecisionFilterEngine
 
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 NEWS_JSON_PATH = os.path.join(DATA_DIR, "news.json")
 GRAPH_JSON_PATH = os.path.join(DATA_DIR, "graph.json")
@@ -258,7 +258,7 @@ def main():
         print("\n[Stage 1/5] 🌐 Khởi chạy Bộ thu thập tin tức độc lập (Crawler)...")
         try:
             import subprocess
-            subprocess.run([sys.executable, "fetch_news.py"], check=True)
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "fetch_news.py")], check=True)
         except Exception as e:
             print(f"  ⚠️ Cảnh báo Crawler: {e}. Sử dụng dữ liệu cache hiện có.")
 

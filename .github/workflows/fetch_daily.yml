@@ -72,7 +72,7 @@ jobs:
           rm -f data/news.json
 
       - name: 🕷️ Run Fetch News
-        run: python fetch_news.py --no-youtube
+        run: python backend/fetch_news.py --no-youtube
         env:
           PYTHONUNBUFFERED: 1
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -83,12 +83,12 @@ jobs:
         timeout-minutes: 20
 
       - name: ⚛️ Run Quantum NLP Pipeline Enrichment
-        run: python run_pipeline.py --mode quick
+        run: python backend/run_pipeline.py --mode quick
         env:
           PYTHONUNBUFFERED: 1
 
       - name: ⚽ Update AI Super League
-        run: python ai_league.py || true
+        run: python backend/ai_league.py || true
 
       - name: 💾 Commit & Push
         run: |

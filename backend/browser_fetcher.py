@@ -32,7 +32,7 @@ except ImportError:
 
 
 _PW_LOCK = threading.Lock()
-_DEFAULT_EXT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "extension"))
+_DEFAULT_EXT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "extension"))
 
 _CHALLENGE_RE = re.compile(
     r"(just a moment\.\.\.|verify you are human|please verify you are a human|are you a robot|"

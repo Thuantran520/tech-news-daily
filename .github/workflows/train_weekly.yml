@@ -61,14 +61,14 @@ jobs:
       - name: 🎓 Lớp Học Dành Riêng Cho Các Mô Hình (Bootcamp)
         run: |
           echo "▶ Kích hoạt Lớp học tiến hoá ADN (Hyperbolic Time Chamber)"
-          python classroom_bootcamp.py || true
+          python backend/classroom_bootcamp.py || true
 
       - name: 🧠 Run Smart Training
         run: |
           MODE="${{ github.event.inputs.mode || 'auto' }}"
           DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
 
-          CMD="python train_adaptive_engine.py --mode $MODE"
+          CMD="python backend/train_adaptive_engine.py --mode $MODE"
           if [ "$DRY_RUN" = "true" ]; then
             CMD="$CMD --dry-run"
           fi
@@ -77,8 +77,8 @@ jobs:
           $CMD
           
           echo "▶ Kích hoạt Ban HLV AI & Cập nhật Giải Bóng Đá / Cúp C1"
-          python ai_coach.py || true
-          python ai_league.py || true
+          python backend/ai_coach.py || true
+          python backend/ai_league.py || true
         env:
           PYTHONUNBUFFERED: "1"
           CI: "true"

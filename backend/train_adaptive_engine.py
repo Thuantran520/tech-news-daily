@@ -452,7 +452,7 @@ def main():
         print("\n[4.6] Cập nhật Mô hình Học Máy Thích Ứng Độ Uy Tín Nguồn Tin (Bayesian Credibility)...")
         try:
             from precision_filter_engine import PrecisionFilterEngine
-            news_json_file = os.path.join(os.path.dirname(__file__), "data", "news.json")
+            news_json_file = os.path.join(os.path.dirname(__file__), "..", "data", "news.json")
             if os.path.exists(news_json_file):
                 with open(news_json_file, "r", encoding="utf-8") as f:
                     data_obj = json.load(f)
