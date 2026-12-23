@@ -1800,29 +1800,31 @@ def scrape_and_process_item(item):
                         h.ignore_links = True
                         h.ignore_images = False
                         
-                        try:
-                            import pytesseract
-                            from PIL import Image
-                            import io
-                            from bs4 import BeautifulSoup
-                            s = BeautifulSoup(doc.summary(), "html.parser")
-                            for img in s.find_all("img"):
-                                src = img.get("src")
-                                if src and not src.startswith("data:"):
-                                    if not src.startswith("http"):
-                                        src = urllib.parse.urljoin(item["link"], src)
-                                    img_resp = requests.get(src, timeout=10)
-                                    if img_resp.status_code == 200:
-                                        image = Image.open(io.BytesIO(img_resp.content))
-                                        text = pytesseract.image_to_string(image, lang='vie+eng', timeout=30)
-                                        if len(text.strip()) > 10:
-                                            new_tag = s.new_tag("p")
-                                            new_tag.string = f"[OCR từ Hình ảnh]: {text.strip()}"
-                                            img.insert_after(new_tag)
-                            html_summary = str(s)
-                        except Exception as e:
-                            print(f"  [OCR Error General] {e}")
-                            html_summary = doc.summary()
+                        html_summary = doc.summary()
+                        # Chỉ chạy OCR ảnh khi bật biến môi trường ENABLE_IMAGE_OCR=true (tránh treo CI vì tải & OCR từng ảnh)
+                        if os.environ.get("ENABLE_IMAGE_OCR", "false").lower() in ("1", "true", "yes"):
+                            try:
+                                import pytesseract
+                                from PIL import Image
+                                import io
+                                from bs4 import BeautifulSoup
+                                s = BeautifulSoup(html_summary, "html.parser")
+                                for img in s.find_all("img")[:3]:
+                                    src = img.get("src")
+                                    if src and not src.startswith("data:"):
+                                        if not src.startswith("http"):
+                                            src = urllib.parse.urljoin(item["link"], src)
+                                        img_resp = requests.get(src, timeout=6)
+                                        if img_resp.status_code == 200:
+                                            image = Image.open(io.BytesIO(img_resp.content))
+                                            text = pytesseract.image_to_string(image, lang='vie+eng', timeout=10)
+                                            if len(text.strip()) > 10:
+                                                new_tag = s.new_tag("p")
+                                                new_tag.string = f"[OCR từ Hình ảnh]: {text.strip()}"
+                                                img.insert_after(new_tag)
+                                html_summary = str(s)
+                            except Exception as e:
+                                print(f"  [OCR Error General] {e}")
                         
                         raw_text = h.handle(html_summary)
                         if len(raw_text.strip()) > 100:
@@ -1846,15 +1848,14 @@ def scrape_and_process_item(item):
                         
                 if extracted and len(extracted.strip()) > 100:
                     item["original_content"] = extracted.strip()
+                    # Không dịch đồng bộ trong scrape pool nữa — chuyển hết sang Translation Pool của pipeline_router
+                    item["content"] = extracted.strip()
                     if item["region"] == "intl":
-                        print(f"  [Dịch nội dung] Đang dịch sang Tiếng Việt: {item['title'][:40]}...")
-                        item["content"] = translate_content(extracted.strip())
                         item["reading_paragraphs"] = json.dumps(
                             build_reading_paragraphs(best_raw_text if best_raw_text else raw_text),
                             ensure_ascii=False
                         )
                     else:
-                        item["content"] = extracted.strip()
                         item["reading_paragraphs"] = "[]"
             
             # Nâng cấp lấy ảnh đại diện từ HTML bằng BeautifulSoup (xử lý Open Graph, JSON-LD, và Lazy-load)
@@ -2597,13 +2598,26 @@ def main():
                 "custom_icon": src_meta.get("custom_icon", ""),
             })
 
-        # Chạy cào dữ liệu song song
-        with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_SCRAPE_WORKERS) as executor:
-            futures = [executor.submit(scrape_and_process_item, item) for item in targets]
-            for i, future in enumerate(concurrent.futures.as_completed(futures), 1):
-                scraped_items.append(future.result())
+        # Chạy cào dữ liệu song song với giới hạn thời gian cứng (tránh treo vô hạn ở 40/45)
+        scrape_executor = concurrent.futures.ThreadPoolExecutor(max_workers=MAX_SCRAPE_WORKERS)
+        futures = {scrape_executor.submit(scrape_and_process_item, item): item for item in targets}
+        try:
+            for i, future in enumerate(concurrent.futures.as_completed(futures, timeout=180), 1):
+                try:
+                    scraped_items.append(future.result(timeout=5))
+                except Exception as _f_err:
+                    raw_it = futures[future]
+                    print(f"  [Scrape Skip] Lỗi/timeout bài: {raw_it.get('link', '')} ({_f_err})")
+                    scraped_items.append(raw_it)
                 if i % 10 == 0 or i == len(targets):
                     print(f"  đã scrape dữ liệu {i}/{len(targets)}")
+        except concurrent.futures.TimeoutError:
+            pending_items = [it for fut, it in futures.items() if not fut.done()]
+            print(f"  ⚠️ [Scrape Timeout] Đạt giới hạn 180s — giữ {len(scraped_items)}/{len(targets)} bài đã xong, bỏ qua scrape {len(pending_items)} bài bị treo.")
+            for raw_it in pending_items:
+                scraped_items.append(raw_it)
+        finally:
+            scrape_executor.shutdown(wait=False, cancel_futures=True)
 
         # Phân luồng tách biệt:
         #   - Bài Tiếng Việt (VI) -> đi THẲNG vào Summary Pool (không chờ dịch)
