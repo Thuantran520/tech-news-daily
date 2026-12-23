@@ -1,395 +1,104 @@
 {
-  "generated_at": "2026-08-16T13:58:41.848702+00:00",
+  "generated_at": "2026-12-23T15:43:32.312696+00:00",
   "total_nodes": 40,
-  "total_links": 282,
+  "total_links": 194,
   "nodes": [
     {
       "id": "AI",
       "label": "AI",
-      "value": 73,
+      "value": 29,
       "group": 2,
       "sources": [
-        "The Verge",
-        "GenK AI",
-        "Krebs on Security"
+        "Spectrum AI",
+        "Dark Reading",
+        "arXiv CS.AI"
       ]
     },
     {
       "id": "BẢO MẬT",
       "label": "BẢO MẬT",
-      "value": 29,
+      "value": 14,
       "group": 4,
       "sources": [
-        "Ars Technica",
-        "Viettimes",
-        "TechCrunch"
-      ]
-    },
-    {
-      "id": "Tuy",
-      "label": "Tuy",
-      "value": 23,
-      "group": 1,
-      "sources": [
-        "The Verge",
-        "GenK AI",
-        "Ars Technica"
-      ]
-    },
-    {
-      "id": "GOOGLE",
-      "label": "GOOGLE",
-      "value": 21,
-      "group": 5,
-      "sources": [
-        "The Verge",
-        "GenK AI",
-        "Ars Technica"
-      ]
-    },
-    {
-      "id": "Google",
-      "label": "Google",
-      "value": 20,
-      "group": 5,
-      "sources": [
-        "The Verge",
-        "GenK AI",
-        "Ars Technica"
+        "CVE Feed",
+        "The Hackers News",
+        "CISA"
       ]
     },
     {
       "id": "CVE",
       "label": "CVE",
-      "value": 20,
+      "value": 12,
       "group": 4,
       "sources": [
-        "Ars Technica",
-        "TechCrunch",
-        "Dark Reading"
-      ]
-    },
-    {
-      "id": "CLAUDE",
-      "label": "CLAUDE",
-      "value": 14,
-      "group": 2,
-      "sources": [
-        "GenK AI",
-        "TechCrunch",
-        "Dark Reading"
+        "CVE Feed",
+        "CISA",
+        "The Hackers News"
       ]
     },
     {
       "id": "Apple",
       "label": "Apple",
-      "value": 13,
+      "value": 10,
       "group": 5,
       "sources": [
-        "The Verge",
-        "GenK AI",
-        "Ars Technica"
-      ]
-    },
-    {
-      "id": "OPENAI",
-      "label": "OPENAI",
-      "value": 13,
-      "group": 2,
-      "sources": [
-        "The Verge",
-        "GenK AI",
-        "TechCrunch"
-      ]
-    },
-    {
-      "id": "OpenAI",
-      "label": "OpenAI",
-      "value": 13,
-      "group": 2,
-      "sources": [
-        "The Verge",
-        "GenK AI",
-        "TechCrunch"
-      ]
-    },
-    {
-      "id": "Anthropic",
-      "label": "Anthropic",
-      "value": 13,
-      "group": 1,
-      "sources": [
-        "GenK AI",
-        "TechCrunch",
-        "Dark Reading"
+        "Spectrum AI",
+        "Thanh niên",
+        "MIT Tech Review"
       ]
     },
     {
       "id": "HIGH",
       "label": "HIGH",
-      "value": 13,
+      "value": 9,
       "group": 1,
       "sources": [
-        "Ars Technica",
-        "TechCrunch",
-        "Dark Reading"
+        "CVE Feed",
+        "CISA",
+        "The Hackers News"
       ]
     },
     {
       "id": "APPLE",
       "label": "APPLE",
-      "value": 11,
-      "group": 5,
-      "sources": [
-        "The Verge",
-        "GenK AI",
-        "TechCrunch"
-      ]
-    },
-    {
-      "id": "LLM",
-      "label": "LLM",
-      "value": 11,
-      "group": 2,
-      "sources": [
-        "The Verge",
-        "GenK AI",
-        "Dark Reading"
-      ]
-    },
-    {
-      "id": "Sau",
-      "label": "Sau",
-      "value": 11,
-      "group": 1,
-      "sources": [
-        "The Verge",
-        "Ars Technica",
-        "Viettimes"
-      ]
-    },
-    {
-      "id": "Thay",
-      "label": "Thay",
-      "value": 9,
-      "group": 1,
-      "sources": [
-        "The Verge",
-        "Viettimes",
-        "Dark Reading"
-      ]
-    },
-    {
-      "id": "Trung",
-      "label": "Trung",
-      "value": 9,
-      "group": 1,
-      "sources": [
-        "Ars Technica",
-        "Viettimes",
-        "TechCrunch"
-      ]
-    },
-    {
-      "id": "Chia",
-      "label": "Chia",
-      "value": 8,
-      "group": 1,
-      "sources": [
-        "ScienceDaily",
-        "BleepingComputer"
-      ]
-    },
-    {
-      "id": "Microsoft",
-      "label": "Microsoft",
       "value": 8,
       "group": 5,
       "sources": [
-        "GenK AI",
-        "TechCrunch",
-        "Thanh niên"
-      ]
-    },
-    {
-      "id": "WordPress",
-      "label": "WordPress",
-      "value": 8,
-      "group": 1,
-      "sources": [
-        "CVE",
-        "The Hackers News"
-      ]
-    },
-    {
-      "id": "Samsung",
-      "label": "Samsung",
-      "value": 8,
-      "group": 1,
-      "sources": [
-        "VNExpress",
+        "Spectrum AI",
         "Thanh niên",
-        "GenK AI"
+        "MIT Tech Review"
       ]
     },
     {
-      "id": "Android",
-      "label": "Android",
+      "id": "Google",
+      "label": "Google",
       "value": 8,
-      "group": 1,
-      "sources": [
-        "GenK AI",
-        "Krebs on Security",
-        "TechCrunch"
-      ]
-    },
-    {
-      "id": "York",
-      "label": "York",
-      "value": 8,
-      "group": 1,
-      "sources": [
-        "Krebs on Security",
-        "Ars Technica",
-        "TechCrunch"
-      ]
-    },
-    {
-      "id": "Inde",
-      "label": "Inde",
-      "value": 8,
-      "group": 1,
-      "sources": [
-        "The Verge"
-      ]
-    },
-    {
-      "id": "TIÊU CHUẨN",
-      "label": "TIÊU CHUẨN",
-      "value": 7,
-      "group": 1,
-      "sources": [
-        "Viettimes",
-        "TechCrunch",
-        "Ubuntu"
-      ]
-    },
-    {
-      "id": "META",
-      "label": "META",
-      "value": 7,
       "group": 5,
       "sources": [
-        "The Verge",
-        "GenK AI",
-        "VNExpress"
-      ]
-    },
-    {
-      "id": "Meta",
-      "label": "Meta",
-      "value": 7,
-      "group": 5,
-      "sources": [
-        "The Verge",
-        "GenK AI",
-        "VNExpress"
-      ]
-    },
-    {
-      "id": "Hoa",
-      "label": "Hoa",
-      "value": 7,
-      "group": 1,
-      "sources": [
-        "ScienceDaily",
-        "Ars Technica",
-        "Spectrum Computing"
-      ]
-    },
-    {
-      "id": "James",
-      "label": "James",
-      "value": 7,
-      "group": 1,
-      "sources": [
-        "ScienceDaily",
-        "Ars Technica",
-        "The Verge"
-      ]
-    },
-    {
-      "id": "Star",
-      "label": "Star",
-      "value": 7,
-      "group": 1,
-      "sources": [
-        "The Verge"
-      ]
-    },
-    {
-      "id": "Doanh",
-      "label": "Doanh",
-      "value": 7,
-      "group": 1,
-      "sources": [
-        "VNExpress",
-        "Viettimes",
-        "GenK AI"
-      ]
-    },
-    {
-      "id": "MIT",
-      "label": "MIT",
-      "value": 7,
-      "group": 1,
-      "sources": [
-        "MIT Tech Review",
-        "TechCrunch"
-      ]
-    },
-    {
-      "id": "PHÁT HÀNH",
-      "label": "PHÁT HÀNH",
-      "value": 6,
-      "group": 1,
-      "sources": [
-        "Ars Technica",
-        "TechCrunch",
+        "Dark Reading",
+        "Krebs on Security",
         "Thanh niên"
       ]
     },
     {
-      "id": "Anh",
-      "label": "Anh",
+      "id": "NVIDIA",
+      "label": "NVIDIA",
       "value": 6,
-      "group": 1,
+      "group": 3,
       "sources": [
-        "Ars Technica",
-        "Viettimes",
-        "Reddit Cybersecurity"
+        "Spectrum AI",
+        "arXiv CS.AI",
+        "Tuổi trẻ"
       ]
     },
     {
-      "id": "Claude",
-      "label": "Claude",
-      "value": 6,
-      "group": 2,
-      "sources": [
-        "BleepingComputer",
-        "TechCrunch",
-        "GenK AI"
-      ]
-    },
-    {
-      "id": "XỬ LÝ",
-      "label": "XỬ LÝ",
+      "id": "Hệ thống phần mềm liên quan",
+      "label": "Hệ thống phần mềm liên quan",
       "value": 6,
       "group": 1,
       "sources": [
-        "GenK AI",
-        "Ars Technica",
-        "Viettimes"
+        "The Hackers News",
+        "CVE"
       ]
     },
     {
@@ -398,1014 +107,903 @@
       "value": 6,
       "group": 1,
       "sources": [
-        "VNExpress",
-        "Reddit Cybersecurity",
-        "Viettimes"
+        "Thanh niên",
+        "Tuổi trẻ",
+        "VNExpress"
       ]
     },
     {
-      "id": "MICROSOFT",
-      "label": "MICROSOFT",
+      "id": "GOOGLE",
+      "label": "GOOGLE",
+      "value": 6,
+      "group": 5,
+      "sources": [
+        "Dark Reading",
+        "Krebs on Security",
+        "Thanh niên"
+      ]
+    },
+    {
+      "id": "MIT",
+      "label": "MIT",
       "value": 5,
+      "group": 1,
+      "sources": [
+        "MIT Tech Review",
+        "GenK AI",
+        "The Verge"
+      ]
+    },
+    {
+      "id": "Nvidia",
+      "label": "Nvidia",
+      "value": 5,
+      "group": 3,
+      "sources": [
+        "Spectrum AI",
+        "GenK AI",
+        "Tuổi trẻ"
+      ]
+    },
+    {
+      "id": "December",
+      "label": "December",
+      "value": 5,
+      "group": 1,
+      "sources": [
+        "Ars Technica",
+        "TechCrunch",
+        "The Hackers News"
+      ]
+    },
+    {
+      "id": "Sonnet",
+      "label": "Sonnet",
+      "value": 4,
+      "group": 1,
+      "sources": [
+        "GenK AI",
+        "The Verge",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "OPENAI",
+      "label": "OPENAI",
+      "value": 4,
+      "group": 2,
+      "sources": [
+        "Spectrum AI",
+        "GenK AI",
+        "Tuổi trẻ"
+      ]
+    },
+    {
+      "id": "OpenAI",
+      "label": "OpenAI",
+      "value": 4,
+      "group": 2,
+      "sources": [
+        "Spectrum AI",
+        "GenK AI",
+        "Tuổi trẻ"
+      ]
+    },
+    {
+      "id": "META",
+      "label": "META",
+      "value": 4,
       "group": 5,
       "sources": [
         "Thanh niên",
-        "TechCrunch",
+        "Spectrum AI",
         "GenK AI"
       ]
     },
     {
-      "id": "Internet",
-      "label": "Internet",
-      "value": 5,
-      "group": 1,
+      "id": "Meta",
+      "label": "Meta",
+      "value": 4,
+      "group": 5,
       "sources": [
-        "Viettimes",
-        "TechCrunch",
-        "MIT Tech Review"
+        "Thanh niên",
+        "Spectrum AI",
+        "GenK AI"
       ]
     },
     {
-      "id": "CNTT",
-      "label": "CNTT",
-      "value": 5,
+      "id": "HTML",
+      "label": "HTML",
+      "value": 4,
       "group": 1,
       "sources": [
-        "Viettimes",
-        "Dark Reading",
-        "Reddit Cybersecurity"
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "Scientists",
+      "label": "Scientists",
+      "value": 4,
+      "group": 1,
+      "sources": [
+        "ScienceDaily"
+      ]
+    },
+    {
+      "id": "DEEPSEEK",
+      "label": "DEEPSEEK",
+      "value": 3,
+      "group": 2,
+      "sources": [
+        "GenK AI",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "GPU",
+      "label": "GPU",
+      "value": 3,
+      "group": 3,
+      "sources": [
+        "GenK AI",
+        "The Verge",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "TRANSFORMER",
+      "label": "TRANSFORMER",
+      "value": 3,
+      "group": 1,
+      "sources": [
+        "Spectrum AI",
+        "Hacker News",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "Sau",
+      "label": "Sau",
+      "value": 3,
+      "group": 1,
+      "sources": [
+        "Thanh niên",
+        "GenK AI",
+        "VNExpress"
+      ]
+    },
+    {
+      "id": "LLM",
+      "label": "LLM",
+      "value": 3,
+      "group": 2,
+      "sources": [
+        "Spectrum AI",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "Artificial",
+      "label": "Artificial",
+      "value": 3,
+      "group": 1,
+      "sources": [
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "Recommenders",
+      "label": "Recommenders",
+      "value": 3,
+      "group": 1,
+      "sources": [
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "DeepSeek",
+      "label": "DeepSeek",
+      "value": 2,
+      "group": 2,
+      "sources": [
+        "GenK AI",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "CEO",
+      "label": "CEO",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "GenK AI",
+        "VNExpress"
+      ]
+    },
+    {
+      "id": "Claude",
+      "label": "Claude",
+      "value": 2,
+      "group": 2,
+      "sources": [
+        "GenK AI",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "Microsoft",
+      "label": "Microsoft",
+      "value": 2,
+      "group": 5,
+      "sources": [
+        "GenK AI",
+        "The Hackers News"
+      ]
+    },
+    {
+      "id": "MEDIUM",
+      "label": "MEDIUM",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "CVE"
+      ]
+    },
+    {
+      "id": "But",
+      "label": "But",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "Ars Technica",
+        "The Verge"
+      ]
+    },
+    {
+      "id": "Transformer",
+      "label": "Transformer",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "Hacker News",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "Core",
+      "label": "Core",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "Hacker News",
+        "The Verge"
+      ]
+    },
+    {
+      "id": "Large",
+      "label": "Large",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "MIT Tech Review",
+        "Hacker News"
+      ]
+    },
+    {
+      "id": "Friend",
+      "label": "Friend",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "TechCrunch",
+        "The Verge"
+      ]
+    },
+    {
+      "id": "Under",
+      "label": "Under",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "MIT Tech Review",
+        "arXiv CS.AI"
+      ]
+    },
+    {
+      "id": "Linux",
+      "label": "Linux",
+      "value": 2,
+      "group": 1,
+      "sources": [
+        "CVE Feed",
+        "The Hackers News"
       ]
     }
   ],
   "links": [
     {
+      "source": "DeepSeek",
+      "target": "MIT",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "MIT",
+      "value": 1
+    },
+    {
+      "source": "MIT",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "MIT",
+      "target": "NVIDIA",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "MIT",
+      "value": 4
+    },
+    {
+      "source": "GPU",
+      "target": "MIT",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "DeepSeek",
+      "value": 2
+    },
+    {
+      "source": "DeepSeek",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "DeepSeek",
+      "target": "NVIDIA",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "DeepSeek",
+      "value": 1
+    },
+    {
+      "source": "DeepSeek",
+      "target": "GPU",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "NVIDIA",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "DEEPSEEK",
+      "value": 2
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "GPU",
+      "value": 1
+    },
+    {
+      "source": "NVIDIA",
+      "target": "Nvidia",
+      "value": 5
+    },
+    {
+      "source": "AI",
+      "target": "Nvidia",
+      "value": 3
+    },
+    {
+      "source": "GPU",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "NVIDIA",
+      "value": 4
+    },
+    {
+      "source": "GPU",
+      "target": "NVIDIA",
+      "value": 2
+    },
+    {
+      "source": "AI",
+      "target": "GPU",
+      "value": 2
+    },
+    {
+      "source": "AI",
+      "target": "BẢO MẬT",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "Sonnet",
+      "value": 2
+    },
+    {
+      "source": "AI",
+      "target": "CEO",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "Claude",
+      "value": 1
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "CEO",
+      "value": 1
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "Claude",
+      "value": 1
+    },
+    {
+      "source": "CEO",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "Claude",
+      "target": "Sonnet",
+      "value": 2
+    },
+    {
+      "source": "CEO",
+      "target": "Claude",
+      "value": 1
+    },
+    {
       "source": "APPLE",
       "target": "Apple",
-      "value": 11
+      "value": 8
+    },
+    {
+      "source": "APPLE",
+      "target": "December",
+      "value": 1
+    },
+    {
+      "source": "Apple",
+      "target": "December",
+      "value": 1
+    },
+    {
+      "source": "MIT",
+      "target": "OPENAI",
+      "value": 1
+    },
+    {
+      "source": "MIT",
+      "target": "OpenAI",
+      "value": 1
+    },
+    {
+      "source": "MIT",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "OPENAI",
+      "target": "OpenAI",
+      "value": 4
+    },
+    {
+      "source": "AI",
+      "target": "OPENAI",
+      "value": 3
+    },
+    {
+      "source": "OPENAI",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "OpenAI",
+      "value": 3
+    },
+    {
+      "source": "OpenAI",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "META",
+      "target": "Microsoft",
+      "value": 1
+    },
+    {
+      "source": "META",
+      "target": "Meta",
+      "value": 4
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "META",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "META",
+      "value": 1
+    },
+    {
+      "source": "Meta",
+      "target": "Microsoft",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "Microsoft",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "Microsoft",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "Meta",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "Meta",
+      "value": 1
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "HIGH",
+      "value": 9
+    },
+    {
+      "source": "CVE",
+      "target": "HIGH",
+      "value": 9
+    },
+    {
+      "source": "HIGH",
+      "target": "Hệ thống phần mềm liên quan",
+      "value": 3
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "CVE",
+      "value": 12
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "Hệ thống phần mềm liên quan",
+      "value": 6
+    },
+    {
+      "source": "CVE",
+      "target": "Hệ thống phần mềm liên quan",
+      "value": 6
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "MEDIUM",
+      "value": 2
+    },
+    {
+      "source": "CVE",
+      "target": "MEDIUM",
+      "value": 2
+    },
+    {
+      "source": "Hệ thống phần mềm liên quan",
+      "target": "MEDIUM",
+      "value": 2
+    },
+    {
+      "source": "But",
+      "target": "December",
+      "value": 1
+    },
+    {
+      "source": "TRANSFORMER",
+      "target": "Transformer",
+      "value": 2
+    },
+    {
+      "source": "AI",
+      "target": "Transformer",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "APPLE",
+      "target": "META",
+      "value": 2
+    },
+    {
+      "source": "APPLE",
+      "target": "Meta",
+      "value": 2
+    },
+    {
+      "source": "APPLE",
+      "target": "Nam",
+      "value": 2
+    },
+    {
+      "source": "APPLE",
+      "target": "Sau",
+      "value": 1
+    },
+    {
+      "source": "Apple",
+      "target": "META",
+      "value": 2
+    },
+    {
+      "source": "Apple",
+      "target": "Meta",
+      "value": 2
+    },
+    {
+      "source": "Apple",
+      "target": "Nam",
+      "value": 2
+    },
+    {
+      "source": "Apple",
+      "target": "Sau",
+      "value": 1
+    },
+    {
+      "source": "META",
+      "target": "Nam",
+      "value": 2
+    },
+    {
+      "source": "META",
+      "target": "Sau",
+      "value": 1
+    },
+    {
+      "source": "Meta",
+      "target": "Nam",
+      "value": 2
+    },
+    {
+      "source": "Meta",
+      "target": "Sau",
+      "value": 1
+    },
+    {
+      "source": "Nam",
+      "target": "Sau",
+      "value": 2
+    },
+    {
+      "source": "AI",
+      "target": "Friend",
+      "value": 2
+    },
+    {
+      "source": "APPLE",
+      "target": "GPU",
+      "value": 1
+    },
+    {
+      "source": "APPLE",
+      "target": "Core",
+      "value": 1
+    },
+    {
+      "source": "Apple",
+      "target": "GPU",
+      "value": 1
+    },
+    {
+      "source": "Apple",
+      "target": "Core",
+      "value": 1
+    },
+    {
+      "source": "Core",
+      "target": "GPU",
+      "value": 1
+    },
+    {
+      "source": "APPLE",
+      "target": "MIT",
+      "value": 1
+    },
+    {
+      "source": "APPLE",
+      "target": "GOOGLE",
+      "value": 2
+    },
+    {
+      "source": "APPLE",
+      "target": "Google",
+      "value": 2
     },
     {
       "source": "AI",
       "target": "APPLE",
-      "value": 5
+      "value": 3
     },
     {
       "source": "APPLE",
-      "target": "TIÊU CHUẨN",
+      "target": "Under",
       "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "Apple",
-      "value": 5
-    },
-    {
-      "source": "Apple",
-      "target": "TIÊU CHUẨN",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "TIÊU CHUẨN",
-      "value": 6
-    },
-    {
-      "source": "META",
-      "target": "OPENAI",
-      "value": 5
-    },
-    {
-      "source": "LLM",
-      "target": "META",
-      "value": 1
-    },
-    {
-      "source": "META",
-      "target": "OpenAI",
-      "value": 5
-    },
-    {
-      "source": "META",
-      "target": "Meta",
-      "value": 7
-    },
-    {
-      "source": "AI",
-      "target": "META",
-      "value": 5
-    },
-    {
-      "source": "LLM",
-      "target": "OPENAI",
-      "value": 1
-    },
-    {
-      "source": "OPENAI",
-      "target": "OpenAI",
-      "value": 13
-    },
-    {
-      "source": "Meta",
-      "target": "OPENAI",
-      "value": 5
-    },
-    {
-      "source": "AI",
-      "target": "OPENAI",
-      "value": 10
-    },
-    {
-      "source": "LLM",
-      "target": "OpenAI",
-      "value": 1
-    },
-    {
-      "source": "LLM",
-      "target": "Meta",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "LLM",
-      "value": 10
-    },
-    {
-      "source": "Meta",
-      "target": "OpenAI",
-      "value": 5
-    },
-    {
-      "source": "AI",
-      "target": "OpenAI",
-      "value": 10
-    },
-    {
-      "source": "AI",
-      "target": "Meta",
-      "value": 5
-    },
-    {
-      "source": "LLM",
-      "target": "PHÁT HÀNH",
-      "value": 1
-    },
-    {
-      "source": "Anh",
-      "target": "LLM",
-      "value": 1
-    },
-    {
-      "source": "CLAUDE",
-      "target": "LLM",
-      "value": 3
-    },
-    {
-      "source": "LLM",
-      "target": "Tuy",
-      "value": 2
-    },
-    {
-      "source": "Claude",
-      "target": "LLM",
-      "value": 1
-    },
-    {
-      "source": "LLM",
-      "target": "Sau",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "PHÁT HÀNH",
-      "value": 5
-    },
-    {
-      "source": "AI",
-      "target": "Anh",
-      "value": 2
-    },
-    {
-      "source": "AI",
-      "target": "CLAUDE",
-      "value": 14
-    },
-    {
-      "source": "AI",
-      "target": "Tuy",
-      "value": 12
-    },
-    {
-      "source": "AI",
-      "target": "Claude",
-      "value": 6
-    },
-    {
-      "source": "AI",
-      "target": "Sau",
-      "value": 5
-    },
-    {
-      "source": "Anh",
-      "target": "PHÁT HÀNH",
-      "value": 1
-    },
-    {
-      "source": "CLAUDE",
-      "target": "PHÁT HÀNH",
-      "value": 2
-    },
-    {
-      "source": "PHÁT HÀNH",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "Claude",
-      "target": "PHÁT HÀNH",
-      "value": 2
-    },
-    {
-      "source": "PHÁT HÀNH",
-      "target": "Sau",
-      "value": 2
-    },
-    {
-      "source": "Anh",
-      "target": "CLAUDE",
-      "value": 1
-    },
-    {
-      "source": "Anh",
-      "target": "Tuy",
-      "value": 2
-    },
-    {
-      "source": "Anh",
-      "target": "Claude",
-      "value": 1
-    },
-    {
-      "source": "Anh",
-      "target": "Sau",
-      "value": 2
-    },
-    {
-      "source": "CLAUDE",
-      "target": "Tuy",
-      "value": 3
-    },
-    {
-      "source": "CLAUDE",
-      "target": "Claude",
-      "value": 6
-    },
-    {
-      "source": "CLAUDE",
-      "target": "Sau",
-      "value": 3
-    },
-    {
-      "source": "Claude",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "Sau",
-      "target": "Tuy",
-      "value": 4
-    },
-    {
-      "source": "Claude",
-      "target": "Sau",
-      "value": 2
-    },
-    {
-      "source": "Google",
-      "target": "META",
-      "value": 3
-    },
-    {
-      "source": "GOOGLE",
-      "target": "META",
-      "value": 3
-    },
-    {
-      "source": "Google",
-      "target": "OPENAI",
-      "value": 5
-    },
-    {
-      "source": "GOOGLE",
-      "target": "OPENAI",
-      "value": 5
-    },
-    {
-      "source": "Google",
-      "target": "OpenAI",
-      "value": 5
-    },
-    {
-      "source": "Google",
-      "target": "Meta",
-      "value": 3
-    },
-    {
-      "source": "GOOGLE",
-      "target": "Google",
-      "value": 20
-    },
-    {
-      "source": "AI",
-      "target": "Google",
-      "value": 16
-    },
-    {
-      "source": "GOOGLE",
-      "target": "OpenAI",
-      "value": 5
-    },
-    {
-      "source": "GOOGLE",
-      "target": "Meta",
-      "value": 3
-    },
-    {
-      "source": "AI",
-      "target": "GOOGLE",
-      "value": 16
-    },
-    {
-      "source": "MICROSOFT",
-      "target": "Microsoft",
-      "value": 5
-    },
-    {
-      "source": "AI",
-      "target": "MICROSOFT",
-      "value": 4
-    },
-    {
-      "source": "AI",
-      "target": "Microsoft",
-      "value": 4
-    },
-    {
-      "source": "Google",
-      "target": "MICROSOFT",
-      "value": 4
-    },
-    {
-      "source": "Google",
-      "target": "Microsoft",
-      "value": 4
-    },
-    {
-      "source": "GOOGLE",
-      "target": "MICROSOFT",
-      "value": 4
-    },
-    {
-      "source": "GOOGLE",
-      "target": "Microsoft",
-      "value": 4
-    },
-    {
-      "source": "Anthropic",
-      "target": "META",
-      "value": 2
-    },
-    {
-      "source": "CLAUDE",
-      "target": "META",
-      "value": 1
-    },
-    {
-      "source": "Anthropic",
-      "target": "Meta",
-      "value": 2
-    },
-    {
-      "source": "CLAUDE",
-      "target": "Meta",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "Anthropic",
-      "value": 12
-    },
-    {
-      "source": "Anthropic",
-      "target": "CLAUDE",
-      "value": 8
-    },
-    {
-      "source": "APPLE",
-      "target": "Tuy",
-      "value": 3
-    },
-    {
-      "source": "Apple",
-      "target": "Tuy",
-      "value": 3
-    },
-    {
-      "source": "Hoa",
-      "target": "Thay",
-      "value": 2
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "HIGH",
-      "value": 13
-    },
-    {
-      "source": "CVE",
-      "target": "HIGH",
-      "value": 13
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "CVE",
-      "value": 19
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "WordPress",
-      "value": 8
-    },
-    {
-      "source": "CVE",
-      "target": "WordPress",
-      "value": 8
-    },
-    {
-      "source": "Chia",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "Google",
-      "target": "PHÁT HÀNH",
-      "value": 2
-    },
-    {
-      "source": "Android",
-      "target": "Google",
-      "value": 5
-    },
-    {
-      "source": "GOOGLE",
-      "target": "PHÁT HÀNH",
-      "value": 2
-    },
-    {
-      "source": "Android",
-      "target": "GOOGLE",
-      "value": 5
-    },
-    {
-      "source": "AI",
-      "target": "Android",
-      "value": 6
-    },
-    {
-      "source": "Android",
-      "target": "PHÁT HÀNH",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "XỬ LÝ",
-      "value": 4
-    },
-    {
-      "source": "Anthropic",
-      "target": "Claude",
-      "value": 4
-    },
-    {
-      "source": "Anthropic",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "CLAUDE",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "Claude",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "Chia",
-      "target": "Hoa",
-      "value": 1
-    },
-    {
-      "source": "HIGH",
-      "target": "WordPress",
-      "value": 3
-    },
-    {
-      "source": "Internet",
-      "target": "Nam",
-      "value": 2
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "Tuy",
-      "value": 3
-    },
-    {
-      "source": "Android",
-      "target": "Thay",
-      "value": 1
-    },
-    {
-      "source": "Android",
-      "target": "Tuy",
-      "value": 2
-    },
-    {
-      "source": "Thay",
-      "target": "Tuy",
-      "value": 4
-    },
-    {
-      "source": "APPLE",
-      "target": "York",
-      "value": 2
-    },
-    {
-      "source": "APPLE",
-      "target": "Samsung",
-      "value": 3
-    },
-    {
-      "source": "Apple",
-      "target": "York",
-      "value": 2
-    },
-    {
-      "source": "Apple",
-      "target": "Samsung",
-      "value": 3
-    },
-    {
-      "source": "Samsung",
-      "target": "York",
-      "value": 1
-    },
-    {
-      "source": "Tuy",
-      "target": "York",
-      "value": 2
-    },
-    {
-      "source": "Samsung",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "Inde",
-      "target": "Star",
-      "value": 7
-    },
-    {
-      "source": "Google",
-      "target": "Samsung",
-      "value": 1
-    },
-    {
-      "source": "MICROSOFT",
-      "target": "Samsung",
-      "value": 1
-    },
-    {
-      "source": "Android",
-      "target": "MICROSOFT",
-      "value": 1
-    },
-    {
-      "source": "GOOGLE",
-      "target": "Samsung",
-      "value": 1
-    },
-    {
-      "source": "Microsoft",
-      "target": "Samsung",
-      "value": 1
-    },
-    {
-      "source": "Android",
-      "target": "Microsoft",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "Samsung",
-      "value": 5
-    },
-    {
-      "source": "Android",
-      "target": "Samsung",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "CNTT",
-      "value": 4
-    },
-    {
-      "source": "AI",
-      "target": "Doanh",
-      "value": 6
-    },
-    {
-      "source": "AI",
-      "target": "BẢO MẬT",
-      "value": 4
-    },
-    {
-      "source": "CNTT",
-      "target": "Doanh",
-      "value": 1
-    },
-    {
-      "source": "CNTT",
-      "target": "TIÊU CHUẨN",
-      "value": 1
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "CNTT",
-      "value": 1
-    },
-    {
-      "source": "Doanh",
-      "target": "TIÊU CHUẨN",
-      "value": 1
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "Doanh",
-      "value": 2
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "TIÊU CHUẨN",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "Thay",
-      "value": 4
-    },
-    {
-      "source": "AI",
-      "target": "Trung",
-      "value": 2
-    },
-    {
-      "source": "Thay",
-      "target": "Trung",
-      "value": 2
-    },
-    {
-      "source": "Trung",
-      "target": "Tuy",
-      "value": 2
-    },
-    {
-      "source": "AI",
-      "target": "James",
-      "value": 3
-    },
-    {
-      "source": "Inde",
-      "target": "LLM",
-      "value": 1
-    },
-    {
-      "source": "LLM",
-      "target": "Star",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "Inde",
-      "value": 2
-    },
-    {
-      "source": "AI",
-      "target": "Star",
-      "value": 2
-    },
-    {
-      "source": "Anthropic",
-      "target": "Google",
-      "value": 4
-    },
-    {
-      "source": "CLAUDE",
-      "target": "Google",
-      "value": 4
-    },
-    {
-      "source": "Claude",
-      "target": "Google",
-      "value": 1
-    },
-    {
-      "source": "Anthropic",
-      "target": "GOOGLE",
-      "value": 4
-    },
-    {
-      "source": "CLAUDE",
-      "target": "GOOGLE",
-      "value": 4
-    },
-    {
-      "source": "Claude",
-      "target": "GOOGLE",
-      "value": 1
-    },
-    {
-      "source": "Anthropic",
-      "target": "PHÁT HÀNH",
-      "value": 1
-    },
-    {
-      "source": "APPLE",
-      "target": "LLM",
-      "value": 1
-    },
-    {
-      "source": "APPLE",
-      "target": "Doanh",
-      "value": 1
-    },
-    {
-      "source": "Apple",
-      "target": "LLM",
-      "value": 1
-    },
-    {
-      "source": "LLM",
-      "target": "Samsung",
-      "value": 2
-    },
-    {
-      "source": "Doanh",
-      "target": "LLM",
-      "value": 1
-    },
-    {
-      "source": "Apple",
-      "target": "Doanh",
-      "value": 1
-    },
-    {
-      "source": "Doanh",
-      "target": "Samsung",
-      "value": 2
-    },
-    {
-      "source": "Inde",
-      "target": "Tuy",
-      "value": 2
-    },
-    {
-      "source": "Star",
-      "target": "Tuy",
-      "value": 2
-    },
-    {
-      "source": "AI",
-      "target": "Internet",
-      "value": 1
-    },
-    {
-      "source": "Anthropic",
-      "target": "Internet",
-      "value": 1
-    },
-    {
-      "source": "CLAUDE",
-      "target": "Internet",
-      "value": 1
-    },
-    {
-      "source": "Claude",
-      "target": "Internet",
-      "value": 1
-    },
-    {
-      "source": "Internet",
-      "target": "Sau",
-      "value": 2
-    },
-    {
-      "source": "Anthropic",
-      "target": "Sau",
-      "value": 1
-    },
-    {
-      "source": "Inde",
-      "target": "James",
-      "value": 2
-    },
-    {
-      "source": "James",
-      "target": "Star",
-      "value": 1
-    },
-    {
-      "source": "James",
-      "target": "Thay",
-      "value": 2
-    },
-    {
-      "source": "Inde",
-      "target": "Thay",
-      "value": 1
-    },
-    {
-      "source": "Star",
-      "target": "Thay",
-      "value": 1
-    },
-    {
-      "source": "APPLE",
-      "target": "Sau",
-      "value": 1
-    },
-    {
-      "source": "Apple",
-      "target": "Sau",
-      "value": 1
-    },
-    {
-      "source": "Anthropic",
-      "target": "OPENAI",
-      "value": 4
-    },
-    {
-      "source": "Anthropic",
-      "target": "OpenAI",
-      "value": 4
-    },
-    {
-      "source": "Google",
-      "target": "MIT",
-      "value": 2
     },
     {
       "source": "GOOGLE",
       "target": "MIT",
-      "value": 2
+      "value": 1
     },
     {
-      "source": "MICROSOFT",
+      "source": "Google",
+      "target": "MIT",
+      "value": 1
+    },
+    {
+      "source": "Apple",
       "target": "MIT",
       "value": 1
     },
     {
       "source": "MIT",
+      "target": "Under",
+      "value": 1
+    },
+    {
+      "source": "GOOGLE",
+      "target": "Google",
+      "value": 6
+    },
+    {
+      "source": "Apple",
+      "target": "GOOGLE",
+      "value": 2
+    },
+    {
+      "source": "AI",
+      "target": "GOOGLE",
+      "value": 2
+    },
+    {
+      "source": "GOOGLE",
+      "target": "Under",
+      "value": 1
+    },
+    {
+      "source": "Apple",
+      "target": "Google",
+      "value": 3
+    },
+    {
+      "source": "AI",
+      "target": "Google",
+      "value": 2
+    },
+    {
+      "source": "Google",
+      "target": "Under",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "Apple",
+      "value": 3
+    },
+    {
+      "source": "Apple",
+      "target": "Under",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "Under",
+      "value": 2
+    },
+    {
+      "source": "GOOGLE",
+      "target": "Nam",
+      "value": 1
+    },
+    {
+      "source": "Google",
+      "target": "Nam",
+      "value": 1
+    },
+    {
+      "source": "HIGH",
+      "target": "Linux",
+      "value": 2
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "Linux",
+      "value": 2
+    },
+    {
+      "source": "CVE",
+      "target": "Linux",
+      "value": 2
+    },
+    {
+      "source": "AI",
+      "target": "But",
+      "value": 1
+    },
+    {
+      "source": "CEO",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "CEO",
+      "target": "NVIDIA",
+      "value": 1
+    },
+    {
+      "source": "HIGH",
       "target": "Microsoft",
       "value": 1
     },
     {
-      "source": "AI",
-      "target": "MIT",
-      "value": 5
+      "source": "Google",
+      "target": "HIGH",
+      "value": 2
     },
     {
-      "source": "APPLE",
+      "source": "BẢO MẬT",
+      "target": "Microsoft",
+      "value": 1
+    },
+    {
+      "source": "BẢO MẬT",
       "target": "Google",
-      "value": 1
-    },
-    {
-      "source": "APPLE",
-      "target": "GOOGLE",
-      "value": 1
-    },
-    {
-      "source": "APPLE",
-      "target": "Android",
       "value": 2
     },
     {
-      "source": "Apple",
+      "source": "CVE",
+      "target": "Microsoft",
+      "value": 1
+    },
+    {
+      "source": "CVE",
       "target": "Google",
-      "value": 1
-    },
-    {
-      "source": "Google",
-      "target": "Tuy",
-      "value": 2
-    },
-    {
-      "source": "Apple",
-      "target": "GOOGLE",
-      "value": 1
-    },
-    {
-      "source": "Android",
-      "target": "Apple",
-      "value": 2
-    },
-    {
-      "source": "GOOGLE",
-      "target": "Tuy",
       "value": 2
     },
     {
       "source": "Google",
-      "target": "TIÊU CHUẨN",
-      "value": 2
-    },
-    {
-      "source": "GOOGLE",
-      "target": "TIÊU CHUẨN",
-      "value": 2
-    },
-    {
-      "source": "Anthropic",
-      "target": "TIÊU CHUẨN",
-      "value": 2
-    },
-    {
-      "source": "Anthropic",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "CLAUDE",
-      "target": "TIÊU CHUẨN",
-      "value": 2
-    },
-    {
-      "source": "TIÊU CHUẨN",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "PHÁT HÀNH",
-      "target": "Samsung",
-      "value": 1
-    },
-    {
-      "source": "AI",
-      "target": "Nam",
-      "value": 3
-    },
-    {
-      "source": "Sau",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "Nam",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "Nam",
-      "target": "Sau",
-      "value": 2
-    },
-    {
-      "source": "OPENAI",
-      "target": "York",
-      "value": 3
-    },
-    {
-      "source": "Google",
-      "target": "York",
-      "value": 2
-    },
-    {
-      "source": "OpenAI",
-      "target": "York",
-      "value": 3
-    },
-    {
-      "source": "GOOGLE",
-      "target": "York",
-      "value": 2
-    },
-    {
-      "source": "AI",
-      "target": "York",
-      "value": 6
-    },
-    {
-      "source": "CNTT",
-      "target": "LLM",
+      "target": "Microsoft",
       "value": 1
     },
     {
@@ -1416,436 +1014,381 @@
     {
       "source": "Apple",
       "target": "BẢO MẬT",
-      "value": 2
+      "value": 3
     },
     {
       "source": "Apple",
       "target": "CVE",
-      "value": 2
-    },
-    {
-      "source": "Sau",
-      "target": "Trung",
-      "value": 1
-    },
-    {
-      "source": "Anh",
-      "target": "Hoa",
-      "value": 2
-    },
-    {
-      "source": "Hoa",
-      "target": "Trung",
-      "value": 2
-    },
-    {
-      "source": "Anh",
-      "target": "Trung",
-      "value": 2
-    },
-    {
-      "source": "APPLE",
-      "target": "Trung",
-      "value": 1
-    },
-    {
-      "source": "Apple",
-      "target": "Trung",
-      "value": 1
-    },
-    {
-      "source": "PHÁT HÀNH",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "Google",
-      "target": "James",
-      "value": 1
-    },
-    {
-      "source": "Google",
-      "target": "Sau",
-      "value": 1
-    },
-    {
-      "source": "GOOGLE",
-      "target": "James",
-      "value": 1
-    },
-    {
-      "source": "GOOGLE",
-      "target": "Sau",
-      "value": 1
-    },
-    {
-      "source": "James",
-      "target": "Sau",
-      "value": 1
-    },
-    {
-      "source": "Chia",
-      "target": "Trung",
-      "value": 1
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "Trung",
-      "value": 1
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "Chia",
-      "value": 1
-    },
-    {
-      "source": "Chia",
-      "target": "James",
-      "value": 1
-    },
-    {
-      "source": "James",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "Chia",
-      "target": "Thay",
-      "value": 2
-    },
-    {
-      "source": "Chia",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "APPLE",
-      "target": "OPENAI",
-      "value": 1
-    },
-    {
-      "source": "APPLE",
-      "target": "OpenAI",
-      "value": 1
-    },
-    {
-      "source": "Apple",
-      "target": "OPENAI",
-      "value": 1
-    },
-    {
-      "source": "Apple",
-      "target": "OpenAI",
-      "value": 1
-    },
-    {
-      "source": "Android",
-      "target": "York",
-      "value": 1
-    },
-    {
-      "source": "Doanh",
-      "target": "Tuy",
-      "value": 2
-    },
-    {
-      "source": "OpenAI",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "OPENAI",
-      "target": "XỬ LÝ",
-      "value": 1
-    },
-    {
-      "source": "Doanh",
-      "target": "Trung",
-      "value": 1
-    },
-    {
-      "source": "Doanh",
-      "target": "Nam",
-      "value": 1
-    },
-    {
-      "source": "Nam",
-      "target": "Trung",
-      "value": 1
-    },
-    {
-      "source": "HIGH",
-      "target": "Microsoft",
-      "value": 2
-    },
-    {
-      "source": "BẢO MẬT",
-      "target": "Microsoft",
-      "value": 3
-    },
-    {
-      "source": "CVE",
-      "target": "Microsoft",
-      "value": 3
-    },
-    {
-      "source": "MIT",
-      "target": "OPENAI",
-      "value": 2
-    },
-    {
-      "source": "MIT",
-      "target": "OpenAI",
-      "value": 2
-    },
-    {
-      "source": "Anthropic",
-      "target": "MIT",
-      "value": 1
-    },
-    {
-      "source": "CNTT",
-      "target": "Thay",
-      "value": 1
-    },
-    {
-      "source": "CNTT",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "LLM",
-      "target": "MIT",
-      "value": 3
-    },
-    {
-      "source": "Internet",
-      "target": "LLM",
-      "value": 1
-    },
-    {
-      "source": "Hoa",
-      "target": "LLM",
-      "value": 1
-    },
-    {
-      "source": "Internet",
-      "target": "MIT",
-      "value": 1
-    },
-    {
-      "source": "Hoa",
-      "target": "MIT",
-      "value": 2
-    },
-    {
-      "source": "Hoa",
-      "target": "Internet",
-      "value": 1
-    },
-    {
-      "source": "LLM",
-      "target": "TIÊU CHUẨN",
-      "value": 1
-    },
-    {
-      "source": "MIT",
-      "target": "TIÊU CHUẨN",
-      "value": 1
-    },
-    {
-      "source": "META",
-      "target": "MICROSOFT",
-      "value": 1
-    },
-    {
-      "source": "META",
-      "target": "Microsoft",
-      "value": 1
-    },
-    {
-      "source": "MICROSOFT",
-      "target": "OPENAI",
-      "value": 1
-    },
-    {
-      "source": "Microsoft",
-      "target": "OPENAI",
-      "value": 1
-    },
-    {
-      "source": "MICROSOFT",
-      "target": "OpenAI",
-      "value": 1
-    },
-    {
-      "source": "Microsoft",
-      "target": "OpenAI",
-      "value": 1
-    },
-    {
-      "source": "MICROSOFT",
-      "target": "Meta",
-      "value": 1
-    },
-    {
-      "source": "Meta",
-      "target": "Microsoft",
-      "value": 1
-    },
-    {
-      "source": "CLAUDE",
-      "target": "OPENAI",
-      "value": 1
-    },
-    {
-      "source": "CLAUDE",
-      "target": "OpenAI",
-      "value": 1
-    },
-    {
-      "source": "MIT",
-      "target": "York",
-      "value": 2
-    },
-    {
-      "source": "CLAUDE",
-      "target": "MIT",
-      "value": 2
-    },
-    {
-      "source": "CLAUDE",
-      "target": "York",
       "value": 2
     },
     {
       "source": "AI",
-      "target": "CVE",
-      "value": 1
-    },
-    {
-      "source": "CVE",
-      "target": "TIÊU CHUẨN",
-      "value": 1
-    },
-    {
-      "source": "Anh",
-      "target": "Internet",
-      "value": 1
-    },
-    {
-      "source": "Doanh",
-      "target": "Internet",
-      "value": 1
-    },
-    {
-      "source": "Internet",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "Anh",
-      "target": "Doanh",
-      "value": 1
-    },
-    {
-      "source": "Doanh",
-      "target": "Sau",
-      "value": 1
-    },
-    {
-      "source": "Doanh",
-      "target": "Thay",
-      "value": 1
-    },
-    {
-      "source": "MIT",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "Hoa",
-      "target": "Tuy",
-      "value": 1
-    },
-    {
-      "source": "Google",
-      "target": "LLM",
+      "target": "Large",
       "value": 1
     },
     {
       "source": "GOOGLE",
+      "target": "OPENAI",
+      "value": 1
+    },
+    {
+      "source": "Google",
+      "target": "OPENAI",
+      "value": 1
+    },
+    {
+      "source": "GOOGLE",
+      "target": "OpenAI",
+      "value": 1
+    },
+    {
+      "source": "Google",
+      "target": "OpenAI",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "Sau",
+      "value": 1
+    },
+    {
+      "source": "APPLE",
+      "target": "BẢO MẬT",
+      "value": 1
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "META",
+      "value": 1
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "Meta",
+      "value": 1
+    },
+    {
+      "source": "BẢO MẬT",
+      "target": "Nam",
+      "value": 1
+    },
+    {
+      "source": "LLM",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "Claude",
+      "target": "LLM",
+      "value": 1
+    },
+    {
+      "source": "DeepSeek",
+      "target": "HTML",
+      "value": 1
+    },
+    {
+      "source": "DeepSeek",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "Artificial",
+      "target": "DeepSeek",
+      "value": 1
+    },
+    {
+      "source": "DeepSeek",
+      "target": "Recommenders",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "HTML",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "Artificial",
+      "target": "DEEPSEEK",
+      "value": 1
+    },
+    {
+      "source": "DEEPSEEK",
+      "target": "Recommenders",
+      "value": 1
+    },
+    {
+      "source": "HTML",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "Artificial",
+      "target": "HTML",
+      "value": 3
+    },
+    {
+      "source": "HTML",
+      "target": "Recommenders",
+      "value": 3
+    },
+    {
+      "source": "Artificial",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "Recommenders",
+      "target": "Sonnet",
+      "value": 1
+    },
+    {
+      "source": "Artificial",
+      "target": "Recommenders",
+      "value": 3
+    },
+    {
+      "source": "HTML",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "Artificial",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "Recommenders",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "HTML",
+      "target": "Transformer",
+      "value": 1
+    },
+    {
+      "source": "Artificial",
+      "target": "Transformer",
+      "value": 1
+    },
+    {
+      "source": "Recommenders",
+      "target": "Transformer",
+      "value": 1
+    },
+    {
+      "source": "LLM",
+      "target": "NVIDIA",
+      "value": 2
+    },
+    {
+      "source": "AI",
+      "target": "LLM",
+      "value": 1
+    },
+    {
+      "source": "HTML",
       "target": "LLM",
       "value": 1
     },
     {
       "source": "LLM",
-      "target": "York",
+      "target": "Under",
       "value": 1
     },
     {
-      "source": "Microsoft",
-      "target": "WordPress",
+      "source": "GPU",
+      "target": "LLM",
       "value": 1
     },
     {
-      "source": "TIÊU CHUẨN",
-      "target": "Thay",
+      "source": "HTML",
+      "target": "NVIDIA",
       "value": 1
     },
     {
-      "source": "Hoa",
-      "target": "TIÊU CHUẨN",
+      "source": "NVIDIA",
+      "target": "Under",
       "value": 1
     },
     {
-      "source": "Anh",
-      "target": "TIÊU CHUẨN",
+      "source": "AI",
+      "target": "HTML",
+      "value": 2
+    },
+    {
+      "source": "HTML",
+      "target": "Under",
       "value": 1
     },
     {
-      "source": "TIÊU CHUẨN",
-      "target": "Trung",
+      "source": "GPU",
+      "target": "HTML",
       "value": 1
     },
     {
-      "source": "TIÊU CHUẨN",
-      "target": "XỬ LÝ",
+      "source": "GPU",
+      "target": "Under",
       "value": 1
     },
     {
-      "source": "Anh",
-      "target": "Thay",
+      "source": "AI",
+      "target": "Artificial",
       "value": 1
     },
     {
-      "source": "Thay",
-      "target": "XỬ LÝ",
+      "source": "AI",
+      "target": "Recommenders",
       "value": 1
     },
     {
-      "source": "Hoa",
-      "target": "XỬ LÝ",
+      "source": "NVIDIA",
+      "target": "OPENAI",
       "value": 1
     },
     {
-      "source": "Anh",
-      "target": "XỬ LÝ",
+      "source": "NVIDIA",
+      "target": "OpenAI",
       "value": 1
     },
     {
-      "source": "Trung",
-      "target": "XỬ LÝ",
+      "source": "NVIDIA",
+      "target": "TRANSFORMER",
       "value": 1
     },
     {
-      "source": "Anthropic",
-      "target": "CNTT",
+      "source": "Meta",
+      "target": "NVIDIA",
       "value": 1
     },
     {
-      "source": "CLAUDE",
-      "target": "CNTT",
+      "source": "META",
+      "target": "NVIDIA",
+      "value": 1
+    },
+    {
+      "source": "OPENAI",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "LLM",
+      "target": "OPENAI",
+      "value": 1
+    },
+    {
+      "source": "Meta",
+      "target": "OPENAI",
+      "value": 1
+    },
+    {
+      "source": "META",
+      "target": "OPENAI",
+      "value": 1
+    },
+    {
+      "source": "Nvidia",
+      "target": "OPENAI",
+      "value": 1
+    },
+    {
+      "source": "OpenAI",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "LLM",
+      "target": "OpenAI",
+      "value": 1
+    },
+    {
+      "source": "Meta",
+      "target": "OpenAI",
+      "value": 1
+    },
+    {
+      "source": "META",
+      "target": "OpenAI",
+      "value": 1
+    },
+    {
+      "source": "Nvidia",
+      "target": "OpenAI",
+      "value": 1
+    },
+    {
+      "source": "LLM",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "Meta",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "META",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "Nvidia",
+      "target": "TRANSFORMER",
+      "value": 1
+    },
+    {
+      "source": "LLM",
+      "target": "Meta",
+      "value": 1
+    },
+    {
+      "source": "LLM",
+      "target": "META",
+      "value": 1
+    },
+    {
+      "source": "LLM",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "Meta",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "META",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "AI",
+      "target": "Nam",
+      "value": 1
+    },
+    {
+      "source": "APPLE",
+      "target": "NVIDIA",
+      "value": 1
+    },
+    {
+      "source": "Apple",
+      "target": "NVIDIA",
+      "value": 1
+    },
+    {
+      "source": "APPLE",
+      "target": "Nvidia",
+      "value": 1
+    },
+    {
+      "source": "Apple",
+      "target": "Nvidia",
       "value": 1
     }
   ]

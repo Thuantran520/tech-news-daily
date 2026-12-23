@@ -2,55 +2,55 @@
   "TextRank": {
     "stamina": 100,
     "consecutive_starts": 0,
-    "total_matches": 1,
+    "total_matches": 3,
     "status": "READY"
   },
   "LSA": {
-    "stamina": 85,
-    "consecutive_starts": 1,
-    "total_matches": 2,
-    "status": "ACTIVE"
+    "stamina": 100,
+    "consecutive_starts": 0,
+    "total_matches": 4,
+    "status": "READY"
   },
   "LexRank": {
     "stamina": 100,
     "consecutive_starts": 0,
-    "total_matches": 30,
+    "total_matches": 11,
     "status": "READY"
   },
   "Luhn": {
-    "stamina": 100,
-    "consecutive_starts": 0,
-    "total_matches": 2,
-    "status": "READY"
+    "stamina": 85,
+    "consecutive_starts": 1,
+    "total_matches": 10,
+    "status": "ACTIVE"
   },
   "SumBasic": {
     "stamina": 100,
     "consecutive_starts": 0,
-    "total_matches": 8,
+    "total_matches": 11,
     "status": "READY"
   },
   "PyTextRank": {
     "stamina": 100,
     "consecutive_starts": 0,
-    "total_matches": 34,
+    "total_matches": 8,
     "status": "READY"
   },
   "Newspaper3k": {
     "stamina": 100,
     "consecutive_starts": 0,
-    "total_matches": 14,
+    "total_matches": 4,
     "status": "READY"
   },
   "KLSum": {
     "stamina": 100,
     "consecutive_starts": 0,
-    "total_matches": 19,
+    "total_matches": 4,
     "status": "READY"
   },
   "Reduction": {
     "stamina": 100,
     "consecutive_starts": 0,
-    "total_matches": 8,
+    "total_matches": 5,
     "status": "READY"
   }
 }
