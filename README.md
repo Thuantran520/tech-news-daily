@@ -142,6 +142,16 @@ tech-news-daily/
 │   ├── news.db                # Cơ sở dữ liệu SQLite chính (lưu trữ lịch sử)
 │   └── news.json              # File JSON xuất tin tức 3 ngày gần nhất
 └── .github/workflows/
-    ├── fetch_daily.yml        # Lịch chạy tự động cập nhật tin (5:00, 12:00, 18:00 VN)
+    ├── fetch_daily.yml        # Lịch chạy tự động cập nhật tin (06:00 & 22:00 VN)
     └── deploy.yml             # Cấu hình tự động triển khai trang GitHub Pages
 ```
+
+## Bản quyền & Điều khoản sử dụng
+
+**Copyright © 2026 Trần Minh Thuận (`Thuantran520`). All Rights Reserved.**
+
+Dự án này được đăng tải **chỉ nhằm mục đích chứng minh quyền tác giả, học thuật và portfolio cá nhân**.
+
+- **Không cho phép** sao chép, phân phối lại, chỉnh sửa, thương mại hóa hoặc tái sử dụng bất kỳ phần nào của mã nguồn nếu chưa có sự đồng ý bằng văn bản của tác giả.
+- Xem chi tiết tại tệp [LICENSE](LICENSE).
+

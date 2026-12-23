@@ -1,12 +1,22 @@
 .env
+.env.*
 venv/
 venv_win/
 node_modules/
 __pycache__/
 *.pyc
 *.db-journal
+*.db-wal
+*.db-shm
+*.log
+*.pem
+*.key
+cookies.txt
+secrets.*
 build/
 news_renderer/target/
 temp_cookie.txt
 .DS_Store
+Thumbs.db
+.vscode/
 
