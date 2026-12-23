@@ -177,7 +177,10 @@ DB_PATH = "data/news.db"
 OUTPUT_PATH = "data/news.json"
 
 MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
-MAX_SCRAPE_WORKERS = 8              # Giới hạn số luồng song song để giảm rủi ro bị chặn IP / 429
+MAX_FETCH_WORKERS = 6               # Luồng fetch RSS/Atom song song (tránh quá tải mạng)
+MAX_SCRAPE_WORKERS = 6              # Luồng scrape full-text song song (giảm rủi ro bị chặn IP / 429)
+MAX_TRANSLATE_WORKERS = 3           # Luồng dịch riêng cho bài EN (tránh Google Translate 429)
+MAX_SUMMARIZE_WORKERS = 4           # Luồng tóm tắt CPU-bound tách biệt cho cả VI và EN
 EXPORT_WINDOW_DAYS = 4             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
 # Cấu hình User-Agent giống Chrome hiện đại để tăng tỷ lệ scrape thành công
@@ -342,11 +345,21 @@ def get_best_heuristic_algo():
 import threading
 thread_local = threading.local()
 thread_local.last_translator = 'Không xác định'
+_TRANSLATE_CACHE_LOCK = threading.Lock()
+_TRANSLATE_CACHE: dict[tuple[str, str], str] = {}
+_TRANSLATE_CACHE_MAX = 1500
 
 def translate_text(text, target_lang="vi"):
-    """Dịch văn bản bằng Google Translate thông qua deep-translator."""
+    """Dịch văn bản bằng Google Translate thông qua deep-translator (có cache thread-safe)."""
     if not text or not HAS_TRANSLATOR:
         return text
+
+    cache_key = (target_lang, text)
+    if len(text) <= 600:
+        with _TRANSLATE_CACHE_LOCK:
+            cached = _TRANSLATE_CACHE.get(cache_key)
+        if cached:
+            return cached
     
     # Tách đoạn văn để giữ nguyên format xuống dòng
     paragraphs = text.split('\n')
@@ -388,7 +401,13 @@ def translate_text(text, target_lang="vi"):
                     continue
         translated_paragraphs.append(translated_p)
         
-    return '\n'.join(translated_paragraphs)
+    result = '\n'.join(translated_paragraphs)
+    if len(text) <= 600 and result and result != text:
+        with _TRANSLATE_CACHE_LOCK:
+            if len(_TRANSLATE_CACHE) >= _TRANSLATE_CACHE_MAX:
+                _TRANSLATE_CACHE.clear()
+            _TRANSLATE_CACHE[cache_key] = result
+    return result
 
 
 def translate_content(xml_text, target_lang="vi"):
@@ -2513,9 +2532,9 @@ def main():
     all_items = []
     seen_ids = set()
 
-    # Bước 1: Fetch các tin tức mới từ RSS và YouTube bằng ĐA LUỒNG (Multithreading)
-    print(f"\n[1/3] Đang fetch đa luồng từ {len(sources)} nguồn...")
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+    # Bước 1: Fetch các tin tức mới từ RSS và YouTube bằng ĐA LUỒNG (Multithreading giới hạn)
+    print(f"\n[1/3] Đang fetch đa luồng ({MAX_FETCH_WORKERS} workers) từ {len(sources)} nguồn...")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_FETCH_WORKERS) as executor:
         future_to_source = {executor.submit(fetch_source, source): source for source in sources}
         for future in concurrent.futures.as_completed(future_to_source):
             source = future_to_source[future]
@@ -2575,37 +2594,50 @@ def main():
                 if i % 10 == 0 or i == len(targets):
                     print(f"  đã scrape dữ liệu {i}/{len(targets)}")
 
-        # Chạy tóm tắt (Ưu tiên Hugging Face API Qwen2.5)
-        for item in scraped_items:
-            if item.get("skip_ml_summary") or item.get("title_only"):
-                continue
+        # Phân luồng tách biệt:
+        #   - Bài Tiếng Việt (VI) -> đi THẲNG vào Summary Pool (không chờ dịch)
+        #   - Bài Tiếng Anh (EN)  -> đi qua Translation Pool riêng -> dịch xong chuyển ngay sang Summary Pool
+        def _translate_en_item(item):
+            if not HAS_TRANSLATOR:
+                return item
+            # Chỉ dịch nếu chưa được dịch trước đó (tránh dịch lặp gây xung đột & 429)
+            orig_title = item.get("original_title") or ""
+            if item.get("title") and orig_title and item["title"].strip() == orig_title.strip():
+                item["title"] = translate_text(orig_title, target_lang="vi")
+            orig_sum = item.get("original_summary") or ""
+            if orig_sum and item.get("summary", "").strip() == orig_sum.strip():
+                item["summary"] = translate_text(orig_sum[:1200], target_lang="vi")
+            orig_content = item.get("original_content") or ""
+            if orig_content and (not item.get("content") or item.get("content") == orig_content):
+                item["content"] = translate_content(orig_content, target_lang="vi")
+            return item
+
+        def _summarize_routed_item(item):
             success_ai = False
-            
-            # Kiểm tra bài đăng không quá cũ (dưới 1.5 ngày)
             is_recent_enough = True
             if item.get("published_ts"):
                 age_days = (datetime.now(timezone.utc).timestamp() - item["published_ts"]) / 86400
                 is_recent_enough = age_days <= 1.5
-                
-            # Chạy Gemini API
+
+            # Chạy Gemini API (nếu được bật)
             if ENABLE_GEMINI_API and item.get("content") and is_recent_enough:
                 print(f"  [Gemini API] Đang tóm tắt: {item['title'][:40]}")
-                is_intl = item.get("region") != "vn"
+                is_intl = item.get("detected_lang", "en" if item.get("region") != "vn" else "vi") != "vi"
                 ai_result = gemini_api_summarize(item["content"], is_international=is_intl)
-                
+
                 if ai_result:
                     if isinstance(ai_result, dict):
                         orig_sum = item.get("original_summary", "")
                         en_text = ai_result.get("en", "")
                         vi_text = ai_result.get("vi", "")
-                        
+
                         if "<b>CVSS:</b>" in orig_sum or "CVE-" in orig_sum:
                             item["original_summary"] = orig_sum + "<br><br>" + en_text
                             item["summary"] = orig_sum + "<br><br>" + vi_text
                         else:
                             item["original_summary"] = en_text
                             item["summary"] = vi_text
-                            
+
                         item["highlights"] = json.dumps([], ensure_ascii=False)
                         item["highlights_en"] = json.dumps([], ensure_ascii=False)
                         item["has_ai_summary"] = 1
@@ -2617,33 +2649,55 @@ def main():
                         success_ai = True
                 else:
                     print(f"  [Gemini API Fail/Skip] Fallback heuristics cho {item['title'][:40]}")
-            elif not ENABLE_GEMINI_API and item.get("content") and is_recent_enough:
-                # Chạy im lặng khi Gemini đang tắt
-                pass
-            
-            # Fallback heuristics nếu gọi Gemini API lỗi hoặc bài quá cũ, BỎ QUA NẾU LÀ CVE
+
+            # Fallback heuristics local ML
             if not success_ai and not item.get("is_cve"):
                 algo = get_best_heuristic_algo()
                 item["heuristic_algo"] = algo
-                sum_text, hi_list = summarize_with_ml(item["title"], item.get("content"), item.get("summary"), lang="vietnamese", algo=algo)
+                sum_text, hi_list = summarize_with_ml(
+                    item["title"], item.get("content"), item.get("summary"), lang="vietnamese", algo=algo
+                )
                 item["summary"] = sum_text
                 item["highlights"] = json.dumps(hi_list, ensure_ascii=False)
                 item["has_ai_summary"] = 0
-                print(f"  [Auto ML] Tóm tắt thành công ({algo}): {item['title'][:60]}...")
+                lane_label = "VI" if item.get("detected_lang") == "vi" else "EN→VI"
+                print(f"  [Auto ML | {lane_label}] Tóm tắt ({algo}): {item['title'][:55]}...")
             elif success_ai:
-                print(f"  [Gemini AI] Tóm tắt thành công: {item['title'][:60]}...")
-            
-            # Heuristics cho bài tiếng Anh (nếu chưa có AI xử lý)
+                print(f"  [Gemini AI] Tóm tắt thành công: {item['title'][:55]}...")
+
+            # Heuristics giữ bản tiếng Anh cho bài EN (nếu chưa có AI xử lý)
             if item.get("region") != "vn":
                 if (not success_ai or not item.get("original_summary")) and not item.get("is_cve"):
                     algo = get_best_heuristic_algo()
                     item["heuristic_algo"] = algo
-                    orig_sum, orig_hi = summarize_with_ml(item.get("original_title") or item["title"], item.get("original_content"), item.get("original_summary"), lang="english", algo=algo)
-                    # Không ghi đè original_summary để giữ lại các thông số kỹ thuật (CVE, CVSS)
+                    _orig_sum, orig_hi = summarize_with_ml(
+                        item.get("original_title") or item["title"],
+                        item.get("original_content"),
+                        item.get("original_summary"),
+                        lang="english",
+                        algo=algo,
+                    )
                     item["highlights_en"] = json.dumps(orig_hi, ensure_ascii=False)
             else:
-                # Vẫn giữ nguyên original_summary (chứa HTML gốc để js parse badge)
                 item["highlights_en"] = "[]"
+
+            return item
+
+        try:
+            from pipeline_router import route_and_process_articles
+            scraped_items, _route_stats = route_and_process_articles(
+                scraped_items,
+                translate_fn=_translate_en_item,
+                summarize_fn=_summarize_routed_item,
+                max_translate_workers=MAX_TRANSLATE_WORKERS,
+                max_summarize_workers=MAX_SUMMARIZE_WORKERS,
+            )
+        except Exception as _router_err:
+            print(f"  [Router] Fallback tuần tự do lỗi import/chạy: {_router_err}")
+            for i, it in enumerate(scraped_items):
+                if it.get("skip_ml_summary") or it.get("title_only") or it.get("is_cve"):
+                    continue
+                scraped_items[i] = _summarize_routed_item(it)
 
         # Cập nhật kết quả vào DB
         for result in scraped_items:
