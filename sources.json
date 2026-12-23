@@ -224,5 +224,26 @@
     "region": "intl",
     "type": "rss",
     "category": "ai"
+  },
+  {
+    "name": "Hacker News",
+    "url": "https://hnrss.org/frontpage?count=20",
+    "region": "intl",
+    "type": "rss",
+    "category": "tech"
+  },
+  {
+    "name": "Hugging Face Blog",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "region": "intl",
+    "type": "rss",
+    "category": "ai"
+  },
+  {
+    "name": "arXiv CS.AI",
+    "url": "https://rss.arxiv.org/rss/cs.AI",
+    "region": "intl",
+    "type": "rss",
+    "category": "ai"
   }
 ]

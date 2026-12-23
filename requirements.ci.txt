@@ -11,6 +11,7 @@ python-dotenv
 google-generativeai
 underthesea>=6.0.0
 cloudscraper==1.2.71
+curl_cffi>=0.7.0
 readability-lxml==0.8.1
 html2text==2024.2.26
 spacy

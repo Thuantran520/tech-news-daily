@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech News Daily Scraper</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="mode-popup">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">TN</span>
+      <span>Tech News Scraper</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-sync-view" class="btn btn-icon" title="Cấu hình đồng bộ Web / GitHub">☁ Sync</button>
+      <button id="btn-sources" class="btn btn-icon" title="Quản lý nguồn RSS">Nguồn</button>
+      <button id="btn-panel" class="btn btn-icon" title="Mở dạng Side Panel">Side</button>
+      <button id="btn-tab" class="btn btn-icon" title="Mở toàn màn hình">Tab</button>
+    </div>
+  </header>
+
+  <section id="toolbar" class="toolbar">
+    <div class="action-row">
+      <button id="btn-fetch-all" class="btn btn-primary">↻ Cào RSS</button>
+      <button id="btn-crawl-tab" class="btn" title="Đọc trực tiếp nội dung tab đang mở (vượt Cloudflare/đăng nhập)">⌖ Cào tab</button>
+      <button id="btn-push-web" class="btn" title="Gộp & đẩy thẳng lên GitHub để Web điện thoại đọc ngay">☁ Đẩy Web</button>
+      <button id="btn-export" class="btn" title="Xuất file news.json tương thích Tech News Daily">↓ JSON</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-filter="all">Tất cả</button>
+      <button class="tab" data-filter="vn">Việt Nam</button>
+      <button class="tab" data-filter="intl">Quốc tế</button>
+      <button class="tab" data-filter="saved">Đã lưu</button>
+    </div>
+
+    <div class="search-row">
+      <input id="search-input" class="input" type="search" placeholder="Tìm tiêu đề, nguồn, mã CVE...">
+      <select id="source-select" class="select">
+        <option value="all">Tất cả nguồn</option>
+      </select>
+    </div>
+  </section>
+
+  <div id="status-bar" class="status-bar">
+    <span id="status-text">Sẵn sàng cào tin trực tiếp bằng IP trình duyệt.</span>
+    <span id="count-text">0 bài</span>
+  </div>
+
+  <main class="main-scroll">
+    <section id="list-view">
+      <div id="article-list" class="article-list"></div>
+      <div id="empty-state" class="empty-state hidden">
+        Chưa có bài viết nào. Bấm <strong>"↻ Cào RSS ngay"</strong> để tải tin trực tiếp bằng IP máy bạn.
+      </div>
+    </section>
+
+    <section id="reader-view" class="reader-view hidden">
+      <div class="reader-header">
+        <button id="btn-back" class="btn">← Quay lại</button>
+        <div class="top-actions">
+          <button id="btn-rescrape" class="btn">↻ Cào lại</button>
+          <button id="btn-push-one" class="btn" title="Đẩy riêng bài này lên Web điện thoại">☁ Đẩy Web</button>
+          <button id="btn-copy-md" class="btn">Copy MD</button>
+          <button id="btn-open-orig" class="btn btn-primary">Mở gốc ↗</button>
+        </div>
+      </div>
+      <div id="reader-body"></div>
+    </section>
+
+    <section id="sources-view" class="sources-view hidden">
+      <div class="reader-header">
+        <button id="btn-sources-back" class="btn">← Quay lại</button>
+        <button id="btn-reset-sources" class="btn">Khôi phục mặc định</button>
+      </div>
+
+      <form id="add-source-form" class="add-source-form">
+        <div style="font-weight:700; font-size:12.5px;">Thêm nguồn RSS mới</div>
+        <input id="src-name" class="input" type="text" placeholder="Tên nguồn (VD: VnExpress AI)" required>
+        <input id="src-url" class="input" type="url" placeholder="https://example.com/rss.xml" required>
+        <div class="search-row">
+          <select id="src-region" class="select">
+            <option value="vn">Việt Nam</option>
+            <option value="intl">Quốc tế</option>
+          </select>
+          <button type="submit" class="btn btn-primary">+ Thêm nguồn</button>
+        </div>
+      </form>
+
+      <div id="sources-list"></div>
+    </section>
+
+    <section id="sync-view" class="sources-view hidden">
+      <div class="reader-header">
+        <button id="btn-sync-back" class="btn">← Quay lại</button>
+        <button id="btn-pull-sources" class="btn">↻ Kéo sources.json</button>
+      </div>
+
+      <form id="sync-config-form" class="add-source-form">
+        <div style="font-weight:700; font-size:13px;">☁ Đồng bộ Extension → Web điện thoại (GitHub Pages)</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">
+          Extension cào bài bằng <strong>IP thật của máy tính</strong> để lách chặn bot, rồi đẩy thẳng
+          <code>data/news.json</code> &amp; <code>data/news.js</code> lên GitHub để bạn mở Web/PWA đọc trên điện thoại.
+        </div>
+        <input id="gh-owner" class="input" type="text" placeholder="GitHub Username (VD: tranminhthuan)" required>
+        <div class="search-row">
+          <input id="gh-repo" class="input" type="text" placeholder="Tên Repo (VD: tech-news-daily)" required>
+          <input id="gh-branch" class="input" type="text" value="main" style="max-width:95px;" placeholder="Branch">
+        </div>
+        <input id="gh-token" class="input" type="password" placeholder="GitHub PAT (quyền Contents: Read & Write)" required>
+        <div class="action-row" style="margin-top:4px;">
+          <button type="submit" class="btn btn-primary">💾 Lưu cấu hình</button>
+          <button type="button" id="btn-sync-now" class="btn">🚀 Cào mới &amp; Đẩy lên Web</button>
+        </div>
+      </form>
+
+      <div id="sync-log" class="summary-box hidden">
+        <h4>Trạng thái đồng bộ</h4>
+        <p id="sync-log-text"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="lib/summarizer.js"></script>
+  <script src="lib/scraper.js"></script>
+  <script src="lib/github_sync.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

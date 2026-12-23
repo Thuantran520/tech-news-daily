@@ -117,12 +117,16 @@ def protect_terms(text, glossary=GLOSSARY):
     Sắp xếp thuật ngữ dài trước để tránh match nhầm cụm ngắn nằm bên
     trong cụm dài hơn (vd "zero-day" phải match trước "day").
     """
+    if not text:
+        return text, {}
+
     placeholders = {}
     protected_text = text
     terms_sorted = sorted(glossary.keys(), key=len, reverse=True)
 
     for i, term in enumerate(terms_sorted):
-        pattern = r'\b' + re.escape(term) + r'\b'
+        # Dùng ranh giới không phải chữ/số/gạch dưới để an toàn hơn với cụm có dấu gạch nối
+        pattern = r'(?<![\w])' + re.escape(term) + r'(?![\w])'
         if re.search(pattern, protected_text, flags=re.IGNORECASE):
             placeholder = f"__TERM{i}__"
             protected_text = re.sub(
@@ -135,13 +139,39 @@ def protect_terms(text, glossary=GLOSSARY):
 
 def restore_terms(translated_text, placeholders):
     """Thay placeholder trong bản dịch bằng bản dịch cố định đã định nghĩa."""
+    if not translated_text:
+        return ""
+    if not placeholders:
+        return translated_text
+
+    result = translated_text
     for placeholder, translation in placeholders.items():
-        # Google Translate đôi khi viết hoa/thường placeholder khác đi
-        # hoặc thêm khoảng trắng quanh nó -> so khớp không phân biệt hoa thường
-        translated_text = re.sub(
-            re.escape(placeholder), translation, translated_text, flags=re.IGNORECASE
+        # Extract numeric id so we can still match if Google Translate inserts spaces
+        # or alters underscores (e.g. "__ TERM 0 __", "_TERM0_").
+        m = re.search(r'(\d+)', placeholder)
+        if m:
+            idx = m.group(1)
+            flex_pattern = rf'_*\s*TERM\s*{idx}\s*_*'
+            if re.search(flex_pattern, result, flags=re.IGNORECASE):
+                result = re.sub(
+                    flex_pattern, lambda _match, t=translation: t, result, flags=re.IGNORECASE
+                )
+                continue
+        result = re.sub(
+            re.escape(placeholder), lambda _match, t=translation: t, result, flags=re.IGNORECASE
         )
-    return translated_text
+    return result
+
+
+def _translate_single_chunk(chunk, translator, glossary):
+    """Dịch an toàn một đoạn ngắn có bảo vệ thuật ngữ, tránh lỗi None/500."""
+    if not chunk or not chunk.strip():
+        return chunk
+    protected, placeholders = protect_terms(chunk, glossary)
+    translated = translator.translate(protected)
+    if not translated or "500 (Server Error)" in translated:
+        return chunk
+    return restore_terms(translated, placeholders)
 
 
 def translate_with_glossary(text, translator, glossary=GLOSSARY, chunk_size=4500):
@@ -164,35 +194,35 @@ def translate_with_glossary(text, translator, glossary=GLOSSARY, chunk_size=4500
         return text
 
     if len(text) <= chunk_size:
-        protected, placeholders = protect_terms(text, glossary)
-        translated = translator.translate(protected)
-        if translated and "500 (Server Error)" in translated:
-            return text
-        return restore_terms(translated, placeholders)
+        return _translate_single_chunk(text, translator, glossary)
 
     # Văn bản dài -> cắt theo đoạn/câu rồi dịch từng phần, ghép lại
     parts = re.split(r'(?<=[.!?])\s+', text)
     chunks = []
     current = ""
     for part in parts:
+        part = part.strip()
+        if not part:
+            continue
         if len(current) + len(part) + 1 > chunk_size:
-            chunks.append(current)
-            current = part
+            if current:
+                chunks.append(current)
+            # Nếu một câu đơn vẫn vượt chunk_size thì cắt theo khoảng trắng
+            if len(part) > chunk_size:
+                for start in range(0, len(part), chunk_size):
+                    chunks.append(part[start:start + chunk_size].strip())
+                current = ""
+            else:
+                current = part
         else:
             current = f"{current} {part}".strip()
     if current:
         chunks.append(current)
 
-    translated_chunks = []
-    for chunk in chunks:
-        protected, placeholders = protect_terms(chunk, glossary)
-        translated = translator.translate(protected)
-        if translated and "500 (Server Error)" in translated:
-            translated_chunks.append(chunk)
-        else:
-            translated_chunks.append(restore_terms(translated, placeholders))
-
-    return " ".join(translated_chunks)
+    translated_chunks = [
+        _translate_single_chunk(chunk, translator, glossary) for chunk in chunks
+    ]
+    return " ".join(c for c in translated_chunks if c)
 
 
 if __name__ == "__main__":

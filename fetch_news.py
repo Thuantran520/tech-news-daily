@@ -53,6 +53,28 @@ try:
 except ImportError:
     def build_reading_paragraphs(text): return []
 
+try:
+    from http_client import (
+        fetch_rss_feed,
+        fetch_text,
+        get_browser_headers,
+        is_bot_blocked_html,
+        smart_get,
+    )
+    HAS_HTTP_CLIENT = True
+except ImportError:
+    HAS_HTTP_CLIENT = False
+    def fetch_rss_feed(url, timeout=18):
+        return feedparser.parse(url)
+    def fetch_text(url, timeout=15, is_rss=False, extra_headers=None):
+        return None
+    def get_browser_headers(url=None, is_rss=False, extra=None):
+        return {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}
+    def is_bot_blocked_html(text, status_code=200):
+        return False
+    def smart_get(url, **kwargs):
+        return None
+
 # ── Smart Summarizer v2 (Thompson Sampling + Adaptive Weights) ────────────────
 try:
     from smart_summarizer import (
@@ -155,16 +177,16 @@ DB_PATH = "data/news.db"
 OUTPUT_PATH = "data/news.json"
 
 MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
-MAX_SCRAPE_WORKERS = 20             # Tăng số luồng scrape song song để tăng tốc
+MAX_SCRAPE_WORKERS = 8              # Giới hạn số luồng song song để giảm rủi ro bị chặn IP / 429
 EXPORT_WINDOW_DAYS = 4             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
-# Cấu hình User-Agent giống Chrome để tăng tỷ lệ scrape thành công
+# Cấu hình User-Agent giống Chrome hiện đại để tăng tỷ lệ scrape thành công
 SCRAPE_CONFIG = use_config()
 SCRAPE_CONFIG.set(
     "DEFAULT",
     "USER_AGENTS",
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
 )
 
 
@@ -420,9 +442,14 @@ def translate_content(xml_text, target_lang="vi"):
         return ET.tostring(root, encoding="utf-8").decode("utf-8")
     except Exception as e:
         print(f"  [Dịch XML lỗi]: {e}")
-        # Thử dịch thô văn bản nếu không parse được XML
+        # Fallback an toàn: gỡ tag XML trước khi dịch để tránh Google Translate làm hỏng thẻ
         try:
-            return translate_text(xml_text, target_lang)
+            plain_text = html.unescape(re.sub(r"<[^>]+>", " ", xml_text))
+            plain_text = re.sub(r"\s+", " ", plain_text).strip()
+            if not plain_text:
+                return xml_text
+            translated_plain = translate_text(plain_text, target_lang)
+            return f"<doc>{html.escape(translated_plain)}</doc>"
         except Exception:
             return xml_text
 
@@ -463,23 +490,16 @@ def fetch_source(source):
 
     try:
         if source_type in ("auto", "html", "rss") and not ("youtube.com" in url or "youtu.be" in url):
-            import requests
             from bs4 import BeautifulSoup
             
-            # 1. Thử parse RSS trước
-            parsed = feedparser.parse(url)
+            # 1. Thử parse RSS trước bằng browser headers + anti-bot client
+            parsed = fetch_rss_feed(url)
             if parsed.entries or source_type == "rss":
                 feed = parsed
             else:
-                # 2. Không có RSS, cào HTML
+                # 2. Không có RSS, cào HTML qua anti-bot client
                 print(f"  [Auto] Đang quét giao diện để tìm link: {url}")
-                try:
-                    import requests
-                    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
-                    resp = requests.get(url, headers=headers, timeout=15)
-                    html_content = resp.text
-                except Exception:
-                    html_content = ""
+                html_content = fetch_text(url, timeout=15) or ""
                 soup = BeautifulSoup(html_content, "html.parser")
                 
                 # Tìm thẻ rss
@@ -489,7 +509,7 @@ def fetch_source(source):
                     if href.startswith("/"):
                         parsed_url = urllib.parse.urlparse(url)
                         href = f"{parsed_url.scheme}://{parsed_url.netloc}{href}"
-                    feed = feedparser.parse(href)
+                    feed = fetch_rss_feed(href)
                 else:
                     # Tìm thẻ a
                     base_domain = urllib.parse.urlparse(url).netloc
@@ -521,20 +541,18 @@ def fetch_source(source):
         elif source_type == "youtube":
             rss_url = url
             if "youtube.com" in url and ("@" in url or "/c/" in url or "/user/" in url or "/channel/" in url):
-                import requests
-                headers = {"User-Agent": "Mozilla/5.0"}
-                resp = requests.get(url, headers=headers, timeout=15)
-                m = re.search(r'canonical" href="https://www\.youtube\.com/channel/([^"]+)"', resp.text)
+                yt_html = fetch_text(url, timeout=15) or ""
+                m = re.search(r'canonical" href="https://www\.youtube\.com/channel/([^"]+)"', yt_html)
                 if not m:
-                    m = re.search(r'channelId":"([^"]+)"', resp.text)
+                    m = re.search(r'channelId":"([^"]+)"', yt_html)
                 if not m:
-                    m = re.search(r'<meta itemprop="channelId" content="([^"]+)">', resp.text)
+                    m = re.search(r'<meta itemprop="channelId" content="([^"]+)">', yt_html)
                 if m:
                     channel_id = m.group(1)
                     rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
-            feed = feedparser.parse(rss_url)
+            feed = fetch_rss_feed(rss_url)
         else:
-            feed = feedparser.parse(url)
+            feed = fetch_rss_feed(url)
     except Exception as e:
         print(f"[LỖI] Không fetch được {source['name']}: {e}")
         return items
@@ -542,7 +560,23 @@ def fetch_source(source):
     # Đảm bảo lưu đúng type
     source["type"] = source_type
 
-    for entry in feed.entries[:MAX_ITEMS_PER_SOURCE]:
+    # Gom thêm các bài từ url_hot (nếu nguồn có cấu hình và khác url chính)
+    all_entries = list(feed.entries[:MAX_ITEMS_PER_SOURCE])
+    url_hot = (source.get("url_hot") or "").strip()
+    if url_hot and url_hot != url and source_type != "youtube":
+        try:
+            hot_feed = fetch_rss_feed(url_hot)
+            if hot_feed and getattr(hot_feed, "entries", None):
+                seen_links = {e.get("link", "").strip() for e in all_entries if e.get("link")}
+                for he in hot_feed.entries[:MAX_ITEMS_PER_SOURCE]:
+                    hl = he.get("link", "").strip()
+                    if hl and hl not in seen_links:
+                        seen_links.add(hl)
+                        all_entries.append(he)
+        except Exception as e:
+            print(f"  [url_hot] Không fetch được {source['name']} hot feed: {e}")
+
+    for entry in all_entries:
         title = html.unescape(entry.get("title", "").strip())
         link = entry.get("link", "").strip()
         if not title or not link:
@@ -1103,14 +1137,15 @@ def get_youtube_transcript(url, use_proxy=None):
             except Exception as e:
                 is_ip_blocked = False
                 err_msg = str(e)
-                if "blocking" in err_msg.lower() or "bot" in err_msg.lower() or "could not retrieve" in err_msg.lower():
+                err_low = err_msg.lower()
+                if "blocking" in err_low or "bot" in err_low or "too many requests" in err_low or "ipblocked" in err_low:
                     is_ip_blocked = True
                     
                 if not is_ip_blocked:
                     try:
                         log_transcript_failure(video_id, e, log_path="data/youtube_errors.log")
                     except NameError:
-                        if "Subtitles are disabled" not in err_msg and "Could not retrieve" not in err_msg:
+                        if "Subtitles are disabled" not in err_msg and "No transcripts were found" not in err_msg:
                             clean_err = err_msg.replace(chr(10), ' ').strip()
                             print(f"  [youtube-transcript-api] Lỗi: {clean_err[:150]}...")
             
@@ -1124,16 +1159,12 @@ def get_youtube_transcript(url, use_proxy=None):
             # Layer 3: Direct YouTube Page HTML metadata & Chapter Timestamps extraction fallback
             try:
                 page_url = f"https://www.youtube.com/watch?v={video_id}"
-                req = urllib.request.Request(page_url, headers={
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-                    'Accept-Language': 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7'
-                })
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    html_text = resp.read().decode('utf-8', errors='ignore')
+                html_text = fetch_text(page_url, timeout=12)
+                if html_text:
                     layer3_text = scrape_video_metadata(html_text, page_url)
                     if layer3_text:
                         return layer3_text, []
-            except Exception as _e3:
+            except Exception:
                 pass
                 
             return None, []
@@ -1384,7 +1415,12 @@ def scrape_and_process_item(item):
         item["highlights_en"] = json.dumps([], ensure_ascii=False)
         return item
 
-    is_youtube = item.get("source_type") == "youtube" or "youtube.com" in item.get("link", "") or "youtu.be" in item.get("link", "")
+    is_youtube = (
+        item.get("type") == "youtube"
+        or item.get("source_type") == "youtube"
+        or "youtube.com" in item.get("link", "")
+        or "youtu.be" in item.get("link", "")
+    )
     is_other_video = any(v in item.get("link", "").lower() for v in ("vimeo.com", "tiktok.com", "bilibili.com", "dailymotion.com", "facebook.com/watch")) or item.get("type") == "video"
     is_any_video = is_youtube or is_other_video
     
@@ -1405,6 +1441,7 @@ def scrape_and_process_item(item):
         item["highlights_en"] = json.dumps([], ensure_ascii=False)
         item["content"] = ""
         item["original_content"] = ""
+        item["skip_ml_summary"] = True
         return item
         
     # Nâng cấp hiển thị riêng biệt chuyên sâu cho cvefeed.io
@@ -1423,12 +1460,10 @@ def scrape_and_process_item(item):
             scraped_sol_items = []
             
             try:
-                import requests
                 from bs4 import BeautifulSoup
-                req_headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"}
-                resp_cvefeed = requests.get(cve_url, headers=req_headers, timeout=10)
-                if resp_cvefeed.status_code == 200:
-                    soup_cvefeed = BeautifulSoup(resp_cvefeed.text, 'html.parser')
+                cve_html = fetch_text(cve_url, timeout=12)
+                if cve_html:
+                    soup_cvefeed = BeautifulSoup(cve_html, 'html.parser')
                     sol_title = soup_cvefeed.find(lambda tag: tag.name == 'h6' and tag.text and 'Solution' in tag.text)
                     if sol_title:
                         sol_card = sol_title.find_parent('div', class_='card')
@@ -1452,10 +1487,14 @@ def scrape_and_process_item(item):
             radar_html = ""
             
             if cve_id.startswith("CVE-"):
-                req_headers = {"User-Agent": "Mozilla/5.0"}
-                time.sleep(1)
-                resp = requests.get(f"https://services.nvd.nist.gov/rest/json/cves/2.0?cveId={cve_id}", headers=req_headers, timeout=15)
-                if resp.status_code == 200:
+                resp = smart_get(
+                    f"https://services.nvd.nist.gov/rest/json/cves/2.0?cveId={cve_id}",
+                    timeout=18,
+                    max_retries=2,
+                    allow_cloudscraper=False,
+                    min_delay=6.5,
+                )
+                if resp is not None and resp.status_code == 200:
                     data = resp.json()
                     vulns = data.get("vulnerabilities", [])
                     if vulns:
@@ -1631,27 +1670,23 @@ def scrape_and_process_item(item):
             print(f"  [YouTube] Không lấy được transcript phụ đề. Sẽ cào thông tin trang làm fallback...")
 
     downloaded = None
+    raw_text = ""
     try:
         if not has_youtube_transcript:
             downloaded = trafilatura.fetch_url(
                 item["link"],
                 config=SCRAPE_CONFIG,
             )
-            # Nâng cấp: cơ chế fallback dùng urllib.request với trình duyệt thật
+            # Kiểm tra nếu trafilatura trả về trang bị chặn bot (Cloudflare/CAPTCHA/403)
+            if downloaded and is_bot_blocked_html(downloaded):
+                print(f"  [Anti-Bot] Phát hiện bot-block trên {item['link'][:60]} -> thử cloudscraper/headers...")
+                downloaded = None
+
+            # Fallback anti-bot: dùng smart_get / cloudscraper + browser headers xoay vòng
             if not downloaded:
-                try:
-                    import requests
-                    req_headers = {
-                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-                        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-                        "Accept-Language": "vi,en-US;q=0.7,en;q=0.3",
-                        "Referer": "https://www.google.com/"
-                    }
-                    resp = requests.get(item["link"], headers=req_headers, timeout=12)
-                    if resp.status_code == 200:
-                        downloaded = resp.text
-                except Exception:
-                    pass
+                downloaded = fetch_text(item["link"], timeout=15)
+                if not downloaded:
+                    print(f"  [Anti-Bot] Không vượt qua được bot-block/lỗi HTTP: {item['link'][:65]}")
 
         if not has_youtube_transcript and downloaded:
             # Nếu là trang video (hoặc YouTube bị lỗi transcript), cào video metadata
@@ -1873,7 +1908,7 @@ def scrape_and_process_item(item):
         print(f"  [Scrape lỗi] {item['title'][:40]}: {e}")
 
     # Xử lý dọn dẹp tạm thời (Tóm tắt AI sẽ chạy sau theo batch)
-    if not item["content"]:
+    if not item.get("content"):
         sum_text, _ = summarize_with_ml(item["title"], None, item["summary"],
                                         lang="vietnamese" if item.get("region") == "vn" else "english")
         item["summary"] = sum_text
@@ -2108,7 +2143,13 @@ def title_similarity(title1, title2, words1, words2):
 
 
 def group_articles_into_topics(articles):
-    """Phân cụm các bài viết liên quan (Topic Clustering) cùng một sự kiện."""
+    """Phân cụm và tổng hợp tóm tắt đa nguồn cho các bài viết cùng chủ đề/sự kiện."""
+    try:
+        from topic_synthesizer import synthesize_trending_topics
+        return synthesize_trending_topics(articles)
+    except Exception as _synth_err:
+        print(f"  [TopicSynthesizer] Fallback clustering cũ: {_synth_err}")
+
     clusters = []
     
     # Sắp xếp theo ngày mới nhất lên trước
@@ -2331,28 +2372,33 @@ def export_recent_to_json(conn, active_sources=None):
 
 
 def prune_old_articles(conn, keep_days=90):
-    # 3. Xoá các bài viết cũ khỏi DB (giữ 30 ngày để chống trùng lặp tin cũ bị đẩy lại lên feed)
-    cutoff_ts = int(datetime.now(timezone.utc).timestamp()) - (30 * 86400)
+    # Xóa các bài viết cũ hơn keep_days ngày để giữ DB gọn và chống trùng lặp tin cũ bị đẩy lại lên feed
     now_ts_utc = int(datetime.now(timezone.utc).timestamp())
+    cutoff_ts = now_ts_utc - (max(1, int(keep_days)) * 86400)
     conn.execute("UPDATE articles SET published_ts = ? WHERE published_ts > ?", (now_ts_utc, now_ts_utc))
+    total_deleted = 0
+
     cur = conn.execute("DELETE FROM articles WHERE published_ts < ?", (cutoff_ts,))
+    total_deleted += max(0, cur.rowcount or 0)
     
-    youtube_cutoff_ts = int(datetime.now(timezone.utc).timestamp()) - (5 * 86400)
+    youtube_cutoff_ts = now_ts_utc - (5 * 86400)
     cur = conn.execute("DELETE FROM articles WHERE type = 'youtube' AND published_ts < ?", (youtube_cutoff_ts,))
+    total_deleted += max(0, cur.rowcount or 0)
     
     # Xóa các bài viết thuộc nguồn đã bị xóa khỏi sources.json
     try:
-        with open('sources.json', 'r', encoding='utf-8') as f:
+        with open(SOURCES_PATH, 'r', encoding='utf-8') as f:
             sources = json.load(f)
-        valid_source_names = [s.get('name') for s in sources]
+        valid_source_names = [s.get('name') for s in sources if s.get('name')]
         if valid_source_names:
             placeholders = ','.join(['?'] * len(valid_source_names))
             cur = conn.execute(f"DELETE FROM articles WHERE source NOT IN ({placeholders})", valid_source_names)
+            total_deleted += max(0, cur.rowcount or 0)
     except Exception as e:
         print(f"Lỗi khi xóa bài từ nguồn đã xóa: {e}")
         
     conn.commit()
-    return cur.rowcount
+    return total_deleted
 
 
 def json_cookie_to_netscape(raw: str) -> str:
@@ -2440,23 +2486,15 @@ def main():
     check_youtube_cookie()
     print("Bắt đầu lấy tin tức (Chế độ tự động/thủ công)...")
     
-    # Tạm dừng cào tự động ngày hôm nay (19/07) theo yêu cầu, tiếp tục vào ngày mai
     import sys
-    vn_tz = timezone(timedelta(hours=7))
-    current_date_vn = datetime.now(vn_tz).strftime("%Y-%m-%d")
-    is_schedule = os.getenv("GITHUB_EVENT_NAME") == "schedule"
-    
-    if current_date_vn == "2026-07-19" and is_schedule:
-        print("[INFO] Đã tạm dừng cào tự động cho ngày hôm nay (19/07/2026) theo lệnh. Sẽ tự động tiếp tục vào ngày mai.")
-        sys.exit(0)
 
     print("[INFO] Hệ thống đang chạy 100% bằng Máy học cục bộ (Neural Engine & Heuristics) để tiết kiệm token.")
     if not HAS_TRANSLATOR:
         print("[WARN] Chưa cài đặt deep-translator. Việc dịch tin tức quốc tế sẽ bị bỏ qua.")
 
     sources = load_sources()
+    source_meta_map = {s["name"]: s for s in sources}
     
-    import sys
     youtube_only = '--youtube-only' in sys.argv
     no_youtube = '--no-youtube' in sys.argv
     
@@ -2506,27 +2544,32 @@ def main():
                original_title, original_summary, video_id, thumbnail, type
         FROM articles
         WHERE source IN ({placeholders}) AND (
-            (content IS NULL AND type = 'rss' AND published_ts >= ?)
+            (content IS NULL AND type != 'youtube' AND published_ts >= ?)
             OR (has_ai_summary = 0 AND published_ts >= ?)
         )
         ORDER BY first_seen_ts DESC
     """, query_params).fetchall()
 
+    scraped_items = []
     if rows_needing_process:
         print(f"\nBắt đầu scrape nội dung & tóm tắt cho {len(rows_needing_process)} bài viết...")
         targets = []
         for r in rows_needing_process:
+            src_meta = source_meta_map.get(r[4], {})
             targets.append({
                 "id": r[0], "title": r[1], "link": r[2], "summary": r[3] or "", "content": None,
                 "source": r[4], "region": r[5], "published_ts": r[6], "published_is_estimated": bool(r[7]),
                 "original_title": r[8], "original_summary": r[9], "original_content": None,
-                "video_id": r[10], "thumbnail": r[11], "highlights": None, "highlights_en": None, "has_ai_summary": 0, "type": r[12]
+                "video_id": r[10], "thumbnail": r[11], "highlights": None, "highlights_en": None,
+                "has_ai_summary": 0, "type": r[12],
+                "title_only": src_meta.get("title_only", False),
+                "color": src_meta.get("color", ""),
+                "custom_icon": src_meta.get("custom_icon", ""),
             })
 
         # Chạy cào dữ liệu song song
         with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_SCRAPE_WORKERS) as executor:
             futures = [executor.submit(scrape_and_process_item, item) for item in targets]
-            scraped_items = []
             for i, future in enumerate(concurrent.futures.as_completed(futures), 1):
                 scraped_items.append(future.result())
                 if i % 10 == 0 or i == len(targets):
@@ -2534,6 +2577,8 @@ def main():
 
         # Chạy tóm tắt (Ưu tiên Hugging Face API Qwen2.5)
         for item in scraped_items:
+            if item.get("skip_ml_summary") or item.get("title_only"):
+                continue
             success_ai = False
             
             # Kiểm tra bài đăng không quá cũ (dưới 1.5 ngày)

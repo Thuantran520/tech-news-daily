@@ -1,6 +1,8 @@
 import os
+import sys
 import json
 import html
+import time
 import sqlite3
 import uuid
 import random
@@ -19,6 +21,23 @@ from readability import Document
 from deep_translator import GoogleTranslator
 from dateutil import parser as date_parser
 import re
+
+# Cho phép import module dùng chung http_client từ thư mục gốc dự án
+_ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+if _ROOT_DIR not in sys.path:
+    sys.path.insert(0, _ROOT_DIR)
+
+try:
+    from http_client import fetch_rss_feed, is_bot_blocked_html, smart_get
+    HAS_HTTP_CLIENT = True
+except ImportError:
+    HAS_HTTP_CLIENT = False
+    def is_bot_blocked_html(text, status_code=200):
+        return status_code in (403, 429)
+    def smart_get(url, **kwargs):
+        return None
+    def fetch_rss_feed(url, timeout=18):
+        return feedparser.parse(url)
 
 # ============================================================
 # CẤU HÌNH
@@ -207,11 +226,19 @@ def extract_article_content(url, session=None):
         return None, None
         
     try:
-        resp = get_with_ua(url, session)
+        if HAS_HTTP_CLIENT:
+            resp = smart_get(url, timeout=REQUEST_TIMEOUT, max_retries=2, allow_cloudscraper=True)
+        else:
+            resp = get_with_ua(url, session)
+        if resp is None:
+            return None, None
         if resp.status_code == 429:
             print(f"  [!] Bị rate-limit (429) từ {urlparse(url).netloc} - bỏ qua")
             return None, None
         if resp.status_code != 200:
+            return None, None
+        if is_bot_blocked_html(resp.text, resp.status_code):
+            print(f"  [!] Bị chặn bot (Cloudflare/WAF) từ {urlparse(url).netloc} - bỏ qua nội dung")
             return None, None
 
         soup_full = BeautifulSoup(resp.text, 'html.parser')
@@ -569,9 +596,9 @@ def process_entry(entry, feed, existing_links, translator):
 # ĐỌC RSS (song song)
 # ============================================================
 def fetch_feed_entries(feed, existing_links):
-    """Đọc RSS và trả về danh sách entry mới"""
+    """Đọc RSS (có browser headers + anti-bot) và trả về danh sách entry mới"""
     try:
-        parsed = feedparser.parse(feed['url'])
+        parsed = fetch_rss_feed(feed['url'])
         new_entries = []
         for entry in parsed.entries[:MAX_ARTICLES_PER_FEED]:
             link = getattr(entry, 'link', None)

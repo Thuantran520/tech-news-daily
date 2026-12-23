@@ -2,13 +2,18 @@ name: 🕷️ Auto Fetch News Daily
 
 on:
   schedule:
-    # Giờ Việt Nam: 6:00 (Sáng), 12:00 (Trưa), 18:00 (Chiều), 22:00 (Tối)
-    # Tương ứng UTC: 23:00, 05:00, 11:00, 15:00
-    - cron: '0 23,5,11,15 * * *'
+    # Giờ Việt Nam: 6:00 (Sáng hôm sau), 22:00 (Tối)
+    # Tương ứng UTC: 23:00, 15:00
+    - cron: '0 15,23 * * *'
   workflow_dispatch:
     inputs:
       force_rescrape:
         description: 'Xóa DB và cào lại toàn bộ (reset)'
+        required: false
+        default: 'false'
+        type: boolean
+      enable_playwright:
+        description: 'Bật Playwright Chromium fallback (tốn thêm ~40s cài Chromium)'
         required: false
         default: 'false'
         type: boolean
@@ -38,6 +43,13 @@ jobs:
       - name: 📦 Install dependencies
         run: pip install -r requirements.ci.txt
 
+      - name: 🌐 Install Playwright Chromium (optional)
+        if: ${{ inputs.enable_playwright == true || inputs.enable_playwright == 'true' }}
+        run: |
+          pip install playwright
+          playwright install chromium
+          playwright install-deps chromium || true
+
       - name: 🔍 Download NLTK data
         run: |
           python -c "
@@ -56,12 +68,14 @@ jobs:
           rm -f data/news.json
 
       - name: 🕷️ Run Fetch News
-        run: python fetch_news.py
+        run: python fetch_news.py --no-youtube
         env:
           PYTHONUNBUFFERED: 1
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_COOKIE: ${{ secrets.YOUTUBE_COOKIE }}
           PROXY_URL: ${{ secrets.PROXY_URL }}
+          ENABLE_PLAYWRIGHT_FALLBACK: ${{ inputs.enable_playwright || 'false' }}
+          PLAYWRIGHT_LOAD_EXTENSION: 'true'
         timeout-minutes: 15
 
       - name: ⚛️ Run Quantum NLP Pipeline Enrichment
@@ -75,7 +89,7 @@ jobs:
       - name: 💾 Commit & Push
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "🌅 Tự động cập nhật tin tức (6h/12h/18h/22h)"
+          commit_message: "🌅 Tự động cập nhật tin tức (6h/22h)"
           file_pattern: |
             data/news.json
             data/news.js

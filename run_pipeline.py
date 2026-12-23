@@ -317,13 +317,19 @@ def main():
     graph_data = build_knowledge_graph(enriched_items)
     stats_data = compute_system_stats(enriched_items, precision_metrics=precision_metrics)
 
-    # Phân cụm các chủ đề nổi bật (Trending Topics)
+    # Phân cụm & tổng hợp tóm tắt đa nguồn (Multi-Source Topic Synthesizer)
     trending_topics = []
     try:
-        from fetch_news import group_articles_into_topics
-        trending_topics = group_articles_into_topics(enriched_items)
-    except Exception:
-        pass
+        from topic_synthesizer import synthesize_trending_topics
+        trending_topics = synthesize_trending_topics(enriched_items)
+        print(f"  🧠 [TopicSynthesizer] Đã tổng hợp {len(trending_topics)} chủ đề đa nguồn.")
+    except Exception as _e:
+        print(f"  ⚠️ [TopicSynthesizer] Lỗi: {_e}. Thử fallback...")
+        try:
+            from fetch_news import group_articles_into_topics
+            trending_topics = group_articles_into_topics(enriched_items)
+        except Exception:
+            pass
 
     if not trending_topics:
         # Fallback clusterer dựa trên thực thể và đối chiếu chéo
