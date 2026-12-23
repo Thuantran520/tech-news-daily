@@ -1706,14 +1706,14 @@ def scrape_and_process_item(item):
             )
             # Kiểm tra nếu trafilatura trả về trang bị chặn bot (Cloudflare/CAPTCHA/403)
             if downloaded and is_bot_blocked_html(downloaded):
-                print(f"  [Anti-Bot] Phát hiện bot-block trên {item['link'][:60]} -> thử cloudscraper/headers...")
+                print(f"  [Anti-Bot] Phát hiện bot-block trên {item['link']} -> thử curl_cffi/cloudscraper...")
                 downloaded = None
 
-            # Fallback anti-bot: dùng smart_get / cloudscraper + browser headers xoay vòng
+            # Fallback anti-bot: dùng smart_get / curl_cffi / cloudscraper + browser headers xoay vòng
             if not downloaded:
                 downloaded = fetch_text(item["link"], timeout=15)
                 if not downloaded:
-                    print(f"  [Anti-Bot] Không vượt qua được bot-block/lỗi HTTP: {item['link'][:65]}")
+                    print(f"  [Anti-Bot] Không vượt qua được bot-block/lỗi HTTP: {item['link']}")
 
         if not has_youtube_transcript and downloaded:
             # Nếu là trang video (hoặc YouTube bị lỗi transcript), cào video metadata

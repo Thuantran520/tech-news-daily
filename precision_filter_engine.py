@@ -582,7 +582,7 @@ class PrecisionFilterEngine:
             clean_url = urllib.parse.urlunparse((
                 parsed.scheme,
                 parsed.netloc.lower(),
-                parsed.path.rstrip('/'),
+                parsed.path or '/',
                 parsed.params,
                 new_query,
                 ''  # Xóa fragment #...

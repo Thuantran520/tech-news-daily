@@ -380,6 +380,14 @@ def fetch_text(
     if resp is not None and resp.status_code == 200 and not is_bot_blocked_html(resp.text, resp.status_code):
         return resp.text
 
+    # Ghi rõ nguyên nhân thực tế (HTTP status / bot-block / timeout) để dễ debug log
+    if resp is None:
+        print(f"  [HTTP] Không kết nối được (timeout/network): {url}")
+    elif is_bot_blocked_html(getattr(resp, "text", ""), resp.status_code):
+        print(f"  [HTTP] Bị chặn bot/WAF (HTTP {resp.status_code}): {url}")
+    else:
+        print(f"  [HTTP] Trả về HTTP {resp.status_code}: {url}")
+
     # Tầng cuối: Playwright Chromium thật (hỗ trợ JS-rendered & nạp unpacked extension)
     use_pw = os.environ.get("ENABLE_PLAYWRIGHT_FALLBACK", "false").lower() in ("1", "true", "yes")
     if allow_playwright and not is_rss and use_pw and HAS_PLAYWRIGHT:
