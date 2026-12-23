@@ -76,7 +76,7 @@ jobs:
           PROXY_URL: ${{ secrets.PROXY_URL }}
           ENABLE_PLAYWRIGHT_FALLBACK: ${{ inputs.enable_playwright || 'false' }}
           PLAYWRIGHT_LOAD_EXTENSION: 'true'
-        timeout-minutes: 15
+        timeout-minutes: 20
 
       - name: ⚛️ Run Quantum NLP Pipeline Enrichment
         run: python run_pipeline.py --mode quick

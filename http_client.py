@@ -83,8 +83,8 @@ DOMAIN_MIN_DELAY = {
     "www.darkreading.com": 2.0,
     "www.theverge.com": 1.5,
 }
-DEFAULT_MIN_DELAY = 0.8
-DEFAULT_MAX_JITTER = 0.7
+DEFAULT_MIN_DELAY = 0.4
+DEFAULT_MAX_JITTER = 0.35
 
 # Dấu hiệu nhận biết trang HTML bị chặn bot / Cloudflare / Paywall-wall
 _BOT_BLOCK_PATTERNS = [
@@ -269,8 +269,8 @@ def is_bot_blocked_html(text: str | None, status_code: int = 200) -> bool:
 
 def smart_get(
     url: str,
-    timeout: int = 15,
-    max_retries: int = 2,
+    timeout: int = 12,
+    max_retries: int = 1,
     is_rss: bool = False,
     allow_cloudscraper: bool = True,
     extra_headers: dict | None = None,

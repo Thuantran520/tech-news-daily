@@ -9,8 +9,8 @@ import json
 import html
 import socket
 
-# Thiết lập timeout mặc định cho toàn bộ các kết nối mạng (tránh treo vĩnh viễn)
-socket.setdefaulttimeout(30)
+# Thiết lập timeout mặc định ngắn hơn để tránh treo CI quá lâu
+socket.setdefaulttimeout(15)
 try:
     import html2text
 except ImportError:
@@ -176,12 +176,14 @@ SOURCES_PATH = "sources.json"
 DB_PATH = "data/news.db"
 OUTPUT_PATH = "data/news.json"
 
-MAX_ITEMS_PER_SOURCE = 12          # số bài lấy từ mỗi nguồn RSS mỗi lần fetch
-MAX_FETCH_WORKERS = 6               # Luồng fetch RSS/Atom song song (tránh quá tải mạng)
-MAX_SCRAPE_WORKERS = 6              # Luồng scrape full-text song song (giảm rủi ro bị chặn IP / 429)
-MAX_TRANSLATE_WORKERS = 3           # Luồng dịch riêng cho bài EN (tránh Google Translate 429)
+MAX_ITEMS_PER_SOURCE = 5           # Giới hạn 5 bài mới nhất mỗi nguồn để CI chạy nhanh (~2-5 phút)
+MAX_HOT_ITEMS_PER_SOURCE = 3        # Giới hạn thêm từ url_hot
+MAX_ARTICLES_TO_PROCESS_PER_RUN = 45 # Giới hạn cứng số bài scrape/dịch/tóm tắt mỗi lần chạy (tránh vượt timeout CI)
+MAX_FETCH_WORKERS = 8               # Luồng fetch RSS/Atom song song
+MAX_SCRAPE_WORKERS = 8              # Luồng scrape full-text song song
+MAX_TRANSLATE_WORKERS = 4           # Luồng dịch riêng cho bài EN
 MAX_SUMMARIZE_WORKERS = 4           # Luồng tóm tắt CPU-bound tách biệt cho cả VI và EN
-EXPORT_WINDOW_DAYS = 4             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
+EXPORT_WINDOW_DAYS = 3             # xuất ra JSON các bài trong N ngày gần nhất (đọc "hot trong ngày")
 
 # Cấu hình User-Agent giống Chrome hiện đại để tăng tỷ lệ scrape thành công
 SCRAPE_CONFIG = use_config()
@@ -427,7 +429,7 @@ def translate_content(xml_text, target_lang="vi"):
         root = ET.fromstring(xml_to_parse)
         
         translated_chars = [0]
-        max_chars = 15000
+        max_chars = 5000
         
         def recursive_translate(element):
             if translated_chars[0] > max_chars:
@@ -595,7 +597,7 @@ def fetch_source(source):
             hot_feed = fetch_rss_feed(url_hot)
             if hot_feed and getattr(hot_feed, "entries", None):
                 seen_links = {e.get("link", "").strip() for e in all_entries if e.get("link")}
-                for he in hot_feed.entries[:MAX_ITEMS_PER_SOURCE]:
+                for he in hot_feed.entries[:MAX_HOT_ITEMS_PER_SOURCE]:
                     hl = he.get("link", "").strip()
                     if hl and hl not in seen_links:
                         seen_links.add(hl)
@@ -1711,7 +1713,7 @@ def scrape_and_process_item(item):
 
             # Fallback anti-bot: dùng smart_get / curl_cffi / cloudscraper + browser headers xoay vòng
             if not downloaded:
-                downloaded = fetch_text(item["link"], timeout=15)
+                downloaded = fetch_text(item["link"], timeout=10)
                 if not downloaded:
                     print(f"  [Anti-Bot] Không vượt qua được bot-block/lỗi HTTP: {item['link']}")
 
@@ -2574,7 +2576,8 @@ def main():
             (content IS NULL AND type != 'youtube' AND published_ts >= ?)
             OR (has_ai_summary = 0 AND published_ts >= ?)
         )
-        ORDER BY first_seen_ts DESC
+        ORDER BY published_ts DESC, first_seen_ts DESC
+        LIMIT {MAX_ARTICLES_TO_PROCESS_PER_RUN}
     """, query_params).fetchall()
 
     scraped_items = []
