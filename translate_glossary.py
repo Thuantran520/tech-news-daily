@@ -108,6 +108,39 @@ GLOSSARY = {
 }
 
 
+# ─────────────────────────────────────────────────────────────────────────
+# Tích hợp tự động bộ từ điển EN→VI từ RMD (SQLite `data/news.db` bảng
+# `rmd_dictionary`, fallback `data/rmd_dict.json`).
+# Thuật ngữ công nghệ/bảo mật/AI trong `GLOSSARY` luôn được ưu tiên cao nhất.
+# ─────────────────────────────────────────────────────────────────────────
+def _load_merged_glossary() -> dict:
+    merged = {}
+    try:
+        from import_rmd_dict import load_rmd_glossary_from_db
+        rmd_terms = load_rmd_glossary_from_db(
+            categories=("professional", "diplomatic", "idiom_bi", "proverb")
+        )
+        for en, vi in rmd_terms.items():
+            # Chỉ giữ các cụm từ/thành ngữ nhiều từ hoặc thuật ngữ chuyên ngành rõ ràng
+            if en and vi and (len(en) >= 5 or " " in en):
+                clean_vi = vi.split("/")[0].strip() if "/" in vi else vi.strip()
+                if clean_vi:
+                    merged[en] = clean_vi
+    except Exception:
+        pass
+
+    # Glossaries công nghệ gốc luôn ghi đè để giữ chính xác ngữ cảnh tech/security
+    lower_existing = {k.lower(): k for k in GLOSSARY}
+    for k in list(merged.keys()):
+        if k.lower() in lower_existing:
+            del merged[k]
+    merged.update(GLOSSARY)
+    return merged
+
+
+GLOSSARY = _load_merged_glossary()
+
+
 def protect_terms(text, glossary=GLOSSARY):
     """
     Thay các thuật ngữ trong `text` bằng placeholder duy nhất (__TERM0__,

@@ -261,6 +261,14 @@ def init_db():
 
     conn.execute("CREATE INDEX IF NOT EXISTS idx_published_ts ON articles(published_ts)")
     conn.commit()
+
+    # Tự động nạp bộ từ điển EN→VI tuyển chọn từ RMD vào bảng SQLite `rmd_dictionary` (chỉ chạy khi bảng rỗng)
+    try:
+        from import_rmd_dict import seed_rmd_dictionary
+        seed_rmd_dictionary(db_path=DB_PATH, force=False)
+    except Exception as _rmd_err:
+        print(f"[RMD Dict] Bỏ qua nạp từ điển: {_rmd_err}")
+
     return conn
 
 

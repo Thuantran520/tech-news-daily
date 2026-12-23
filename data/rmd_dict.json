@@ -1,0 +1,3741 @@
+{
+  "source": "RMD/frontend/src-tauri/src/dict_seed.rs",
+  "version": "2026_world_slang_v6",
+  "total": 612,
+  "counts": {
+    "cefr_b2": 237,
+    "cefr_c1": 143,
+    "diplomatic": 45,
+    "professional": 40,
+    "proverb": 63,
+    "euphemism": 31,
+    "idiom_bi": 53
+  },
+  "entries": [
+    {
+      "en": "acknowledge",
+      "vi": "thừa nhận / xác nhận",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "acquire",
+      "vi": "thu được / mua lại",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "adapt",
+      "vi": "thích nghi",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "adequate",
+      "vi": "đầy đủ / thỏa đáng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "adjust",
+      "vi": "điều chỉnh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "advance",
+      "vi": "tiến lên / nâng cao",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "aggressive",
+      "vi": "hung hăng / quyết liệt",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "alliance",
+      "vi": "liên minh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "alternative",
+      "vi": "phương án thay thế",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "ambition",
+      "vi": "tham vọng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "anticipate",
+      "vi": "dự đoán trước",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "anxious",
+      "vi": "bồn chồn lo âu",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "apparent",
+      "vi": "rõ ràng / hiển nhiên",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "appeal",
+      "vi": "kháng cáo / sức hấp dẫn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "approach",
+      "vi": "tiếp cận / phương pháp",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "appropriate",
+      "vi": "phù hợp / thích đáng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "approve",
+      "vi": "phê duyệt / chấp thuận",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "artificial",
+      "vi": "nhân tạo",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "assess",
+      "vi": "đánh giá",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "assign",
+      "vi": "phân công / giao nhiệm vụ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "assist",
+      "vi": "hỗ trợ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "assume",
+      "vi": "giả định / cho rằng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "assure",
+      "vi": "cam đoan / trấn an",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "attempt",
+      "vi": "nỗ lực / thử sức",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "authority",
+      "vi": "chính quyền / thẩm quyền",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "aware",
+      "vi": "nhận thức được",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "awkward",
+      "vi": "ngượng ngùng / khó xử",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "barrier",
+      "vi": "rào cản",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "betray",
+      "vi": "phản bội",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "betrayal",
+      "vi": "sự phản bội",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "boundary",
+      "vi": "ranh giới",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "brutal",
+      "vi": "tàn bạo",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "burden",
+      "vi": "gánh nặng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "capable",
+      "vi": "có năng lực",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "capture",
+      "vi": "bắt giữ / chiếm lấy",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "cautious",
+      "vi": "thận trọng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "chaos",
+      "vi": "sự hỗn loạn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "circumstance",
+      "vi": "hoàn cảnh / tình thế",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "claim",
+      "vi": "tuyên bố / đòi hỏi",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "collapse",
+      "vi": "sụp đổ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "command",
+      "vi": "mệnh lệnh / chỉ huy",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "commit",
+      "vi": "cam kết / phạm phải",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "complex",
+      "vi": "phức tạp",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "concern",
+      "vi": "mối lo ngại",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "conclude",
+      "vi": "kết luận",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "conflict",
+      "vi": "xung đột",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "confront",
+      "vi": "đối mặt / đối chất",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "consequence",
+      "vi": "hậu quả",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "consistent",
+      "vi": "nhất quán",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "constant",
+      "vi": "liên tục / không đổi",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "convince",
+      "vi": "thuyết phục",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "cooperate",
+      "vi": "hợp tác",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "courage",
+      "vi": "lòng dũng cảm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "coward",
+      "vi": "kẻ hèn nhát",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "crisis",
+      "vi": "cuộc khủng hoảng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "crucial",
+      "vi": "mang tính sống còn / cốt yếu",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "curiosity",
+      "vi": "sự tò mò",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "deceive",
+      "vi": "lừa dối",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "declare",
+      "vi": "tuyên bố",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "decline",
+      "vi": "từ chối / suy giảm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "defeat",
+      "vi": "đánh bại / thất bại",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "deliberate",
+      "vi": "cố ý / thận trọng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "demand",
+      "vi": "yêu cầu / đòi hỏi",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "demonstrate",
+      "vi": "chứng minh / minh họa",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "deny",
+      "vi": "phủ nhận",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "deserve",
+      "vi": "xứng đáng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "desperate",
+      "vi": "tuyệt vọng / liều mạng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "determine",
+      "vi": "xác định / quyết tâm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "devastate",
+      "vi": "tàn phá nặng nề",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "discipline",
+      "vi": "kỷ luật",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "disguise",
+      "vi": "cải trang",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "dispute",
+      "vi": "tranh chấp",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "distract",
+      "vi": "làm phân tâm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "distribute",
+      "vi": "phân phối",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "disturb",
+      "vi": "quấy rầy",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "dramatic",
+      "vi": "kịch tính",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "eager",
+      "vi": "háo hức",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "efficient",
+      "vi": "hiệu quả",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "eliminate",
+      "vi": "loại bỏ / tiêu diệt",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "emerge",
+      "vi": "xuất hiện / nổi lên",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "emphasis",
+      "vi": "sự nhấn mạnh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "encounter",
+      "vi": "chạm trán / gặp gỡ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "endure",
+      "vi": "chịu đựng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "enforce",
+      "vi": "thực thi / cưỡng chế",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "engage",
+      "vi": "tham gia / giao chiến",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "enhance",
+      "vi": "nâng cao / tăng cường",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "ensure",
+      "vi": "đảm bảo",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "essential",
+      "vi": "thiết yếu",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "establish",
+      "vi": "thiết lập / thành lập",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "estimate",
+      "vi": "ước tính",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "evaluate",
+      "vi": "đánh giá",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "eventually",
+      "vi": "cuối cùng thì",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "evidence",
+      "vi": "bằng chứng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "examine",
+      "vi": "kiểm tra kỹ lưỡng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "exceed",
+      "vi": "vượt quá",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "exception",
+      "vi": "ngoại lệ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "exhausted",
+      "vi": "kiệt sức",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "expand",
+      "vi": "mở rộng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "expose",
+      "vi": "phơi bày / vạch trần",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "extreme",
+      "vi": "cực đoan / khắc nghiệt",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "failure",
+      "vi": "thất bại",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "faith",
+      "vi": "niềm tin / đức tin",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "fate",
+      "vi": "số phận / định mệnh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "fierce",
+      "vi": "dữ dội / hung dữ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "flexible",
+      "vi": "linh hoạt",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "forbid",
+      "vi": "nghiêm cấm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "fortune",
+      "vi": "vận may / gia tài",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "fragile",
+      "vi": "mong manh dễ vỡ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "frequently",
+      "vi": "thường xuyên",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "furious",
+      "vi": "giận dữ điên cuồng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "genuine",
+      "vi": "chân thật / hàng thật",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "glory",
+      "vi": "vinh quang",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "grateful",
+      "vi": "biết ơn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "greed",
+      "vi": "lòng tham",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "grief",
+      "vi": "nỗi đau buồn tột độ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "guarantee",
+      "vi": "đảm bảo / cam kết",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "harbor",
+      "vi": "bến cảng / che giấu",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "harmony",
+      "vi": "sự hòa hợp",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "harsh",
+      "vi": "khắc nghiệt / gay gắt",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "hesitate",
+      "vi": "do dự / ngập ngừng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "honor",
+      "vi": "danh dự",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "hostage",
+      "vi": "con tin",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "hostile",
+      "vi": "thù địch",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "humble",
+      "vi": "khiêm tốn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "identity",
+      "vi": "danh tính",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "illusion",
+      "vi": "ảo giác / ảo ảnh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "impact",
+      "vi": "tác động",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "incident",
+      "vi": "sự cố",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "indicate",
+      "vi": "chỉ ra / cho thấy",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "influence",
+      "vi": "sức ảnh hưởng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "insist",
+      "vi": "khăng khăng đòi",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "inspect",
+      "vi": "kiểm tra / thanh tra",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "inspire",
+      "vi": "truyền cảm hứng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "instinct",
+      "vi": "bản năng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "intense",
+      "vi": "dữ dội / căng thẳng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "interfere",
+      "vi": "can thiệp / xen vào",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "investigate",
+      "vi": "điều tra",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "isolated",
+      "vi": "bị cô lập",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "justice",
+      "vi": "công lý",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "keen",
+      "vi": "sắc bén / nhiệt tình",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "launch",
+      "vi": "phóng / khởi động",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "legend",
+      "vi": "huyền thoại",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "loyal",
+      "vi": "trung thành",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "loyalty",
+      "vi": "lòng trung thành",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "maintain",
+      "vi": "duy trì",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "manipulate",
+      "vi": "thao túng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "massive",
+      "vi": "khổng lồ / đồ sộ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "mercy",
+      "vi": "lòng thương xót",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "miracle",
+      "vi": "phép màu",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "miserable",
+      "vi": "khốn khổ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "motive",
+      "vi": "động cơ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "negotiate",
+      "vi": "đàm phán / thương lượng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "noble",
+      "vi": "cao quý / quý tộc",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "obey",
+      "vi": "tuân lệnh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "obstacle",
+      "vi": "chướng ngại vật",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "occupy",
+      "vi": "chiếm giữ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "offend",
+      "vi": "xúc phạm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "opponent",
+      "vi": "đối thủ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "oppose",
+      "vi": "phản đối",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "origin",
+      "vi": "nguồn gốc",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "outcome",
+      "vi": "kết cục / kết quả",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "overcome",
+      "vi": "vượt qua",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "panic",
+      "vi": "hoảng loạn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "patrol",
+      "vi": "tuần tra",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "penalty",
+      "vi": "hình phạt",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "perceive",
+      "vi": "nhận thức / cảm nhận",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "permanent",
+      "vi": "vĩnh viễn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "potential",
+      "vi": "tiềm năng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "precious",
+      "vi": "quý giá",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "preserve",
+      "vi": "bảo tồn / giữ gìn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "priority",
+      "vi": "ưu tiên hàng đầu",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "proceed",
+      "vi": "tiến hành / tiếp tục",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "proof",
+      "vi": "bằng chứng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "proposal",
+      "vi": "đề xuất",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "pursue",
+      "vi": "truy đuổi / theo đuổi",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "rebel",
+      "vi": "kẻ nổi loạn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "recover",
+      "vi": "hồi phục / thu hồi",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "recruit",
+      "vi": "tuyển mộ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "reject",
+      "vi": "bác bỏ / từ chối",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "release",
+      "vi": "thả ra / phát hành",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "relief",
+      "vi": "sự nhẹ nhõm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "reluctant",
+      "vi": "miễn cưỡng / do dự",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "remarkable",
+      "vi": "đáng chú ý / xuất sắc",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "reputation",
+      "vi": "danh tiếng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "resist",
+      "vi": "kháng cự / chống lại",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "resolve",
+      "vi": "giải quyết / quyết tâm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "resource",
+      "vi": "tài nguyên",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "restore",
+      "vi": "khôi phục",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "restrict",
+      "vi": "hạn chế",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "retreat",
+      "vi": "rút lui",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "reveal",
+      "vi": "tiết lộ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "revenge",
+      "vi": "trả thù",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "rival",
+      "vi": "đối thủ cạnh tranh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "ruin",
+      "vi": "phá hỏng / đống đổ nát",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "rumor",
+      "vi": "tin đồn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "ruthless",
+      "vi": "tàn nhẫn không khoan nhượng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "sacrifice",
+      "vi": "hy sinh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "scheme",
+      "vi": "âm mưu / kế hoạch",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "secure",
+      "vi": "bảo đảm an toàn / chiếm giữ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "seek",
+      "vi": "tìm kiếm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "seize",
+      "vi": "tịch thu / nắm lấy",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "severe",
+      "vi": "nghiêm trọng / khốc liệt",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "shelter",
+      "vi": "nơi trú ẩn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "significant",
+      "vi": "đáng kể / quan trọng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "sincere",
+      "vi": "chân thành",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "strategy",
+      "vi": "chiến lược",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "struggle",
+      "vi": "vật lộn / đấu tranh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "stubborn",
+      "vi": "cứng đầu / bướng bỉnh",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "sufficient",
+      "vi": "đủ dùng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "summon",
+      "vi": "triệu hồi / triệu tập",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "surrender",
+      "vi": "đầu hàng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "suspect",
+      "vi": "nghi phạm / nghi ngờ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "suspicious",
+      "vi": "đáng ngờ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "sustain",
+      "vi": "duy trì / chịu đựng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "tactic",
+      "vi": "chiến thuật",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "temporary",
+      "vi": "tạm thời",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "tension",
+      "vi": "sự căng thẳng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "territory",
+      "vi": "lãnh thổ / địa bàn",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "threat",
+      "vi": "mối đe dọa",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "threaten",
+      "vi": "đe dọa",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "tolerate",
+      "vi": "chịu đựng / dung thứ",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "tragedy",
+      "vi": "bi kịch",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "traitor",
+      "vi": "kẻ phản bội",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "transform",
+      "vi": "biến đổi",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "tremendous",
+      "vi": "to lớn / phi thường",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "trigger",
+      "vi": "kích hoạt / cò súng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "triumph",
+      "vi": "chiến thắng vang dội",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "ultimate",
+      "vi": "tối thượng / cuối cùng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "urgent",
+      "vi": "khẩn cấp",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "vanish",
+      "vi": "biến mất không dấu vết",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "vengeance",
+      "vi": "sự báo thù",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "victim",
+      "vi": "nạn nhân",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "violate",
+      "vi": "vi phạm",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "vital",
+      "vi": "sống còn / tối quan trọng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "vulnerable",
+      "vi": "dễ bị tổn thương",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "witness",
+      "vi": "nhân chứng / chứng kiến",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "worthy",
+      "vi": "xứng đáng",
+      "lang": "en",
+      "category": "cefr_b2"
+    },
+    {
+      "en": "adversary",
+      "vi": "kẻ thù / đối thủ truyền kiếp",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "aftermath",
+      "vi": "hậu quả sau biến cố",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "allegation",
+      "vi": "cáo buộc",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "alleviate",
+      "vi": "làm dịu bớt / giảm nhẹ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "ambiguous",
+      "vi": "mơ hồ / mập mờ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "ambush",
+      "vi": "phục kích",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "annihilate",
+      "vi": "tiêu diệt hoàn toàn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "anonymous",
+      "vi": "ẩn danh",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "arbitrary",
+      "vi": "tùy tiện / độc đoán",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "arrogant",
+      "vi": "kiêu ngạo",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "artifact",
+      "vi": "cổ vật / tạo vật",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "assassinate",
+      "vi": "ám sát",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "atrocity",
+      "vi": "tội ác tàn bạo",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "authentic",
+      "vi": "chân thực / chính thống",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "autonomous",
+      "vi": "tự chủ / tự trị",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "benevolent",
+      "vi": "nhân từ / độ lượng",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "catastrophic",
+      "vi": "mang tính thảm họa",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "clandestine",
+      "vi": "bí mật / hoạt động ngầm",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "coerce",
+      "vi": "ép buộc / cưỡng ép",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "coherent",
+      "vi": "mạch lạc / chặt chẽ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "collaborate",
+      "vi": "cộng tác",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "collateral",
+      "vi": "thiệt hại ngoài ý muốn / thế chấp",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "compelling",
+      "vi": "đầy thuyết phục / cuốn hút",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "complacent",
+      "vi": "tự mãn / chủ quan",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "comprehensive",
+      "vi": "toàn diện",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "compromise",
+      "vi": "thỏa hiệp / bị lộ thông tin",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "conceal",
+      "vi": "che giấu",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "condemn",
+      "vi": "lên án / kết án",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "confidential",
+      "vi": "tuyệt mật",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "conspiracy",
+      "vi": "âm mưu",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "contagious",
+      "vi": "lây lan nhanh",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "contemplate",
+      "vi": "suy ngẫm / cân nhắc kỹ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "contradict",
+      "vi": "mâu thuẫn / phản bác",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "controversial",
+      "vi": "gây tranh cãi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "corroborate",
+      "vi": "chứng thực / củng cố lời khai",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "corruption",
+      "vi": "sự tham nhũng / thối nát",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "countermeasure",
+      "vi": "biện pháp đối phó",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "credibility",
+      "vi": "độ tin cậy / uy tín",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "cynical",
+      "vi": "hoài nghi / cay độc",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "decisive",
+      "vi": "mang tính quyết định",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "deduce",
+      "vi": "suy luận ra",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "defiance",
+      "vi": "sự thách thức / bất tuân",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "deplete",
+      "vi": "làm cạn kiệt",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "deteriorate",
+      "vi": "xấu đi / xuống cấp trầm trọng",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "deterrent",
+      "vi": "biện pháp răn đe",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "dilemma",
+      "vi": "tình thế tiến thoái lưỡng nan",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "discretion",
+      "vi": "sự kín đáo / quyền tự quyết",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "dismantle",
+      "vi": "tháo dỡ / giải thể",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "disrupt",
+      "vi": "làm gián đoạn / phá rối",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "divergent",
+      "vi": "rẽ nhánh / khác biệt",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "dominion",
+      "vi": "quyền thống trị / lãnh địa",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "drastic",
+      "vi": "quyết liệt / mạnh tay",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "dubious",
+      "vi": "đáng ngờ / mờ ám",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "elusive",
+      "vi": "khó nắm bắt / lẩn trốn tài tình",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "endeavor",
+      "vi": "nỗ lực lớn lao",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "enigma",
+      "vi": "ẩn số bí ẩn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "ephemeral",
+      "vi": "phù du / thoáng qua",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "eradicate",
+      "vi": "xóa sổ tận gốc",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "escalate",
+      "vi": "leo thang căng thẳng",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "espionage",
+      "vi": "hoạt động gián điệp",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "evacuate",
+      "vi": "sơ tán",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "exacerbate",
+      "vi": "làm trầm trọng thêm",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "exempt",
+      "vi": "được miễn trừ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "expedition",
+      "vi": "cuộc thám hiểm / viễn chinh",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "exploit",
+      "vi": "khai thác / lợi dụng",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "extract",
+      "vi": "rút quân / trích xuất",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "fabrication",
+      "vi": "sự bịa đặt",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "faction",
+      "vi": "phe phái",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "feasible",
+      "vi": "khả thi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "formidable",
+      "vi": "đáng gờm / ghê gớm",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "fortify",
+      "vi": "củng cố phòng tuyến",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "futile",
+      "vi": "vô ích / công cốc",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "harbinger",
+      "vi": "điềm báo trước",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "hierarchy",
+      "vi": "hệ thống phân cấp",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "hypocrisy",
+      "vi": "sự đạo đức giả",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "imminent",
+      "vi": "sắp xảy ra đến nơi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "impartial",
+      "vi": "công tâm / không thiên vị",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "imperative",
+      "vi": "bắt buộc / cấp thiết",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "implication",
+      "vi": "hàm ý / hệ lụy",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "incentive",
+      "vi": "động lực / phần thưởng khích lệ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "indifferent",
+      "vi": "thờ ơ / lãnh đạm",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "inevitable",
+      "vi": "không thể tránh khỏi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "infiltrate",
+      "vi": "thâm nhập",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "ingenious",
+      "vi": "tài tình / khéo léo",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "inherent",
+      "vi": "vốn có / cố hữu",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "integrity",
+      "vi": "sự chính trực / toàn vẹn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "interrogate",
+      "vi": "thẩm vấn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "intricate",
+      "vi": "tinh vi / rắc rối",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "jeopardize",
+      "vi": "đẩy vào nguy hiểm",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "jurisdiction",
+      "vi": "quyền tài phán / phạm vi quản lý",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "legitimate",
+      "vi": "hợp pháp / chính đáng",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "lethal",
+      "vi": "chí mạng / gây chết người",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "leverage",
+      "vi": "đòn bẩy / quân bài mặc cả",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "liability",
+      "vi": "gánh nặng / trách nhiệm pháp lý",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "malevolent",
+      "vi": "độc địa / đầy ác ý",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "mandatory",
+      "vi": "bắt buộc",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "meticulous",
+      "vi": "tỉ mỉ đến từng chi tiết",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "mitigate",
+      "vi": "giảm thiểu thiệt hại",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "neutralize",
+      "vi": "vô hiệu hóa",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "notorious",
+      "vi": "khét tiếng",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "oblivion",
+      "vi": "sự lãng quên / hư vô",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "obsolete",
+      "vi": "lỗi thời",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "ominous",
+      "vi": "đầy điềm gở",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "paradox",
+      "vi": "nghịch lý",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "perilous",
+      "vi": "đầy hiểm nguy",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "perpetrator",
+      "vi": "thủ phạm",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "plausible",
+      "vi": "hợp lý / có vẻ đáng tin",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "pragmatic",
+      "vi": "thực dụng / thực tế",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "precaution",
+      "vi": "biện pháp phòng ngừa",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "predicament",
+      "vi": "tình cảnh éo le",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "preliminary",
+      "vi": "sơ bộ / ban đầu",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "prestige",
+      "vi": "uy tín / thanh thế",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "prevalent",
+      "vi": "thịnh hành / phổ biến rộng rãi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "profound",
+      "vi": "sâu sắc",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "propaganda",
+      "vi": "tuyên truyền",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "protocol",
+      "vi": "quy trình / giao thức",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "provoke",
+      "vi": "khiêu khích",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "reckless",
+      "vi": "liều lĩnh / bất cẩn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "redemption",
+      "vi": "sự chuộc lỗi / cứu rỗi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "relentless",
+      "vi": "không ngừng nghỉ / quyết liệt",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "repercussion",
+      "vi": "hệ lụy nặng nề",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "resilient",
+      "vi": "kiên cường / bền bỉ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "retaliate",
+      "vi": "trả đũa",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "retaliation",
+      "vi": "hành động trả đũa",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "sabotage",
+      "vi": "phá hoại ngầm",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "sanctuary",
+      "vi": "thánh địa / nơi trú ẩn an toàn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "scrutinize",
+      "vi": "soi xét kỹ lưỡng",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "sinister",
+      "vi": "nham hiểm / đáng sợ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "skeptical",
+      "vi": "hoài nghi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "subsequent",
+      "vi": "tiếp theo sau đó",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "subtle",
+      "vi": "tinh tế / khó nhận thấy",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "surveillance",
+      "vi": "sự giám sát / theo dõi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "tangible",
+      "vi": "hữu hình / rõ rệt",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "treason",
+      "vi": "tội phản quốc",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "tyranny",
+      "vi": "chế độ chuyên chế / bạo ngược",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "ubiquitous",
+      "vi": "có mặt ở khắp mọi nơi",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "unanimous",
+      "vi": "nhất trí hoàn toàn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "undermine",
+      "vi": "làm suy yếu / phá ngầm",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "unprecedented",
+      "vi": "chưa từng có tiền lệ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "unscrupulous",
+      "vi": "vô lương tâm / bất chấp thủ đoạn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "vindicate",
+      "vi": "minh oan / chứng minh đúng đắn",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "volatile",
+      "vi": "bất ổn / dễ bùng nổ",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "zealot",
+      "vi": "kẻ cuồng tín",
+      "lang": "en",
+      "category": "cefr_c1"
+    },
+    {
+      "en": "ceasefire",
+      "vi": "lệnh ngừng bắn",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "peace treaty",
+      "vi": "hiệp ước hòa bình",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "diplomatic immunity",
+      "vi": "quyền miễn trừ ngoại giao",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "bilateral agreement",
+      "vi": "thỏa thuận song phương",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "multilateral",
+      "vi": "đa phương",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "sanctions",
+      "vi": "lệnh trừng phạt",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "embargo",
+      "vi": "lệnh cấm vận",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "summit",
+      "vi": "hội nghị thượng đỉnh",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "envoy",
+      "vi": "đặc phái viên",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "ambassador",
+      "vi": "đại sứ",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "consulate",
+      "vi": "lãnh sự quán",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "embassy",
+      "vi": "đại sứ quán",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "political asylum",
+      "vi": "tị nạn chính trị",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "extradition",
+      "vi": "lệnh dẫn độ",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "sovereignty",
+      "vi": "chủ quyền quốc gia",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "non-aggression pact",
+      "vi": "hiệp ước không xâm phạm",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "ultimatum",
+      "vi": "tối hậu thư",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "armistice",
+      "vi": "hiệp định đình chiến",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "ratify",
+      "vi": "phê chuẩn",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "veto",
+      "vi": "quyền phủ quyết",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "coalition",
+      "vi": "liên minh",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "annexation",
+      "vi": "sự sáp nhập lãnh thổ",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "coup d'etat",
+      "vi": "cuộc đảo chính",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "martial law",
+      "vi": "thiết quân luật",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "your excellency",
+      "vi": "Thưa Ngài Đại sứ / Thưa Điện hạ",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "your majesty",
+      "vi": "Thưa Bệ hạ",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "your highness",
+      "vi": "Thưa Điện hạ",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "with all due respect",
+      "vi": "Xin thứ lỗi nhưng tôi phải nói thẳng,",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "on behalf of",
+      "vi": "thay mặt cho",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "in light of recent events",
+      "vi": "Xét theo những diễn biến gần đây,",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "we strongly condemn",
+      "vi": "Chúng tôi kịch liệt lên án",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "mutual understanding",
+      "vi": "sự thấu hiểu lẫn nhau",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "strategic partnership",
+      "vi": "quan hệ đối tác chiến lược",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "terms of surrender",
+      "vi": "điều khoản đầu hàng",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "peaceful resolution",
+      "vi": "giải pháp hòa bình",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "status quo",
+      "vi": "nguyên trạng hiện tại",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "persona non grata",
+      "vi": "nhân vật không được hoan nghênh",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "classified intelligence",
+      "vi": "thông tin tình báo tuyệt mật",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "state of emergency",
+      "vi": "tình trạng khẩn cấp quốc gia",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "border dispute",
+      "vi": "tranh chấp biên giới",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "war crimes",
+      "vi": "tội ác chiến tranh",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "humanitarian aid",
+      "vi": "viện trợ nhân đạo",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "national security",
+      "vi": "an ninh quốc gia",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "foreign affairs",
+      "vi": "ngoại giao / đối ngoại",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "chain of command",
+      "vi": "hệ thống chỉ huy",
+      "lang": "en",
+      "category": "diplomatic"
+    },
+    {
+      "en": "firewall",
+      "vi": "tường lửa",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "encryption",
+      "vi": "mã hóa dữ liệu",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "decryption",
+      "vi": "giải mã",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "bandwidth",
+      "vi": "băng thông",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "latency",
+      "vi": "độ trễ mạng",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "mainframe",
+      "vi": "máy chủ trung tâm",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "backdoor",
+      "vi": "cửa hậu hệ thống",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "override",
+      "vi": "ghi đè quyền điều khiển",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "bypass",
+      "vi": "vượt qua lớp bảo vệ",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "quarantine",
+      "vi": "khu vực cách ly",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "antidote",
+      "vi": "thuốc giải độc",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "trauma",
+      "vi": "chấn thương nặng",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "hemorrhage",
+      "vi": "xuất huyết nặng",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "vital signs",
+      "vi": "chỉ số sinh tồn",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "autopsy",
+      "vi": "khám nghiệm tử thi",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "search warrant",
+      "vi": "lệnh khám xét",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "arrest warrant",
+      "vi": "lệnh bắt giữ",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "alibi",
+      "vi": "chứng cứ ngoại phạm",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "accomplice",
+      "vi": "đồng phạm",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "verdict",
+      "vi": "phán quyết của tòa",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "prosecutor",
+      "vi": "công tố viên",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "defendant",
+      "vi": "bị cáo",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "plaintiff",
+      "vi": "nguyên đơn",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "testimony",
+      "vi": "lời khai trước tòa",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "bail",
+      "vi": "tiền bảo lãnh tại ngoại",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "parole",
+      "vi": "tạm tha có điều kiện",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "reconnaissance",
+      "vi": "trinh sát",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "extraction point",
+      "vi": "điểm rút quân",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "reinforcements",
+      "vi": "quân tiếp viện",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "artillery",
+      "vi": "pháo binh",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "flank",
+      "vi": "cánh sườn",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "perimeter",
+      "vi": "vành đai phòng thủ",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "friendly fire",
+      "vi": "bắn nhầm đồng đội",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "collateral damage",
+      "vi": "thiệt hại ngoài ý muốn",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "bankruptcy",
+      "vi": "phá sản",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "stock market",
+      "vi": "thị trường chứng khoán",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "money laundering",
+      "vi": "rửa tiền",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "blackmail",
+      "vi": "tống tiền",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "bribe",
+      "vi": "hối lộ",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "ransom",
+      "vi": "tiền chuộc",
+      "lang": "en",
+      "category": "professional"
+    },
+    {
+      "en": "actions speak louder than words",
+      "vi": "Nói ít làm nhiều (Việc làm quan trọng hơn lời nói).",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "better late than never",
+      "vi": "Muộn còn hơn không.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "blood is thicker than water",
+      "vi": "Một giọt máu đào hơn ao nước lã.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "no pain no gain",
+      "vi": "Có công mài sắt, có ngày nên kim.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "no pain, no gain",
+      "vi": "Có công mài sắt, có ngày nên kim.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "kill two birds with one stone",
+      "vi": "Một mũi tên trúng hai đích.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "walls have ears",
+      "vi": "Tai vách mạch rừng.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "don't judge a book by its cover",
+      "vi": "Đừng trông mặt mà bắt hình dong.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "never judge a book by its cover",
+      "vi": "Đừng trông mặt mà bắt hình dong.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "easy come easy go",
+      "vi": "Của thiên trả địa.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "easy come, easy go",
+      "vi": "Của thiên trả địa.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "every cloud has a silver lining",
+      "vi": "Trong cái rủi có cái may.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "fortune favors the bold",
+      "vi": "Liều ăn nhiều (Trời không phụ người gan dạ).",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "fortune favours the bold",
+      "vi": "Liều ăn nhiều (Trời không phụ người gan dạ).",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "honesty is the best policy",
+      "vi": "Trung thực là thượng sách.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "it takes two to tango",
+      "vi": "Một bàn tay không vỗ nên kêu.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "knowledge is power",
+      "vi": "Tri thức là sức mạnh.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "laughter is the best medicine",
+      "vi": "Một nụ cười bằng mười thang thuốc bổ.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "like father like son",
+      "vi": "Cha nào con nấy.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "like father, like son",
+      "vi": "Cha nào con nấy.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "money doesn't grow on trees",
+      "vi": "Tiền chứ có phải lá mít đâu.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "there is no smoke without fire",
+      "vi": "Không có lửa làm sao có khói.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "no smoke without fire",
+      "vi": "Không có lửa làm sao có khói.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "out of sight out of mind",
+      "vi": "Xa mặt cách lòng.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "out of sight, out of mind",
+      "vi": "Xa mặt cách lòng.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "practice makes perfect",
+      "vi": "Có công mài sắt, có ngày nên kim.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "rome wasn't built in a day",
+      "vi": "Thành Rome không thể xây trong một ngày (Dục tốc bất đạt).",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "the early bird catches the worm",
+      "vi": "Trâu chậm uống nước đục.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "the grass is always greener on the other side",
+      "vi": "Đứng núi này trông núi nọ.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "time heals all wounds",
+      "vi": "Thời gian sẽ chữa lành mọi vết thương.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "two heads are better than one",
+      "vi": "Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "when in rome do as the romans do",
+      "vi": "Nhập gia tùy tục.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "when in rome, do as the romans do",
+      "vi": "Nhập gia tùy tục.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "where there's a will there's a way",
+      "vi": "Có chí thì nên.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "where there is a will there is a way",
+      "vi": "Có chí thì nên.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "you reap what you sow",
+      "vi": "Gieo nhân nào gặt quả nấy.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "barking dogs seldom bite",
+      "vi": "Chó sủa là chó không cắn.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "curiosity killed the cat",
+      "vi": "Tò mò hại thân.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "don't bite the hand that feeds you",
+      "vi": "Đừng có ăn cháo đá bát.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "don't count your chickens before they hatch",
+      "vi": "Chưa đỗ ông nghè đã đe hàng tổng.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "don't put all your eggs in one basket",
+      "vi": "Đừng bỏ hết trứng vào một giỏ.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "a friend in need is a friend indeed",
+      "vi": "Hoạn nạn mới biết chân tình.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "all roads lead to rome",
+      "vi": "Mọi con đường đều dẫn tới thành Rome.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "birds of a feather flock together",
+      "vi": "Ngưu tầm ngưu, mã tầm mã.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "still waters run deep",
+      "vi": "Tẩm ngẩm tầm ngầm mà đấm chết voi.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "what goes around comes around",
+      "vi": "Gieo gió gặt bão (Ác giả ác báo).",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "a penny saved is a penny earned",
+      "vi": "Tích tiểu thành đại.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "strike while the iron is hot",
+      "vi": "Rèn sắt khi còn nóng (Chớp lấy thời cơ).",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "the pen is mightier than the sword",
+      "vi": "Ngòi bút sắc hơn lưỡi gươm.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "look before you leap",
+      "vi": "Cẩn tắc vô áy náy (Suy nghĩ kỹ trước khi làm).",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "an eye for an eye",
+      "vi": "Ăn miếng trả miếng (Nợ máu trả bằng máu).",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "misery loves company",
+      "vi": "Đồng bệnh tương lân.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "every dog has its day",
+      "vi": "Sông có khúc, người có lúc.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "a leopard can't change its spots",
+      "vi": "Giang sơn dễ đổi, bản tính khó dời.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "once bitten twice shy",
+      "vi": "Chim sợ cành cong.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "the apple doesn't fall far from the tree",
+      "vi": "Con nhà tông không giống lông cũng giống cánh.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "too many cooks spoil the broth",
+      "vi": "Lắm thầy nhiều ma.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "haste makes waste",
+      "vi": "Dục tốc bất đạt.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "necessity is the mother of invention",
+      "vi": "Cái khó ló cái khôn.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "all that glitters is not gold",
+      "vi": "Tốt gỗ hơn tốt nước sơn.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "don't cry over spilled milk",
+      "vi": "Chuyện đã rồi, đừng tiếc nuối nữa.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "keep your friends close and your enemies closer",
+      "vi": "Giữ bạn ở gần, nhưng giữ kẻ thù còn gần hơn nữa.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "revenge is a dish best served cold",
+      "vi": "Quân tử báo thù mười năm chưa muộn.",
+      "lang": "en",
+      "category": "proverb"
+    },
+    {
+      "en": "passed away",
+      "vi": "đã qua đời / đã khuất",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "no longer with us",
+      "vi": "không còn trên đời nữa",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "rest in peace",
+      "vi": "yên nghỉ nhé",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "in a better place",
+      "vi": "đã đến một nơi bình yên hơn",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "between jobs",
+      "vi": "đang thất nghiệp tạm thời",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "downsizing",
+      "vi": "cắt giảm nhân sự",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "economical with the truth",
+      "vi": "nói dối khéo / giấu bớt sự thật",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "bend the truth",
+      "vi": "bóp méo sự thật",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "stretch the truth",
+      "vi": "nói quá lên / phóng đại sự thật",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "under the influence",
+      "vi": "đang say xỉn / dùng chất kích thích",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "had a bit too much to drink",
+      "vi": "uống hơi quá chén rồi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "powder my nose",
+      "vi": "đi vệ sinh một chút",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "nature calls",
+      "vi": "tới lúc đi vệ sinh rồi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "senior citizen",
+      "vi": "người cao tuổi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "getting on in years",
+      "vi": "cũng có tuổi rồi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "visually impaired",
+      "vi": "khiếm thị",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "hearing impaired",
+      "vi": "khiếm thính",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "financially challenged",
+      "vi": "đang túng thiếu / kẹt tiền",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "pre-owned",
+      "vi": "hàng đã qua sử dụng / đồ cũ",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "room for improvement",
+      "vi": "còn nhiều chỗ chưa đạt, cần cải thiện",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "could be better",
+      "vi": "cũng chưa được tốt lắm đâu",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "not my cup of tea",
+      "vi": "không phải gu của tôi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "acquired taste",
+      "vi": "khó cảm / phải quen mới thích nổi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "rough around the edges",
+      "vi": "hơi thô ráp / tính tình hơi cộc cằn",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "creative differences",
+      "vi": "bất đồng quan điểm nặng nề",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "parted ways",
+      "vi": "đường ai nấy đi / chia tay",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "seeing other people",
+      "vi": "đang hẹn hò người khác rồi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "enhanced interrogation",
+      "vi": "tra tấn ép cung",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "sleeping with the fishes",
+      "vi": "bị thủ tiêu ném xuống biển rồi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "pushing up daisies",
+      "vi": "xuống lỗ / chết xanh cỏ rồi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "kicked the bucket",
+      "vi": "ngỏm củ tỏi / qua đời rồi",
+      "lang": "en",
+      "category": "euphemism"
+    },
+    {
+      "en": "break the ice",
+      "vi": "phá vỡ bầu không khí ngượng ngùng",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "mở lời làm quen trước"
+    },
+    {
+      "en": "hit the nail on the head",
+      "vi": "nói trúng tim đen / nói đúng trọng tâm",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "chính xác tuyệt đối"
+    },
+    {
+      "en": "burn the midnight oil",
+      "vi": "thức khuya cày cuốc / đèn sách thâu đêm",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "làm việc hoặc học tới khuya"
+    },
+    {
+      "en": "the ball is in your court",
+      "vi": "quyết định bây giờ nằm ở phía cậu",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "đến lượt bạn hành động"
+    },
+    {
+      "en": "add fuel to the fire",
+      "vi": "đổ thêm dầu vào lửa",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "làm tình hình tệ hơn"
+    },
+    {
+      "en": "get out of hand",
+      "vi": "vượt quá tầm kiểm soát",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "mất kiểm soát"
+    },
+    {
+      "en": "a taste of your own medicine",
+      "vi": "gậy ông đập lưng ông",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "nếm mùi do chính mình gây ra"
+    },
+    {
+      "en": "benefit of the doubt",
+      "vi": "tạm tin người ta trước khi có bằng chứng",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "nghi ngờ nhưng vẫn cho cơ hội"
+    },
+    {
+      "en": "back to the drawing board",
+      "vi": "làm lại từ đầu / quay về vạch xuất phát",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "kế hoạch cũ hỏng, vẽ lại từ đầu"
+    },
+    {
+      "en": "in the heat of the moment",
+      "vi": "trong lúc nóng giận mất khôn",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "bốc đồng nhất thời"
+    },
+    {
+      "en": "jump on the bandwagon",
+      "vi": "chạy theo phong trào / hùa theo số đông",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "thấy ai làm cũng làm theo"
+    },
+    {
+      "en": "let sleeping dogs lie",
+      "vi": "chuyện cũ cho qua, đừng khơi lại rắc rối",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "tránh đánh thức phiền phức"
+    },
+    {
+      "en": "make a long story short",
+      "vi": "nói ngắn gọn lại là",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "tóm tắt câu chuyện"
+    },
+    {
+      "en": "off the hook",
+      "vi": "thoát tội / thoát nạn êm đẹp",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "không bị phạt hay truy cứu nữa"
+    },
+    {
+      "en": "on the ball",
+      "vi": "nhanh nhạy, nắm bắt vấn đề cực tốt",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "tỉnh táo và xử lý nhanh"
+    },
+    {
+      "en": "sit on the fence",
+      "vi": "ba phải / đứng ngoài không chọn phe",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "do dự chưa quyết định"
+    },
+    {
+      "en": "steal someone's thunder",
+      "vi": "cướp công / giành hết hào quang của người khác",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "chiếm mất sự chú ý"
+    },
+    {
+      "en": "the best of both worlds",
+      "vi": "vẹn cả đôi đường / nhất cử lưỡng tiện",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "hưởng lợi cả hai mặt"
+    },
+    {
+      "en": "the elephant in the room",
+      "vi": "vấn đề rành rành ra đó nhưng ai cũng né tránh",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "chuyện tế nhị ai cũng biết"
+    },
+    {
+      "en": "we'll cross that bridge when we come to it",
+      "vi": "tới đâu hay tới đó / nước tới chân mới nhảy",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "đừng lo xa vội"
+    },
+    {
+      "en": "wrap your head around",
+      "vi": "hiểu nổi / tiếp thu nổi",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "cố gắng hiểu chuyện phức tạp"
+    },
+    {
+      "en": "devil's advocate",
+      "vi": "người cố tình phản biện để tìm lỗ hổng",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "đóng vai phản đối để kiểm chứng"
+    },
+    {
+      "en": "a dime a dozen",
+      "vi": "nhiều như lá mùa thu / rẻ như bèo",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "rất phổ biến, chẳng hiếm"
+    },
+    {
+      "en": "beat a dead horse",
+      "vi": "nhai đi nhai lại chuyện vô ích",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "cố bàn chuyện đã xong"
+    },
+    {
+      "en": "blessing in disguise",
+      "vi": "trong cái rủi có cái may",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "xui ban đầu nhưng hóa ra lại tốt"
+    },
+    {
+      "en": "call a spade a spade",
+      "vi": "có sao nói vậy / nói thẳng ruột ngựa",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "không vòng vo né tránh"
+    },
+    {
+      "en": "couch potato",
+      "vi": "kẻ lười biếng chỉ nằm ườn xem tivi",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "suốt ngày nằm ghế không vận động"
+    },
+    {
+      "en": "cry wolf",
+      "vi": "báo động giả / nói dối nhiều đến lúc nói thật không ai tin",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "từ truyện cậu bé chăn cừu"
+    },
+    {
+      "en": "cut someone off",
+      "vi": "cắt ngang lời / cắt đứt quan hệ",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "ngắt đột ngột"
+    },
+    {
+      "en": "easier said than done",
+      "vi": "nói thì dễ, làm mới khó",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "thực tế khó hơn lời nói"
+    },
+    {
+      "en": "fish out of water",
+      "vi": "lạc lõng như cá mắc cạn",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "cảm thấy không thuộc về nơi đó"
+    },
+    {
+      "en": "get wind of",
+      "vi": "đánh hơi thấy / nghe phong phanh",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "vô tình biết được tin mật"
+    },
+    {
+      "en": "give someone the green light",
+      "vi": "bật đèn xanh / cho phép tiến hành",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "đồng ý cho làm"
+    },
+    {
+      "en": "go the extra mile",
+      "vi": "cố gắng vượt mức mong đợi",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "làm hết sức mình"
+    },
+    {
+      "en": "in the same boat",
+      "vi": "cùng chung cảnh ngộ / cùng hội cùng thuyền",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "cùng gặp một khó khăn"
+    },
+    {
+      "en": "keep your chin up",
+      "vi": "ngẩng cao đầu lên / đừng nản chí",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "động viên lúc khó khăn"
+    },
+    {
+      "en": "leave no stone unturned",
+      "vi": "lục tung mọi ngóc ngách / thử bằng mọi cách",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "tìm kiếm cực kỳ kỹ lưỡng"
+    },
+    {
+      "en": "no strings attached",
+      "vi": "không ràng buộc điều kiện gì",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "hoàn toàn vô điều kiện"
+    },
+    {
+      "en": "on cloud nine",
+      "vi": "vui như lên chín tầng mây",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "hạnh phúc tột độ"
+    },
+    {
+      "en": "out of the woods",
+      "vi": "qua cơn nguy kịch / thoát hiểm rồi",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "đã an toàn hơn"
+    },
+    {
+      "en": "play with fire",
+      "vi": "đùa với lửa",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "làm chuyện cực kỳ nguy hiểm"
+    },
+    {
+      "en": "put yourself in my shoes",
+      "vi": "đặt mình vào vị trí của tôi xem",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "thử thông cảm cho hoàn cảnh"
+    },
+    {
+      "en": "read between the lines",
+      "vi": "hiểu ẩn ý đằng sau câu chữ",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "nhìn ra điều không nói thẳng"
+    },
+    {
+      "en": "rock the boat",
+      "vi": "khuấy động làm xáo trộn tình hình đang yên ổn",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "gây rắc rối không cần thiết"
+    },
+    {
+      "en": "save face",
+      "vi": "giữ thể diện",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "tránh bị mất mặt"
+    },
+    {
+      "en": "skeleton in the closet",
+      "vi": "bí mật đen tối giấu kín trong quá khứ",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "chuyện xấu không muốn ai biết"
+    },
+    {
+      "en": "take a rain check",
+      "vi": "hẹn dịp khác nhé",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "từ chối khéo và hẹn lần sau"
+    },
+    {
+      "en": "the tip of the iceberg",
+      "vi": "chỉ là phần nổi của tảng băng chìm",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "phần ẩn sau còn lớn hơn nhiều"
+    },
+    {
+      "en": "turn a blind eye",
+      "vi": "nhắm mắt làm ngơ",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "cố tình bỏ qua sai phạm"
+    },
+    {
+      "en": "up in the air",
+      "vi": "còn bỏ ngỏ / chưa ngã ngũ",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "chưa quyết định chắc chắn"
+    },
+    {
+      "en": "walk on eggshells",
+      "vi": "đi nhẹ nói khẽ, rón rén như đi trên vỏ trứng",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "cực kỳ cẩn trọng kẻo làm ai phật ý"
+    },
+    {
+      "en": "when pigs fly",
+      "vi": "còn khuya / đợi đến Tết Công-gô",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "chuyện không bao giờ xảy ra"
+    },
+    {
+      "en": "wolf in sheep's clothing",
+      "vi": "sói đội lốt cừu",
+      "lang": "en",
+      "category": "idiom_bi",
+      "note": "kẻ gian ác giả vờ hiền lành"
+    }
+  ]
+}
